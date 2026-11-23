@@ -51,7 +51,7 @@ describe("business and EB-3 hashtags", () => {
 describe("tax hashtags", () => {
   it("lists the tax hashtags in registry order", () => {
     expect(tagsInCategory("tax").map((t) => t.key)).toEqual([
-      "income-tax-filing", "foreign-accounts", "money-to-vietnam", "self-employed-taxes",
+      "income-tax-filing", "foreign-accounts", "money-to-vietnam", "self-employed-taxes", "tip-taxes",
     ]);
   });
 

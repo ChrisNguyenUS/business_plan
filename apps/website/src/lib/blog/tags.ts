@@ -222,6 +222,16 @@ export const BLOG_TAGS: readonly BlogTag[] = [
     },
   },
   {
+    key: "tip-taxes",
+    category: "tax",
+    slug: { vi: "thue-tien-tip", en: "tip-taxes" },
+    label: { vi: "Thuế tiền tip", en: "Tip taxes" },
+    description: {
+      vi: "Thuế cho người nhận tiền tip, như thợ nail: khấu trừ tiền tip, ghi sổ hằng ngày và báo tip cho chủ.",
+      en: "Taxes for people who receive tips, such as nail technicians: the tip deduction, daily tip records and reporting tips to your employer.",
+    },
+  },
+  {
     key: "ssn-and-id",
     category: "documents",
     slug: { vi: "ssn-giay-to-tuy-than", en: "ssn-and-id" },
