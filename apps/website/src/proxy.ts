@@ -12,7 +12,9 @@ import {
 import { anonN400Destination, loginLangSwitch } from '@/lib/n400/public/anon-redirect';
 
 const SKIP_PREFIXES = ['/_next', '/api', '/images', '/n400-audio'];
-const SKIP_EXACT = ['/favicon.ico', '/robots.txt', '/sitemap.xml', '/llms.txt'];
+// /sw-n400.js must never be redirected: the browser rejects a service worker
+// script that sits behind a redirect, so the N400 audio cache never installs.
+const SKIP_EXACT = ['/favicon.ico', '/robots.txt', '/sitemap.xml', '/llms.txt', '/sw-n400.js'];
 const ADMIN_RE = /^\/[a-z]{2}\/admin(\/|$)/;
 const PORTAL_RE = /^\/[a-z]{2}\/portal(\/|$)/;
 // N400 app lives at /n400ready — no locale segment (language is cookie-based).
@@ -49,7 +51,7 @@ function captureAttribution(request: NextRequest, response: NextResponse): NextR
   return response;
 }
 
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   if (
@@ -163,11 +165,15 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(new URL(`/${locale}/login`, request.url));
   }
 
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('role')
-    .eq('id', user.id)
-    .single();
+  // The role and (on gated N400 pages) the N400 profile are independent reads:
+  // run them together so a request waits for one round trip instead of two.
+  const needsN400Profile = isN400Path && !N400_NO_PROFILE_GATE_RE.test(pathname);
+  const [{ data: profile }, n400ProfileRes] = await Promise.all([
+    supabase.from('profiles').select('role').eq('id', user.id).single(),
+    needsN400Profile
+      ? supabase.from('n400_user_profile').select('user_id, ui_language').eq('user_id', user.id).maybeSingle()
+      : null,
+  ]);
 
   const role = profile?.role as string | undefined;
 
@@ -188,12 +194,8 @@ export async function middleware(request: NextRequest) {
 
   // N400 profile gate: no n400_user_profile row means onboarding never finished
   // (step 2's upsert is what creates it), so send the user to step 1.
-  if (isN400Path && !N400_NO_PROFILE_GATE_RE.test(pathname)) {
-    const { data: n400Profile } = await supabase
-      .from('n400_user_profile')
-      .select('user_id, ui_language')
-      .eq('user_id', user.id)
-      .maybeSingle();
+  if (needsN400Profile) {
+    const n400Profile = n400ProfileRes?.data;
     if (!n400Profile) {
       return NextResponse.redirect(new URL('/n400ready/onboarding', request.url));
     }
@@ -216,5 +218,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/((?!_next|api|images|n400-audio|favicon.ico|icon.png|apple-icon.png|robots.txt|sitemap.xml|llms.txt).*)'],
+  matcher: ['/((?!_next|api|images|n400-audio|favicon.ico|icon.png|apple-icon.png|robots.txt|sitemap.xml|llms.txt|sw-n400.js).*)'],
 };
