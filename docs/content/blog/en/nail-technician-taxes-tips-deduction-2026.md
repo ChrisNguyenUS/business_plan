@@ -48,7 +48,7 @@ Under the IRS W-2 instructions, the employer must enter your **occupation code (
 
 ## If you are self-employed (booth rental, your own salon)
 
-A self-employed person's tips are part of **business income**, reported on **Schedule C**. They are subject to **self-employment tax**. See [Taxes for LLC Owners](/en/blog/llc-owner-taxes-self-employment-tax). You may still be able to claim the tip deduction, so you need **clear records** of service revenue and tips.
+A self-employed person's tips are part of **business income**, reported on **Schedule C**. They are subject to **self-employment tax**. See [Taxes for LLC Owners](/en/blog/llc-owner-taxes-self-employment-tax). You may still be able to claim the tip deduction, so you need **clear records** of service revenue and tips. If you own a salon and pay contract technicians, see [Form 1099-NEC for Nail Salon Owners](/en/blog/form-1099-nec-for-nail-salon-owners).
 
 ## Keeping records the easy way
 

@@ -47,7 +47,7 @@ Theo hướng dẫn W-2 của IRS, chủ phải ghi **mã nghề (TTOC)** ở ô
 
 ## Nếu bạn tự doanh (thuê ghế, mở tiệm riêng)
 
-Tip của người tự doanh được tính vào **doanh thu kinh doanh** và khai trên **Schedule C**. Khoản này chịu **thuế làm tự do** (self-employment tax). Chi tiết ở bài [Thuế cho chủ LLC](/vi/blog/thue-cho-chu-llc-self-employment-tax). Bạn vẫn có thể được khấu trừ tip nếu đủ điều kiện, nên cần **sổ ghi rõ** doanh thu dịch vụ và tip.
+Tip của người tự doanh được tính vào **doanh thu kinh doanh** và khai trên **Schedule C**. Khoản này chịu **thuế làm tự do** (self-employment tax). Chi tiết ở bài [Thuế cho chủ LLC](/vi/blog/thue-cho-chu-llc-self-employment-tax). Bạn vẫn có thể được khấu trừ tip nếu đủ điều kiện, nên cần **sổ ghi rõ** doanh thu dịch vụ và tip. Nếu bạn là chủ tiệm trả tiền cho thợ làm hợp đồng, xem thêm bài [1099-NEC cho chủ tiệm nail](/vi/blog/1099-nec-cho-chu-tiem-nail).
 
 ## Ghi chép thế nào cho gọn?
 
