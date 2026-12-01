@@ -29,7 +29,7 @@ Nếu bạn là thường trú nhân và sắp đủ điều kiện nhập tịc
 
 1. **Nộp I-130** cho USCIS, kèm bằng chứng quốc tịch hoặc thẻ xanh của người bảo lãnh, giấy đăng ký kết hôn, giấy tờ chấm dứt các cuộc hôn nhân trước (nếu có), và bằng chứng hôn nhân thật.
 2. **USCIS duyệt I-130**, rồi chuyển hồ sơ sang **Trung tâm Thị thực Quốc gia (NVC)** của Bộ Ngoại giao.
-3. **Đóng phí tại NVC**: phí hồ sơ visa định cư **$325** và phí xét bảo trợ tài chính **$120**, theo [bảng phí của Bộ Ngoại giao](https://adoption.state.gov/content/travel/en/us-visas/visa-information-resources/fees/fees-visa-services.html).
+3. **Đóng phí tại NVC**: phí hồ sơ visa định cư **$325** và phí xét bảo trợ tài chính **$120**, theo [bảng phí của Bộ Ngoại giao](https://travel.state.gov/content/travel/en/us-visas/visa-information-resources/fees/fees-visa-services.html).
 4. **Nộp DS-260 và giấy tờ dân sự**, kèm **Form I-864 (Affidavit of Support)**. Người bảo lãnh cam kết bảo trợ tài chính; USCIS không thu phí cho I-864.
 5. **Khám sức khỏe và phỏng vấn** tại Tổng Lãnh sự quán Mỹ ở TP.HCM, nơi xử lý visa định cư cho người Việt Nam.
 6. **Nhập cảnh Mỹ** và nhận thẻ xanh qua bưu điện.
@@ -122,7 +122,7 @@ Nếu hôn nhân **chưa đủ 2 năm** vào ngày người được bảo lãnh
 - [USCIS: I-864P, HHS Poverty Guidelines for Affidavit of Support](https://www.uscis.gov/i-864p) (áp dụng từ 1/3/2026; kiểm tra ngày 1/12/2026)
 - [USCIS: USCIS Immigrant Fee](https://www.uscis.gov/forms/filing-fees/uscis-immigrant-fee) (kiểm tra ngày 1/12/2026)
 - [U.S. Department of State: Visa Bulletin](https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin.html) (bản tháng 12/2026; kiểm tra ngày 1/12/2026)
-- [U.S. Department of State: Fees for Visa Services](https://adoption.state.gov/content/travel/en/us-visas/visa-information-resources/fees/fees-visa-services.html) (kiểm tra ngày 19/10/2026)
+- [U.S. Department of State: Fees for Visa Services](https://travel.state.gov/content/travel/en/us-visas/visa-information-resources/fees/fees-visa-services.html) (kiểm tra ngày 19/10/2026)
 - [USCIS: Processing Times](https://egov.uscis.gov/processing-times/) (kiểm tra ngày 1/12/2026)
 - [Boundless: USCIS Processing Times](https://www.boundless.com/immigration-resources/uscis-processing-times) (trung vị I-130 năm tài chính 2026 tổng hợp từ dữ liệu USCIS; kiểm tra ngày 1/12/2026)
 - [Ogletree: State Department Pauses Immigrant Visa Interviews](https://ogletree.com/insights-resources/blog-posts/state-department-pauses-immigrant-visa-interviews-for-new-public-charge-guidance-training/) (kiểm tra ngày 1/12/2026)

@@ -30,7 +30,7 @@ If you are a permanent resident who will soon qualify for naturalization, **beco
 
 1. **File Form I-130** with USCIS, with proof of your citizenship or green card, your marriage certificate, proof that any prior marriages ended, and evidence that the marriage is genuine.
 2. **USCIS approves Form I-130** and sends the case to the State Department's **National Visa Center (NVC)**.
-3. **Pay NVC fees**: the **$325** immigrant visa application fee and the **$120** Affidavit of Support review fee, per the [State Department fee page](https://adoption.state.gov/content/travel/en/us-visas/visa-information-resources/fees/fees-visa-services.html).
+3. **Pay NVC fees**: the **$325** immigrant visa application fee and the **$120** Affidavit of Support review fee, per the [State Department fee page](https://travel.state.gov/content/travel/en/us-visas/visa-information-resources/fees/fees-visa-services.html).
 4. **Submit Form DS-260 and civil documents**, with **Form I-864 (Affidavit of Support)**. You, the sponsor, promise financial support; USCIS charges no fee for Form I-864.
 5. **Medical exam and interview** at the U.S. embassy or consulate that handles immigrant visas for your spouse's country. For Vietnam, that is the U.S. Consulate General in Ho Chi Minh City.
 6. **Enter the U.S.**, and the green card arrives by mail.
@@ -123,7 +123,7 @@ If the marriage is **less than 2 years old** on the day your spouse enters the U
 - [USCIS: I-864P, HHS Poverty Guidelines for Affidavit of Support](https://www.uscis.gov/i-864p) (effective March 1, 2026; checked December 1, 2026)
 - [USCIS: USCIS Immigrant Fee](https://www.uscis.gov/forms/filing-fees/uscis-immigrant-fee) (checked December 1, 2026)
 - [U.S. Department of State: Visa Bulletin](https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin.html) (December 2026 edition; checked December 1, 2026)
-- [U.S. Department of State: Fees for Visa Services](https://adoption.state.gov/content/travel/en/us-visas/visa-information-resources/fees/fees-visa-services.html) (checked October 19, 2026)
+- [U.S. Department of State: Fees for Visa Services](https://travel.state.gov/content/travel/en/us-visas/visa-information-resources/fees/fees-visa-services.html) (checked October 19, 2026)
 - [USCIS: Processing Times](https://egov.uscis.gov/processing-times/) (checked December 1, 2026)
 - [Boundless: USCIS Processing Times](https://www.boundless.com/immigration-resources/uscis-processing-times) (fiscal year 2026 Form I-130 median compiled from USCIS data; checked December 1, 2026)
 - [Ogletree: State Department Pauses Immigrant Visa Interviews](https://ogletree.com/insights-resources/blog-posts/state-department-pauses-immigrant-visa-interviews-for-new-public-charge-guidance-training/) (checked December 1, 2026)

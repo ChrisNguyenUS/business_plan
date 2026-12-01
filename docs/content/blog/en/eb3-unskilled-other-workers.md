@@ -41,7 +41,7 @@ In all three, the job must be **a permanent, full-time job in the U.S.**, not te
 
 ## How many green cards are there each year?
 
-According to the [October 2026 Visa Bulletin](https://adoption.state.gov/content/travel/en/legal/visa-law0/visa-bulletin/2027/visa-bulletin-for-october-2026.html), EB-3 gets 28.6% of employment-based visas each year, of which **no more than 10,000 go to Other Workers**. Part of that number is reduced under NACARA; for fiscal year 2027 the reduction is about 150. With so few numbers, Other Workers usually waits longer than Skilled Workers.
+According to the [October 2026 Visa Bulletin](https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin/2027/visa-bulletin-for-october-2026.html), EB-3 gets 28.6% of employment-based visas each year, of which **no more than 10,000 go to Other Workers**. Part of that number is reduced under NACARA; for fiscal year 2027 the reduction is about 150. With so few numbers, Other Workers usually waits longer than Skilled Workers.
 
 ## Common industries
 
@@ -61,7 +61,7 @@ On [Manna One Solution's EB-3 page](/en/services/immigration/eb3) you can check 
 ## Sources
 
 - [USCIS: Employment-Based Immigration, Third Preference EB-3](https://www.uscis.gov/working-in-the-united-states/permanent-workers/employment-based-immigration-third-preference-eb-3) (updated August 20, 2026; checked October 19, 2026)
-- [U.S. Department of State: Visa Bulletin for October 2026](https://adoption.state.gov/content/travel/en/legal/visa-law0/visa-bulletin/2027/visa-bulletin-for-october-2026.html) (checked October 19, 2026)
+- [U.S. Department of State: Visa Bulletin for October 2026](https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin/2027/visa-bulletin-for-october-2026.html) (checked October 19, 2026)
 - [U.S. Department of Labor, FLAG: Processing Times](https://flag.dol.gov/processingtimes) (data as of October 5, 2026; checked October 19, 2026)
 - [U.S. Department of Labor: Permanent Labor Certification](https://www.dol.gov/agencies/eta/foreign-labor/programs/permanent) (checked October 19, 2026)
 

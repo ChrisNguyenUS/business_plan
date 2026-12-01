@@ -32,7 +32,7 @@ Khi cha mẹ đang ở Việt Nam (làm visa ở Lãnh sự quán):
 
 1. **Nộp Form I-130** cho mỗi người (cha và mẹ là hai đơn riêng). Kèm bằng chứng quốc tịch Mỹ của bạn và giấy khai sinh của bạn. Nếu bảo lãnh cha, thường kèm thêm giấy đăng ký kết hôn của cha mẹ.
 2. **USCIS duyệt I-130** và chuyển hồ sơ sang **Trung tâm Thị thực Quốc gia (NVC)**.
-3. **Đóng phí tại NVC** cho mỗi người: phí hồ sơ visa định cư **$325**. Ngoài ra có phí xét bảo trợ tài chính **$120**, theo [bảng phí của Bộ Ngoại giao](https://adoption.state.gov/content/travel/en/us-visas/visa-information-resources/fees/fees-visa-services.html).
+3. **Đóng phí tại NVC** cho mỗi người: phí hồ sơ visa định cư **$325**. Ngoài ra có phí xét bảo trợ tài chính **$120**, theo [bảng phí của Bộ Ngoại giao](https://travel.state.gov/content/travel/en/us-visas/visa-information-resources/fees/fees-visa-services.html).
 4. **Nộp DS-260, giấy tờ dân sự của cha mẹ, và Form I-864.** Bạn là người bảo trợ tài chính; USCIS không thu phí cho I-864.
 5. **Cha mẹ khám sức khỏe và phỏng vấn** tại Tổng Lãnh sự quán Mỹ ở TP.HCM.
 6. **Nhập cảnh Mỹ**, nhận thẻ xanh 10 năm qua bưu điện.
@@ -54,7 +54,7 @@ Không. USCIS chỉ cho công dân Mỹ bảo lãnh **cha mẹ của chính mìn
 
 ## Tổng lệ phí nhà nước (mỗi cha hoặc mẹ, làm visa ở Việt Nam)
 
-Theo [bảng phí G-1055 của USCIS](https://www.uscis.gov/g-1055) (bản 16/10/2026) và [bảng phí của Bộ Ngoại giao](https://adoption.state.gov/content/travel/en/us-visas/visa-information-resources/fees/fees-visa-services.html) (kiểm tra ngày 19/10/2026):
+Theo [bảng phí G-1055 của USCIS](https://www.uscis.gov/g-1055) (bản 16/10/2026) và [bảng phí của Bộ Ngoại giao](https://travel.state.gov/content/travel/en/us-visas/visa-information-resources/fees/fees-visa-services.html) (kiểm tra ngày 19/10/2026):
 
 | Khoản | Số tiền |
 |---|---|
@@ -101,7 +101,7 @@ Nếu chưa đủ, bạn có thể dùng tài sản để bù hoặc nhờ một
 - [USCIS: I-864P, HHS Poverty Guidelines for Affidavit of Support](https://www.uscis.gov/i-864p) (áp dụng từ 1/3/2026; kiểm tra ngày 1/12/2026)
 - [USCIS: G-1055 Fee Schedule](https://www.uscis.gov/g-1055) (bản 30/11/2026 chỉ điều chỉnh phí EB-5; kiểm tra ngày 1/12/2026)
 - [USCIS: USCIS Immigrant Fee](https://www.uscis.gov/forms/filing-fees/uscis-immigrant-fee) (kiểm tra ngày 1/12/2026)
-- [U.S. Department of State: Fees for Visa Services](https://adoption.state.gov/content/travel/en/us-visas/visa-information-resources/fees/fees-visa-services.html) (kiểm tra ngày 19/10/2026)
+- [U.S. Department of State: Fees for Visa Services](https://travel.state.gov/content/travel/en/us-visas/visa-information-resources/fees/fees-visa-services.html) (kiểm tra ngày 19/10/2026)
 - [USCIS: Processing Times](https://egov.uscis.gov/processing-times/) (kiểm tra ngày 1/12/2026)
 - [Boundless: USCIS Processing Times](https://www.boundless.com/immigration-resources/uscis-processing-times) (trung vị I-130 năm tài chính 2026 tổng hợp từ dữ liệu USCIS; kiểm tra ngày 1/12/2026)
 - [Ogletree: State Department Pauses Immigrant Visa Interviews](https://ogletree.com/insights-resources/blog-posts/state-department-pauses-immigrant-visa-interviews-for-new-public-charge-guidance-training/) (kiểm tra ngày 1/12/2026)

@@ -41,7 +41,7 @@ Với cả ba nhánh, công việc phải là **việc làm lâu dài, toàn th�
 
 ## Mỗi năm có bao nhiêu suất?
 
-Theo [Visa Bulletin tháng 10/2026](https://adoption.state.gov/content/travel/en/legal/visa-law0/visa-bulletin/2027/visa-bulletin-for-october-2026.html), EB-3 chiếm 28,6% tổng số visa việc làm mỗi năm, trong đó **tối đa 10.000 suất cho Other Workers**. Một phần số suất này bị trừ theo luật NACARA; năm tài chính 2027 phần trừ khoảng 150 suất. Vì số suất ít, diện Other Workers thường chờ lâu hơn nhánh Skilled Workers.
+Theo [Visa Bulletin tháng 10/2026](https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin/2027/visa-bulletin-for-october-2026.html), EB-3 chiếm 28,6% tổng số visa việc làm mỗi năm, trong đó **tối đa 10.000 suất cho Other Workers**. Một phần số suất này bị trừ theo luật NACARA; năm tài chính 2027 phần trừ khoảng 150 suất. Vì số suất ít, diện Other Workers thường chờ lâu hơn nhánh Skilled Workers.
 
 ## Ngành nghề thường gặp
 
@@ -61,7 +61,7 @@ Các vị trí lao động phổ thông thường là chế biến thực phẩm
 ## Nguồn
 
 - [USCIS: Employment-Based Immigration, Third Preference EB-3](https://www.uscis.gov/working-in-the-united-states/permanent-workers/employment-based-immigration-third-preference-eb-3) (cập nhật 20/8/2026; kiểm tra ngày 19/10/2026)
-- [U.S. Department of State: Visa Bulletin for October 2026](https://adoption.state.gov/content/travel/en/legal/visa-law0/visa-bulletin/2027/visa-bulletin-for-october-2026.html) (kiểm tra ngày 19/10/2026)
+- [U.S. Department of State: Visa Bulletin for October 2026](https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin/2027/visa-bulletin-for-october-2026.html) (kiểm tra ngày 19/10/2026)
 - [U.S. Department of Labor, FLAG: Processing Times](https://flag.dol.gov/processingtimes) (số liệu tính tới 5/10/2026; kiểm tra ngày 19/10/2026)
 - [U.S. Department of Labor: Permanent Labor Certification](https://www.dol.gov/agencies/eta/foreign-labor/programs/permanent) (kiểm tra ngày 19/10/2026)
 

@@ -33,7 +33,7 @@ If your parents are abroad (consular processing):
 
 1. **File Form I-130** for each parent (two separate petitions). Include proof of your U.S. citizenship and your birth certificate. For a father, include your parents' marriage certificate in most cases.
 2. **USCIS approves Form I-130** and sends the case to the **National Visa Center (NVC)**.
-3. **Pay NVC fees** for each parent: the **$325** immigrant visa application fee, plus the **$120** Affidavit of Support review fee, per the [State Department fee page](https://adoption.state.gov/content/travel/en/us-visas/visa-information-resources/fees/fees-visa-services.html).
+3. **Pay NVC fees** for each parent: the **$325** immigrant visa application fee, plus the **$120** Affidavit of Support review fee, per the [State Department fee page](https://travel.state.gov/content/travel/en/us-visas/visa-information-resources/fees/fees-visa-services.html).
 4. **Submit Form DS-260, your parents' civil documents, and Form I-864.** You are the financial sponsor; USCIS charges no fee for Form I-864.
 5. **Your parents have a medical exam and an interview** at the U.S. embassy or consulate handling immigrant visas for their country. For Vietnam, that is the U.S. Consulate General in Ho Chi Minh City.
 6. **They enter the U.S.** and receive 10-year green cards by mail.
@@ -55,7 +55,7 @@ No. USCIS lets a U.S. citizen petition only for **their own parents**. To bring 
 
 ## Total government fees (per parent, visa processed abroad)
 
-According to the [USCIS G-1055 Fee Schedule](https://www.uscis.gov/g-1055) and the [State Department fee page](https://adoption.state.gov/content/travel/en/us-visas/visa-information-resources/fees/fees-visa-services.html):
+According to the [USCIS G-1055 Fee Schedule](https://www.uscis.gov/g-1055) and the [State Department fee page](https://travel.state.gov/content/travel/en/us-visas/visa-information-resources/fees/fees-visa-services.html):
 
 | Item | Amount |
 |---|---|
@@ -102,7 +102,7 @@ If you fall short, you can count assets or add a joint sponsor with enough incom
 - [USCIS: I-864P, HHS Poverty Guidelines for Affidavit of Support](https://www.uscis.gov/i-864p) (effective March 1, 2026; checked December 1, 2026)
 - [USCIS: G-1055 Fee Schedule](https://www.uscis.gov/g-1055) (the 11/30/26 edition changes only EB-5 fees; checked December 1, 2026)
 - [USCIS: USCIS Immigrant Fee](https://www.uscis.gov/forms/filing-fees/uscis-immigrant-fee) (checked December 1, 2026)
-- [U.S. Department of State: Fees for Visa Services](https://adoption.state.gov/content/travel/en/us-visas/visa-information-resources/fees/fees-visa-services.html) (checked October 19, 2026)
+- [U.S. Department of State: Fees for Visa Services](https://travel.state.gov/content/travel/en/us-visas/visa-information-resources/fees/fees-visa-services.html) (checked October 19, 2026)
 - [USCIS: Processing Times](https://egov.uscis.gov/processing-times/) (checked December 1, 2026)
 - [Boundless: USCIS Processing Times](https://www.boundless.com/immigration-resources/uscis-processing-times) (fiscal year 2026 Form I-130 median compiled from USCIS data; checked December 1, 2026)
 - [Ogletree: State Department Pauses Immigrant Visa Interviews](https://ogletree.com/insights-resources/blog-posts/state-department-pauses-immigrant-visa-interviews-for-new-public-charge-guidance-training/) (checked December 1, 2026)

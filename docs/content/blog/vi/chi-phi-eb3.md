@@ -33,7 +33,7 @@ Nếu ai đó bảo bạn "đóng tiền PERM" hoặc trừ lương để trả 
 |---|---|---|
 | Form I-140 (đơn bảo lãnh của chủ lao động) | $715 nộp giấy / $665 nộp online | [USCIS G-1055 (bản 16/10/2026)](https://www.uscis.gov/g-1055) |
 | Phí Asylum Program kèm I-140 | $600; $300 nếu chủ lao động có từ 25 nhân viên toàn thời gian trở xuống; $0 nếu là tổ chức phi lợi nhuận | USCIS G-1055 |
-| Phí xin visa định cư diện việc làm (nếu phỏng vấn ở Việt Nam) | $345 mỗi người | [Bộ Ngoại giao Mỹ](https://adoption.state.gov/content/travel/en/us-visas/visa-information-resources/fees/fees-visa-services.html) |
+| Phí xin visa định cư diện việc làm (nếu phỏng vấn ở Việt Nam) | $345 mỗi người | [Bộ Ngoại giao Mỹ](https://travel.state.gov/content/travel/en/us-visas/visa-information-resources/fees/fees-visa-services.html) |
 | Form I-485 (nếu chuyển diện ở Mỹ) | $1.440 nộp giấy / $1.390 nộp online, mỗi người | USCIS G-1055 |
 
 Phí visa $345 tính **cho từng người**, nên gia đình 4 người phỏng vấn ở TP.HCM trả 4 lần. Lệ phí có thể đổi; kiểm tra lại trước khi nộp.
@@ -67,7 +67,7 @@ Xem thêm: [EB-3 lao động phổ thông là gì](/vi/blog/eb3-lao-dong-pho-tho
 - [20 CFR 656.12, Improper commerce and payment (Cornell LII)](https://www.law.cornell.edu/cfr/text/20/656.12) (kiểm tra ngày 19/10/2026)
 - [USCIS: G-1055 Fee Schedule (bản 16/10/2026)](https://www.uscis.gov/g-1055) (kiểm tra ngày 19/10/2026)
 - [USCIS: I-140, Immigrant Petition for Alien Workers](https://www.uscis.gov/i-140) (kiểm tra ngày 19/10/2026)
-- [U.S. Department of State: Fees for Visa Services](https://adoption.state.gov/content/travel/en/us-visas/visa-information-resources/fees/fees-visa-services.html) (kiểm tra ngày 19/10/2026)
+- [U.S. Department of State: Fees for Visa Services](https://travel.state.gov/content/travel/en/us-visas/visa-information-resources/fees/fees-visa-services.html) (kiểm tra ngày 19/10/2026)
 - [USCIS: Common Scams](https://www.uscis.gov/scams-fraud-and-misconduct/avoid-scams/common-scams) (kiểm tra ngày 19/10/2026)
 
 ## Câu hỏi thường gặp

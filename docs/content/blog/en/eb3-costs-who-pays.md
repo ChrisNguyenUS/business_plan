@@ -33,7 +33,7 @@ If anyone asks you to "pay for PERM" or deducts recruitment costs from your wage
 |---|---|---|
 | Form I-140 (the employer's petition) | $715 paper / $665 online | [USCIS G-1055 (edition 10/16/26)](https://www.uscis.gov/g-1055) |
 | Asylum Program Fee with Form I-140 | $600; $300 for employers with 25 or fewer full-time-equivalent employees; $0 for nonprofits | USCIS G-1055 |
-| Employment-based immigrant visa application (if interviewing abroad) | $345 per person | [U.S. Department of State](https://adoption.state.gov/content/travel/en/us-visas/visa-information-resources/fees/fees-visa-services.html) |
+| Employment-based immigrant visa application (if interviewing abroad) | $345 per person | [U.S. Department of State](https://travel.state.gov/content/travel/en/us-visas/visa-information-resources/fees/fees-visa-services.html) |
 | Form I-485 (if adjusting status in the U.S.) | $1,440 paper / $1,390 online, per person | USCIS G-1055 |
 
 The $345 visa fee is **per person**, so a family of four interviewing in Ho Chi Minh City pays it four times. Fees can change; check before you file.
@@ -67,7 +67,7 @@ See also: [What Is EB-3 for Unskilled (Other) Workers?](/en/blog/eb3-unskilled-o
 - [20 CFR 656.12, Improper commerce and payment (Cornell LII)](https://www.law.cornell.edu/cfr/text/20/656.12) (checked October 19, 2026)
 - [USCIS: G-1055 Fee Schedule (edition 10/16/26)](https://www.uscis.gov/g-1055) (checked October 19, 2026)
 - [USCIS: I-140, Immigrant Petition for Alien Workers](https://www.uscis.gov/i-140) (checked October 19, 2026)
-- [U.S. Department of State: Fees for Visa Services](https://adoption.state.gov/content/travel/en/us-visas/visa-information-resources/fees/fees-visa-services.html) (checked October 19, 2026)
+- [U.S. Department of State: Fees for Visa Services](https://travel.state.gov/content/travel/en/us-visas/visa-information-resources/fees/fees-visa-services.html) (checked October 19, 2026)
 - [USCIS: Common Scams](https://www.uscis.gov/scams-fraud-and-misconduct/avoid-scams/common-scams) (checked October 19, 2026)
 
 ## Frequently asked questions
