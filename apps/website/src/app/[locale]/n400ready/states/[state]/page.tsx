@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { isValidLocale } from '@/lib/i18n/config';
 import { N400_OFFICIALS_CHECKED_ON } from '@/lib/n400/state-data';
+import { FIELD_OFFICES_CHECKED_ON, FIELD_OFFICE_LOCATOR_URL } from '@/lib/n400/field-offices-data';
 import { PUBLIC_COPY, formatCheckedOn } from '@/lib/n400/public/copy';
 import { buildStatePage } from '@/lib/n400/public/state-page';
 import { ALL_STATE_SLUGS, stateFromSlug } from '@/lib/n400/public/state-slugs';
@@ -78,6 +79,32 @@ export default async function N400StatePage({ params }: Props) {
         <p className="mt-6 text-sm text-muted-foreground">
           {s.starNote} <Link href={s.starLink.href} className={linkCls}>{s.starLink.label}</Link>
         </p>
+
+        {data.fieldOffices.length > 0 && (
+          <section className="mt-10" aria-labelledby="field-offices">
+            <h2 id="field-offices" className="text-xl font-bold text-charcoal mb-2">{s.officesTitle(data.name)}</h2>
+            <p className="text-muted-foreground mb-4">{s.officesLead}</p>
+            <ul className="space-y-3">
+              {data.fieldOffices.map((f) => (
+                <li key={f.name} className="rounded-xl border border-border p-4">
+                  <p className="font-semibold text-charcoal">
+                    USCIS {f.name}
+                    {f.outOfState && (
+                      <span className="ml-2 rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">{s.officesOutOfState}</span>
+                    )}
+                  </p>
+                  <p className="text-sm text-charcoal">{f.address}</p>
+                  <p className="mt-1 text-sm text-muted-foreground">{s.officesCounties(f.counties.join(', '), f.moreCounties)}</p>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-4 text-sm text-muted-foreground">
+              <a href={FIELD_OFFICE_LOCATOR_URL} className={linkCls} rel="noopener">{s.officesLocator}</a>
+              {' · '}
+              {s.officesSource(formatCheckedOn(FIELD_OFFICES_CHECKED_ON, locale))}
+            </p>
+          </section>
+        )}
 
         <section className="mt-10">
           <h2 className="text-xl font-bold text-charcoal mb-2">{s.dataTitle}</h2>

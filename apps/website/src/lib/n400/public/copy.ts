@@ -74,6 +74,12 @@ export interface PublicCopy {
     sourcesLabel: string;
     ctaTitle: (name: string) => string;
     relatedTitle: string;
+    officesTitle: (name: string) => string;
+    officesLead: string;
+    officesCounties: (list: string, more: number) => string;
+    officesOutOfState: string;
+    officesLocator: string;
+    officesSource: (date: string) => string;
     fullListLink: LinkItem;
     gridTitle: string;
     gridBody: string;
@@ -197,6 +203,13 @@ export const PUBLIC_COPY: Record<Locale, PublicCopy> = {
       sourcesLabel: 'Nguồn',
       ctaTitle: (n) => `Luyện 128 câu với đáp án ${n} đã điền sẵn`,
       relatedTitle: 'Tiểu bang khác',
+      officesTitle: (n) => `Văn phòng USCIS phỏng vấn N-400 cho người ở ${n}`,
+      officesLead:
+        'USCIS chọn văn phòng phỏng vấn theo mã ZIP nơi bạn ở, không cho bạn tự chọn. Văn phòng nằm ở thư mời phỏng vấn (interview notice) mới là văn phòng của bạn. Văn phòng không nhận khách không hẹn trước.',
+      officesCounties: (l, m) => `Quận được phục vụ, ví dụ: ${l}${m > 0 ? ` và ${m} quận khác` : ''}.`,
+      officesOutOfState: 'Văn phòng ở bang khác',
+      officesLocator: 'Tra văn phòng theo mã ZIP trên uscis.gov',
+      officesSource: (d) => `Nguồn: danh sách mã ZIP và văn phòng của USCIS (bản 28/8/2026), kiểm tra ngày ${d}.`,
       fullListLink: { label: 'Xem đủ 128 câu hỏi', href: '/vi/blog/128-cau-hoi-thi-quoc-tich-my' },
       gridTitle: 'Chọn tiểu bang của bạn',
       gridBody: 'Xem đáp án câu 23, 29, 61 và 62 cho nơi bạn sống.',
@@ -313,6 +326,13 @@ export const PUBLIC_COPY: Record<Locale, PublicCopy> = {
       sourcesLabel: 'Sources',
       ctaTitle: (n) => `Practice all 128 questions with the ${n} answers filled in`,
       relatedTitle: 'Other states',
+      officesTitle: (n) => `USCIS offices that interview N-400 applicants in ${n}`,
+      officesLead:
+        'USCIS assigns your interview office by the ZIP code you live in; you cannot pick one. The office on your interview notice is your office. Field offices do not accept walk-ins.',
+      officesCounties: (l, m) => `Counties served include ${l}${m > 0 ? ` and ${m} more` : ''}.`,
+      officesOutOfState: 'Office in another state',
+      officesLocator: 'Look up your office by ZIP code on uscis.gov',
+      officesSource: (d) => `Source: USCIS ZIP code to field office list (August 28, 2026 file), checked on ${d}.`,
       fullListLink: { label: 'USCIS 2025 civics test questions (PDF)', href: USCIS_128_PDF },
       gridTitle: 'Choose your state',
       gridBody: 'See the answers to questions 23, 29, 61 and 62 for where you live.',

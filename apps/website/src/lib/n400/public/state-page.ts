@@ -5,6 +5,7 @@ import { correctAnswersFor } from '../quiz-engine';
 import { NON_STATE_CODES, VACANT_HOUSE_SEATS } from '../location-rules';
 import { N400_QUESTIONS_BY_ID } from '../questions-data';
 import { REPS_BY_STATE } from '../reps-data';
+import { FIELD_OFFICES_BY_STATE } from '../field-offices-data';
 import { STATES, STATES_BY_CODE, type StateCode } from '../state-data';
 import { PUBLIC_COPY } from './copy';
 import { stateSlug } from './state-slugs';
@@ -18,6 +19,7 @@ export interface PublicAnswer {
   star: boolean;
 }
 export interface DistrictRow { label: string; name: string }
+export interface FieldOfficeRow { name: string; address: string; counties: string[]; moreCounties: number; outOfState: boolean }
 export interface StatePageData {
   code: StateCode;
   slug: string;
@@ -25,6 +27,8 @@ export interface StatePageData {
   answers: PublicAnswer[];
   districts: DistrictRow[];
   related: { slug: string; name: string }[];
+  /** USCIS field offices serving the state (only the ten largest Vietnamese communities), busiest first. */
+  fieldOffices: FieldOfficeRow[];
 }
 
 /** Location-based questions that are in the 2025 65/20 set (blog #2 ★ list). */
@@ -73,5 +77,13 @@ export function buildStatePage(code: StateCode, locale: Locale): StatePageData {
     .slice(0, 6)
     .map((c) => ({ slug: stateSlug(c), name: locale === 'vi' ? STATES_BY_CODE[c].nameVi : STATES_BY_CODE[c].nameEn }));
 
-  return { code, slug: stateSlug(code), name, answers, districts, related };
+  const fieldOffices: FieldOfficeRow[] = (FIELD_OFFICES_BY_STATE[code] ?? []).map((f) => ({
+    name: f.name,
+    address: `${f.street}, ${f.city}, ${f.state} ${f.zip}`,
+    counties: f.topCounties,
+    moreCounties: f.countyCount - f.topCounties.length,
+    outOfState: f.state !== code,
+  }));
+
+  return { code, slug: stateSlug(code), name, answers, districts, related, fieldOffices };
 }

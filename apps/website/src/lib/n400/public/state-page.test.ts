@@ -17,6 +17,18 @@ describe('buildStatePage', () => {
     expect(p.answers[0].questionAlt.toLowerCase()).toContain('senator');
   });
 
+  it('lists the USCIS field offices for the ten largest Vietnamese communities, busiest first', () => {
+    const tx = buildStatePage('TX', 'vi').fieldOffices;
+    expect(tx.map((o) => o.name)).toEqual(['Dallas', 'San Antonio', 'Houston', 'El Paso', 'Oklahoma City', 'Rio Grande Valley']);
+    expect(tx[2]).toMatchObject({ address: '810 Gears Road, Suite 100, Houston, TX 77067', outOfState: false });
+    expect(tx[4].outOfState).toBe(true);
+    expect(buildStatePage('VA', 'en').fieldOffices[1]).toMatchObject({ name: 'Washington', address: expect.stringContaining('Fairfax, VA') });
+  });
+
+  it('has no field office list for the other states', () => {
+    expect(buildStatePage('WY', 'vi').fieldOffices).toEqual([]);
+  });
+
   it('labels an at-large district "At-Large", never "0"', () => {
     const p = buildStatePage('WY', 'en');
     expect(p.districts).toEqual([{ label: 'At-Large', name: expect.any(String) }]);

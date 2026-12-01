@@ -19,6 +19,14 @@ describe('/[locale]/n400ready/states/[state]', () => {
     expect(h).toContain('/n400ready/login?lang=vi');
   });
 
+  it('lists the USCIS interview offices for Texas but not for Wyoming', async () => {
+    const tx = await render('vi', 'texas');
+    expect(tx).toContain('Văn phòng USCIS phỏng vấn N-400');
+    expect(tx).toContain('810 Gears Road, Suite 100, Houston, TX 77067');
+    expect(tx).toContain('Văn phòng ở bang khác');
+    expect(await render('en', 'wyoming')).not.toContain('USCIS offices that interview');
+  });
+
   it('renders D.C. with the USCIS rule answers', async () => {
     const h = await render('en', 'district-of-columbia');
     expect(h).toContain('D.C. does not have a governor');
