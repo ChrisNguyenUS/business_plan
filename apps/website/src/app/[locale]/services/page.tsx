@@ -8,8 +8,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const { locale } = await params;
   const dictionary = await getDictionary(locale as Locale);
   return {
-    title: dictionary.services_page_title,
-    description: dictionary.services_page_subtitle,
+    title: { absolute: dictionary.services_meta_title },
+    description: dictionary.services_meta_description,
     alternates: localeAlternates(locale as Locale, "/services"),
   };
 }

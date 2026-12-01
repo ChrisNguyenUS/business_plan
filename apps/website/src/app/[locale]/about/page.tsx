@@ -19,7 +19,7 @@ import { localeAlternates } from "@/lib/seo/alternates";
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   const d = await getDictionary(locale as Locale);
-  return { title: d.about_title, description: d.about_mission, alternates: localeAlternates(locale as Locale, "/about") };
+  return { title: { absolute: d.about_meta_title }, description: d.about_meta_description, alternates: localeAlternates(locale as Locale, "/about") };
 }
 
 interface Credential {
