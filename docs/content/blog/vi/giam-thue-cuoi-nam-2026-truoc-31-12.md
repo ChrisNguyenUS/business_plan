@@ -1,7 +1,7 @@
 ---
 slug_vi: giam-thue-cuoi-nam-2026-truoc-31-12
 title_vi: Giảm thuế cuối năm 2026: 8 việc nên làm trước 31/12
-excerpt_vi: Còn hơn 1 tháng: 401(k) $24,500, IRA $7,500, HSA, khấu trừ từ thiện $1,000 cho người không liệt kê, thuế ước tính 15/1 và vì sao cần tài khoản ngân hàng.
+excerpt_vi: Trước 31/12: 401(k) $24,500, IRA $7,500, HSA, khấu trừ từ thiện $1,000 cho người không liệt kê, thuế ước tính 15/1 và vì sao cần tài khoản ngân hàng.
 category: tax
 checked_on: 2026-11-22
 ---

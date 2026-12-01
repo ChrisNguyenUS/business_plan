@@ -2,7 +2,7 @@
 slug_vi: giam-thue-cuoi-nam-2026-truoc-31-12
 slug_en: year-end-tax-moves-2026-before-dec-31
 title_en: Year-End Tax Moves for 2026: 8 Things to Do Before Dec. 31
-excerpt_en: Over a month left: 401(k) $24,500, IRA $7,500, HSA, the new $1,000 charity deduction for non-itemizers, Jan. 15 estimated tax, and why you need a bank account.
+excerpt_en: Before Dec. 31: 401(k) $24,500, IRA $7,500, HSA, the new $1,000 charity deduction for non-itemizers, Jan. 15 estimated tax, and why you need a bank account.
 category: tax
 checked_on: 2026-11-22
 ---
