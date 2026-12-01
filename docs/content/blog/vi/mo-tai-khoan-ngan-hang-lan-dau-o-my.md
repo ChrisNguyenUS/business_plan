@@ -1,6 +1,6 @@
 ---
 slug_vi: mo-tai-khoan-ngan-hang-lan-dau-o-my
-title_vi: Mở tài khoản ngân hàng ở Mỹ lần đầu: cần giấy tờ gì, có cần SSN không
+title_vi: Mở tài khoản ngân hàng ở Mỹ: cần giấy tờ gì, có cần SSN?
 excerpt_vi: Mở tài khoản ngân hàng cá nhân ở Mỹ: giấy tờ tùy thân, SSN hay ITIN, hộ chiếu và thẻ lãnh sự, vì sao mỗi ngân hàng một chính sách, và cách chọn tài khoản.
 category: documents
 checked_on: 2026-12-01
