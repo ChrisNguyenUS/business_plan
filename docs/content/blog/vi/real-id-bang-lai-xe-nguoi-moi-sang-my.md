@@ -1,7 +1,7 @@
 ---
 slug_vi: real-id-bang-lai-xe-nguoi-moi-sang-my
-title_vi: REAL ID và bằng lái xe ở Mỹ: giấy tờ cần chuẩn bị
-excerpt_vi: Từ 7/5/2025, người từ 18 tuổi cần REAL ID hoặc giấy tờ thay thế để lên máy bay nội địa. Giấy tờ cần mang đến DMV, thay thế bằng gì, và phí $45 nếu không có.
+title_vi: REAL ID là gì? Làm REAL ID ở Mỹ cần giấy tờ gì
+excerpt_vi: REAL ID là chuẩn liên bang cho bằng lái và thẻ ID, cần để bay nội địa từ 7/5/2025 nhưng không cần để lái xe. Giấy tờ mang đến DMV và khi nào dùng hộ chiếu.
 category: documents
 checked_on: 2026-10-22
 ---

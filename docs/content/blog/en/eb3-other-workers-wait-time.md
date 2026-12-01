@@ -1,7 +1,7 @@
 ---
 slug_vi: eb3-cho-bao-lau
 slug_en: eb3-other-workers-wait-time
-title_en: How Long Is the EB-3 Other Workers Wait? The December 2026 Visa Bulletin
+title_en: EB-3 Other Workers Wait Time: December 2026 Visa Bulletin
 excerpt_en: December 2026 Visa Bulletin: EB-3 Other Workers is at June 1, 2022 for most countries, including Vietnam. Add PERM (about 10 to 11 months) and I-140.
 category: immigration
 checked_on: 2026-11-30

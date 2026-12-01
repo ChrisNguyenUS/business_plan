@@ -1,7 +1,7 @@
 ---
 slug_vi: lam-passport-my-lan-dau
-title_vi: Làm hộ chiếu Mỹ lần đầu: giấy tờ, lệ phí và thời gian chờ
-excerpt_vi: Hộ chiếu Mỹ lần đầu cho người lớn và trẻ em: nộp trực tiếp, phí $130 + $35, chờ 4 đến 6 tuần, cả cha và mẹ phải có mặt khi làm cho con dưới 16 tuổi.
+title_vi: Làm passport Mỹ lần đầu: lệ phí, giấy tờ, chờ bao lâu
+excerpt_vi: Hộ chiếu Mỹ lần đầu: người lớn $130 + $35 phí tiếp nhận, trẻ dưới 16 tuổi $100 + $35, chờ 4 đến 6 tuần. Giấy tờ cần mang và quy định khi làm cho con.
 category: documents
 checked_on: 2026-10-22
 ---
