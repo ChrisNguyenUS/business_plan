@@ -43,6 +43,10 @@ export const BLOG_LABELS = {
     tagsLabel: "Hashtag",
     tagTitleSuffix: "bài viết",
     relatedTags: "Chủ đề liên quan",
+    relatedPosts: "Bài viết liên quan",
+    featuredTitle: "Bài viết được đọc nhiều",
+    featuredSub: "Hướng dẫn bảo lãnh, giấy tờ và thuế bằng tiếng Việt, có dẫn nguồn chính thức.",
+    featuredAll: "Xem tất cả bài viết",
   },
   en: {
     indexTitle: "Articles: citizenship, immigration, tax",
@@ -86,6 +90,10 @@ export const BLOG_LABELS = {
     tagsLabel: "Hashtags",
     tagTitleSuffix: "articles",
     relatedTags: "Related topics",
+    relatedPosts: "Related articles",
+    featuredTitle: "Most-read guides",
+    featuredSub: "Family sponsorship, documents and taxes, explained with official sources.",
+    featuredAll: "See all articles",
   },
 } satisfies Record<Locale, Record<string, string>>;
 

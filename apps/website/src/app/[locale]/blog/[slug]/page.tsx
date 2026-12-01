@@ -3,10 +3,12 @@ import Image from "next/image";
 import { notFound, permanentRedirect } from "next/navigation";
 import { isValidLocale, type Locale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
-import { findPublishedPostsBySlug } from "@/lib/blog/queries";
-import { resolvePostRoute } from "@/lib/blog/post-locale";
+import { findPublishedPostsBySlug, listPublishedPosts } from "@/lib/blog/queries";
+import { localizePost, resolvePostRoute } from "@/lib/blog/post-locale";
+import { relatedPosts } from "@/lib/blog/related";
+import { BlogCardGrid, toBlogCard } from "@/components/blog/BlogCardGrid";
 import { postJsonLd, postMetadata } from "@/lib/blog/post-seo";
-import { BLOG_LABELS, formatPostDate } from "@/lib/blog/labels";
+import { BLOG_LABELS, CATEGORY_LABELS, formatPostDate } from "@/lib/blog/labels";
 import { tagPath, tagsForPost } from "@/lib/blog/tags";
 import { serializeJsonLd } from "@/lib/seo/json-ld";
 import { PostBody } from "@/components/blog/PostBody";
@@ -37,6 +39,7 @@ export default async function BlogPostPage({ params }: Props) {
   const postTags = tagsForPost(post.tags);
   const d = await getDictionary(locale);
   const cta = postCta(post);
+  const related = relatedPosts(post, (await listPublishedPosts()).flatMap((r) => localizePost(r, locale) ?? []));
 
   return (
     <div className="py-16 lg:py-24">
@@ -133,6 +136,13 @@ export default async function BlogPostPage({ params }: Props) {
           </>
         )}
       </article>
+
+      {related.length > 0 && (
+        <section aria-labelledby="related-posts" className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 mt-16">
+          <h2 id="related-posts" className="text-2xl font-bold text-charcoal mb-6">{t.relatedPosts}</h2>
+          <BlogCardGrid cards={related.map((p) => toBlogCard(p, locale))} categoryLabels={CATEGORY_LABELS[locale]} minReadLabel={t.minRead} />
+        </section>
+      )}
     </div>
   );
 }
