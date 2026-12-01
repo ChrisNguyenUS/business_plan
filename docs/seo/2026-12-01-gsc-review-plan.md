@@ -82,7 +82,7 @@ Trước khi viết lại mỗi bài: tìm từ khoá chính trên Google, xem t
 
 1. ✅ (1/12) **/vi/blog/bao-lanh-vo-chong-sang-my** (283 hiển thị, vị trí 17, 7 click). Người ta hỏi: *bao nhiêu tiền*, *mất bao lâu*, *hồ sơ cần giấy tờ gì*, *điều kiện tài chính*, *bảo lãnh chồng / vợ qua Mỹ*, *thủ tục*. → Thêm bảng chi phí (lệ phí nhà nước từng bước), bảng thời gian (công dân vs thẻ xanh), checklist giấy tờ, mục I-864 điều kiện tài chính. Title: "Bảo lãnh vợ chồng sang Mỹ 2026: chi phí, mất bao lâu, hồ sơ".
 2. ✅ (1/12) **/vi/blog/bao-lanh-cha-me-sang-my** (338, vị trí 12,6, 7 click). Hỏi: *con bảo lãnh cha mẹ là diện gì*, *mất bao lâu*, *con rể bảo lãnh cha mẹ vợ*, *có thẻ xanh bảo lãnh cha mẹ được không*. → H2 cho từng câu (trả lời rõ: thẻ xanh thì không bảo lãnh cha mẹ được; con rể không bảo lãnh được, phải là vợ).
-3. ⏳ (chưa làm) **/vi/blog/thi-quoc-tich-my** (151, vị trí 9,2) + **/vi/blog/128-cau-hoi-thi-quoc-tich-my**: có click từ "128 câu thi quốc tịch mỹ 2026 pdf" → thêm **file PDF tải về** (song ngữ) — vừa là lý do click, vừa dễ được trang khác link tới, vừa dẫn sang N400 Ready.
+3. ✅ (1/12, PDF song ngữ có logo) **/vi/blog/thi-quoc-tich-my** (151, vị trí 9,2) + **/vi/blog/128-cau-hoi-thi-quoc-tich-my**: có click từ "128 câu thi quốc tịch mỹ 2026 pdf" → thêm **file PDF tải về** (song ngữ) — vừa là lý do click, vừa dễ được trang khác link tới, vừa dẫn sang N400 Ready.
 4. ✅ (1/12) **/vi/blog/mo-tai-khoan-ngan-hang-lan-dau-o-my** (152, vị trí 18, 0 click). Hỏi: *mở tài khoản ngân hàng tại Mỹ*, *từ Việt Nam*, *thủ tục*. → Thêm H2 "Mở tài khoản ngân hàng Mỹ khi đang ở Việt Nam được không".
 5. ✅ (1/12) **/vi/blog/xin-ein-cho-llc** (81, vị trí 10,4). Hỏi: *mã số ein tại mỹ*, *ein là gì*. → Đoạn mở đầu định nghĩa "EIN là gì" 2 câu; title "EIN là gì? Cách xin mã số EIN cho LLC miễn phí".
 6. ✅ (1/12) **/vi/blog/cong-ham-doc-than** — bài tốt nhất (8 click, CTR 4%). Hỏi thêm: *làm giấy công hàm độc thân ở Mỹ*, *dịch vụ làm công hàm độc thân* → có người tìm dịch vụ: thêm CTA dịch vụ rõ ràng (nếu MannaOS làm được).
@@ -96,7 +96,7 @@ Trước khi viết lại mỗi bài: tìm từ khoá chính trên Google, xem t
 - **renew-green-card-i-90 / remove-conditions-i-751 / us-birth-certificate / how-to-form-llc-texas**: giữ, không viết thêm bài EN cùng chủ đề. Sửa title cho gọn và nhắm long-tail ("i-90 fee 2026", "i-751 filing fee"). Bỏ qua truy vấn "ontario" (người Canada).
 - Bài EN mới chỉ viết khi có góc riêng cho người Việt/nhập cư.
 
-### P4 — Bài mới (VI trước), lấy từ khoảng trống trong truy vấn ✅ 4 bài song ngữ đăng 1/12 (con, anh chị em, K-1, I-130 làm bài tổng hợp); còn bài 65/20 + PDF
+### P4 — Bài mới (VI trước), lấy từ khoảng trống trong truy vấn ✅ 4 bài song ngữ đăng 1/12 (con, anh chị em, K-1, I-130 làm bài tổng hợp); 65/20: không viết bài riêng (tránh tranh từ khoá với bài trên 65 tuổi), thay bằng PDF 128 câu + 65/20
 
 Cụm "Bảo lãnh gia đình" đang là cụm mạnh nhất → hoàn thiện cụm:
 
