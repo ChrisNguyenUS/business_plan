@@ -87,7 +87,7 @@ Trước khi viết lại mỗi bài: tìm từ khoá chính trên Google, xem t
 5. ✅ (1/12) **/vi/blog/xin-ein-cho-llc** (81, vị trí 10,4). Hỏi: *mã số ein tại mỹ*, *ein là gì*. → Đoạn mở đầu định nghĩa "EIN là gì" 2 câu; title "EIN là gì? Cách xin mã số EIN cho LLC miễn phí".
 6. ✅ (1/12) **/vi/blog/cong-ham-doc-than** — bài tốt nhất (8 click, CTR 4%). Hỏi thêm: *làm giấy công hàm độc thân ở Mỹ*, *dịch vụ làm công hàm độc thân* → có người tìm dịch vụ: thêm CTA dịch vụ rõ ràng (nếu MannaOS làm được).
 
-### P3 — Chiến lược tiếng Anh (tháng 12–1)
+### P3 — Chiến lược tiếng Anh (tháng 12–1) ✅ phần title làm 1/12 (49 title ≤ 60 ký tự)
 
 Đừng cố thắng từ khoá đầu ("green card renewal", "texas llc formation") — vị trí 50–90, đối thủ là chính phủ. Chuyển sang **góc "người nhập cư"** mà GSC đã cho thấy có nhu cầu:
 
@@ -96,7 +96,7 @@ Trước khi viết lại mỗi bài: tìm từ khoá chính trên Google, xem t
 - **renew-green-card-i-90 / remove-conditions-i-751 / us-birth-certificate / how-to-form-llc-texas**: giữ, không viết thêm bài EN cùng chủ đề. Sửa title cho gọn và nhắm long-tail ("i-90 fee 2026", "i-751 filing fee"). Bỏ qua truy vấn "ontario" (người Canada).
 - Bài EN mới chỉ viết khi có góc riêng cho người Việt/nhập cư.
 
-### P4 — Bài mới (VI trước), lấy từ khoảng trống trong truy vấn
+### P4 — Bài mới (VI trước), lấy từ khoảng trống trong truy vấn ✅ 4 bài song ngữ đăng 1/12 (con, anh chị em, K-1, I-130 làm bài tổng hợp); còn bài 65/20 + PDF
 
 Cụm "Bảo lãnh gia đình" đang là cụm mạnh nhất → hoàn thiện cụm:
 
