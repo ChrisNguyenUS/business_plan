@@ -1,7 +1,7 @@
 ---
 slug_vi: lam-website-cho-doanh-nghiep-nho
 slug_en: small-business-website-google-profile
-title_en: Websites for Small Businesses: Domain, Branded Email and Google Business Profile
+title_en: Small Business Website: Domain, Email, Google Profile
 excerpt_en: A checklist for small shops and companies: a domain, branded email, a bilingual SEO-ready website, and a Google Business Profile that follows Google's rules.
 category: business
 checked_on: 2026-10-19

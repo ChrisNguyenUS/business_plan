@@ -1,7 +1,7 @@
 ---
 slug_vi: the-xanh-2-nam-len-10-nam
 slug_en: remove-conditions-green-card-i-751
-title_en: 2-Year to 10-Year Green Card: Removing Conditions with Form I-751
+title_en: Form I-751: Remove Conditions on a 2-Year Green Card
 excerpt_en: 2-year to 10-year green card with Form I-751: file in the 90 days before it expires; $700 online or $750 paper; the receipt extends the card 48 months.
 category: immigration
 checked_on: 2026-10-19

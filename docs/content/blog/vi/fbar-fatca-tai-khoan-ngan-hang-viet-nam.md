@@ -1,6 +1,6 @@
 ---
 slug_vi: fbar-fatca-tai-khoan-ngan-hang-viet-nam
-title_vi: FBAR và FATCA: tài khoản ngân hàng ở Việt Nam phải báo thế nào
+title_vi: FBAR và FATCA: báo tài khoản ngân hàng Việt Nam thế nào
 excerpt_vi: Có tài khoản ngân hàng ở Việt Nam? Nếu tổng số dư vượt $10,000 bất kỳ lúc nào trong năm, bạn phải nộp FBAR. Form 8938 có ngưỡng khác. Hạn, phạt và cách nộp.
 category: tax
 checked_on: 2026-10-22

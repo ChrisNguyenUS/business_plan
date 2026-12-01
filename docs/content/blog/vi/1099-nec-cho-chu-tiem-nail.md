@@ -1,6 +1,6 @@
 ---
 slug_vi: 1099-nec-cho-chu-tiem-nail
-title_vi: 1099-NEC cho chủ tiệm nail: trả thợ bao nhiêu thì phải khai, hạn 1/2/2027
+title_vi: 1099-NEC cho chủ tiệm nail: mức $2,000 và hạn 1/2/2027
 excerpt_vi: Từ năm 2026, tiệm chỉ phải nộp 1099-NEC khi trả một thợ từ $2,000 trở lên trong năm, thay vì $600. Hạn gửi thợ và nộp IRS là 1/2/2027. Cách làm và chuyện thợ là nhân viên hay thầu.
 category: tax
 checked_on: 2026-11-10

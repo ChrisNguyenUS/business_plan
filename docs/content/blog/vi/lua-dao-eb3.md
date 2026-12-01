@@ -1,7 +1,7 @@
 ---
 slug_vi: lua-dao-eb3
 slug_en: eb3-scam-warning-signs
-title_vi: Dấu hiệu lừa đảo EB-3 và định cư diện việc làm: 8 điều cần kiểm tra
+title_vi: Lừa đảo EB-3: 8 dấu hiệu cần kiểm tra trước khi đóng tiền
 excerpt_vi: Bảo đảm có thẻ xanh, đòi đóng tiền PERM, trả tiền qua Western Union hay cho cá nhân: các dấu hiệu lừa đảo EB-3 theo USCIS và FTC, và cách kiểm tra.
 category: immigration
 checked_on: 2026-10-19

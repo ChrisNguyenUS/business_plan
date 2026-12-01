@@ -1,7 +1,7 @@
 ---
 slug_vi: thi-quoc-tich-my-co-kho-khong
 slug_en: is-the-citizenship-test-hard
-title_en: Is the U.S. Citizenship Test Hard? Pass Rates and Where People Fail
+title_en: Is the U.S. Citizenship Test Hard? Pass Rates, Pitfalls
 excerpt_en: Is the U.S. citizenship test hard? USCIS says 95.7% of applicants passed in 2022. See the pass rate for each part, what changed in 2025, and where people fail.
 category: immigration
 checked_on: 2026-10-15

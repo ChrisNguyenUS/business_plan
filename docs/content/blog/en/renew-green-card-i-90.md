@@ -1,7 +1,7 @@
 ---
 slug_vi: gia-han-the-xanh
 slug_en: renew-green-card-i-90
-title_en: Renewing a 10-Year Green Card (Form I-90): When to File, Fees and Wait Times
+title_en: Renew a Green Card (Form I-90): Fee, When to File, Wait
 excerpt_en: Renew a 10-year green card with Form I-90: file when it has expired or expires within 6 months; $415 online or $465 on paper; the receipt extends it 36 months.
 category: immigration
 checked_on: 2026-10-19

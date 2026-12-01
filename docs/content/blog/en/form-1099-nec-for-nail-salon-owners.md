@@ -1,7 +1,7 @@
 ---
 slug_vi: 1099-nec-cho-chu-tiem-nail
 slug_en: form-1099-nec-for-nail-salon-owners
-title_en: Form 1099-NEC for Nail Salon Owners: The New $2,000 Threshold and the February 1, 2027 Deadline
+title_en: 1099-NEC for Nail Salons: $2,000 Threshold, Feb. 1 Deadline
 excerpt_en: Starting with 2026 payments, a salon files Form 1099-NEC only for a worker paid $2,000 or more in the year, up from $600. Copies are due February 1, 2027. How to file, and the employee-or-contractor question.
 category: tax
 checked_on: 2026-11-10

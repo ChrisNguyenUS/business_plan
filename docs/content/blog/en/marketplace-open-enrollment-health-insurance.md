@@ -1,7 +1,7 @@
 ---
 slug_vi: mua-bao-hiem-suc-khoe-open-enrollment
 slug_en: marketplace-open-enrollment-health-insurance
-title_en: Open Enrollment 2027: Buying Marketplace Health Insurance, Nov. 1 to Jan. 15
+title_en: Open Enrollment 2027: Marketplace Health Insurance Guide
 excerpt_en: Open Enrollment 2027 on HealthCare.gov runs Nov. 1, 2026 to Jan. 15, 2027. Enroll by Dec. 15 for Jan. 1 coverage. What changes for immigrants and at tax time.
 category: insurance
 checked_on: 2026-11-02

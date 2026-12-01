@@ -1,7 +1,7 @@
 ---
 slug_vi: eb3-cho-bao-lau
 slug_en: eb3-other-workers-wait-time
-title_vi: EB-3 lao động phổ thông chờ bao lâu? Visa Bulletin tháng 12/2026
+title_vi: EB-3 lao động phổ thông chờ bao lâu? Visa Bulletin 12/2026
 excerpt_vi: Visa Bulletin tháng 12/2026: EB-3 Other Workers cho người Việt có Final Action Date 01/06/2022. Cộng thêm PERM khoảng 10 đến 11 tháng và I-140.
 category: immigration
 checked_on: 2026-11-30

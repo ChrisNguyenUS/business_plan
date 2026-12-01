@@ -1,7 +1,7 @@
 ---
 slug_vi: sau-khi-mo-llc-o-texas-phai-lam-gi
 slug_en: after-forming-texas-llc
-title_vi: Mở LLC ở Texas xong phải làm gì? Franchise tax, sales tax, BOI và thuế
+title_vi: Mở LLC ở Texas xong phải làm gì? Franchise tax, sales tax
 excerpt_vi: Sau khi mở LLC ở Texas: báo cáo franchise tax và Public Information Report hạn 15/5 mỗi năm, sales tax permit miễn phí, BOI không còn phải nộp.
 category: business
 checked_on: 2026-10-19

@@ -1,7 +1,7 @@
 ---
 slug_vi: khai-thue-nam-thue-2026
 slug_en: file-taxes-tax-year-2026
-title_en: Filing Taxes for Tax Year 2026: Documents, Deadlines, What's New
+title_en: Filing Taxes for 2026: Documents, Deadlines, What's New
 excerpt_en: Tax year 2026 return (filed in 2027): April 15, 2027 deadline, new standard deductions, tips, overtime and senior deductions, and the documents to gather.
 category: tax
 checked_on: 2026-10-22

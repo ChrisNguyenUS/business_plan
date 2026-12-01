@@ -1,6 +1,6 @@
 ---
 slug_vi: thue-tho-nail-tien-tip-khau-tru-2026
-title_vi: Thuế cho thợ nail 2026: tiền tip, khấu trừ tới $25,000 và sổ ghi chép
+title_vi: Thuế thợ nail 2026: tiền tip và khấu trừ tới $25,000
 excerpt_vi: Thợ nail được khấu trừ tới $25,000 tiền tip (2025 đến 2028). Tip nào tính, báo chủ khi nào, ghi chép ra sao, nhân viên khác người tự doanh thế nào.
 category: tax
 checked_on: 2026-11-22

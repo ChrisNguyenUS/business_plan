@@ -1,7 +1,7 @@
 ---
 slug_vi: eb3-lui-ngay-visa-bulletin-thang-10-2026
 slug_en: eb3-retrogression-october-2026-visa-bulletin
-title_en: EB-3 Retrogression in October 2026: What Happened and What to Do
+title_en: EB-3 Retrogression in October 2026: What It Means for You
 excerpt_en: The October 2026 Visa Bulletin set EB-3 dates back for most countries, including Vietnam, then nudged them forward in November. What it means for you.
 category: immigration
 checked_on: 2026-11-30

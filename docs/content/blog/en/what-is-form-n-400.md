@@ -1,7 +1,7 @@
 ---
 slug_vi: don-n-400-la-gi
 slug_en: what-is-form-n-400
-title_en: What Is Form N-400? Eligibility, Fees and the Parts of the Form
+title_en: What Is Form N-400? Eligibility, Fees, Parts of the Form
 excerpt_en: Form N-400 is the application for U.S. citizenship. Who can file, the fees according to uscis.gov, and the 16 parts of the form, with sources.
 category: immigration
 checked_on: 2026-10-15

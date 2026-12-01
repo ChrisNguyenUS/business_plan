@@ -1,6 +1,6 @@
 ---
 slug_vi: thue-cho-chu-llc-self-employment-tax
-title_vi: Thuế cho chủ LLC năm 2026: self-employment tax, thuế ước tính, 1099
+title_vi: Thuế chủ LLC 2026: self-employment tax và thuế ước tính
 excerpt_vi: Chủ LLC ở Texas đóng thuế liên bang thế nào: LLC một thành viên, self-employment tax 15.3%, thuế ước tính hằng quý, hạn 1099 mới $2,000 và sales tax 8.25%.
 category: tax
 checked_on: 2026-10-22

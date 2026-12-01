@@ -1,7 +1,7 @@
 ---
 slug_vi: mo-llc-o-texas
 slug_en: how-to-form-llc-texas
-title_en: How to Form an LLC in Texas (2026): Steps, the $300 Fee and Timing
+title_en: How to Form an LLC in Texas (2026): Steps and $300 Fee
 excerpt_en: Form a Texas LLC by filing Form 205 with the Secretary of State: a $300 fee and a Texas registered agent. Steps, timing, and whether an LLC or a DBA fits.
 category: business
 checked_on: 2026-10-19

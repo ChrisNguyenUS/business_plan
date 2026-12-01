@@ -1,6 +1,6 @@
 ---
 slug_vi: doi-ten-sau-ket-hon-giay-to-my
-title_vi: Đổi tên sau kết hôn hoặc ly hôn: làm thẻ SSN trước, rồi đến giấy tờ khác
+title_vi: Đổi tên sau kết hôn, ly hôn: làm SSN trước, rồi giấy tờ khác
 excerpt_vi: Đổi tên trên thẻ Social Security sau kết hôn hoặc ly hôn là miễn phí. Giấy tờ cần mang, cách làm online ở một số bang, rồi cập nhật bằng lái, hộ chiếu.
 category: documents
 checked_on: 2026-10-22

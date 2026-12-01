@@ -1,7 +1,7 @@
 ---
 slug_vi: thi-quoc-tich-my
 slug_en: us-citizenship-test-guide
-title_en: U.S. Citizenship Test 2026: Every Step from Form N-400 to the Oath Ceremony
+title_en: U.S. Citizenship Test 2026: From Form N-400 to the Oath
 excerpt_en: What does the 2026 U.S. citizenship test involve? Each step from Form N-400 and biometrics to the interview, English and civics tests, and the oath.
 category: immigration
 checked_on: 2026-10-15

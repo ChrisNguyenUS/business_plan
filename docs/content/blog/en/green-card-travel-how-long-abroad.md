@@ -1,7 +1,7 @@
 ---
 slug_vi: co-the-xanh-ve-viet-nam-duoc-bao-lau
 slug_en: green-card-travel-how-long-abroad
-title_en: How Long Can a Green Card Holder Stay Outside the U.S.? The 6-Month and 1-Year Rules
+title_en: How Long Can a Green Card Holder Stay Outside the U.S.?
 excerpt_en: Green card travel: under a year abroad you return with your card; 6 months or more can affect citizenship; over a year you need a reentry permit before leaving.
 category: immigration
 checked_on: 2026-10-19

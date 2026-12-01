@@ -1,6 +1,6 @@
 ---
 slug_vi: medicare-cho-nguoi-tren-65-tuoi
-title_vi: Medicare cho người trên 65 tuổi: đăng ký lần đầu và đổi plan trước 7/12
+title_vi: Medicare cho người trên 65: đăng ký và đổi plan trước 7/12
 excerpt_vi: Medicare Open Enrollment mở từ 15/10 đến 7/12, thay đổi có hiệu lực từ 1/1/2027. Phần A, B, C, D là gì, người có thẻ xanh đăng ký thế nào, và chỗ hỏi miễn phí bằng tiếng Việt.
 category: insurance
 checked_on: 2026-11-10

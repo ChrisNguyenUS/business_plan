@@ -1,7 +1,7 @@
 ---
 slug_vi: xin-ein-cho-llc
 slug_en: get-ein-for-llc
-title_en: How to Get an EIN for Your LLC: Free from the IRS, With or Without an SSN
+title_en: How to Get an EIN for an LLC: Free, With or Without SSN
 excerpt_en: An EIN is your company's tax number, free on IRS.gov. With an SSN, apply online and get it at once; from abroad, apply by phone or fax Form SS-4.
 category: business
 checked_on: 2026-10-19

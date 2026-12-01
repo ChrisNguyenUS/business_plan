@@ -1,7 +1,7 @@
 ---
 slug_vi: eb3-lao-dong-pho-thong-la-gi
 slug_en: eb3-unskilled-other-workers
-title_en: What Is EB-3 for Unskilled (Other) Workers? Eligibility, PERM, I-140 and the Visa
+title_en: EB-3 Other Workers (Unskilled): Eligibility, PERM, I-140
 excerpt_en: EB-3 Other Workers is a job-based green card for work needing under 2 years of experience. The employer files PERM and I-140; family can come too.
 category: immigration
 checked_on: 2026-10-19

@@ -1,7 +1,7 @@
 ---
 slug_vi: lam-website-cho-doanh-nghiep-nho
 slug_en: small-business-website-google-profile
-title_vi: Làm website cho doanh nghiệp nhỏ: tên miền, email và Google Business Profile
+title_vi: Làm website cho doanh nghiệp nhỏ: tên miền, email, Google
 excerpt_vi: Checklist cho tiệm và công ty nhỏ của người Việt ở Mỹ: tên miền, email theo tên công ty, website song ngữ chuẩn SEO, và Google Business Profile đúng quy định.
 category: business
 checked_on: 2026-10-19

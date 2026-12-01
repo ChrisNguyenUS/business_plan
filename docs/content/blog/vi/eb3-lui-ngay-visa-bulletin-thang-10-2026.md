@@ -1,6 +1,6 @@
 ---
 slug_vi: eb3-lui-ngay-visa-bulletin-thang-10-2026
-title_vi: EB-3 lùi ngày (retrogression) tháng 10/2026: chuyện gì xảy ra, làm gì?
+title_vi: EB-3 lùi ngày tháng 10/2026: chuyện gì xảy ra, làm gì?
 excerpt_vi: Visa Bulletin 10/2026 lùi ngày EB-3 cho hầu hết quốc gia, kể cả Việt Nam, rồi nhích lại ở tháng 11. Retrogression là gì và người có ngày ưu tiên cần làm gì.
 category: immigration
 checked_on: 2026-11-30

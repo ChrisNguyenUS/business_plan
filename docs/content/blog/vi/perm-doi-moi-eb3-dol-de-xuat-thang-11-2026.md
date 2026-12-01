@@ -1,6 +1,6 @@
 ---
 slug_vi: perm-doi-moi-eb3-dol-de-xuat-thang-11-2026
-title_vi: Bộ Lao động đề xuất cải tổ PERM (11/2026): EB-3 bị ảnh hưởng thế nào?
+title_vi: Đề xuất cải tổ PERM (11/2026): EB-3 bị ảnh hưởng thế nào?
 excerpt_vi: Ngày 17/11/2026 Bộ Lao động đề xuất đổi PERM: tuyển dụng 90 ngày, bỏ Schedule A, siết layoff 2 năm. Chưa có hiệu lực. Ai bị ảnh hưởng và nên làm gì.
 category: immigration
 checked_on: 2026-11-22

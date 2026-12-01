@@ -1,7 +1,7 @@
 ---
 slug_vi: thi-quoc-tich-my
 slug_en: us-citizenship-test-guide
-title_vi: Thi quốc tịch Mỹ 2026: toàn bộ quy trình từ đơn N-400 đến lễ tuyên thệ
+title_vi: Thi quốc tịch Mỹ 2026: quy trình từ đơn N-400 đến tuyên thệ
 excerpt_vi: Thi quốc tịch Mỹ 2026 gồm những gì? Từng bước từ nộp đơn N-400, lăn tay, phỏng vấn, thi tiếng Anh và 128 câu công dân đến lễ tuyên thệ, theo uscis.gov.
 category: immigration
 ---

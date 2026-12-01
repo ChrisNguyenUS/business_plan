@@ -1,7 +1,7 @@
 ---
 slug_vi: chon-s-corp-cho-chu-llc-2027
 slug_en: llc-s-corp-election-2027-form-2553
-title_en: Should Your LLC Elect S-Corp Status? Rules, Form 2553 Deadline, Example
+title_en: Should Your LLC Elect S-Corp? Form 2553 Deadline, Example
 excerpt_en: An LLC can elect S-corp tax treatment with Form 2553, due March 15, 2027 for 2027. Eligibility, reasonable salary, a tax example, and who should wait.
 category: business
 checked_on: 2026-11-22

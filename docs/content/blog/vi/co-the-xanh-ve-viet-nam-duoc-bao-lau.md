@@ -1,6 +1,6 @@
 ---
 slug_vi: co-the-xanh-ve-viet-nam-duoc-bao-lau
-title_vi: Có thẻ xanh về Việt Nam được bao lâu? Mốc 6 tháng, 1 năm và giấy phép tái nhập cảnh
+title_vi: Có thẻ xanh về Việt Nam được bao lâu? Mốc 6 tháng và 1 năm
 excerpt_vi: Có thẻ xanh về Việt Nam được bao lâu? Dưới 1 năm dùng thẻ xanh để quay lại; từ 6 tháng có thể ảnh hưởng quốc tịch; trên 1 năm cần giấy phép tái nhập cảnh.
 category: immigration
 checked_on: 2026-10-19

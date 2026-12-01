@@ -1,7 +1,7 @@
 ---
 slug_vi: doi-ten-sau-ket-hon-giay-to-my
 slug_en: change-name-after-marriage-divorce-us
-title_en: Changing Your Name After Marriage or Divorce: SSN First, Then the Rest
+title_en: Name Change After Marriage or Divorce: SSN First, Then IDs
 excerpt_en: Changing your name on your Social Security card after marriage or divorce is free. What to bring, the online option in some states, then license and passport.
 category: documents
 checked_on: 2026-10-22

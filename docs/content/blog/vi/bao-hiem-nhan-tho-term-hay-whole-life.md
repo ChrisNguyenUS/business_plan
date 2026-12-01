@@ -1,6 +1,6 @@
 ---
 slug_vi: bao-hiem-nhan-tho-term-hay-whole-life
-title_vi: Bảo hiểm nhân thọ term hay whole life: người Việt ở Mỹ nên hiểu gì trước khi mua
+title_vi: Bảo hiểm nhân thọ term hay whole life: nên chọn loại nào?
 excerpt_vi: Term life rẻ hơn và bảo vệ trong một số năm. Whole life và universal life kéo dài cả đời và có giá trị tiền mặt. So sánh từng loại, cách tính cần mua bao nhiêu, và những quyền Texas cho bạn khi mua.
 category: insurance
 checked_on: 2026-11-10

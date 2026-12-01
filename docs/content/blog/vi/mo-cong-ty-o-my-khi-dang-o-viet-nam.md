@@ -1,7 +1,7 @@
 ---
 slug_vi: mo-cong-ty-o-my-khi-dang-o-viet-nam
 slug_en: form-us-llc-from-vietnam
-title_vi: Mở công ty LLC ở Mỹ khi đang ở Việt Nam: EIN, ngân hàng và thuế
+title_vi: Mở công ty ở Mỹ khi đang ở Việt Nam: EIN, ngân hàng, thuế
 excerpt_vi: Người ở Việt Nam mở được LLC ở Mỹ: không cần SSN hay ITIN để có EIN, cần registered agent ở Mỹ, và phải nộp Form 5472 hằng năm. Những điều cần biết.
 category: business
 checked_on: 2026-10-19

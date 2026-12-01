@@ -1,7 +1,7 @@
 ---
 slug_vi: chi-phi-eb3
 slug_en: eb3-costs-who-pays
-title_vi: Chi phí EB-3 lao động phổ thông: ai trả khoản nào, lệ phí chính phủ bao nhiêu
+title_vi: Chi phí EB-3 lao động phổ thông: ai trả, lệ phí bao nhiêu
 excerpt_vi: Chi phí PERM do chủ lao động trả theo luật liên bang. Lệ phí I-140 $715 giấy hoặc $665 online, phí visa $345 mỗi người. Bảng các khoản và ai trả.
 category: immigration
 checked_on: 2026-10-19

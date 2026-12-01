@@ -1,7 +1,7 @@
 ---
 slug_vi: thue-cho-chu-llc-self-employment-tax
 slug_en: llc-owner-taxes-self-employment-tax
-title_en: Taxes for LLC Owners in 2026: Self-Employment Tax, Estimated Tax, 1099s
+title_en: LLC Owner Taxes 2026: Self-Employment and Estimated Tax
 excerpt_en: How a Texas LLC owner pays federal tax: single-member LLCs, 15.3% self-employment tax, quarterly estimates, the new $2,000 1099 threshold and 8.25% sales tax.
 category: tax
 checked_on: 2026-10-22

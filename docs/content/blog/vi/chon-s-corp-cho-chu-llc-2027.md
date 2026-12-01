@@ -1,6 +1,6 @@
 ---
 slug_vi: chon-s-corp-cho-chu-llc-2027
-title_vi: LLC có nên chọn S-corp? Điều kiện, hạn Form 2553 và ví dụ số liệu
+title_vi: LLC có nên chọn S-corp? Điều kiện và hạn Form 2553
 excerpt_vi: LLC có thể chọn thuế S-corp bằng Form 2553, hạn 15/3/2027 cho năm 2027. Điều kiện, lương hợp lý, ví dụ tiết kiệm self-employment tax và ai không nên chọn.
 category: business
 checked_on: 2026-11-22

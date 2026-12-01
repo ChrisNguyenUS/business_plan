@@ -1,6 +1,6 @@
 ---
 slug_vi: gia-han-the-xanh
-title_vi: Gia hạn thẻ xanh 10 năm (Form I-90): khi nào nộp, lệ phí và mất bao lâu
+title_vi: Gia hạn thẻ xanh 10 năm (I-90): lệ phí, khi nào nộp
 excerpt_vi: Gia hạn thẻ xanh 10 năm bằng Form I-90: nộp khi thẻ hết hạn hoặc còn dưới 6 tháng, lệ phí $415 online / $465 giấy, giấy biên nhận gia hạn thẻ 36 tháng.
 category: immigration
 checked_on: 2026-10-19

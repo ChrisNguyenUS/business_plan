@@ -1,7 +1,7 @@
 ---
 slug_vi: lam-passport-my-lan-dau
 slug_en: first-us-passport-fees-documents
-title_en: Getting Your First U.S. Passport: Documents, Fees and Wait Times
+title_en: First U.S. Passport: Fees, Documents and Wait Times
 excerpt_en: A first U.S. passport for adults and children: apply in person, $130 + $35 fees, 4 to 6 weeks of processing, both parents present for a child under 16.
 category: documents
 checked_on: 2026-10-22

@@ -1,6 +1,6 @@
 ---
 slug_vi: mua-bao-hiem-suc-khoe-open-enrollment
-title_vi: Open Enrollment 2027: mua bảo hiểm sức khỏe Marketplace từ 1/11 đến 15/1
+title_vi: Open Enrollment 2027: mua bảo hiểm sức khỏe Marketplace
 excerpt_vi: Open Enrollment 2027 trên HealthCare.gov mở từ 1/11/2026 đến 15/1/2027. Đăng ký trước 15/12 để có bảo hiểm từ 1/1. Những thay đổi người nhập cư cần biết.
 category: insurance
 checked_on: 2026-11-02

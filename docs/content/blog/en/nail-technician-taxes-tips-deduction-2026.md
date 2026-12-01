@@ -1,7 +1,7 @@
 ---
 slug_vi: thue-tho-nail-tien-tip-khau-tru-2026
 slug_en: nail-technician-taxes-tips-deduction-2026
-title_en: Nail Technician Taxes in 2026: Tips, the $25,000 Deduction, Records
+title_en: Nail Technician Taxes 2026: Tips and the $25,000 Deduction
 excerpt_en: Nail techs can deduct up to $25,000 of tips (2025 to 2028). Which tips count, when to report to your boss, what records to keep, employee vs. self-employed.
 category: tax
 checked_on: 2026-11-22

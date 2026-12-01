@@ -1,7 +1,7 @@
 ---
 slug_vi: eb3-lao-dong-pho-thong-la-gi
 slug_en: eb3-unskilled-other-workers
-title_vi: EB-3 lao động phổ thông là gì? Điều kiện, các bước PERM, I-140 và visa
+title_vi: EB-3 lao động phổ thông là gì? Điều kiện, PERM, I-140
 excerpt_vi: EB-3 Other Workers là diện thẻ xanh qua việc làm cần dưới 2 năm kinh nghiệm. Chủ lao động Mỹ xin PERM, nộp I-140; vợ/chồng và con dưới 21 tuổi đi cùng.
 category: immigration
 checked_on: 2026-10-19

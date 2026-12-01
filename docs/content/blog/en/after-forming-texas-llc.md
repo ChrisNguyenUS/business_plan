@@ -1,7 +1,7 @@
 ---
 slug_vi: sau-khi-mo-llc-o-texas-phai-lam-gi
 slug_en: after-forming-texas-llc
-title_en: What to Do After Forming a Texas LLC: Franchise Tax, Sales Tax, BOI and Taxes
+title_en: After Forming a Texas LLC: Franchise Tax, Sales Tax, BOI
 excerpt_en: After forming a Texas LLC: a franchise tax and Public Information Report due May 15 each year, a free sales tax permit, and no more BOI filing.
 category: business
 checked_on: 2026-10-19

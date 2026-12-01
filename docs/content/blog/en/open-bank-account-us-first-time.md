@@ -1,7 +1,7 @@
 ---
 slug_vi: mo-tai-khoan-ngan-hang-lan-dau-o-my
 slug_en: open-bank-account-us-first-time
-title_en: Opening a U.S. Bank Account for the First Time: Do You Need an SSN?
+title_en: Open a U.S. Bank Account Without an SSN: Passport or ITIN
 excerpt_en: Opening a personal U.S. bank account: ID, SSN or ITIN, passports and consular IDs, why every bank has its own policy, and how to pick an account.
 category: documents
 checked_on: 2026-10-22

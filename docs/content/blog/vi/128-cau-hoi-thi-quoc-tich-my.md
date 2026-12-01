@@ -1,7 +1,7 @@
 ---
 slug_vi: 128-cau-hoi-thi-quoc-tich-my
 slug_en: 128-civics-questions-2025
-title_vi: 128 câu hỏi thi quốc tịch Mỹ (bộ 2025) bằng tiếng Việt và cách học
+title_vi: 128 câu hỏi thi quốc tịch Mỹ (bộ 2025) bằng tiếng Việt
 excerpt_vi: Đủ 128 câu hỏi thi quốc tịch Mỹ bộ 2025, dịch tiếng Việt kèm đáp án chính thức của USCIS, 20 câu cho diện 65/20 và cách học từng nhóm câu.
 category: immigration
 ---

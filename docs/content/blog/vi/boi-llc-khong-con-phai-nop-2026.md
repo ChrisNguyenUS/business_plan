@@ -1,6 +1,6 @@
 ---
 slug_vi: boi-llc-khong-con-phai-nop-2026
-title_vi: BOI report 2026: LLC lập ở Mỹ không còn phải nộp, còn gì cần biết?
+title_vi: BOI report 2026: LLC lập ở Mỹ không còn phải nộp
 excerpt_vi: FinCEN đã miễn vĩnh viễn báo cáo BOI cho công ty Mỹ từ tháng 8/2026. Ai còn phải nộp, FinCEN ID có cần cập nhật không và cách nhận ra thư đòi phí lừa đảo.
 category: business
 checked_on: 2026-11-22

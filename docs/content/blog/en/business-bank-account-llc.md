@@ -1,7 +1,7 @@
 ---
 slug_vi: mo-tai-khoan-ngan-hang-doanh-nghiep
 slug_en: business-bank-account-llc
-title_en: Opening a Business Bank Account for Your LLC: What Documents You Need
+title_en: Business Bank Account for an LLC: Documents You Need
 excerpt_en: An LLC bank account usually needs the Certificate of Formation, EIN letter, Company Agreement and photo ID. Banks must verify everyone owning 25% or more.
 category: business
 checked_on: 2026-10-19

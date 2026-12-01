@@ -1,7 +1,7 @@
 ---
 slug_vi: bao-hiem-nhan-tho-term-hay-whole-life
 slug_en: term-vs-whole-life-insurance
-title_en: Term vs. Whole Life Insurance: What to Understand Before You Buy
+title_en: Term vs. Whole Life Insurance: What to Know Before Buying
 excerpt_en: Term life costs less and covers you for a set number of years. Whole and universal life last a lifetime and build cash value. How each works, how much coverage to consider, and your rights when you buy in Texas.
 category: insurance
 checked_on: 2026-11-10

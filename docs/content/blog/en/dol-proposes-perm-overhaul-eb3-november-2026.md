@@ -1,7 +1,7 @@
 ---
 slug_vi: perm-doi-moi-eb3-dol-de-xuat-thang-11-2026
 slug_en: dol-proposes-perm-overhaul-eb3-november-2026
-title_en: DOL Proposes a PERM Overhaul (Nov. 2026): What It Means for EB-3
+title_en: DOL's Proposed PERM Overhaul (Nov. 2026): EB-3 Impact
 excerpt_en: On Nov. 17, 2026 the Labor Department proposed PERM changes: 90-day recruitment, no Schedule A, 2-year layoff look-back. Not in effect yet. Who is affected.
 category: immigration
 checked_on: 2026-11-22
