@@ -3,10 +3,11 @@
 usage: civics_pdf.py <repo_root> <out_dir>
 Writes 128.html and 65-20.html into out_dir.
 """
-import html, re, sys
+import base64, html, re, sys
 
 root, out = sys.argv[1], sys.argv[2]
 blog = f"{root}/docs/content/blog/vi"
+LOGO = base64.b64encode(open(f"{root}/docs/content/civics-pdf/logo-180.png", "rb").read()).decode()
 
 def inline(s):
     s = html.escape(s, quote=False)
@@ -29,9 +30,10 @@ CSS = """
 @page { size: Letter; margin: 0.55in 0.6in; }
 * { box-sizing: border-box; }
 body { font-family: "Helvetica Neue", Arial, sans-serif; color: #1f2a30; font-size: 10.5pt; line-height: 1.38; margin: 0; }
-header { border-bottom: 3px solid #1F7A70; padding-bottom: 10px; margin-bottom: 12px; }
+header { border-bottom: 3px solid #1F7A70; padding-bottom: 10px; margin-bottom: 12px; display: flex; gap: 14px; align-items: center; }
+header img { width: 62px; height: auto; flex: none; }
 .brand { color: #1F7A70; font-weight: 700; font-size: 10pt; letter-spacing: .04em; text-transform: uppercase; }
-h1 { font-size: 19pt; margin: 4px 0 2px; color: #123b36; }
+h1 { font-size: 16pt; margin: 4px 0 2px; color: #123b36; }
 .sub { color: #4b5a60; font-size: 10pt; margin: 0; }
 .note { background: #eef7f5; border-left: 4px solid #2A9D8F; padding: 8px 10px; margin: 10px 0 14px; font-size: 9.5pt; }
 .note p { margin: 3px 0; }
@@ -47,7 +49,7 @@ footer { margin-top: 16px; font-size: 8.5pt; color: #5d6b70; border-top: 1px sol
 
 def page(title, sub, notes, sections, foot):
     parts = [f"<!doctype html><html lang='vi'><head><meta charset='utf-8'><title>{html.escape(title)}</title><style>{CSS}</style></head><body>",
-             f"<header><div class='brand'>Manna One Solution · N400 Ready</div><h1>{title}</h1><p class='sub'>{sub}</p></header>",
+             f"<header><img src='data:image/png;base64,{LOGO}' alt='Manna One Solution'><div><div class='brand'>Manna One Solution · N400 Ready · mannaos.com</div><h1>{title}</h1><p class='sub'>{sub}</p></div></header>",
              "<div class='note'>" + "".join(f"<p>{n}</p>" for n in notes) + "</div>"]
     for heading, qs in sections:
         if heading:
