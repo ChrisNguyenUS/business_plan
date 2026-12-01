@@ -1,13 +1,15 @@
 ---
 slug_vi: 128-cau-hoi-thi-quoc-tich-my
 slug_en: 128-civics-questions-2025
-title_en: The 128 Civics Questions (2025 Test) and How to Study Them
+title_en: The 128 Civics Questions (2025 Test), with Printable PDF
 excerpt_en: All 128 questions on the 2025 U.S. civics test with the official USCIS answers, the 20 questions for 65/20 applicants, and how to study each group.
 category: immigration
 checked_on: 2026-10-15
 ---
 
 The 128 civics questions (2025 version) are the official list USCIS uses for applicants who filed Form N-400 on or after October 20, 2025. At the interview, the officer asks up to 20 of these questions out loud, and you need 12 correct answers. Below are all 128 questions with the official answers from [USCIS document M-1778 (09/25)](https://www.uscis.gov/sites/default/files/document/questions-and-answers/2025-Civics-Test-128-Questions-and-Answers.pdf).
+
+> **Printable PDF:** [All 128 questions, English and Vietnamese (PDF, 13 pages)](/downloads/128-cau-hoi-thi-quoc-tich-my-2025.pdf), with the 20 questions for 65/20 starred. 65/20 only: [20 questions for 65/20 (PDF, 3 pages)](/downloads/20-cau-hoi-65-20-thi-quoc-tich-2025.pdf).
 
 If you filed before October 20, 2025, you take the 2008 test with its 100 questions, not this list. See [U.S. Citizenship Test 2026: Every Step from Form N-400 to the Oath Ceremony](/en/blog/us-citizenship-test-guide) to find out which test applies to you.
 

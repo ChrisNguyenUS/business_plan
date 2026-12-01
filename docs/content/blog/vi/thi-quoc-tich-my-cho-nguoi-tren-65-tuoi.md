@@ -36,6 +36,8 @@ Bạn vẫn phải trả lời các câu hỏi về đơn N-400 trong buổi ph�
 
 ## 20 câu hỏi 65/20 của bài thi 2025
 
+> **Tải PDF để in:** [20 câu hỏi 65/20, Anh–Việt (PDF, 3 trang)](/downloads/20-cau-hoi-65-20-thi-quoc-tich-2025.pdf). Cần cả bộ: [128 câu hỏi (PDF)](/downloads/128-cau-hoi-thi-quoc-tich-my-2025.pdf).
+
 Danh sách dưới đây lấy từ tài liệu M-1778 (09/25) của USCIS. Đáp án tiếng Anh là đáp án chính thức; phần tiếng Việt trong ngoặc giúp bạn hiểu nghĩa. Vì diện 65/20 được thi bằng ngôn ngữ mình chọn, bạn có thể trả lời bằng tiếng Việt qua thông dịch viên.
 
 **1. Luật tối cao của quốc gia là gì? (câu 2)**  

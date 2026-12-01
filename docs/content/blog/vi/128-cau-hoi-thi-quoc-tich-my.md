@@ -1,12 +1,14 @@
 ---
 slug_vi: 128-cau-hoi-thi-quoc-tich-my
 slug_en: 128-civics-questions-2025
-title_vi: 128 câu hỏi thi quốc tịch Mỹ (bộ 2025) bằng tiếng Việt
+title_vi: 128 câu hỏi thi quốc tịch Mỹ 2025 tiếng Việt (có PDF)
 excerpt_vi: Đủ 128 câu hỏi thi quốc tịch Mỹ bộ 2025, dịch tiếng Việt kèm đáp án chính thức của USCIS, 20 câu cho diện 65/20 và cách học từng nhóm câu.
 category: immigration
 ---
 
 Bộ 128 câu hỏi thi quốc tịch Mỹ (bộ 2025) là danh sách chính thức USCIS dùng cho người nộp đơn N-400 từ ngày 20/10/2025 trở đi. Trong buổi phỏng vấn, nhân viên hỏi miệng tối đa 20 câu trong bộ này và bạn cần trả lời đúng 12 câu. Dưới đây là đủ 128 câu, dịch sang tiếng Việt, kèm đáp án chính thức bằng tiếng Anh theo tài liệu [M-1778 (09/25) của USCIS](https://www.uscis.gov/sites/default/files/document/questions-and-answers/2025-Civics-Test-128-Questions-and-Answers.pdf).
+
+> **Tải PDF song ngữ để in:** [128 câu hỏi thi quốc tịch Mỹ 2025, Anh–Việt (PDF, 13 trang)](/downloads/128-cau-hoi-thi-quoc-tich-my-2025.pdf). Có đánh dấu ★ 20 câu diện 65/20. Bản 65/20 riêng: [20 câu hỏi 65/20 (PDF, 3 trang)](/downloads/20-cau-hoi-65-20-thi-quoc-tich-2025.pdf).
 
 Nếu bạn nộp đơn trước ngày 20/10/2025, bạn làm bài thi 2008 với bộ 100 câu, không phải bộ này. Xem bài tổng quan [Thi quốc tịch Mỹ 2026: toàn bộ quy trình](/vi/blog/thi-quoc-tich-my) để biết bạn thuộc bài thi nào.
 

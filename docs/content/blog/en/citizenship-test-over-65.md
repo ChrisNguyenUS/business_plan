@@ -37,6 +37,8 @@ You still have to answer questions about your Form N-400 at the interview, throu
 
 ## The 20 questions for 65/20 on the 2025 test
 
+> **Printable PDF:** [20 questions for 65/20, English and Vietnamese (PDF, 3 pages)](/downloads/20-cau-hoi-65-20-thi-quoc-tich-2025.pdf). Full list: [all 128 questions (PDF)](/downloads/128-cau-hoi-thi-quoc-tich-my-2025.pdf).
+
 This list comes from the USCIS M-1778 (09/25) document. The answers shown are the official answers.
 
 **1. What is the supreme law of the land? (question 2)**  
