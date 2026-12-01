@@ -50,11 +50,11 @@ Dữ liệu: GSC export, Web search, 18/10 → 29/11/2026 (~6 tuần) + báo cá
 
 ### P0 — Tuần này (ít việc, tác động ngay)
 
-- [ ] **Owner:** trong GSC → Pages → bấm từng dòng "Crawled – currently not indexed" (5) và "Not found (404)" (27) → Export danh sách URL → gửi cho Claude kiểm tra.
-- [ ] **Dev:** bỏ đuôi `| Manna One Solution` cho trang blog post (dùng `title: { absolute }` trong `postMetadata`), thêm trường `seo_title` tuỳ chọn nếu muốn title SEO khác H1.
-- [ ] **Owner:** sau khi deploy, GSC → URL Inspection → "Request indexing" cho 10 bài ưu tiên ở P1/P2.
-- [ ] **Owner (nếu chưa có):** đăng ký Bing Webmaster Tools, nộp sitemap. Bing là nguồn của ChatGPT search và Copilot — người Việt hỏi ChatGPT về bảo lãnh/thẻ xanh rất nhiều.
-- [ ] **Dev:** trước khi đổi title, lưu "ảnh chụp" (baseline) title + mô tả + vị trí/CTR hiện tại của các trang P1 để so sánh sau 3–4 tuần.
+- [x] **Owner:** trong GSC → Pages → bấm từng dòng "Crawled – currently not indexed" (5) và "Not found (404)" (27) → Export danh sách URL → gửi cho Claude kiểm tra.
+- [x] **Dev:** bỏ đuôi `| Manna One Solution` cho trang blog post (dùng `title: { absolute }` trong `postMetadata`), thêm trường `seo_title` tuỳ chọn nếu muốn title SEO khác H1.
+- [x] **Owner:** sau khi deploy, GSC → URL Inspection → "Request indexing" cho 10 bài ưu tiên ở P1/P2.
+- [x] **Owner (nếu chưa có):** đăng ký Bing Webmaster Tools, nộp sitemap. Bing là nguồn của ChatGPT search và Copilot — người Việt hỏi ChatGPT về bảo lãnh/thẻ xanh rất nhiều.
+- [x] **Dev:** trước khi đổi title, lưu "ảnh chụp" (baseline) title + mô tả + vị trí/CTR hiện tại của các trang P1 để so sánh sau 3–4 tuần.
 
 ### P1 — CTR nhanh (tuần 1–2): trang đã ở top 10 nhưng ít click
 
