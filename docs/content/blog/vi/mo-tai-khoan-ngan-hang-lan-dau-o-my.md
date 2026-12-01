@@ -3,7 +3,7 @@ slug_vi: mo-tai-khoan-ngan-hang-lan-dau-o-my
 title_vi: Mở tài khoản ngân hàng ở Mỹ lần đầu: cần giấy tờ gì, có cần SSN không
 excerpt_vi: Mở tài khoản ngân hàng cá nhân ở Mỹ: giấy tờ tùy thân, SSN hay ITIN, hộ chiếu và thẻ lãnh sự, vì sao mỗi ngân hàng một chính sách, và cách chọn tài khoản.
 category: documents
-checked_on: 2026-10-22
+checked_on: 2026-12-01
 ---
 
 Có tài khoản ngân hàng là bước đầu để nhận lương, trả tiền thuê nhà và bắt đầu xây dựng uy tín tài chính ở Mỹ. Luật liên bang đặt ra mức thông tin tối thiểu **ngân hàng phải thu thập**, nhưng **mỗi ngân hàng hoặc credit union có chính sách riêng** về giấy tờ họ chấp nhận. Bài này nói về tài khoản cá nhân. Tài khoản cho LLC có yêu cầu khác, xem [Mở tài khoản ngân hàng cho LLC](/vi/blog/mo-tai-khoan-ngan-hang-doanh-nghiep).
@@ -42,9 +42,11 @@ CFPB cho biết để mở tài khoản **trả lãi**, bạn cần có **SSN ho
 - **Bảo hiểm tiền gửi:** FDIC bảo hiểm tiền gửi ở ngân hàng, NCUA ở credit union. Hãy kiểm tra trước khi mở.
 - **Ngôn ngữ và chi nhánh:** nếu cần hỗ trợ tiếng Việt, hãy hỏi trước.
 
-## Mở tài khoản khi đang ở nước ngoài
+## Mở tài khoản ngân hàng Mỹ khi đang ở Việt Nam được không?
 
-Nhiều ngân hàng **không mở tài khoản cho người chưa đến Mỹ**. Hãy hỏi ngân hàng cụ thể, vì chính sách khác nhau. Nếu bạn có tài khoản ở Việt Nam và đã trở thành người cư trú ở Mỹ, hãy nhớ **báo cáo tài khoản nước ngoài** khi cần. Xem [FBAR và FATCA](/vi/blog/fbar-fatca-tai-khoan-ngan-hang-viet-nam).
+Thường là không, với tài khoản cá nhân. Phần lớn ngân hàng và credit union ở Mỹ chỉ mở tài khoản khi bạn có mặt ở Mỹ, có địa chỉ ở Mỹ, và thường đòi SSN hoặc ITIN. Một số ngân hàng có chi nhánh quốc tế hoặc chương trình riêng cho người nước ngoài, nhưng điều kiện khác nhau và hay đòi số dư lớn. Hãy gọi hỏi ngân hàng cụ thể trước khi chuẩn bị giấy tờ.
+
+Nếu bạn sắp sang Mỹ định cư, cách đơn giản nhất là mở tài khoản trong những tuần đầu sau khi đến, mang hộ chiếu, thẻ xanh (hoặc visa định cư đã đóng dấu) và giấy tờ địa chỉ. Nếu bạn ở Việt Nam và cần tài khoản cho công ty LLC ở Mỹ, xem [Mở công ty ở Mỹ khi đang ở Việt Nam](/vi/blog/mo-cong-ty-o-my-khi-dang-o-viet-nam). Nếu bạn có tài khoản ở Việt Nam và đã trở thành người cư trú ở Mỹ, hãy nhớ **báo cáo tài khoản nước ngoài** khi cần. Xem [FBAR và FATCA](/vi/blog/fbar-fatca-tai-khoan-ngan-hang-viet-nam).
 
 ## Trước khi ra ngân hàng
 

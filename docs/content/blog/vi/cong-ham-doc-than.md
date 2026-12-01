@@ -19,6 +19,8 @@ checked_on: 2026-10-21
 > - **Một bên nộp hồ sơ là đủ**, không cần giấy ủy quyền. Có thể nộp online. Thời hạn giải quyết **5 ngày làm việc** (tối đa 10 ngày nếu phải xác minh).
 > - **Cả hai người phải có mặt** khi nhận Giấy chứng nhận kết hôn.
 
+Cần người giúp lên danh sách giấy tờ, điền mẫu và đặt lịch bằng tiếng Việt? [Dịch vụ Giấy tờ & thủ tục cá nhân](/vi/services/personal-documents) của Manna One Solution làm online cho khách khắp nước Mỹ.
+
 ## Công hàm độc thân là gì?
 
 Theo khoản 1 Điều 38 Luật Hộ tịch 2014, **người nước ngoài và công dân Việt Nam định cư ở nước ngoài** phải nộp giấy tờ chứng minh tình trạng hôn nhân khi đăng ký kết hôn tại Việt Nam. Ở Mỹ, hôn nhân do từng tiểu bang hoặc quận đăng ký, không có cơ quan nào xác nhận cho cả nước. Vì vậy "công hàm độc thân" của người ở Mỹ thường là **một bộ giấy**, không phải một tờ.
