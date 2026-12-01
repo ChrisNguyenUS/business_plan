@@ -80,12 +80,12 @@ Cách làm: lấy các truy vấn trong GSC của từng trang → mỗi câu h�
 
 Trước khi viết lại mỗi bài: tìm từ khoá chính trên Google, xem top 10 là loại trang gì (bài viết, trang chính phủ, video, diễn đàn) và họ có gì mình thiếu (bảng phí, file tải về, công cụ). Nếu top 10 toàn trang khác loại thì đổi từ khoá, đừng đánh bóng sai trang.
 
-1. **/vi/blog/bao-lanh-vo-chong-sang-my** (283 hiển thị, vị trí 17, 7 click). Người ta hỏi: *bao nhiêu tiền*, *mất bao lâu*, *hồ sơ cần giấy tờ gì*, *điều kiện tài chính*, *bảo lãnh chồng / vợ qua Mỹ*, *thủ tục*. → Thêm bảng chi phí (lệ phí nhà nước từng bước), bảng thời gian (công dân vs thẻ xanh), checklist giấy tờ, mục I-864 điều kiện tài chính. Title: "Bảo lãnh vợ chồng sang Mỹ 2026: chi phí, mất bao lâu, hồ sơ".
-2. **/vi/blog/bao-lanh-cha-me-sang-my** (338, vị trí 12,6, 7 click). Hỏi: *con bảo lãnh cha mẹ là diện gì*, *mất bao lâu*, *con rể bảo lãnh cha mẹ vợ*, *có thẻ xanh bảo lãnh cha mẹ được không*. → H2 cho từng câu (trả lời rõ: thẻ xanh thì không bảo lãnh cha mẹ được; con rể không bảo lãnh được, phải là vợ).
-3. **/vi/blog/thi-quoc-tich-my** (151, vị trí 9,2) + **/vi/blog/128-cau-hoi-thi-quoc-tich-my**: có click từ "128 câu thi quốc tịch mỹ 2026 pdf" → thêm **file PDF tải về** (song ngữ) — vừa là lý do click, vừa dễ được trang khác link tới, vừa dẫn sang N400 Ready.
-4. **/vi/blog/mo-tai-khoan-ngan-hang-lan-dau-o-my** (152, vị trí 18, 0 click). Hỏi: *mở tài khoản ngân hàng tại Mỹ*, *từ Việt Nam*, *thủ tục*. → Thêm H2 "Mở tài khoản ngân hàng Mỹ khi đang ở Việt Nam được không".
-5. **/vi/blog/xin-ein-cho-llc** (81, vị trí 10,4). Hỏi: *mã số ein tại mỹ*, *ein là gì*. → Đoạn mở đầu định nghĩa "EIN là gì" 2 câu; title "EIN là gì? Cách xin mã số EIN cho LLC miễn phí".
-6. **/vi/blog/cong-ham-doc-than** — bài tốt nhất (8 click, CTR 4%). Hỏi thêm: *làm giấy công hàm độc thân ở Mỹ*, *dịch vụ làm công hàm độc thân* → có người tìm dịch vụ: thêm CTA dịch vụ rõ ràng (nếu MannaOS làm được).
+1. ✅ (1/12) **/vi/blog/bao-lanh-vo-chong-sang-my** (283 hiển thị, vị trí 17, 7 click). Người ta hỏi: *bao nhiêu tiền*, *mất bao lâu*, *hồ sơ cần giấy tờ gì*, *điều kiện tài chính*, *bảo lãnh chồng / vợ qua Mỹ*, *thủ tục*. → Thêm bảng chi phí (lệ phí nhà nước từng bước), bảng thời gian (công dân vs thẻ xanh), checklist giấy tờ, mục I-864 điều kiện tài chính. Title: "Bảo lãnh vợ chồng sang Mỹ 2026: chi phí, mất bao lâu, hồ sơ".
+2. ✅ (1/12) **/vi/blog/bao-lanh-cha-me-sang-my** (338, vị trí 12,6, 7 click). Hỏi: *con bảo lãnh cha mẹ là diện gì*, *mất bao lâu*, *con rể bảo lãnh cha mẹ vợ*, *có thẻ xanh bảo lãnh cha mẹ được không*. → H2 cho từng câu (trả lời rõ: thẻ xanh thì không bảo lãnh cha mẹ được; con rể không bảo lãnh được, phải là vợ).
+3. ⏳ (chưa làm) **/vi/blog/thi-quoc-tich-my** (151, vị trí 9,2) + **/vi/blog/128-cau-hoi-thi-quoc-tich-my**: có click từ "128 câu thi quốc tịch mỹ 2026 pdf" → thêm **file PDF tải về** (song ngữ) — vừa là lý do click, vừa dễ được trang khác link tới, vừa dẫn sang N400 Ready.
+4. ✅ (1/12) **/vi/blog/mo-tai-khoan-ngan-hang-lan-dau-o-my** (152, vị trí 18, 0 click). Hỏi: *mở tài khoản ngân hàng tại Mỹ*, *từ Việt Nam*, *thủ tục*. → Thêm H2 "Mở tài khoản ngân hàng Mỹ khi đang ở Việt Nam được không".
+5. ✅ (1/12) **/vi/blog/xin-ein-cho-llc** (81, vị trí 10,4). Hỏi: *mã số ein tại mỹ*, *ein là gì*. → Đoạn mở đầu định nghĩa "EIN là gì" 2 câu; title "EIN là gì? Cách xin mã số EIN cho LLC miễn phí".
+6. ✅ (1/12) **/vi/blog/cong-ham-doc-than** — bài tốt nhất (8 click, CTR 4%). Hỏi thêm: *làm giấy công hàm độc thân ở Mỹ*, *dịch vụ làm công hàm độc thân* → có người tìm dịch vụ: thêm CTA dịch vụ rõ ràng (nếu MannaOS làm được).
 
 ### P3 — Chiến lược tiếng Anh (tháng 12–1)
 
