@@ -117,7 +117,7 @@ Nhịp: 2 bài/tuần, mỗi bài viết bản VI trước.
   - **Không tạo thêm** trang theo khuôn này.
   - Làm giàu nội dung riêng cho ~10 bang đông người Việt (CA, TX, WA, FL, VA, GA, PA, MA, NY, LA): văn phòng USCIS phụ trách, thời gian chờ thực tế, quan chức bang hiện tại, ghi chú địa phương — kiểm tra với nguồn chính thức.
   - Bang nào sau 3 tháng vẫn 0 hiển thị và không qua được phép thử → cân nhắc `noindex` (vẫn giữ trang cho người dùng app).
-- **Link nội bộ**: mỗi bài blog link 3–5 bài cùng cụm + link sang trang dịch vụ; trang chủ VI có khối "Bài viết nổi bật" trỏ tới 6 bài mạnh nhất.
+- ✅ (1/12) **Link nội bộ**: mục "Bài viết liên quan" tự động (3 bài, theo hashtag + chủ đề) dưới mọi bài; trang chủ VI/EN có khối "Bài viết được đọc nhiều" (6 bài, danh sách trong `lib/blog/related.ts`). Mọi bài đã có link sang trang dịch vụ.
 - **Backlink / nhắc tên**: video TikTok/Facebook dẫn link bài blog; đăng trả lời trong group Facebook người Việt ở Mỹ (kèm link khi hợp lệ); Google Business Profile; liên hệ báo/trang cộng đồng Việt ở Mỹ.
 - **E-E-A-T**: trang tác giả có tên, kinh nghiệm, ảnh; mỗi bài dẫn nguồn USCIS/IRS/State Dept.
 - **Bot AI**: đã kiểm tra 1/12 — robots.txt cho phép tất cả (chỉ chặn /api, /admin, /portal); giả user-agent OAI-SearchBot, Claude-SearchBot, PerplexityBot, bingbot đều nhận 200. Giả user-agent không chứng minh bot thật (từ IP của họ) qua được Vercel Firewall → owner xem Vercel → Firewall → log có challenge/chặn bot nào không.
