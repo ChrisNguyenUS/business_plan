@@ -4,20 +4,21 @@ slug_en: eb3-retrogression-october-2026-visa-bulletin
 title_en: EB-3 Retrogression in October 2026: What Happened and What to Do
 excerpt_en: The October 2026 Visa Bulletin set EB-3 dates back for most countries, including Vietnam, then nudged them forward in November. What it means for you.
 category: immigration
-checked_on: 2026-11-22
+checked_on: 2026-11-30
 ---
 
-> **Updated November 22, 2026**
-> The figures below come from the October and November 2026 Visa Bulletins. When this was written we had not seen the December 2026 bulletin. It usually appears mid-month, so check the State Department site.
+> **Updated November 30, 2026**
+> The **December 2026** Visa Bulletin (released Nov. 27) **left every EB-3 date unchanged** from November, and the State Department warned that **retrogression may be necessary in upcoming months**. Figures below come from the October, November and December 2026 bulletins.
 
-In October 2026 the State Department **retrogressed EB-3 and EB-2** for most countries, including **Vietnam** (people born in Vietnam use the "All Chargeability Areas" column). Many people waiting have asked: does my priority date disappear, and what happens to an I-485 I already filed? This article explains it using the two most recent bulletins.
+In October 2026 the State Department **retrogressed EB-3 and EB-2** for most countries, including **Vietnam** (people born in Vietnam use the "All Chargeability Areas" column). Many people waiting have asked: does my priority date disappear, and what happens to an I-485 I already filed? This article explains it using the three most recent bulletins.
 
 > **Key takeaways**
 > - **Retrogression** means the **cutoff date moves earlier**. **Your priority date does not change.** You just wait until the cutoff passes it.
 > - The State Department said the moves were needed to **keep visa number use within quarterly and annual fiscal-year limits**.
 > - In October the EB-3 (skilled) **Final Action Date** for most countries went back **3.5 months to May 15, 2024**. The **Dates for Filing** went back **more than 2 years to August 1, 2024**.
 > - In November the EB-3 Final Action Date edged up to **June 15, 2024**. **Other Workers** (unskilled) advanced **5 months to June 1, 2022**.
-> - USCIS used the **Dates for Filing** chart for employment-based I-485 filings in both October and November.
+> - In December **nothing changed** for EB-3. The State Department said retrogression may be necessary in upcoming months.
+> - USCIS used the **Dates for Filing** chart for employment-based I-485 filings in October, November and December.
 
 ## What is retrogression?
 
@@ -28,18 +29,18 @@ Each month the State Department publishes a **Visa Bulletin** with two charts:
 
 When visa numbers are used faster than expected, the State Department can **set a cutoff to an earlier date**. That is retrogression. It does not erase anyone's case, but it lengthens the wait.
 
-## The October and November 2026 numbers
+## The October, November and December 2026 numbers
 
 Column **"All Chargeability Areas Except Those Listed"** (applies to people born in Vietnam):
 
-| | October 2026 | November 2026 |
-|---|---|---|
-| **EB-3 skilled, Final Action Date** | May 15, 2024 (back 3.5 months) | June 15, 2024 |
-| **EB-3 skilled, Dates for Filing** | Aug. 1, 2024 (back 2 years 2 months) | Aug. 1, 2024 (unchanged) |
-| **Other Workers, Final Action Date** | Jan. 1, 2022 | June 1, 2022 |
-| **Other Workers, Dates for Filing** | June 1, 2022 | July 1, 2022 |
+| | October 2026 | November 2026 | December 2026 |
+|---|---|---|---|
+| **EB-3 skilled, Final Action Date** | May 15, 2024 (back 3.5 months) | June 15, 2024 | June 15, 2024 (unchanged) |
+| **EB-3 skilled, Dates for Filing** | Aug. 1, 2024 (back 2 years 2 months) | Aug. 1, 2024 | Aug. 1, 2024 (unchanged) |
+| **Other Workers, Final Action Date** | Jan. 1, 2022 | June 1, 2022 | June 1, 2022 (unchanged) |
+| **Other Workers, Dates for Filing** | June 1, 2022 | July 1, 2022 | July 1, 2022 (unchanged) |
 
-For other countries, the November EB-3 skilled Final Action Dates are: China Jan. 22, 2022, India Jan. 22, 2014, Philippines Aug. 15, 2023.
+For other countries, the November and December EB-3 skilled Final Action Dates are: China Jan. 22, 2022, India Jan. 22, 2014, Philippines Aug. 15, 2023.
 
 ## How does retrogression affect you?
 
@@ -53,7 +54,7 @@ For other countries, the November EB-3 skilled Final Action Dates are: China Jan
 
 ## Why do dates move forward and then back?
 
-Each fiscal year has a set number of visas for each category. The State Department adjusts the cutoff each month based on how many have actually been used. In the October bulletin it said retrogressing EB-2 and EB-3 was necessary to keep use within quarterly and annual limits. So **no one can predict** next month's date for sure. Be wary of anyone who promises "guaranteed dates."
+Each fiscal year has a set number of visas for each category. The State Department adjusts the cutoff each month based on how many have actually been used. In the October bulletin it said retrogressing EB-2 and EB-3 was necessary to keep use within quarterly and annual limits. In the December bulletin it said dates had advanced recently because visa issuance had decreased, and that **retrogression may be necessary in upcoming months**, with some categories possibly becoming unavailable before the fiscal year ends. So **no one can predict** next month's date for sure. Be wary of anyone who promises "guaranteed dates."
 
 ## What should you do?
 
@@ -72,7 +73,8 @@ Send your details on [Manna One Solution's EB-3 page](/en/services/immigration/e
 - [Fragomen: October 2026 Visa Bulletin, worldwide EB-2 and EB-3 retrogress](https://www.fragomen.com/insights/united-states-october-2026-visa-bulletin-significant-advancements-for-china-while-worldwide-eb-2-and-eb-3-retrogress-uscis-to-honor-dates-for-filing.html) (checked Nov. 22, 2026)
 - [UT Southwestern: November 2026 Visa Bulletin, Final Action Dates](https://www.utsouthwestern.edu/about-us/administrative-offices/international-affairs/immigration-updates/november-2026-visa-bulletin.html) (checked Nov. 22, 2026)
 - [Morgan Lewis: November 2026 Visa Bulletin, Dates for Filing](https://www.morganlewis.com/zh-cn/pubs/2026/10/us-department-of-state-releases-november-2026-visa-bulletin) (checked Nov. 22, 2026)
-- [U.S. Department of State: Visa Bulletin](https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin.html) (original source; the December 2026 bulletin was not available when written)
+- [Goeschl Law: December 2026 Visa Bulletin, no movement in employment-based categories](https://www.golawcorp.com/news/december-2026-visa-bulletin-no-movement-in-employment-based-categories) (checked Nov. 30, 2026)
+- [U.S. Department of State: Visa Bulletin](https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin.html) (original source)
 
 ## Frequently asked questions
 
@@ -92,9 +94,9 @@ The Final Action Date is June 1, 2022 (up 5 months) and the Dates for Filing is 
 
 It said retrogressing EB-2 and EB-3 was necessary to keep visa number use within quarterly and annual fiscal-year limits.
 
-### Will EB-3 move forward or back in December 2026?
+### What changed for EB-3 in December 2026?
 
-No one knows for sure. We had not seen the official bulletin when writing. Check the State Department page when it is published.
+Nothing. The December 2026 Visa Bulletin kept every EB-3 date the same as November, but the State Department warned that retrogression may be necessary in upcoming months.
 
 ### I already filed my I-485. Do I have to refile?
 
