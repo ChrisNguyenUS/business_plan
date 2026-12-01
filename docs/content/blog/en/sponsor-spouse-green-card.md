@@ -114,6 +114,8 @@ If the marriage is **less than 2 years old** on the day your spouse enters the U
 
 [Manna One Solution's immigration document preparation service](/en/services/immigration) prepares Forms I-130 and I-864 and the NVC paperwork online for clients across the U.S., in English or Vietnamese. Manna One Solution is not a law firm and does not give legal advice; some states require non-attorney immigration document preparers to register with the state, so we confirm the state you live in before taking your case. Cases with past visa denials, overstays or criminal records should go to a licensed immigration attorney.
 
+See also: [What Is Form I-130?](/en/blog/what-is-form-i-130), [K-1 Fiancé(e) Visa](/en/blog/fiance-visa-k1), [Sponsor a Child](/en/blog/sponsor-child-green-card).
+
 ## Sources
 
 - [USCIS: Family of U.S. Citizens](https://www.uscis.gov/family/family-of-us-citizens) (checked October 19, 2026)

@@ -93,6 +93,8 @@ If you fall short, you can count assets or add a joint sponsor with enough incom
 
 [Manna One Solution's immigration document preparation service](/en/services/immigration) prepares Forms I-130 and I-864 and the NVC paperwork online for clients across the U.S., in English or Vietnamese. Manna One Solution is not a law firm and does not give legal advice; some states require non-attorney immigration document preparers to register with the state, so we confirm the state you live in before taking your case. If your parents had a past visa denial, an overstay, or errors on a birth certificate, talk to a licensed immigration attorney.
 
+See also: [What Is Form I-130?](/en/blog/what-is-form-i-130), [Sponsor a Child](/en/blog/sponsor-child-green-card), [Sponsor a Sibling](/en/blog/sponsor-sibling-green-card).
+
 ## Sources
 
 - [USCIS: Family of U.S. Citizens](https://www.uscis.gov/family/family-of-us-citizens) (checked October 19, 2026)

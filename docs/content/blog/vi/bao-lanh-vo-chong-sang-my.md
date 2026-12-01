@@ -113,6 +113,8 @@ Nếu hôn nhân **chưa đủ 2 năm** vào ngày người được bảo lãnh
 
 [Dịch vụ chuẩn bị hồ sơ di trú của Manna One Solution](/vi/services/immigration) giúp chuẩn bị Form I-130, I-864 và hồ sơ NVC online cho khách trên toàn nước Mỹ, bằng tiếng Việt. Manna One Solution không phải hãng luật và không tư vấn pháp lý; một số bang yêu cầu người làm giấy tờ di trú không phải luật sư phải đăng ký với bang, nên chúng tôi xác nhận bang bạn đang sống trước khi nhận hồ sơ. Trường hợp từng bị từ chối visa, từng ở quá hạn hoặc có tiền án nên hỏi luật sư di trú có giấy phép.
 
+Xem thêm: [Form I-130 là gì?](/vi/blog/form-i-130-la-gi), [Bảo lãnh hôn thê (visa K-1)](/vi/blog/bao-lanh-hon-the-k1), [Cha mẹ bảo lãnh con](/vi/blog/bao-lanh-con-sang-my).
+
 ## Nguồn
 
 - [USCIS: Family of U.S. Citizens](https://www.uscis.gov/family/family-of-us-citizens) (kiểm tra ngày 19/10/2026)
