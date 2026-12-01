@@ -218,5 +218,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/((?!_next|api|images|n400-audio|favicon.ico|icon.png|apple-icon.png|robots.txt|sitemap.xml|llms.txt|sw-n400.js).*)'],
+  matcher: ['/((?!_next|api|images|downloads|n400-audio|favicon.ico|icon.png|apple-icon.png|robots.txt|sitemap.xml|llms.txt|sw-n400.js).*)'],
 };

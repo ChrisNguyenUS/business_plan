@@ -60,6 +60,12 @@ describe('proxy and the N400 service worker', () => {
     expect(res.headers.get('location')).toBeNull();
   });
 
+  // Blog posts link to printable PDFs in public/downloads; a locale redirect
+  // would send them to /en/downloads/... and 404.
+  it('the matcher skips files under /downloads', () => {
+    expect(unstable_doesMiddlewareMatch({ config, url: '/downloads/128-cau-hoi-thi-quoc-tich-my-2025.pdf' })).toBe(false);
+  });
+
   it('still sends a page without a locale to one', async () => {
     const res = await proxy(request('/about'));
     expect(res.status).toBe(307);
