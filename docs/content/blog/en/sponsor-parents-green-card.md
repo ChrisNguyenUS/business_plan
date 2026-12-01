@@ -1,15 +1,17 @@
 ---
 slug_vi: bao-lanh-cha-me-sang-my
 slug_en: sponsor-parents-green-card
-title_en: Sponsoring Your Parents for a Green Card: Eligibility, Steps and Wait Times
-excerpt_en: Sponsoring parents: only U.S. citizens 21 or older can, and parents are immediate relatives, so there's no visa number wait. Form I-130, NVC and the interview.
+title_en: Sponsor Parents for a Green Card (2026): Cost, Wait Time
+excerpt_en: Only U.S. citizens 21 or older can sponsor parents, as immediate relatives with no visa-number wait. Fees from $1,070 per parent, wait times and 2026 I-864 income.
 category: immigration
-checked_on: 2026-10-19
+checked_on: 2026-12-01
 ---
 
 Only **U.S. citizens who are 21 or older** can sponsor their parents for a green card. According to USCIS, parents of U.S. citizens are **immediate relatives**: "Visas are always available for immediate relatives of U.S. citizens", so there is **no wait for a visa number** as in the preference categories. **Green card holders cannot sponsor parents**: the USCIS list of relatives a permanent resident may petition for includes only a spouse and unmarried children.
 
-Each parent needs a **separate Form I-130**. The fee is $625 online or $675 on paper (G-1055 Fee Schedule, edition October 16, 2026).
+Each parent needs a **separate Form I-130**. The fee is $625 online or $675 on paper (G-1055 Fee Schedule). With the NVC fees, government fees start at **$1,070 per parent**, or **$2,140** for both parents.
+
+> **Interview schedules (updated December 1, 2026):** since late August 2026, the State Department has paused most immigrant visa interviews worldwide while consular officers train on new "public charge" guidance (whether an applicant is likely to depend on public benefits). By November 2026 some posts had resumed, but there is no single restart date. You can still file Form I-130 and complete the NVC steps. Watch for NVC emails and check the U.S. Consulate General in Ho Chi Minh City for interview scheduling.
 
 ## Who can sponsor a parent?
 
@@ -45,11 +47,15 @@ Because parents are immediate relatives, **there is no wait for a visa number**.
 - USCIS processing of Form I-130: see [USCIS Processing Times](https://egov.uscis.gov/processing-times/).
 - NVC processing and the interview schedule at the consulate.
 
-Timelines vary over time; there is no single number that applies to every case.
+Figures compiled from USCIS data put the median for immediate-relative Form I-130 petitions at about **13 months** in fiscal year 2026 (through May 31, 2026). Add NVC processing and the interview wait, and a parent case often takes **18 months or more** from filing. This is an estimate, not a promise: the interview pause since August 2026 can stretch the last stage.
+
+## Can a son-in-law or daughter-in-law sponsor their spouse's parents?
+
+No. USCIS lets a U.S. citizen petition only for **their own parents**. To bring your spouse's parents to the U.S., your spouse must be a U.S. citizen aged 21 or older and file Form I-130 in their own name. You can still help financially by signing as a joint sponsor if you have enough income.
 
 ## Total government fees (per parent, visa processed abroad)
 
-According to the [USCIS G-1055 Fee Schedule](https://www.uscis.gov/g-1055) (edition October 16, 2026) and the [State Department fee page](https://adoption.state.gov/content/travel/en/us-visas/visa-information-resources/fees/fees-visa-services.html) (checked October 19, 2026):
+According to the [USCIS G-1055 Fee Schedule](https://www.uscis.gov/g-1055) and the [State Department fee page](https://adoption.state.gov/content/travel/en/us-visas/visa-information-resources/fees/fees-visa-services.html):
 
 | Item | Amount |
 |---|---|
@@ -58,11 +64,24 @@ According to the [USCIS G-1055 Fee Schedule](https://www.uscis.gov/g-1055) (edit
 | Affidavit of Support review fee | $120 |
 | Form I-864 (USCIS) | $0 |
 
-This does not include the medical exam, translations or documents obtained abroad. Fees can change, so check again before you file.
+That is $1,070 per parent if you file Form I-130 online, or $1,120 on paper. Double it to sponsor both parents.
+
+This does not include the medical exam at the clinic the consulate designates in Ho Chi Minh City, the [USCIS Immigrant Fee](https://www.uscis.gov/forms/filing-fees/uscis-immigrant-fee) (paid online after the visa is issued and before travel), translations or documents obtained abroad. Fees can change, so check again before you file.
 
 ## Does the sponsor need enough income?
 
-Yes. You sign **Form I-864**, promising financial support for your parents. Your income must meet the minimum in USCIS guidelines, generally 125% of the federal poverty guidelines for your household size, **counting the parents you sponsor**. If you fall short, you can use assets or a joint sponsor. This promise is legally binding, so read the Form I-864 instructions carefully.
+Yes. You sign **Form I-864**, promising financial support for your parents. Your income must be at least **125% of the federal poverty guidelines** for your household size, **counting the parents you sponsor**, your spouse and your children.
+
+The 125% amounts from the [USCIS I-864P chart](https://www.uscis.gov/i-864p), effective March 1, 2026, for the 48 contiguous states and D.C. (Alaska and Hawaii are higher):
+
+| Household size | Minimum yearly income | Example |
+|---|---|---|
+| 2 | $27,050 | You are single and sponsor your mother |
+| 3 | $34,150 | You are single and sponsor both parents |
+| 4 | $41,250 | You and your spouse sponsor both parents |
+| Each additional person | add $7,100 | For example, each child |
+
+If you fall short, you can count assets or add a joint sponsor with enough income who signs a separate Form I-864. This promise is legally binding, so read the Form I-864 instructions carefully.
 
 ## After your parents arrive
 
@@ -80,9 +99,13 @@ Yes. You sign **Form I-864**, promising financial support for your parents. Your
 - [USCIS: Family of Green Card Holders](https://www.uscis.gov/family/family-of-green-card-holders-permanent-residents) (checked October 19, 2026)
 - [USCIS: I-130, Petition for Alien Relative](https://www.uscis.gov/i-130) (checked October 19, 2026)
 - [USCIS: I-864, Affidavit of Support](https://www.uscis.gov/i-864) (checked October 19, 2026)
-- [USCIS: G-1055 Fee Schedule (edition 10/16/26)](https://www.uscis.gov/g-1055) (checked October 19, 2026)
+- [USCIS: I-864P, HHS Poverty Guidelines for Affidavit of Support](https://www.uscis.gov/i-864p) (effective March 1, 2026; checked December 1, 2026)
+- [USCIS: G-1055 Fee Schedule](https://www.uscis.gov/g-1055) (the 11/30/26 edition changes only EB-5 fees; checked December 1, 2026)
+- [USCIS: USCIS Immigrant Fee](https://www.uscis.gov/forms/filing-fees/uscis-immigrant-fee) (checked December 1, 2026)
 - [U.S. Department of State: Fees for Visa Services](https://adoption.state.gov/content/travel/en/us-visas/visa-information-resources/fees/fees-visa-services.html) (checked October 19, 2026)
-- [USCIS: Processing Times](https://egov.uscis.gov/processing-times/) (checked October 19, 2026)
+- [USCIS: Processing Times](https://egov.uscis.gov/processing-times/) (checked December 1, 2026)
+- [Boundless: USCIS Processing Times](https://www.boundless.com/immigration-resources/uscis-processing-times) (fiscal year 2026 Form I-130 median compiled from USCIS data; checked December 1, 2026)
+- [Ogletree: State Department Pauses Immigrant Visa Interviews](https://ogletree.com/insights-resources/blog-posts/state-department-pauses-immigrant-visa-interviews-for-new-public-charge-guidance-training/) (checked December 1, 2026)
 
 ## Frequently asked questions
 
@@ -96,7 +119,7 @@ The immediate relative category of a U.S. citizen. It does not wait for a visa n
 
 ### How long does it take to sponsor parents?
 
-There is no visa number wait; the timeline includes USCIS processing of Form I-130, NVC processing and the consulate's interview schedule. Check current times on the USCIS Processing Times page.
+Often 18 months or more. Parents don't wait for a visa number, but USCIS takes about 13 months to decide Form I-130 (fiscal year 2026 median), plus NVC processing and the interview wait in Ho Chi Minh City.
 
 ### Do I need two petitions to sponsor both parents?
 
@@ -104,7 +127,15 @@ Yes. Each parent needs a separate Form I-130 and a separate set of fees.
 
 ### What are the government fees to sponsor a parent?
 
-Per parent: Form I-130 $625 online or $675 on paper, the $325 visa application fee and the $120 Affidavit of Support review fee, under the USCIS fee schedule (edition October 16, 2026) and the State Department. Fees can change.
+From $1,070 per parent: Form I-130 at $625 online ($675 paper), the $325 visa application fee and the $120 Affidavit of Support review fee. Both parents start at $2,140, before the medical exam and the USCIS Immigrant Fee.
+
+### Can a son-in-law sponsor his wife's parents?
+
+No. Only the parents' own child (or a child USCIS recognizes, such as some stepchildren and adopted children) who is a U.S. citizen aged 21 or older can file Form I-130. A son-in-law or daughter-in-law can act as a joint sponsor.
+
+### How much income do I need to sponsor my parents?
+
+In 2026, if you are single and sponsor both parents (a household of 3), you need at least $34,150 a year under the I-864P chart. A household of 4 needs $41,250.
 
 ### Can I sponsor my parents if my income is too low?
 
