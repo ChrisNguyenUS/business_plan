@@ -6,6 +6,7 @@ import ServicesOverview from "@/components/home/ServicesOverview";
 import WhyManna from "@/components/home/WhyManna";
 import HowItWorks from "@/components/home/HowItWorks";
 import ContactStrip from "@/components/home/ContactStrip";
+import FeaturedPosts from "@/components/home/FeaturedPosts";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -29,6 +30,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       <ServicesOverview dictionary={dictionary} locale={locale as Locale} />
       <WhyManna dictionary={dictionary} />
       <HowItWorks dictionary={dictionary} />
+      <FeaturedPosts locale={locale as Locale} />
       <ContactStrip dictionary={dictionary} locale={locale as Locale} />
     </>
   );
