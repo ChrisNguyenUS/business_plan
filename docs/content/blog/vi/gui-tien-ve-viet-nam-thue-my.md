@@ -1,7 +1,7 @@
 ---
 slug_vi: gui-tien-ve-viet-nam-thue-my
-title_vi: Gửi tiền về Việt Nam và nhận tiền từ Việt Nam: thuế Mỹ cần biết
-excerpt_vi: Gửi tiền cho gia đình ở Việt Nam: người gửi chịu gift tax, mức miễn $19,000 mỗi người năm 2026. Nhận quà trên $100,000 từ người nước ngoài phải khai Form 3520.
+title_vi: Gửi tiền về Việt Nam có phải đóng thuế Mỹ không?
+excerpt_vi: Phần lớn gia đình không phải đóng thuế nhưng có thể phải khai báo: gửi trên $19,000 mỗi người năm 2026 thì nộp Form 709, nhận quà trên $100,000 thì nộp Form 3520.
 category: tax
 checked_on: 2026-10-22
 ---

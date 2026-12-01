@@ -1,6 +1,6 @@
 ---
 slug_vi: lam-the-ssn-lan-dau-thay-the-ssn
-title_vi: Làm thẻ Social Security (SSN) lần đầu và thay thẻ bị mất
+title_vi: SSN là gì? Làm thẻ SSN lần đầu và xin lại khi mất
 excerpt_vi: Cách xin số Social Security (SSN) lần đầu và thay thẻ bị mất hoặc hỏng: miễn phí, giấy tờ cần mang, giới hạn thay thẻ và cách tránh dịch vụ lừa đảo.
 category: documents
 checked_on: 2026-10-22

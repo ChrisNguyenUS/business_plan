@@ -1,7 +1,7 @@
 ---
 slug_vi: thu-tuc-sinh-con-o-my-giay-to
 slug_en: having-a-baby-in-the-us-paperwork
-title_en: Having a Baby in the U.S.: Birth Certificate, SSN and Health Coverage
+title_en: Newborn Paperwork in the U.S.: Birth Certificate and SSN
 excerpt_en: After a baby is born in the U.S.: birth registration, the baby's SSN at the hospital, adding the baby to insurance within 30 or 60 days, and Medicaid/CHIP.
 category: documents
 checked_on: 2026-10-22

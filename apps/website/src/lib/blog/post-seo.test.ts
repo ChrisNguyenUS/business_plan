@@ -18,9 +18,14 @@ describe("languageAlternates", () => {
 });
 
 describe("postMetadata", () => {
+  it("drops the brand suffix when title + brand would pass 60 characters", () => {
+    const long = { ...post, title: "Làm passport Mỹ lần đầu: lệ phí, giấy tờ, chờ bao lâu" };
+    expect(postMetadata(long).title).toEqual({ absolute: long.title });
+  });
+
   it("is self-canonical with hreflang only for existing locales", () => {
     const m = postMetadata(post);
-    expect(m.title).toBe("Đơn N-400 là gì?");
+    expect(m.title).toEqual({ absolute: "Đơn N-400 là gì? | Manna One Solution" });
     expect(m.description).toBe("Tóm tắt");
     expect(m.alternates).toEqual({
       canonical: "/vi/blog/don-n-400-la-gi",

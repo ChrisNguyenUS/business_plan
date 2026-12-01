@@ -1,7 +1,7 @@
 ---
 slug_vi: cong-ham-doc-than
 slug_en: single-status-certificate-marry-in-vietnam
-title_en: Proof of Single Status to Marry in Vietnam: 2026 Guide
+title_en: Single Status Certificate to Marry in Vietnam (2026)
 excerpt_en: Marrying in Vietnam as a U.S. citizen or green card holder: how to prove single status. Since Sept. 11, 2026 U.S. documents need only an apostille.
 category: immigration
 checked_on: 2026-10-21

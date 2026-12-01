@@ -1,6 +1,6 @@
 ---
 slug_vi: giay-khai-sinh-my-xin-ban-sao
-title_vi: Giấy khai sinh ở Mỹ: xin bản sao chính thức ở đâu, cần gì
+title_vi: Xin bản sao giấy khai sinh Mỹ có chứng nhận ở đâu?
 excerpt_vi: Giấy khai sinh Mỹ do tiểu bang nơi sinh cấp, không phải liên bang. Cách xin bản sao có chứng nhận, thông tin cần cung cấp và trường hợp sinh ở nước ngoài.
 category: documents
 checked_on: 2026-10-22

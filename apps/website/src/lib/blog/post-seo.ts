@@ -35,10 +35,19 @@ function postPaths(post: LocalizedPost): Partial<Record<Locale, string>> {
   return paths;
 }
 
+const BRAND_SUFFIX = " | Manna One Solution";
+const MAX_TITLE = 60;
+
+/** Search titles past ~60 characters get cut, so add the brand only when it fits. */
+function searchTitle(title: string): string {
+  const branded = `${title}${BRAND_SUFFIX}`;
+  return branded.length <= MAX_TITLE ? branded : title;
+}
+
 export function postMetadata(post: LocalizedPost): Metadata {
   const path = blogPostPath(post.locale, post.slug);
   return {
-    title: post.title,
+    title: { absolute: searchTitle(post.title) },
     description: post.excerpt,
     alternates: { canonical: path, languages: languageAlternates(postPaths(post)) },
     openGraph: {
