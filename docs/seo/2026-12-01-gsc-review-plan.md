@@ -115,7 +115,7 @@ Nhịp: 2 bài/tuần, mỗi bài viết bản VI trước.
 
 - **Trang bang N400 Ready** (112 trang cùng một khuôn, 56 bang × 2 ngôn ngữ): 40 trang chưa được crawl, vài trang "crawled not indexed". Với hơn 50 trang cùng khuôn, Google có thể coi là "doorway / nội dung hàng loạt". Phép thử: xoá tên bang khỏi trang — nếu phần còn lại dán sang bang khác vẫn đúng thì trang đó không có giá trị riêng.
   - **Không tạo thêm** trang theo khuôn này.
-  - Làm giàu nội dung riêng cho ~10 bang đông người Việt (CA, TX, WA, FL, VA, GA, PA, MA, NY, LA): văn phòng USCIS phụ trách, thời gian chờ thực tế, quan chức bang hiện tại, ghi chú địa phương — kiểm tra với nguồn chính thức.
+  - ✅ (1/12) 10 bang đông người Việt (CA, TX, WA, FL, VA, GA, PA, MA, NY, LA) có thêm mục "Văn phòng USCIS phỏng vấn N-400" từ file ZIP→văn phòng chính thức của USCIS (bản 28/8/2026; dữ liệu trong `apps/website/src/lib/n400/field-offices-data.ts`). Chưa thêm thời gian chờ theo văn phòng (trang Processing Times của USCIS chỉ hiện bằng JavaScript).
   - Bang nào sau 3 tháng vẫn 0 hiển thị và không qua được phép thử → cân nhắc `noindex` (vẫn giữ trang cho người dùng app).
 - ✅ (1/12) **Link nội bộ**: mục "Bài viết liên quan" tự động (3 bài, theo hashtag + chủ đề) dưới mọi bài; trang chủ VI/EN có khối "Bài viết được đọc nhiều" (6 bài, danh sách trong `lib/blog/related.ts`). Mọi bài đã có link sang trang dịch vụ.
 - **Backlink / nhắc tên**: video TikTok/Facebook dẫn link bài blog; đăng trả lời trong group Facebook người Việt ở Mỹ (kèm link khi hợp lệ); Google Business Profile; liên hệ báo/trang cộng đồng Việt ở Mỹ.
