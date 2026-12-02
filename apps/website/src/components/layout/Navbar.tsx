@@ -69,6 +69,12 @@ export default function Navbar({ dictionary, locale, postSlugs }: NavbarProps) {
       img: "/images/tools/visa-bulletin.webp",
     },
     {
+      label: locale === "vi" ? "Tính ngày ưu tiên" : "Priority Date Check",
+      desc: locale === "vi" ? "Hồ sơ của tôi còn bao lâu?" : "How long is my wait?",
+      href: `/${locale}/visa-bulletin#kiem-tra`,
+      img: "/images/tools/priority-date-calculator.webp",
+    },
+    {
       label: "N400 Ready",
       desc: locale === "vi" ? "Luyện thi quốc tịch Mỹ" : "U.S. citizenship test practice",
       href: `/${locale}/n400ready`,
@@ -168,12 +174,20 @@ export default function Navbar({ dictionary, locale, postSlugs }: NavbarProps) {
           transition: background 0.15s ease, color 0.15s ease;
           text-decoration: none;
         }
+        /* Opens toward the left from its trigger: centred, it ran off the right edge at 1024px. */
         .tools-dropdown {
+          left: auto;
+          right: -24px;
+          transform: translateY(-4px) scale(0.97);
+          transform-origin: top right;
           display: grid;
-          grid-template-columns: repeat(2, 240px);
+          grid-template-columns: repeat(3, 220px);
           gap: 10px;
           padding: 10px;
           border-radius: 18px;
+        }
+        .services-parent:focus-within .tools-dropdown {
+          transform: translateY(0) scale(1);
         }
         .tool-card {
           display: flex;
@@ -349,6 +363,9 @@ export default function Navbar({ dictionary, locale, postSlugs }: NavbarProps) {
           .dropdown-link:hover {
             background: hsl(170, 30%, 96%);
             color: hsl(var(--primary));
+          }
+          .services-parent:hover .tools-dropdown {
+            transform: translateY(0) scale(1);
           }
           .tool-card:hover {
             border-color: hsl(var(--primary) / 0.5);
