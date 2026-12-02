@@ -8,6 +8,7 @@ import { BLOG_TAGS } from "@/lib/blog/tags";
 import type { BlogPostRow } from "@/lib/blog/types";
 import { SITE_URL } from "@/lib/seo/site";
 import { ALL_STATE_SLUGS } from "@/lib/n400/public/state-slugs";
+import { listPublishedMonths } from "@/lib/visa-bulletin/public";
 
 // sitemap.ts sits outside [locale] and would otherwise be built once per deploy;
 // regenerate hourly so posts published from the admin show up without a redeploy.
@@ -48,8 +49,18 @@ async function publishedPosts(): Promise<BlogPostRow[]> {
   }
 }
 
+// Same rule as posts: a DB outage leaves the Visa Bulletin month pages out, not the sitemap.
+async function bulletinMonths(): Promise<string[]> {
+  try {
+    return await listPublishedMonths();
+  } catch (error) {
+    console.error(`sitemap: visa bulletins unavailable — ${error instanceof Error ? error.message : String(error)}`);
+    return [];
+  }
+}
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const posts = await publishedPosts();
+  const [posts, months] = await Promise.all([publishedPosts(), bulletinMonths()]);
 
   // A locale's blog index is listed only when it has posts (empty ones are noindex).
   const withPosts = locales.filter((l) => posts.some((p) => postSlugs(p)[l]));
@@ -98,6 +109,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...urls("/services/insurance", 0.9, "monthly"),
     ...urls("/n400ready", 0.9, "monthly"),
     ...ALL_STATE_SLUGS.flatMap((slug) => urls(`/n400ready/states/${slug}`, 0.6, "monthly")),
+    ...urls("/visa-bulletin", 0.9, "weekly"),
+    ...months.slice(0, -1).flatMap((m) => urls(`/visa-bulletin/${m.slice(0, 7)}`, 0.4, "yearly")),
     ...urls("/about", 0.8, "monthly"),
     ...urls("/contact", 0.8, "weekly"),
     ...blogIndex,

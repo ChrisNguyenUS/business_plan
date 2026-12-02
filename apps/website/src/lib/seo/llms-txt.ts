@@ -28,6 +28,7 @@ export function buildLlmsTxt(): string {
 ## Tools
 
 - [N400 Ready](${en("/n400ready")}): bilingual practice for the U.S. naturalization interview: the 2025 civics test (128 questions), speaking and writing practice, and full mock interviews.
+- [Visa Bulletin](${en("/visa-bulletin")}): the U.S. Department of State's monthly priority dates for family and employment green card categories, with month-over-month changes and an archive back to November 2015.
 
 ## Tiếng Việt
 
@@ -37,6 +38,7 @@ export function buildLlmsTxt(): string {
 - [Thuế & doanh nghiệp](${vi("/services/tax")})
 - [Bài viết: quốc tịch, di trú, thuế](${vi("/blog")})
 - [N400 Ready: luyện thi quốc tịch Mỹ miễn phí](${vi("/n400ready")})
+- [Visa Bulletin tiếng Việt: lịch ngày ưu tiên hằng tháng](${vi("/visa-bulletin")})
 - [Liên hệ](${vi("/contact")})
 
 ## Optional
