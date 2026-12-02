@@ -47,15 +47,13 @@ export default function Navbar({ dictionary, locale, postSlugs }: NavbarProps) {
   const altLabel = locale === "en" ? "VI" : "EN";
   const isAdmin = profile?.role === "admin";
 
-  const navLinks: { label: string; href: string; hasDropdown?: boolean; tools?: boolean; wideOnly?: boolean }[] = [
+  const navLinks: { label: string; href: string; hasDropdown?: boolean; tools?: boolean }[] = [
     { label: dictionary.nav_home, href: `/${locale}` },
     { label: dictionary.nav_services, href: `/${locale}/services`, hasDropdown: true },
     { label: dictionary.nav_about, href: `/${locale}/about` },
     { label: "Blog", href: `/${locale}/blog` },
     { label: dictionary.nav_contact, href: `/${locale}/contact` },
     { label: locale === "vi" ? "Công cụ" : "Tools", href: "#tools", tools: true },
-    // Below xl the bar has no room for it; the Tools menu carries N400 Ready there.
-    { label: "N400 Ready", href: "/n400ready", wideOnly: true },
   ];
 
   const serviceLinks = serviceCategories(dictionary, locale).map((c) => ({ label: c.navLabel, href: c.href }));
@@ -64,25 +62,25 @@ export default function Navbar({ dictionary, locale, postSlugs }: NavbarProps) {
   const toolLinks = [
     {
       label: "Visa Bulletin",
-      desc: locale === "vi" ? "Lịch ngày ưu tiên hằng tháng" : "Monthly priority dates",
+      desc: locale === "vi" ? "Ngày ưu tiên hằng tháng" : "Monthly priority dates",
       href: `/${locale}/visa-bulletin`,
       img: "/images/tools/visa-bulletin.webp",
     },
     {
       label: locale === "vi" ? "Tính ngày ưu tiên" : "Priority Date Check",
-      desc: locale === "vi" ? "Hồ sơ của tôi còn bao lâu?" : "How long is my wait?",
+      desc: locale === "vi" ? "Còn bao lâu tới lượt?" : "How long is my wait?",
       href: `/${locale}/visa-bulletin#kiem-tra`,
       img: "/images/tools/priority-date-calculator.webp",
     },
     {
       label: "N400 Ready",
-      desc: locale === "vi" ? "Luyện thi quốc tịch Mỹ" : "U.S. citizenship test practice",
-      href: `/${locale}/n400ready`,
+      desc: locale === "vi" ? "Luyện thi quốc tịch" : "Citizenship test practice",
+      // Same destination the old top-level link had: the app (guests land on the public page).
+      href: "/n400ready",
       img: "/images/tools/n400-ready.webp",
     },
   ];
-  // N400 Ready keeps its own nav link and active state.
-  const toolsActive = pathname.startsWith(`/${locale}/visa-bulletin`);
+  const toolsActive = pathname.startsWith(`/${locale}/visa-bulletin`) || pathname.startsWith(`/${locale}/n400ready`);
 
   const isActive = (href: string) => {
     if (href === `/${locale}`) return pathname === `/${locale}`;
@@ -174,20 +172,13 @@ export default function Navbar({ dictionary, locale, postSlugs }: NavbarProps) {
           transition: background 0.15s ease, color 0.15s ease;
           text-decoration: none;
         }
-        /* Opens toward the left from its trigger: centred, it ran off the right edge at 1024px. */
+        /* Centred under "Tools", like the Services menu. */
         .tools-dropdown {
-          left: auto;
-          right: -24px;
-          transform: translateY(-4px) scale(0.97);
-          transform-origin: top right;
           display: grid;
-          grid-template-columns: repeat(3, 220px);
+          grid-template-columns: repeat(3, 208px);
           gap: 10px;
           padding: 10px;
           border-radius: 18px;
-        }
-        .services-parent:focus-within .tools-dropdown {
-          transform: translateY(0) scale(1);
         }
         .tool-card {
           display: flex;
@@ -296,6 +287,10 @@ export default function Navbar({ dictionary, locale, postSlugs }: NavbarProps) {
           transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease, transform 160ms ease-out;
           white-space: nowrap;
         }
+        /* Icon-only button below 2xl: square padding instead of the label's. */
+        @media (max-width: 1535.98px) {
+          .btn-compact { padding: 0 11px; }
+        }
         .btn-book-now {
           display: inline-flex;
           align-items: center;
@@ -364,9 +359,6 @@ export default function Navbar({ dictionary, locale, postSlugs }: NavbarProps) {
             background: hsl(170, 30%, 96%);
             color: hsl(var(--primary));
           }
-          .services-parent:hover .tools-dropdown {
-            transform: translateY(0) scale(1);
-          }
           .tool-card:hover {
             border-color: hsl(var(--primary) / 0.5);
           }
@@ -399,7 +391,8 @@ export default function Navbar({ dictionary, locale, postSlugs }: NavbarProps) {
       <nav className="fixed top-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-md"
         style={{ borderBottom: '1px solid rgba(0,0,0,0.07)', boxShadow: '0 1px 8px rgba(0,0,0,0.06)' }}>
         <div style={{ maxWidth: '1280px', margin: '0 auto', padding: '0 24px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: '64px', gap: '32px' }}>
+          {/* From xl the links sit in the true centre of the bar (1fr | links | 1fr). */}
+          <div className="flex items-center justify-between xl:grid xl:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]" style={{ height: '64px', gap: '32px' }}>
 
             {/* Logo */}
             <Link href={`/${locale}`} style={{ display: 'flex', alignItems: 'center', gap: '10px', textDecoration: 'none', flexShrink: 0 }}>
@@ -410,15 +403,16 @@ export default function Navbar({ dictionary, locale, postSlugs }: NavbarProps) {
                 height={36}
                 style={{ borderRadius: '8px' }}
               />
-              <span style={{ fontSize: '1.125rem', fontWeight: 700, color: '#1a1a1a' }}>
+              {/* Wordmark from xl; between lg and xl the bar has no room for it (logo mark only). */}
+              <span className="inline lg:hidden xl:inline" style={{ fontSize: '1.125rem', fontWeight: 700, color: '#1a1a1a', whiteSpace: 'nowrap' }}>
                 Manna One <span style={{ color: 'hsl(var(--primary))' }}>Solution</span>
               </span>
             </Link>
 
             {/* Desktop Nav Links */}
-            <div className="hidden lg:flex items-center gap-5 xl:gap-7">
+            <div className="hidden lg:flex items-center gap-5 xl:gap-6 2xl:gap-7">
               {navLinks.map((link) => (
-                <div key={link.href} className={`services-parent ${link.wideOnly ? 'hidden xl:block' : ''}`} style={{ position: 'relative' }}>
+                <div key={link.href} className="services-parent" style={{ position: 'relative' }}>
                   {link.tools ? (
                     <>
                       <button type="button" className={`nav-link ${toolsActive ? 'active' : ''}`} style={{ border: 'none', background: 'transparent', cursor: 'pointer' }} aria-haspopup="true">
@@ -472,37 +466,40 @@ export default function Navbar({ dictionary, locale, postSlugs }: NavbarProps) {
             </div>
 
             {/* Right Side */}
-            <div className="hidden lg:flex" style={{ alignItems: 'center', gap: '10px', flexShrink: 0 }}>
+            <div className="hidden lg:flex xl:justify-self-end" style={{ alignItems: 'center', gap: '10px', flexShrink: 0 }}>
               {/* Language Toggle */}
               <Link href={alternateHref} className="lang-toggle" hrefLang={locale === "en" ? "vi" : "en"} aria-label={locale === "en" ? "Tiếng Việt" : "English"}>
                 {altLabel}
               </Link>
 
-              {/* Search */}
-              <button className="search-btn" aria-label={locale === "vi" ? "Tìm kiếm" : "Search"}>
-                <Search style={{ width: '17px', height: '17px' }} />
-              </button>
+              {/* Search (from xl, where the bar has room) */}
+              <span className="hidden xl:flex">
+                <button className="search-btn" aria-label={locale === "vi" ? "Tìm kiếm" : "Search"}>
+                  <Search style={{ width: '17px', height: '17px' }} />
+                </button>
+              </span>
 
               {loading ? (
                 <div style={{ width: '100px', height: '38px' }} />
               ) : user ? (
                 <>
                   {/* My Portal */}
-                  <Link href={`/${locale}/portal`} className="btn-client-login">
+                  {/* Icon only below 2xl so the signed-in bar never overflows */}
+                  <Link href={`/${locale}/portal`} className="btn-client-login btn-compact" aria-label={locale === "vi" ? "Cổng KH" : "My Portal"} title={locale === "vi" ? "Cổng KH" : "My Portal"}>
                     <LayoutDashboard style={{ width: '15px', height: '15px' }} />
-                    {locale === "vi" ? "Cổng KH" : "My Portal"}
+                    <span className="hidden 2xl:inline">{locale === "vi" ? "Cổng KH" : "My Portal"}</span>
                   </Link>
 
                   {/* Admin - only for admins */}
                   {isAdmin && (
-                    <Link href={`/${locale}/admin`} className="btn-client-login" style={{ borderColor: 'hsl(var(--primary))', color: 'hsl(var(--primary))' }}>
+                    <Link href={`/${locale}/admin`} className="btn-client-login btn-compact" aria-label="Admin" title="Admin" style={{ borderColor: 'hsl(var(--primary))', color: 'hsl(var(--primary))' }}>
                       <Shield style={{ width: '15px', height: '15px' }} />
-                      Admin
+                      <span className="hidden 2xl:inline">Admin</span>
                     </Link>
                   )}
 
                   {/* Sign Out */}
-                  <button onClick={() => signOut()} className="btn-client-login" style={{ border: 'none', background: 'transparent', color: '#999', padding: '0 12px' }}>
+                  <button onClick={() => signOut()} className="btn-client-login" aria-label={locale === "vi" ? "Đăng xuất" : "Sign out"} style={{ border: 'none', background: 'transparent', color: '#999', padding: '0 12px' }}>
                     <LogOut style={{ width: '15px', height: '15px' }} />
                   </button>
                 </>
