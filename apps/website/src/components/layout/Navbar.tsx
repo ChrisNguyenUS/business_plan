@@ -54,6 +54,8 @@ export default function Navbar({ dictionary, locale, postSlugs }: NavbarProps) {
     { label: "Blog", href: `/${locale}/blog` },
     { label: dictionary.nav_contact, href: `/${locale}/contact` },
     { label: locale === "vi" ? "Công cụ" : "Tools", href: "#tools", tools: true },
+    // Guests land on the public N400 Ready page; signed-in users go straight into the app.
+    { label: "N400 Ready", href: "/n400ready" },
   ];
 
   const serviceLinks = serviceCategories(dictionary, locale).map((c) => ({ label: c.navLabel, href: c.href }));
@@ -80,7 +82,7 @@ export default function Navbar({ dictionary, locale, postSlugs }: NavbarProps) {
       img: "/images/tools/n400-ready.webp",
     },
   ];
-  const toolsActive = pathname.startsWith(`/${locale}/visa-bulletin`) || pathname.startsWith(`/${locale}/n400ready`);
+  const toolsActive = pathname.startsWith(`/${locale}/visa-bulletin`);
 
   const isActive = (href: string) => {
     if (href === `/${locale}`) return pathname === `/${locale}`;
@@ -287,10 +289,8 @@ export default function Navbar({ dictionary, locale, postSlugs }: NavbarProps) {
           transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease, transform 160ms ease-out;
           white-space: nowrap;
         }
-        /* Icon-only button below 2xl: square padding instead of the label's. */
-        @media (max-width: 1535.98px) {
-          .btn-compact { padding: 0 11px; }
-        }
+        /* Icon-only button: square padding instead of the label's. */
+        .btn-compact { padding: 0 11px; }
         .btn-book-now {
           display: inline-flex;
           align-items: center;
@@ -391,8 +391,7 @@ export default function Navbar({ dictionary, locale, postSlugs }: NavbarProps) {
       <nav className="fixed top-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-md"
         style={{ borderBottom: '1px solid rgba(0,0,0,0.07)', boxShadow: '0 1px 8px rgba(0,0,0,0.06)' }}>
         <div style={{ maxWidth: '1280px', margin: '0 auto', padding: '0 24px' }}>
-          {/* From xl the links sit in the true centre of the bar (1fr | links | 1fr). */}
-          <div className="flex items-center justify-between xl:grid xl:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]" style={{ height: '64px', gap: '32px' }}>
+          <div className="flex items-center justify-between" style={{ height: '64px', gap: '24px' }}>
 
             {/* Logo */}
             <Link href={`/${locale}`} style={{ display: 'flex', alignItems: 'center', gap: '10px', textDecoration: 'none', flexShrink: 0 }}>
@@ -466,14 +465,14 @@ export default function Navbar({ dictionary, locale, postSlugs }: NavbarProps) {
             </div>
 
             {/* Right Side */}
-            <div className="hidden lg:flex xl:justify-self-end" style={{ alignItems: 'center', gap: '10px', flexShrink: 0 }}>
+            <div className="hidden lg:flex" style={{ alignItems: 'center', gap: '10px', flexShrink: 0 }}>
               {/* Language Toggle */}
               <Link href={alternateHref} className="lang-toggle" hrefLang={locale === "en" ? "vi" : "en"} aria-label={locale === "en" ? "Tiếng Việt" : "English"}>
                 {altLabel}
               </Link>
 
-              {/* Search (from xl, where the bar has room) */}
-              <span className="hidden xl:flex">
+              {/* Search: not wired to anything yet, and the bar has no room for it. Kept for when search exists. */}
+              <span className="hidden">
                 <button className="search-btn" aria-label={locale === "vi" ? "Tìm kiếm" : "Search"}>
                   <Search style={{ width: '17px', height: '17px' }} />
                 </button>
@@ -484,17 +483,17 @@ export default function Navbar({ dictionary, locale, postSlugs }: NavbarProps) {
               ) : user ? (
                 <>
                   {/* My Portal */}
-                  {/* Icon only below 2xl so the signed-in bar never overflows */}
+                  {/* Icon only (name on hover) so the signed-in bar never overflows */}
                   <Link href={`/${locale}/portal`} className="btn-client-login btn-compact" aria-label={locale === "vi" ? "Cổng KH" : "My Portal"} title={locale === "vi" ? "Cổng KH" : "My Portal"}>
                     <LayoutDashboard style={{ width: '15px', height: '15px' }} />
-                    <span className="hidden 2xl:inline">{locale === "vi" ? "Cổng KH" : "My Portal"}</span>
+                    <span className="sr-only">{locale === "vi" ? "Cổng KH" : "My Portal"}</span>
                   </Link>
 
                   {/* Admin - only for admins */}
                   {isAdmin && (
                     <Link href={`/${locale}/admin`} className="btn-client-login btn-compact" aria-label="Admin" title="Admin" style={{ borderColor: 'hsl(var(--primary))', color: 'hsl(var(--primary))' }}>
                       <Shield style={{ width: '15px', height: '15px' }} />
-                      <span className="hidden 2xl:inline">Admin</span>
+                      <span className="sr-only">Admin</span>
                     </Link>
                   )}
 
