@@ -255,7 +255,7 @@ function ResultView({ outcome, locale, bulletinMonth }: { outcome: Outcome; loca
 
   return (
     <div>
-      <p className="text-sm text-muted-foreground">{input.filing === 'in_us' ? `${t.inUs} · ${t.inUsSub}` : `${t.abroad} · ${t.abroadSub}`}</p>
+      <p className="text-sm text-muted-foreground">{input.filing === 'in_us' ? `${t.inUs} · ${t.inUsSub}` : `${t.abroad} · ${t.abroadSub}`} · {t.basedOn(monthTitle(bulletinMonth, locale))}</p>
       <h2 id="vb-result-title" className="mt-4 text-4xl font-bold leading-[1.05] tracking-[-0.03em] text-charcoal sm:text-5xl">
         <span className="block">{cat.code}</span>
         <span className="block text-2xl text-muted-foreground/90 sm:text-3xl">{cat[locale]}</span>

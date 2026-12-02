@@ -239,6 +239,7 @@ interface CheckCopy {
   movementTitle: string;
   noChange: string;
   chartAllCurrent: string;
+  basedOn: (month: string) => string;
   chartFlat: string;
   paceCurrent: string;
   stats: { pace: string; stall: string; retro: string; months: (n: number) => string; days: (n: number) => string };
@@ -291,6 +292,7 @@ export const CHECK_COPY: Record<Locale, CheckCopy> = {
     },
     movementTitle: 'Dịch chuyển 12 tháng qua',
     noChange: 'không đổi',
+    basedOn: (m) => `Theo Visa Bulletin mới nhất: ${m.toLowerCase()}`,
     chartAllCurrent: 'Diện này ở trạng thái C (đang mở) suốt 12 tháng qua: hồ sơ đủ điều kiện đều tới lượt, nên không có ngày nào dịch chuyển để vẽ.',
     chartFlat: 'Ngày cutoff không thay đổi trong 12 tháng qua.',
     paceCurrent: 'Đang mở (C)',
@@ -352,6 +354,7 @@ export const CHECK_COPY: Record<Locale, CheckCopy> = {
     },
     movementTitle: 'Movement, last 12 months',
     noChange: 'no change',
+    basedOn: (m) => `Based on the latest Visa Bulletin: ${m}`,
     chartAllCurrent: 'This category has been current (C) for the last 12 months: every qualified applicant can move ahead, so there is no date movement to chart.',
     chartFlat: 'The cut-off date did not move in the last 12 months.',
     paceCurrent: 'Current (C)',

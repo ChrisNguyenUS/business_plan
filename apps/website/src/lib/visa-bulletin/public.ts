@@ -25,6 +25,8 @@ export interface BulletinView {
   cutoffs: Cutoff[];
   previous: { month: string; cutoffs: Cutoff[] } | null;
   months: string[];
+  /** The newest published bulletin (same as `bulletin` on the main page); the checker always uses it. */
+  latest: { bulletin: BulletinRow; cutoffs: Cutoff[] };
 }
 
 /** One published month (or the latest when `month` is null) with the month before it. */
@@ -36,22 +38,27 @@ export async function getBulletinView(month: string | null): Promise<BulletinVie
   const idx = months.indexOf(target);
   const prevMonth = idx > 0 ? months[idx - 1] : null;
 
-  const { data, error } = await db.from('visa_bulletins').select(COLUMNS)
-    .in('month', prevMonth ? [target, prevMonth] : [target]);
+  const latestMonth = months.at(-1)!;
+  const wanted = [...new Set([target, latestMonth, ...(prevMonth ? [prevMonth] : [])])];
+  const { data, error } = await db.from('visa_bulletins').select(COLUMNS).in('month', wanted);
   if (error) throw new Error(`visa_bulletins read failed: ${error.message}`);
   const rows = (data ?? []) as BulletinRow[];
   const bulletin = rows.find((r) => r.month === target);
   if (!bulletin) return null;
   const prevRow = prevMonth ? rows.find((r) => r.month === prevMonth) ?? null : null;
 
-  const [cutoffs, prevCutoffs] = await Promise.all([
+  const latestRow = rows.find((r) => r.month === latestMonth) ?? bulletin;
+
+  const [cutoffs, prevCutoffs, latestCutoffs] = await Promise.all([
     getCutoffs(db, bulletin.id),
     prevRow ? getCutoffs(db, prevRow.id) : Promise.resolve(null),
+    latestRow.id === bulletin.id ? Promise.resolve(null) : getCutoffs(db, latestRow.id),
   ]);
   return {
     bulletin,
     cutoffs,
     previous: prevRow && prevCutoffs ? { month: prevRow.month, cutoffs: prevCutoffs } : null,
     months,
+    latest: { bulletin: latestRow, cutoffs: latestCutoffs ?? cutoffs },
   };
 }

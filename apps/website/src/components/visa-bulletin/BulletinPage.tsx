@@ -12,7 +12,6 @@ import { serializeJsonLd } from '@/lib/seo/json-ld';
 import BulletinCharts from './BulletinCharts';
 import MonthTimeline from './MonthTimeline';
 import PriorityDateChecker from './PriorityDateChecker';
-import { CHECK_COPY } from '@/lib/visa-bulletin/copy';
 
 interface Props {
   locale: Locale;
@@ -85,8 +84,6 @@ export default function BulletinPage({ locale, view, archive }: Props) {
           <p className="mt-6 rounded-xl bg-surface px-4 py-3 text-sm text-charcoal">
             {c.archiveNotice}{' '}
             <Link href={`/${locale}/visa-bulletin`} className="font-semibold text-primary hover:underline">{c.seeCurrent} →</Link>
-            <span className="mx-2" aria-hidden>·</span>
-            <Link href={`/${locale}/visa-bulletin#kiem-tra`} className="font-semibold text-primary hover:underline">{CHECK_COPY[locale].openFull} →</Link>
           </p>
         )}
 
@@ -170,13 +167,16 @@ export default function BulletinPage({ locale, view, archive }: Props) {
 
         <p className="mt-10 max-w-3xl text-sm text-muted-foreground">{c.disclaimer}</p>
       </div>
-      {/* The checker always works on the newest bulletin, so it lives on the main page only. */}
-      {month === latest && (
-        <PriorityDateChecker
-          locale={locale}
-          bulletin={{ month, uscisFamilyChart: fam, uscisEmploymentChart: emp, cutoffs }}
-        />
-      )}
+      {/* On every month's page; it always checks against the newest bulletin. */}
+      <PriorityDateChecker
+        locale={locale}
+        bulletin={{
+          month: view.latest.bulletin.month,
+          uscisFamilyChart: view.latest.bulletin.uscis_family_chart,
+          uscisEmploymentChart: view.latest.bulletin.uscis_employment_chart,
+          cutoffs: view.latest.cutoffs,
+        }}
+      />
     </div>
   );
 }
