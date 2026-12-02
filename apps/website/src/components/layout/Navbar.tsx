@@ -74,8 +74,8 @@ export default function Navbar({ dictionary, locale, postSlugs }: NavbarProps) {
       // Same destination the old top-level link had: the app (guests land on the public page).
       href: "/n400ready",
       img: "/images/tools/n400-ready.webp",
-      // Its drawing is spread over the whole frame: show nearly all of it (quiz card + statue).
-      imgStyle: { width: "112%", marginLeft: "-6%", marginTop: "-14px" },
+      // Its drawing is spread over the whole frame: show all of it (quiz card + statue).
+      imgStyle: { width: "92%", marginLeft: "4%", marginTop: "6px" },
     },
   ];
   const toolsActive = pathname.startsWith(`/${locale}/visa-bulletin`);
