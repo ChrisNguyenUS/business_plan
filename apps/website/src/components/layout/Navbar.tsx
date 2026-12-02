@@ -74,6 +74,8 @@ export default function Navbar({ dictionary, locale, postSlugs }: NavbarProps) {
       // Same destination the old top-level link had: the app (guests land on the public page).
       href: "/n400ready",
       img: "/images/tools/n400-ready.webp",
+      // Its drawing is spread over the whole frame: show nearly all of it (quiz card + statue).
+      imgStyle: { width: "112%", marginLeft: "-6%", marginTop: "-14px" },
     },
   ];
   const toolsActive = pathname.startsWith(`/${locale}/visa-bulletin`);
@@ -416,7 +418,7 @@ export default function Navbar({ dictionary, locale, postSlugs }: NavbarProps) {
                         {toolLinks.map((t) => (
                           <Link key={t.href} href={t.href} className="tool-card">
                             <span className="tool-card-img">
-                              <Image src={t.img} alt="" width={480} height={210} />
+                              <Image src={t.img} alt="" width={480} height={210} style={"imgStyle" in t ? t.imgStyle : undefined} />
                             </span>
                             <span className="tool-card-body">
                               <span>
