@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { Menu, X, ChevronDown, Search, LogIn, LogOut, Shield, LayoutDashboard } from "lucide-react";
+import { Menu, X, ChevronDown, ChevronRight, Search, LogIn, LogOut, Shield, LayoutDashboard } from "lucide-react";
 import type { Dictionary } from "@/lib/i18n/get-dictionary";
 import type { Locale } from "@/lib/i18n/config";
 import { getAlternateLocaleHref } from "@/lib/i18n/navigation";
@@ -22,6 +22,7 @@ export default function Navbar({ dictionary, locale, postSlugs }: NavbarProps) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [servicesOpen, setServicesOpen] = useState(false);
+  const [toolsOpen, setToolsOpen] = useState(false);
   const { user, profile, loading, signOut } = useAuth();
 
   // Escape closes the mobile menu; so does opening the floating contact menu.
@@ -46,16 +47,36 @@ export default function Navbar({ dictionary, locale, postSlugs }: NavbarProps) {
   const altLabel = locale === "en" ? "VI" : "EN";
   const isAdmin = profile?.role === "admin";
 
-  const navLinks = [
+  const navLinks: { label: string; href: string; hasDropdown?: boolean; tools?: boolean; wideOnly?: boolean }[] = [
     { label: dictionary.nav_home, href: `/${locale}` },
     { label: dictionary.nav_services, href: `/${locale}/services`, hasDropdown: true },
     { label: dictionary.nav_about, href: `/${locale}/about` },
     { label: "Blog", href: `/${locale}/blog` },
     { label: dictionary.nav_contact, href: `/${locale}/contact` },
-    { label: "N400 Ready", href: "/n400ready" },
+    { label: locale === "vi" ? "Công cụ" : "Tools", href: "#tools", tools: true },
+    // Below xl the bar has no room for it; the Tools menu carries N400 Ready there.
+    { label: "N400 Ready", href: "/n400ready", wideOnly: true },
   ];
 
   const serviceLinks = serviceCategories(dictionary, locale).map((c) => ({ label: c.navLabel, href: c.href }));
+
+  // Tool cards in the "Tools" menu (spec 2026-12-01 §8.5). Add a card only once its tool is live.
+  const toolLinks = [
+    {
+      label: "Visa Bulletin",
+      desc: locale === "vi" ? "Lịch ngày ưu tiên hằng tháng" : "Monthly priority dates",
+      href: `/${locale}/visa-bulletin`,
+      img: "/images/tools/visa-bulletin.webp",
+    },
+    {
+      label: "N400 Ready",
+      desc: locale === "vi" ? "Luyện thi quốc tịch Mỹ" : "U.S. citizenship test practice",
+      href: `/${locale}/n400ready`,
+      img: "/images/tools/n400-ready.webp",
+    },
+  ];
+  // N400 Ready keeps its own nav link and active state.
+  const toolsActive = pathname.startsWith(`/${locale}/visa-bulletin`);
 
   const isActive = (href: string) => {
     if (href === `/${locale}`) return pathname === `/${locale}`;
@@ -146,6 +167,69 @@ export default function Navbar({ dictionary, locale, postSlugs }: NavbarProps) {
           border-radius: 8px;
           transition: background 0.15s ease, color 0.15s ease;
           text-decoration: none;
+        }
+        .tools-dropdown {
+          display: grid;
+          grid-template-columns: repeat(2, 240px);
+          gap: 10px;
+          padding: 10px;
+          border-radius: 18px;
+        }
+        .tool-card {
+          display: flex;
+          flex-direction: column;
+          border-radius: 14px;
+          border: 1px solid hsl(var(--border));
+          background: white;
+          overflow: hidden;
+          text-decoration: none;
+          transition: border-color 0.15s ease;
+        }
+        .tool-card:focus-visible {
+          outline: 2px solid hsl(var(--primary));
+          outline-offset: 2px;
+        }
+        .tool-card-img {
+          position: relative;
+          display: block;
+          height: 96px;
+          overflow: hidden;
+        }
+        /* Zoom into the top of the drawing so the frame reads at card size. */
+        .tool-card-img img {
+          width: 170%;
+          max-width: none;
+          margin-left: -35%;
+          margin-top: 2px;
+          height: auto;
+          display: block;
+          transition: transform 200ms var(--motion-easing);
+        }
+        /* The drawing fades into the card body, cut off like a window. */
+        .tool-card-img::after {
+          content: '';
+          position: absolute;
+          inset: auto 0 0 0;
+          height: 32px;
+          background: linear-gradient(to bottom, rgba(255,255,255,0), white);
+        }
+        .tool-card-body {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 8px;
+          padding: 4px 14px 14px;
+        }
+        .tool-card-title {
+          display: block;
+          font-size: 0.9375rem;
+          font-weight: 600;
+          color: #1a1a1a;
+        }
+        .tool-card-desc {
+          display: block;
+          font-size: 0.8125rem;
+          color: hsl(var(--muted-foreground));
         }
         .dropdown-link:focus-visible {
           outline: 2px solid hsl(var(--primary));
@@ -266,6 +350,12 @@ export default function Navbar({ dictionary, locale, postSlugs }: NavbarProps) {
             background: hsl(170, 30%, 96%);
             color: hsl(var(--primary));
           }
+          .tool-card:hover {
+            border-color: hsl(var(--primary) / 0.5);
+          }
+          .tool-card:hover .tool-card-img img {
+            transform: translateY(-3px);
+          }
           .lang-toggle:hover {
             background: hsl(174, 54%, 28%);
           }
@@ -311,8 +401,31 @@ export default function Navbar({ dictionary, locale, postSlugs }: NavbarProps) {
             {/* Desktop Nav Links */}
             <div className="hidden lg:flex items-center gap-5 xl:gap-7">
               {navLinks.map((link) => (
-                <div key={link.href} className="services-parent" style={{ position: 'relative' }}>
-                  {link.hasDropdown ? (
+                <div key={link.href} className={`services-parent ${link.wideOnly ? 'hidden xl:block' : ''}`} style={{ position: 'relative' }}>
+                  {link.tools ? (
+                    <>
+                      <button type="button" className={`nav-link ${toolsActive ? 'active' : ''}`} style={{ border: 'none', background: 'transparent', cursor: 'pointer' }} aria-haspopup="true">
+                        {link.label}
+                        <ChevronDown style={{ width: '14px', height: '14px', opacity: 0.6, flexShrink: 0 }} />
+                      </button>
+                      <div className="services-dropdown tools-dropdown">
+                        {toolLinks.map((t) => (
+                          <Link key={t.href} href={t.href} className="tool-card">
+                            <span className="tool-card-img">
+                              <Image src={t.img} alt="" width={480} height={210} />
+                            </span>
+                            <span className="tool-card-body">
+                              <span>
+                                <span className="tool-card-title">{t.label}</span>
+                                <span className="tool-card-desc">{t.desc}</span>
+                              </span>
+                              <ChevronRight style={{ width: '16px', height: '16px', color: '#888', flexShrink: 0 }} />
+                            </span>
+                          </Link>
+                        ))}
+                      </div>
+                    </>
+                  ) : link.hasDropdown ? (
                     <>
                       <Link
                         href={link.href}
@@ -412,7 +525,29 @@ export default function Navbar({ dictionary, locale, postSlugs }: NavbarProps) {
               <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
                 {navLinks.map((link) => (
                   <div key={link.href}>
-                    {link.hasDropdown ? (
+                    {link.tools ? (
+                      <>
+                        <button
+                          onClick={() => setToolsOpen(!toolsOpen)}
+                          className={`mobile-nav-link ${toolsActive ? 'active' : ''}`}
+                          aria-expanded={toolsOpen}
+                          style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between', border: 'none', cursor: 'pointer', textAlign: 'left' }}
+                        >
+                          {link.label}
+                          <ChevronDown style={{ width: '16px', height: '16px', transition: 'transform 0.2s', transform: toolsOpen ? 'rotate(180deg)' : 'rotate(0deg)' }} />
+                        </button>
+                        {toolsOpen && (
+                          <div style={{ paddingLeft: '16px', marginTop: '2px', display: 'flex', flexDirection: 'column', gap: '2px' }}>
+                            {toolLinks.map((t) => (
+                              <Link key={t.href} href={t.href} className="mobile-nav-link" onClick={() => setMobileOpen(false)}>
+                                {t.label}
+                                <span style={{ display: 'block', fontSize: '0.8125rem', fontWeight: 400, color: 'hsl(var(--muted-foreground))' }}>{t.desc}</span>
+                              </Link>
+                            ))}
+                          </div>
+                        )}
+                      </>
+                    ) : link.hasDropdown ? (
                       <>
                         <button
                           onClick={() => setServicesOpen(!servicesOpen)}
