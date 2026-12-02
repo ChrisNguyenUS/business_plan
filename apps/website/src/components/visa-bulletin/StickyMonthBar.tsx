@@ -5,6 +5,7 @@
 // and the month itself. The table header sticks right below it.
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import type { Locale } from '@/lib/i18n/config';
 import { monthShort, VB_COPY } from '@/lib/visa-bulletin/copy';
@@ -24,6 +25,7 @@ const AROUND = 9;
 
 export default function StickyMonthBar({ locale, months, active, latestHref, watchId }: Props) {
   const c = VB_COPY[locale];
+  const router = useRouter();
   const [shown, setShown] = useState(false);
 
   useEffect(() => {
@@ -70,7 +72,7 @@ export default function StickyMonthBar({ locale, months, active, latestHref, wat
             {run.map((m) => (
               <li key={m} className="flex h-full w-[22px] justify-center">
                 {have.has(m) ? (
-                  <Link href={href(m)} scroll={false} tabIndex={-1} title={monthShort(m, locale)} className="group flex h-full w-full items-center justify-center">
+                  <Link href={href(m)} prefetch={false} onMouseEnter={() => router.prefetch(href(m))} scroll={false} tabIndex={-1} title={monthShort(m, locale)} className="group flex h-full w-full items-center justify-center">
                     <span className={`block rounded-full transition-all ${m === active ? 'h-8 w-[2px] bg-charcoal' : 'h-5 w-px bg-charcoal/20 group-hover:h-7 group-hover:bg-charcoal/60'}`} />
                   </Link>
                 ) : (

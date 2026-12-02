@@ -1,8 +1,9 @@
 // Read-only data for the public Visa Bulletin pages. Anon key, no session:
 // RLS returns published bulletins only.
+import { cache } from 'react';
 import { createClient } from '@supabase/supabase-js';
 import type { Cutoff } from './categories';
-import { getCutoffs, type BulletinRow } from './store';
+import { fromRows, type BulletinRow, type CutoffRow } from './store';
 
 function publicClient() {
   return createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
@@ -29,36 +30,40 @@ export interface BulletinView {
   latest: { bulletin: BulletinRow; cutoffs: Cutoff[] };
 }
 
-/** One published month (or the latest when `month` is null) with the month before it. */
-export async function getBulletinView(month: string | null): Promise<BulletinView | null> {
+/**
+ * One published month (or the latest when `month` is null) with the month before it.
+ * Two round trips: every published bulletin row (months come from it too), then the
+ * cut-offs of the up-to-three bulletins the page needs in one query. Wrapped in
+ * React cache() so generateMetadata and the page share one fetch per render.
+ */
+export const getBulletinView = cache(async (month: string | null): Promise<BulletinView | null> => {
   const db = publicClient();
-  const months = await listPublishedMonths();
-  const target = month ?? months.at(-1);
-  if (!target || !months.includes(target)) return null;
-  const idx = months.indexOf(target);
-  const prevMonth = idx > 0 ? months[idx - 1] : null;
-
-  const latestMonth = months.at(-1)!;
-  const wanted = [...new Set([target, latestMonth, ...(prevMonth ? [prevMonth] : [])])];
-  const { data, error } = await db.from('visa_bulletins').select(COLUMNS).in('month', wanted);
+  const { data, error } = await db.from('visa_bulletins').select(COLUMNS)
+    .eq('status', 'published').order('month', { ascending: true });
   if (error) throw new Error(`visa_bulletins read failed: ${error.message}`);
   const rows = (data ?? []) as BulletinRow[];
-  const bulletin = rows.find((r) => r.month === target);
-  if (!bulletin) return null;
-  const prevRow = prevMonth ? rows.find((r) => r.month === prevMonth) ?? null : null;
+  const months = rows.map((r) => r.month);
 
-  const latestRow = rows.find((r) => r.month === latestMonth) ?? bulletin;
+  const target = month ?? months.at(-1);
+  const idx = target ? months.indexOf(target) : -1;
+  if (idx < 0) return null;
+  const bulletin = rows[idx];
+  const prevRow = idx > 0 ? rows[idx - 1] : null;
+  const latestRow = rows.at(-1)!;
 
-  const [cutoffs, prevCutoffs, latestCutoffs] = await Promise.all([
-    getCutoffs(db, bulletin.id),
-    prevRow ? getCutoffs(db, prevRow.id) : Promise.resolve(null),
-    latestRow.id === bulletin.id ? Promise.resolve(null) : getCutoffs(db, latestRow.id),
-  ]);
+  const ids = [...new Set([bulletin.id, latestRow.id, ...(prevRow ? [prevRow.id] : [])])];
+  const cut = await db.from('visa_bulletin_cutoffs')
+    .select('bulletin_id,chart,category,country,kind,cutoff_date').in('bulletin_id', ids);
+  if (cut.error) throw new Error(`visa_bulletin_cutoffs read failed: ${cut.error.message}`);
+  const all = (cut.data ?? []) as CutoffRow[];
+  const of = (id: string) => fromRows(all.filter((r) => r.bulletin_id === id));
+
+  const cutoffs = of(bulletin.id);
   return {
     bulletin,
     cutoffs,
-    previous: prevRow && prevCutoffs ? { month: prevRow.month, cutoffs: prevCutoffs } : null,
+    previous: prevRow ? { month: prevRow.month, cutoffs: of(prevRow.id) } : null,
     months,
-    latest: { bulletin: latestRow, cutoffs: latestCutoffs ?? cutoffs },
+    latest: { bulletin: latestRow, cutoffs: latestRow.id === bulletin.id ? cutoffs : of(latestRow.id) },
   };
-}
+});

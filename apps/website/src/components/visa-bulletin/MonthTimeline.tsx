@@ -6,6 +6,7 @@
 // crawlable link to that month's page.
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import type { Locale } from '@/lib/i18n/config';
 import { monthShort, VB_COPY } from '@/lib/visa-bulletin/copy';
@@ -37,6 +38,7 @@ export default function MonthTimeline({ locale, months, active, latestHref }: Pr
   const c = VB_COPY[locale];
   const scroller = useRef<HTMLDivElement>(null);
   const activeRef = useRef<HTMLAnchorElement>(null);
+  const router = useRouter();
   const [hover, setHover] = useState<number | null>(null);
   // Every calendar month from the first to the last bulletin, so ticks follow the real
   // calendar; months with no published bulletin get a faint tick and no link.
@@ -101,7 +103,12 @@ export default function MonthTimeline({ locale, months, active, latestHref }: Pr
             const underPin = PAD + idx * edge.tick + edge.tick / 2 - edge.scrollLeft < PIN;
             const showYear = isJan && !underPin && (hover === null || Math.abs(idx - hover) > 2);
             return (
-              <li key={m} className="relative flex h-full w-7 shrink-0 justify-center sm:w-9" onMouseEnter={() => setHover(idx)}>
+              <li
+                key={m}
+                className="relative flex h-full w-7 shrink-0 justify-center sm:w-9"
+                onMouseEnter={() => { setHover(idx); if (!missing) router.prefetch(href(m)); }}
+                onTouchStart={() => { if (!missing) router.prefetch(href(m)); }}
+              >
                 {showYear && (
                   <span className="pointer-events-none absolute top-1 left-1/2 -translate-x-1/2 text-base font-medium text-charcoal sm:text-lg">
                     {m.slice(0, 4)}
@@ -124,10 +131,12 @@ export default function MonthTimeline({ locale, months, active, latestHref }: Pr
                 <Link
                   ref={isActive ? activeRef : undefined}
                   href={href(m)}
+                  // ~24 KB per month: prefetch on hover/touch, not every visible tick
+                  prefetch={false}
                   scroll={false}
                   aria-current={isActive ? 'page' : undefined}
                   aria-label={monthShort(m, locale)}
-                  onFocus={() => setHover(idx)}
+                  onFocus={() => { setHover(idx); router.prefetch(href(m)); }}
                   onBlur={() => setHover(null)}
                   className="flex h-full w-full items-end justify-center outline-none"
                 >

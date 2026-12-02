@@ -1,15 +1,19 @@
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { isValidLocale, type Locale } from '@/lib/i18n/config';
-import { getBulletinView } from '@/lib/visa-bulletin/public';
+import { getBulletinView, listPublishedMonths } from '@/lib/visa-bulletin/public';
+import { monthKey } from '@/lib/visa-bulletin/format';
 import { bulletinMetadata } from '@/lib/visa-bulletin/seo';
 import BulletinPage from '@/components/visa-bulletin/BulletinPage';
 
 type Props = { params: Promise<{ locale: string; month: string }> };
 
-// Rendered on first request, then cached like the rest of the site (no build-time fan-out).
+// Every published month is built at deploy, so a click on the timeline is served from
+// the cache instead of waiting on the database (~1s cold). Months published later
+// render on first request. A database outage at build just skips the pre-render.
 export async function generateStaticParams() {
-  return [];
+  const months = await listPublishedMonths().catch(() => []);
+  return months.map((m) => ({ month: monthKey(m) }));
 }
 
 async function load(params: Props['params']) {
