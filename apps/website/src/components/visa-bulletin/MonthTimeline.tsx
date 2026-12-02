@@ -1,6 +1,10 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+// Month scrubber: one tick per published month inside a card, year labels over
+// January, prev/next buttons at the ends. Hovering (or focusing) a tick shows a
+// dark pill with the month and darkens the ticks around it. Every tick is a
+// crawlable link to that month's page.
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import type { Locale } from '@/lib/i18n/config';
@@ -15,11 +19,21 @@ interface Props {
   latestHref: string;
 }
 
-/** One tick per published month; each tick is a crawlable link. */
+const EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/** Darker, taller and thicker the closer a tick is to the hovered one. */
+function tone(distance: number | null): string {
+  if (distance === 0) return 'h-[3.5rem] w-[2px] bg-charcoal';
+  if (distance === 1) return 'h-[3.1rem] w-[1.5px] bg-charcoal/70';
+  if (distance === 2) return 'h-12 w-px bg-charcoal/45';
+  return 'h-12 w-px bg-charcoal/20';
+}
+
 export default function MonthTimeline({ locale, months, active, latestHref }: Props) {
   const c = VB_COPY[locale];
   const scroller = useRef<HTMLDivElement>(null);
   const activeRef = useRef<HTMLAnchorElement>(null);
+  const [hover, setHover] = useState<number | null>(null);
   const latest = months.at(-1);
   const href = (m: string) => (m === latest ? latestHref : `/${locale}/visa-bulletin/${monthKey(m)}`);
   const i = months.indexOf(active);
@@ -35,26 +49,41 @@ export default function MonthTimeline({ locale, months, active, latestHref }: Pr
     s.scrollLeft += ar.left - sr.left - sr.width / 2 + ar.width / 2;
   }, [active]);
 
-  const arrow = 'flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-surface text-charcoal transition-colors hover:bg-teal-light focus-visible:outline-2 focus-visible:outline-primary';
-  const disabled = 'flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-surface text-muted-foreground/40';
+  const pillMonth = (m: string) => {
+    const mm = Number(m.slice(5, 7));
+    return locale === 'vi' ? `Tháng ${mm}` : EN[mm - 1];
+  };
+
+  const end = 'flex w-9 shrink-0 items-center justify-center self-stretch rounded-xl border bg-white text-charcoal transition-colors sm:w-14';
+  const arrowLink = `${end} border-border hover:bg-surface focus-visible:outline-2 focus-visible:outline-primary`;
+  const arrowOff = `${end} border-border/50 text-muted-foreground/40`;
 
   return (
-    <nav aria-label={c.pickMonth} className="flex items-center gap-2">
+    <nav aria-label={c.pickMonth} className="flex items-stretch gap-2 rounded-2xl border border-border bg-white/80 p-2">
       {prev ? (
-        <Link href={href(prev)} className={arrow} aria-label={`${c.prev}: ${monthShort(prev, locale)}`} scroll={false}>
+        <Link href={href(prev)} className={arrowLink} aria-label={`${c.prev}: ${monthShort(prev, locale)}`} scroll={false}>
           <ChevronLeft className="h-5 w-5" />
         </Link>
-      ) : <span className={disabled} aria-hidden><ChevronLeft className="h-5 w-5" /></span>}
+      ) : <span className={arrowOff} aria-hidden><ChevronLeft className="h-5 w-5" /></span>}
 
       <div ref={scroller} className="relative min-w-0 flex-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        <ol className="flex items-end gap-0 px-2 pt-6">
-          {months.map((m) => {
+        <ol className="flex h-28 items-end px-6 pb-3" onMouseLeave={() => setHover(null)}>
+          {months.map((m, idx) => {
             const isActive = m === active;
-            const [y, mm] = m.split('-').map(Number);
+            const distance = hover === null ? null : Math.abs(idx - hover);
+            const isJan = m.slice(5, 7) === '01';
+            const showYear = isJan && (hover === null || Math.abs(idx - hover) > 2);
             return (
-              <li key={m} className="relative">
-                {mm === 1 && (
-                  <span className="pointer-events-none absolute -top-6 left-0 text-xs font-medium text-muted-foreground">{y}</span>
+              <li key={m} className="relative flex h-full w-7 shrink-0 justify-center sm:w-9" onMouseEnter={() => setHover(idx)}>
+                {showYear && (
+                  <span className="pointer-events-none absolute top-1 left-0 text-base font-medium text-charcoal sm:left-1/2 sm:-translate-x-1/2 sm:text-lg">
+                    {m.slice(0, 4)}
+                  </span>
+                )}
+                {hover === idx && (
+                  <span className="pointer-events-none absolute top-0 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-full bg-charcoal px-3.5 py-1 text-sm text-white shadow-[0_6px_18px_rgba(0,0,0,0.2)] sm:px-4 sm:text-base">
+                    {pillMonth(m)} <span className="text-white/50">{m.slice(0, 4)}</span>
+                  </span>
                 )}
                 <Link
                   ref={isActive ? activeRef : undefined}
@@ -62,12 +91,16 @@ export default function MonthTimeline({ locale, months, active, latestHref }: Pr
                   scroll={false}
                   aria-current={isActive ? 'page' : undefined}
                   aria-label={monthShort(m, locale)}
-                  className="group flex h-10 w-3 items-end justify-center focus-visible:outline-2 focus-visible:outline-primary"
+                  onFocus={() => setHover(idx)}
+                  onBlur={() => setHover(null)}
+                  className="flex h-full w-full items-end justify-center outline-none"
                 >
-                  <span className={`block w-px rounded-full transition-all ${isActive ? 'h-9 w-[3px] bg-primary' : mm === 1 ? 'h-6 bg-charcoal/50 group-hover:h-8 group-hover:bg-charcoal' : 'h-4 bg-charcoal/25 group-hover:h-7 group-hover:bg-charcoal'}`} />
-                  <span className="pointer-events-none absolute bottom-11 left-1/2 z-10 hidden -translate-x-1/2 whitespace-nowrap rounded-md bg-charcoal px-2 py-1 text-xs text-white group-hover:block group-focus-visible:block">
-                    {monthShort(m, locale)}
-                  </span>
+                  <span
+                    aria-hidden
+                    className={`block rounded-full transition-[height,width,background-color] duration-150 ${
+                      isActive ? 'h-[3.75rem] w-[3px] bg-charcoal' : tone(distance)
+                    }`}
+                  />
                 </Link>
               </li>
             );
@@ -76,10 +109,10 @@ export default function MonthTimeline({ locale, months, active, latestHref }: Pr
       </div>
 
       {next ? (
-        <Link href={href(next)} className={arrow} aria-label={`${c.next}: ${monthShort(next, locale)}`} scroll={false}>
+        <Link href={href(next)} className={arrowLink} aria-label={`${c.next}: ${monthShort(next, locale)}`} scroll={false}>
           <ChevronRight className="h-5 w-5" />
         </Link>
-      ) : <span className={disabled} aria-hidden><ChevronRight className="h-5 w-5" /></span>}
+      ) : <span className={arrowOff} aria-hidden><ChevronRight className="h-5 w-5" /></span>}
     </nav>
   );
 }
