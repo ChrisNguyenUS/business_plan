@@ -4,7 +4,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Chart, Cutoff } from './categories';
 
-export const VISA_BULLETIN_TAG = 'visa-bulletin';
 
 export interface CutoffRow {
   bulletin_id: string;

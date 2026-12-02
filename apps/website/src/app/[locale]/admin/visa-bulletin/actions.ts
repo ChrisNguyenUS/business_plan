@@ -6,14 +6,14 @@
 
 import { createServerClient } from '@supabase/ssr';
 import { cookies } from 'next/headers';
-import { updateTag } from 'next/cache';
+import { revalidatePath } from 'next/cache';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Chart } from '@/lib/visa-bulletin/categories';
 import { parseBulletin } from '@/lib/visa-bulletin/parse';
 import { diffCutoffs, type CutoffChange } from '@/lib/visa-bulletin/diff';
 import { parseCorrections, summarize, type Summary } from '@/lib/visa-bulletin/preview';
 import {
-  VISA_BULLETIN_TAG, getPreviousPublished, listBulletins, officialSourceUrl, saveBulletin, setUscisCharts,
+  getPreviousPublished, listBulletins, officialSourceUrl, saveBulletin, setUscisCharts,
   type BulletinRow,
 } from '@/lib/visa-bulletin/store';
 
@@ -110,7 +110,7 @@ export async function publishBulletin(input: PublishInput): Promise<{ ok: true; 
   } catch (e) {
     return { ok: false, error: e instanceof Error ? e.message : 'Lưu không thành công.' };
   }
-  updateTag(VISA_BULLETIN_TAG);
+  revalidatePath('/[locale]/visa-bulletin', 'layout');
   return { ok: true, month: parsed.bulletin.month };
 }
 
@@ -118,5 +118,5 @@ export async function updateUscisCharts(month: string, formData: FormData): Prom
   const db = await getAdminSupabase();
   if (!db) throw new Error('Forbidden');
   await setUscisCharts(db, month, asChart(String(formData.get('family') ?? '')), asChart(String(formData.get('employment') ?? '')));
-  updateTag(VISA_BULLETIN_TAG);
+  revalidatePath('/[locale]/visa-bulletin', 'layout');
 }
