@@ -288,13 +288,18 @@ function ResultView({ outcome, locale, bulletinMonth }: { outcome: Outcome; loca
             : <p className="mt-3 rounded-xl bg-white px-4 py-6 text-charcoal">{allCurrent ? t.chartAllCurrent : t.chartFlat}</p>}
           <dl className="mt-4 grid grid-cols-3 gap-3">
             {([
-              [t.stats.pace, stats.pace24 === null ? (isCurrent ? t.paceCurrent : '—') : t.stats.days(Math.round(stats.pace24))],
-              [t.stats.stall, t.stats.months(stats.longestStall24)],
-              [t.stats.retro, String(stats.retrogressions24)],
-            ] as const).map(([k, v]) => (
+              stats.pace24 === null
+                ? [t.stats.pace, isCurrent ? t.paceCurrent : '—', '']
+                : [t.stats.pace, String(Math.round(stats.pace24)), locale === 'vi' ? 'ngày/tháng' : 'days/mo'],
+              [t.stats.stall, String(stats.longestStall24), locale === 'vi' ? 'tháng' : 'mo'],
+              [t.stats.retro, String(stats.retrogressions24), ''],
+            ] as const).map(([k, v, unit]) => (
               <div key={k} className="rounded-xl bg-white p-3">
-                <dt className="text-xs text-muted-foreground">{k}</dt>
-                <dd className="mt-2 text-xl font-bold text-charcoal sm:text-2xl">{v}</dd>
+                <dt className="text-[11px] leading-snug text-muted-foreground sm:text-xs">{k}</dt>
+                <dd className="mt-2 font-bold leading-tight text-charcoal">
+                  <span className="text-xl sm:text-2xl">{v}</span>
+                  {unit && <span className="block text-sm font-semibold text-muted-foreground sm:ml-1 sm:inline">{unit}</span>}
+                </dd>
               </div>
             ))}
           </dl>
