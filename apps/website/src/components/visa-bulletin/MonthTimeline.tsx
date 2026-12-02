@@ -9,7 +9,7 @@ import Link from 'next/link';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import type { Locale } from '@/lib/i18n/config';
 import { monthShort, VB_COPY } from '@/lib/visa-bulletin/copy';
-import { monthKey } from '@/lib/visa-bulletin/format';
+import { addMonths, monthKey } from '@/lib/visa-bulletin/format';
 
 interface Props {
   locale: Locale;
@@ -38,6 +38,11 @@ export default function MonthTimeline({ locale, months, active, latestHref }: Pr
   const scroller = useRef<HTMLDivElement>(null);
   const activeRef = useRef<HTMLAnchorElement>(null);
   const [hover, setHover] = useState<number | null>(null);
+  // Every calendar month from the first to the last bulletin, so ticks follow the real
+  // calendar; months with no published bulletin get a faint tick and no link.
+  const have = new Set(months);
+  const allMonths: string[] = [];
+  if (months.length) for (let m = months[0]; m <= months.at(-1)!; m = addMonths(m, 1)) allMonths.push(m);
   // The year pinned to the strip's left edge, and how far the strip has scrolled.
   const [edge, setEdge] = useState({ year: months[0]?.slice(0, 4) ?? '', scrollLeft: 0, tick: 28 });
 
@@ -46,8 +51,8 @@ export default function MonthTimeline({ locale, months, active, latestHref }: Pr
     const s = scroller.current;
     const tick = (s?.querySelector('li') as HTMLElement | null)?.offsetWidth ?? 28;
     if (!s) return;
-    const idx = Math.min(months.length - 1, Math.max(0, Math.floor((s.scrollLeft + PIN - PAD) / tick)));
-    setEdge({ year: months[idx]?.slice(0, 4) ?? '', scrollLeft: s.scrollLeft, tick });
+    const idx = Math.min(allMonths.length - 1, Math.max(0, Math.floor((s.scrollLeft + PIN - PAD) / tick)));
+    setEdge({ year: allMonths[idx]?.slice(0, 4) ?? '', scrollLeft: s.scrollLeft, tick });
   }
   const latest = months.at(-1);
   const href = (m: string) => (m === latest ? latestHref : `/${locale}/visa-bulletin/${monthKey(m)}`);
@@ -87,8 +92,9 @@ export default function MonthTimeline({ locale, months, active, latestHref }: Pr
       </span>
       <div ref={scroller} onScroll={onScroll} className="relative overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         <ol className="flex h-28 items-end px-6 pb-3" onMouseLeave={() => setHover(null)}>
-          {months.map((m, idx) => {
+          {allMonths.map((m, idx) => {
             const isActive = m === active;
+            const missing = !have.has(m);
             const distance = hover === null ? null : Math.abs(idx - hover);
             const isJan = m.slice(5, 7) === '01';
             // Hidden once it slides under the pinned year at the left edge (which then shows it).
@@ -104,8 +110,17 @@ export default function MonthTimeline({ locale, months, active, latestHref }: Pr
                 {hover === idx && (
                   <span className="pointer-events-none absolute top-0 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-full bg-charcoal px-3.5 py-1 text-sm text-white shadow-[0_6px_18px_rgba(0,0,0,0.2)] sm:px-4 sm:text-base">
                     {pillMonth(m)} <span className="text-white/50">{m.slice(0, 4)}</span>
+                    {missing && <span className="ml-1.5 text-white/50">· {c.missingMonth}</span>}
                   </span>
                 )}
+                {missing ? (
+                  <span
+                    title={`${monthShort(m, locale)}: ${c.missingMonth}`}
+                    className="flex h-full w-full items-end justify-center"
+                  >
+                    <span aria-hidden className="block h-12 w-px border-l border-dashed border-charcoal/25" />
+                  </span>
+                ) : (
                 <Link
                   ref={isActive ? activeRef : undefined}
                   href={href(m)}
@@ -123,6 +138,7 @@ export default function MonthTimeline({ locale, months, active, latestHref }: Pr
                     }`}
                   />
                 </Link>
+                )}
               </li>
             );
           })}

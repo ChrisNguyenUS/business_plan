@@ -8,7 +8,7 @@ import Link from 'next/link';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import type { Locale } from '@/lib/i18n/config';
 import { monthShort, VB_COPY } from '@/lib/visa-bulletin/copy';
-import { monthKey } from '@/lib/visa-bulletin/format';
+import { addMonths, monthKey } from '@/lib/visa-bulletin/format';
 
 interface Props {
   locale: Locale;
@@ -40,8 +40,10 @@ export default function StickyMonthBar({ locale, months, active, latestHref, wat
   const i = months.indexOf(active);
   const prev = i > 0 ? months[i - 1] : null;
   const next = i >= 0 && i < months.length - 1 ? months[i + 1] : null;
-  const from = Math.max(0, Math.min(i - AROUND, months.length - (AROUND * 2 + 1)));
-  const run = months.slice(from, from + AROUND * 2 + 1);
+  // Real calendar months around the active one (gaps in the data show as faint ticks).
+  const have = new Set(months);
+  const run = Array.from({ length: AROUND * 2 + 1 }, (_, k) => addMonths(active, k - AROUND))
+    .filter((m) => m >= months[0] && m <= months.at(-1)!);
   const mm = Number(active.slice(5, 7));
   const name = locale === 'vi' ? `Tháng ${mm}` : EN[mm - 1];
 
@@ -67,9 +69,15 @@ export default function StickyMonthBar({ locale, months, active, latestHref, wat
           <ol className="hidden h-9 items-center md:flex">
             {run.map((m) => (
               <li key={m} className="flex h-full w-[22px] justify-center">
-                <Link href={href(m)} scroll={false} tabIndex={-1} title={monthShort(m, locale)} className="group flex h-full w-full items-center justify-center">
-                  <span className={`block rounded-full transition-all ${m === active ? 'h-8 w-[2px] bg-charcoal' : 'h-5 w-px bg-charcoal/20 group-hover:h-7 group-hover:bg-charcoal/60'}`} />
-                </Link>
+                {have.has(m) ? (
+                  <Link href={href(m)} scroll={false} tabIndex={-1} title={monthShort(m, locale)} className="group flex h-full w-full items-center justify-center">
+                    <span className={`block rounded-full transition-all ${m === active ? 'h-8 w-[2px] bg-charcoal' : 'h-5 w-px bg-charcoal/20 group-hover:h-7 group-hover:bg-charcoal/60'}`} />
+                  </Link>
+                ) : (
+                  <span title={`${monthShort(m, locale)}: ${c.missingMonth}`} className="flex h-full w-full items-center justify-center">
+                    <span className="block h-5 w-px border-l border-dashed border-charcoal/25" />
+                  </span>
+                )}
               </li>
             ))}
           </ol>

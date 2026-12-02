@@ -92,8 +92,9 @@ export default function BulletinPage({ locale, view, archive }: Props) {
           <MonthTimeline locale={locale} months={months} active={month} latestHref={`/${locale}/visa-bulletin`} />
         </div>
 
-        <div className="mt-8 rounded-2xl bg-teal-light px-5 py-4 sm:px-6">
-          <p className="text-sm font-semibold text-primary">{c.inEffect}</p>
+        {/* Old months: the same USCIS facts, labelled as no longer in effect. */}
+        <div className={`mt-8 rounded-2xl px-5 py-4 sm:px-6 ${month === latest ? 'bg-teal-light' : 'bg-amber-50'}`}>
+          <p className={`text-sm font-semibold ${month === latest ? 'text-primary' : 'text-amber-800'}`}>{month === latest ? c.inEffect : c.superseded}</p>
           <p className="mt-1 text-charcoal">{uscisLine}</p>
           <p className="mt-1 text-sm text-muted-foreground">{c.abroadNote}</p>
         </div>

@@ -39,7 +39,9 @@ interface Copy {
   prev: string;
   next: string;
   pickMonth: string;
+  missingMonth: string;
   inEffect: string;
+  superseded: string;
   uscisBoth: (chart: string) => string;
   uscisSplit: (family: string, employment: string) => string;
   uscisUnknown: string;
@@ -91,7 +93,9 @@ export const VB_COPY: Record<Locale, Copy> = {
     prev: 'Tháng trước',
     next: 'Tháng sau',
     pickMonth: 'Chọn tháng',
+    missingMonth: 'chưa có dữ liệu',
     inEffect: 'Đang áp dụng',
+    superseded: 'Đã được thay thế bằng bulletin mới hơn',
     uscisBoth: (c) => `Người nộp hồ sơ trong nước Mỹ (điều chỉnh tình trạng) tháng này dùng bảng ${c} cho cả diện gia đình và việc làm.`,
     uscisSplit: (f, e) => `Người nộp hồ sơ trong nước Mỹ tháng này dùng bảng ${f} cho diện gia đình và bảng ${e} cho diện việc làm.`,
     uscisUnknown: 'USCIS chưa công bố bảng áp dụng cho người nộp trong nước Mỹ tháng này. Trong lúc chờ, xem bảng Final Action.',
@@ -151,7 +155,9 @@ export const VB_COPY: Record<Locale, Copy> = {
     prev: 'Previous month',
     next: 'Next month',
     pickMonth: 'Choose a month',
+    missingMonth: 'not available yet',
     inEffect: 'In effect',
+    superseded: 'Superseded by a newer bulletin',
     uscisBoth: (c) => `Applicants filing inside the U.S. (adjustment of status) use the ${c} chart this month for both family and employment categories.`,
     uscisSplit: (f, e) => `Applicants filing inside the U.S. use the ${f} chart for family categories and the ${e} chart for employment categories this month.`,
     uscisUnknown: 'USCIS has not said which chart applies inside the U.S. this month yet. Until it does, use Final Action.',
