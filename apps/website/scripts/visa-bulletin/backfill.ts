@@ -6,6 +6,7 @@
 //   npx tsx scripts/visa-bulletin/backfill.ts ../../data/visa-bulletin/aila-pdf --write   # writes
 //
 // Months that already exist in the database are skipped unless --overwrite.
+// --apply-corrections uses the CORRECTIONS list below (confirmed typos only).
 // raw_source stays null for backfilled months (the PDFs live in data/, not in the DB).
 import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -29,6 +30,8 @@ async function main() {
   if (!dir) throw new Error('usage: backfill.ts <folder of YYYY-MM.pdf> [--write] [--overwrite]');
   const write = flags.includes('--write');
   const overwrite = flags.includes('--overwrite');
+  // CORRECTIONS are used only once someone has confirmed them on travel.state.gov
+  const applyCorrections = flags.includes('--apply-corrections');
 
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -42,7 +45,7 @@ async function main() {
   let skipped = 0;
   for (const f of files) {
     const k = f.slice(0, 7);
-    const r = parseBulletin(await pdfToText(await readFile(join(dir, f))), { corrections: CORRECTIONS[k] });
+    const r = parseBulletin(await pdfToText(await readFile(join(dir, f))), { corrections: applyCorrections ? CORRECTIONS[k] : undefined });
     if (!r.ok || r.bulletin.month.slice(0, 7) !== k) {
       failed.push(`${k}: ${r.ok ? `text says ${r.bulletin.month}` : r.errors[0]}`);
       continue;
