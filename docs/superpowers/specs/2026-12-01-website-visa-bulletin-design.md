@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-01
 **App:** `apps/website/` only (+ 1 migration in the shared Supabase project)
-**Status:** Draft — chờ owner review
+**Status:** S0–S5 code xong 2026-12-02 trên nhánh `feat/visa-bulletin`
 **Tham khảo UX:** ellis.com/visa-bulletin (chỉ lấy cách bố trí và luồng dùng, **không** lấy màu, font, hình hay câu chữ của họ)
 
 ## 1. Mục tiêu
@@ -175,11 +175,11 @@ Giống trang chính nhưng cố định tháng đó, có "Thay đổi so với 
 | Lát | Nội dung | Xong khi |
 |---|---|---|
 | **S0 — Spike** ✅ 2026-12-01 → `docs/superpowers/spikes/2026-12-01-visa-bulletin-s0.md` | Đã có PDF AILA 10/2015–nay; thử rút chữ + parse toàn bộ, liệt kê các kiểu bảng khác nhau qua các năm (cột Việt Nam, dòng EB-5 cũ); thử dạng dán chữ từ travel.state.gov; kiểm trang USCIS đọc được từ Vercel preview | Ghi chú spike trong `docs/superpowers/spikes/`, chốt cách nhập chính |
-| **S1 — Dữ liệu + logic** | Migration + RLS; `categories/parse/diff/history/check/format` + test | Test xanh; ma trận 4 vai trò trên prod đúng |
-| **S2 — Admin nhập** | Trang admin dán/tải lên → xem trước → đăng; revalidate | Owner nạp đủ ≥ 36 tháng |
-| **S3 — Trang công khai + menu Công cụ** | §8.1, 8.2, 8.4, 8.5, §9 SEO | Ảnh chụp điện thoại + máy tính; Lighthouse không tụt |
-| **S4 — Ô kiểm tra** | §8.3 + GA4 | Link chia sẻ mở ra đúng kết quả; test `check.ts` gồm các ca biên |
-| **S5 — Cron theo dõi** | §7 | Owner thêm `CRON_SECRET`; chạy tay route 1 lần, nhận email |
+| **S1 — Dữ liệu + logic** ✅ | Migration + RLS; `categories/parse/diff/history/check/format` + test | Test xanh; ma trận 4 vai trò trên prod đúng |
+| **S2 — Admin nhập** ✅ (129 tháng nạp lùi) | Trang admin dán/tải lên → xem trước → đăng; revalidate | Owner nạp đủ ≥ 36 tháng |
+| **S3 — Trang công khai + menu Công cụ** ✅ | §8.1, 8.2, 8.4, 8.5, §9 SEO | Ảnh chụp điện thoại + máy tính; Lighthouse không tụt |
+| **S4 — Ô kiểm tra** ✅ | §8.3 + GA4 | Link chia sẻ mở ra đúng kết quả; test `check.ts` gồm các ca biên |
+| **S5 — Cron theo dõi** ✅ (chờ `CRON_SECRET`) | §7 | Owner thêm `CRON_SECRET`; chạy tay route 1 lần, nhận email |
 
 ## 11. Ngoài phạm vi (để sau)
 
