@@ -198,3 +198,171 @@ export const VB_COPY: Record<Locale, Copy> = {
     empty: 'No bulletin data yet.',
   },
 };
+
+interface CheckCopy {
+  pill: string;
+  formTitle: string;
+  close: string;
+  category: string;
+  family: string;
+  employment: string;
+  born: string;
+  bornHelp: string;
+  countries: Record<'VN' | 'CN' | 'IN' | 'MX' | 'PH' | 'SV' | 'GT' | 'HN' | 'OTHER', string>;
+  where: string;
+  inUs: string;
+  inUsSub: string;
+  abroad: string;
+  abroadSub: string;
+  pd: string;
+  pdHelp: string;
+  submit: string;
+  loading: string;
+  error: string;
+  status: { current: string; not_yet: string; unavailable: string; no_data: string };
+  statusLabel: string;
+  chartLabel: string;
+  cutoffLabel: string;
+  estimateLabel: string;
+  paceLabel: string;
+  perMonth: (n: number) => string;
+  retreating: string;
+  reached: string;
+  estimate: {
+    oneMonth: (m: string) => string;
+    sameYear: (m1: number, m2: number, y: number) => string;
+    years: (y1: number, y2: number) => string;
+    over30: string;
+    notEnough: string;
+    notMoving: string;
+  };
+  movementTitle: string;
+  noChange: string;
+  stats: { pace: string; stall: string; retro: string; months: (n: number) => string; days: (n: number) => string };
+  reason: { consular: string; uscis: (chart: string, month: string) => string; uscis_unknown: string };
+  estimateNote: string;
+  copyLink: string;
+  copied: string;
+  ask: string;
+  again: string;
+  openFull: string;
+}
+
+export const CHECK_COPY: Record<Locale, CheckCopy> = {
+  vi: {
+    pill: 'Hồ sơ của tôi đến lượt chưa?',
+    formTitle: 'Kiểm tra ngày ưu tiên',
+    close: 'Đóng',
+    category: 'Diện',
+    family: 'Bảo lãnh gia đình',
+    employment: 'Bảo lãnh việc làm',
+    born: 'Nơi sinh',
+    bornHelp: 'Tính theo nơi sinh, không theo quốc tịch.',
+    countries: { VN: 'Việt Nam', CN: 'Trung Quốc (đại lục)', IN: 'Ấn Độ', MX: 'Mexico', PH: 'Philippines', SV: 'El Salvador', GT: 'Guatemala', HN: 'Honduras', OTHER: 'Nước khác' },
+    where: 'Bạn đang ở đâu',
+    inUs: 'Ở Mỹ',
+    inUsSub: 'Nộp I-485 trong nước',
+    abroad: 'Ở Việt Nam / nước ngoài',
+    abroadSub: 'Phỏng vấn tại lãnh sự',
+    pd: 'Ngày ưu tiên',
+    pdHelp: 'In trên giấy biên nhận I-130 hoặc I-140, dòng "Priority Date".',
+    submit: 'Xem kết quả',
+    loading: 'Đang tính…',
+    error: 'Chưa tải được lịch sử để ước tính. Kết quả tới lượt vẫn đúng; thử lại sau ít phút.',
+    status: { current: 'Đã tới lượt', not_yet: 'Chưa tới lượt', unavailable: 'Tạm ngừng cấp số', no_data: 'Không có số liệu' },
+    statusLabel: 'Tình trạng',
+    chartLabel: 'Bảng áp dụng',
+    cutoffLabel: 'Ngày cutoff',
+    estimateLabel: 'Ước tính tới lượt',
+    paceLabel: 'Tốc độ 24 tháng',
+    perMonth: (n) => `~${n} ngày/tháng`,
+    retreating: 'đang lùi',
+    reached: 'Đã tới lượt',
+    estimate: {
+      oneMonth: (m) => `khoảng ${m.toLowerCase()}`,
+      sameYear: (a, b, y) => `khoảng tháng ${a}–${b}/${y}`,
+      years: (a, b) => `khoảng ${a}–${b}`,
+      over30: 'trên 30 năm',
+      notEnough: 'chưa đủ dữ liệu',
+      notMoving: 'chưa ước tính được',
+    },
+    movementTitle: 'Dịch chuyển 12 tháng qua',
+    noChange: 'không đổi',
+    stats: {
+      pace: 'Tốc độ trung bình (24 tháng)',
+      stall: 'Đứng yên lâu nhất (24 tháng)',
+      retro: 'Số lần lùi (24 tháng)',
+      months: (n) => `${n} tháng`,
+      days: (n) => `${n} ngày/tháng`,
+    },
+    reason: {
+      consular: 'Hồ sơ phỏng vấn ở lãnh sự luôn xét theo bảng Final Action.',
+      uscis: (c, m) => `USCIS cho người nộp trong Mỹ dùng bảng ${c} trong ${m.toLowerCase()}.`,
+      uscis_unknown: 'USCIS chưa công bố bảng cho tháng này, nên tạm tính theo Final Action.',
+    },
+    estimateNote: 'Ước tính dựa trên tốc độ dịch chuyển 12, 24 và 60 tháng qua, không phải dự báo chính thức. Lịch có thể đứng yên hoặc lùi bất kỳ lúc nào.',
+    copyLink: 'Sao chép link kết quả',
+    copied: 'Đã sao chép link',
+    ask: 'Nhắn hỏi về hồ sơ',
+    again: 'Kiểm tra ngày khác',
+    openFull: 'Kiểm tra ngày ưu tiên',
+  },
+  en: {
+    pill: 'Is my priority date current?',
+    formTitle: 'Check your priority date',
+    close: 'Close',
+    category: 'Category',
+    family: 'Family-sponsored',
+    employment: 'Employment-based',
+    born: 'Country of birth',
+    bornHelp: 'Chargeability follows country of birth, not citizenship.',
+    countries: { VN: 'Vietnam', CN: 'China (mainland)', IN: 'India', MX: 'Mexico', PH: 'Philippines', SV: 'El Salvador', GT: 'Guatemala', HN: 'Honduras', OTHER: 'Other country' },
+    where: 'Where are you?',
+    inUs: 'In the U.S.',
+    inUsSub: 'Adjustment of status',
+    abroad: 'Outside the U.S.',
+    abroadSub: 'Consular processing',
+    pd: 'Priority date',
+    pdHelp: 'Printed on the I-130 or I-140 receipt notice as "Priority Date".',
+    submit: 'See result',
+    loading: 'Working…',
+    error: 'History could not load for the estimate. Whether your date is current is still correct; try again shortly.',
+    status: { current: 'Current', not_yet: 'Not yet current', unavailable: 'Unavailable', no_data: 'No data' },
+    statusLabel: 'Status',
+    chartLabel: 'Chart',
+    cutoffLabel: 'Cut-off',
+    estimateLabel: 'Estimated current',
+    paceLabel: '24-month pace',
+    perMonth: (n) => `~${n} days/mo`,
+    retreating: 'retrogressing',
+    reached: 'Current now',
+    estimate: {
+      oneMonth: (m) => `around ${m}`,
+      sameYear: (a, b, y) => `around ${EN_SHORT[a - 1]}–${EN_SHORT[b - 1]} ${y}`,
+      years: (a, b) => `around ${a}–${b}`,
+      over30: 'over 30 years',
+      notEnough: 'not enough data',
+      notMoving: 'cannot estimate',
+    },
+    movementTitle: 'Movement, last 12 months',
+    noChange: 'no change',
+    stats: {
+      pace: 'Average pace (24 mo)',
+      stall: 'Longest stall (24 mo)',
+      retro: 'Retrogressions (24 mo)',
+      months: (n) => `${n} mo`,
+      days: (n) => `${n} days/mo`,
+    },
+    reason: {
+      consular: 'Consular processing always uses Final Action Dates.',
+      uscis: (c, m) => `USCIS designated ${c} for adjustment of status in ${m}.`,
+      uscis_unknown: 'USCIS has not designated a chart for this month yet, so Final Action is used.',
+    },
+    estimateNote: 'Estimated from how fast the cut-off moved over the last 12, 24 and 60 months. Not an official forecast; dates can stall or retrogress at any time.',
+    copyLink: 'Copy link to this result',
+    copied: 'Link copied',
+    ask: 'Ask about your case',
+    again: 'Check another date',
+    openFull: 'Check your priority date',
+  },
+};
