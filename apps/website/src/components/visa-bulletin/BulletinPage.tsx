@@ -99,7 +99,9 @@ export default function BulletinPage({ locale, view, archive }: Props) {
           <p className="mt-1 text-sm text-muted-foreground">{c.abroadNote}</p>
         </div>
 
+        {/* key: a new month starts on its own designated chart instead of keeping the last tab */}
         <BulletinCharts
+          key={month}
           locale={locale}
           cutoffs={cutoffs}
           previous={previous?.cutoffs ?? null}

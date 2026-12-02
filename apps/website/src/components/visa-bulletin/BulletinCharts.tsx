@@ -39,7 +39,11 @@ function movement(cur: Cutoff, prev: Cutoff | undefined): 'up' | 'down' | null {
 
 export default function BulletinCharts({ locale, cutoffs, previous, uscisFamily, uscisEmployment }: Props) {
   const c = VB_COPY[locale];
-  const [chart, setChart] = useState<Chart>(uscisFamily ?? 'final_action');
+  // Open on the chart USCIS designated that month: Dates for Filing only when every
+  // group used it; any Final Action designation (or none on file) opens Final Action.
+  const [chart, setChart] = useState<Chart>(
+    uscisFamily === 'dates_for_filing' && uscisEmployment === 'dates_for_filing' ? 'dates_for_filing' : 'final_action',
+  );
   const hasVn = cutoffs.some((x) => x.country === 'VN');
   const [column, setColumn] = useState<Country>(locale === 'vi' && hasVn ? 'VN' : 'ALL');
   const prevMap = new Map((previous ?? []).map((p) => [keyOf(p), p]));
@@ -125,14 +129,14 @@ export default function BulletinCharts({ locale, cutoffs, previous, uscisFamily,
               aria-selected={selected}
               aria-controls={`vb-panel-${id}`}
               onClick={() => setChart(id)}
-              className={`rounded-2xl px-4 py-3 text-left transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-primary ${selected ? 'bg-charcoal text-white' : 'bg-surface text-charcoal hover:bg-teal-light'}`}
+              className={`rounded-2xl px-4 py-3 text-left transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-primary ${selected ? 'bg-primary text-white shadow-[0_6px_18px_hsl(var(--primary)/0.25)]' : 'bg-surface text-charcoal hover:bg-teal-light'}`}
             >
               <span className="block text-sm font-semibold">{c.charts[id]}</span>
               <span className="mt-2 flex flex-wrap gap-1.5 text-xs">
                 {([['family', uscisFamily], ['employment', uscisEmployment]] as const).map(([g, which]) => {
                   const on = uses(id, which);
                   return (
-                    <span key={g} className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 ${on ? (selected ? 'bg-white/15 text-white' : 'bg-teal-light text-primary') : selected ? 'text-white/60' : 'text-muted-foreground'}`}>
+                    <span key={g} className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 ${on ? (selected ? 'bg-white text-primary' : 'bg-teal-light text-primary') : selected ? 'text-white/70' : 'text-muted-foreground'}`}>
                       {on ? <Check className="h-3 w-3" aria-hidden /> : <X className="h-3 w-3" aria-hidden />}
                       {g === 'family' ? c.family : c.employment}
                     </span>
