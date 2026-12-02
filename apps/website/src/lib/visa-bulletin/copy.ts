@@ -84,7 +84,7 @@ export const VB_COPY: Record<Locale, Copy> = {
     title: 'Visa Bulletin',
     metaTitle: (m) => `Visa Bulletin ${m.toLowerCase()}: ngày ưu tiên F1–F4, EB-1–EB-5`,
     metaDescription: (m) => `Bảng ngày ưu tiên ${m.toLowerCase()} cho diện gia đình và việc làm, bằng tiếng Việt: Final Action, Dates for Filing, thay đổi so với tháng trước.`,
-    lead: 'Lịch ngày ưu tiên hằng tháng của Bộ Ngoại giao Hoa Kỳ, cho diện bảo lãnh gia đình và việc làm, viết lại bằng tiếng Việt.',
+    lead: 'Lịch Ngày Ưu Tiên (Priority Date) hằng tháng của Bộ Ngoại giao Hoa Kỳ, cho diện bảo lãnh gia đình và việc làm.',
     updated: 'Cập nhật',
     source: 'Nguồn',
     sourceName: 'Visa Bulletin, Bộ Ngoại giao Hoa Kỳ',
