@@ -34,3 +34,6 @@ build/
 .pnpm-store/
 .agents/
 AGENTS.md
+
+# Raw source files (visa bulletin PDFs etc.) — not committed
+data/
