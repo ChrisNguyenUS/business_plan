@@ -8,7 +8,7 @@ import type { Locale } from '@/lib/i18n/config';
 import { supabase } from '@/lib/supabase';
 import { trackGa } from '@/lib/analytics/events';
 import { CATEGORY_LABELS, EMPLOYMENT_BASE_ROWS, FAMILY_ROWS, type Category } from '@/lib/visa-bulletin/categories';
-import { checkPriorityDate, type BulletinForCheck, type CheckInput, type CheckResult, type Estimate } from '@/lib/visa-bulletin/check';
+import { checkPriorityDate, type BulletinForCheck, type CheckInput, type CheckResult } from '@/lib/visa-bulletin/check';
 import { parseCheckParams, seriesStats, toCheckParams, type SeriesStats } from '@/lib/visa-bulletin/checker';
 import { CHECK_COPY, monthTitle, VB_COPY } from '@/lib/visa-bulletin/copy';
 import { formatViDate, toBulletinCode } from '@/lib/visa-bulletin/format';
@@ -32,19 +32,6 @@ function categoryOptions(bulletin: BulletinForCheck): { family: Category[]; empl
     family: FAMILY_ROWS.filter((c) => present.has(c)),
     employment: [...EMPLOYMENT_BASE_ROWS, ...eb5].filter((c) => present.has(c)),
   };
-}
-
-function estimateText(e: Estimate | null, status: CheckResult['status'], locale: Locale): string {
-  const t = CHECK_COPY[locale];
-  if (status === 'current') return t.reached;
-  if (!e) return '—';
-  if (e.kind === 'over_30_years') return t.estimate.over30;
-  if (e.kind === 'unknown') return e.reason === 'not_enough_history' ? t.estimate.notEnough : t.estimate.notMoving;
-  const [y1, m1] = e.earliest.split('-').map(Number);
-  const [y2, m2] = e.latest.split('-').map(Number);
-  if (e.earliest === e.latest) return t.estimate.oneMonth(monthTitle(e.earliest, locale));
-  if (y1 === y2) return t.estimate.sameYear(m1, m2, y1);
-  return t.estimate.years(y1, y2);
 }
 
 export default function PriorityDateChecker({ locale, bulletin }: Props) {
@@ -238,9 +225,7 @@ function ResultView({ outcome, locale, bulletinMonth }: { outcome: Outcome; loca
     unavailable: 'bg-red-50 text-red-800',
     no_data: 'bg-surface text-muted-foreground',
   }[result.status];
-  const pace = stats?.pace24 ?? null;
   const isCurrent = cutoff?.kind === 'current';
-  const paceText = pace === null ? (isCurrent ? t.paceCurrent : '—') : pace <= 0 ? t.retreating : t.perMonth(Math.round(pace));
   // Nothing to draw when no month moved: say why instead of showing twelve flat bars.
   const anyMove = stats?.recent.some((m) => (m.days !== null && m.days !== 0) || /current|unavailable/.test(m.direction)) ?? false;
   const allCurrent = !anyMove && isCurrent;
@@ -249,8 +234,6 @@ function ResultView({ outcome, locale, bulletinMonth }: { outcome: Outcome; loca
   const facts: [string, string][] = [
     [t.chartLabel, vb.charts[result.chart]],
     [t.cutoffLabel, cutoffText],
-    [t.estimateLabel, estimateText(result.estimate, result.status, locale)],
-    [t.paceLabel, paceText],
   ];
 
   return (
@@ -307,7 +290,6 @@ function ResultView({ outcome, locale, bulletinMonth }: { outcome: Outcome; loca
       )}
 
       <p className="mt-6 text-sm text-charcoal">{reason}</p>
-      {result.status === 'not_yet' && <p className="mt-2 text-sm text-muted-foreground">{t.estimateNote}</p>}
     </div>
   );
 }
