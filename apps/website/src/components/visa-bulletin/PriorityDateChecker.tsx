@@ -10,7 +10,7 @@ import { trackGa } from '@/lib/analytics/events';
 import { CATEGORY_LABELS, EMPLOYMENT_BASE_ROWS, FAMILY_ROWS, type Category } from '@/lib/visa-bulletin/categories';
 import { checkPriorityDate, type BulletinForCheck, type CheckInput, type CheckResult } from '@/lib/visa-bulletin/check';
 import { parseCheckParams, seriesStats, toCheckParams, type SeriesStats } from '@/lib/visa-bulletin/checker';
-import { CHECK_COPY, monthTitle, VB_COPY } from '@/lib/visa-bulletin/copy';
+import { CHECK_COPY, longDate, monthTitle, VB_COPY } from '@/lib/visa-bulletin/copy';
 import { formatViDate, toBulletinCode } from '@/lib/visa-bulletin/format';
 import { fetchSeries } from '@/lib/visa-bulletin/series';
 import MovementChart from './MovementChart';
@@ -218,7 +218,12 @@ function ResultView({ outcome, locale, bulletinMonth }: { outcome: Outcome; loca
   const { input, result, stats, failed } = outcome;
   const cat = CATEGORY_LABELS[input.category];
   const cutoff = result.cutoff;
-  const cutoffText = !cutoff ? '—' : cutoff.kind === 'current' ? 'C' : cutoff.kind === 'unavailable' ? 'U' : toBulletinCode(cutoff.cutoffDate!);
+  // Readable date first ("22 tháng 10, 2012" | "October 22, 2012"); the bulletin's own code stays as a hint.
+  const cutoffText = !cutoff ? '—'
+    : cutoff.kind === 'current' ? (locale === 'vi' ? 'C · đang mở' : 'C · current')
+      : cutoff.kind === 'unavailable' ? (locale === 'vi' ? 'U · tạm ngừng' : 'U · unavailable')
+        : longDate(cutoff.cutoffDate!, locale);
+  const cutoffCode = cutoff?.kind === 'date' ? toBulletinCode(cutoff.cutoffDate!) : null;
   const statusTone = {
     current: 'bg-teal-light text-primary',
     not_yet: 'bg-amber-50 text-amber-900',
@@ -256,7 +261,12 @@ function ResultView({ outcome, locale, bulletinMonth }: { outcome: Outcome; loca
         {facts.map(([k, v]) => (
           <div key={k} className="flex items-baseline justify-between gap-4 border-b border-border/70 py-3">
             <dt className="text-sm text-muted-foreground">{k}</dt>
-            <dd className={`text-right font-semibold text-charcoal ${k === t.cutoffLabel ? '[font-family:var(--font-vb-mono),ui-monospace,monospace]' : ''}`}>{v}</dd>
+            <dd className="text-right font-semibold text-charcoal">
+              {v}
+              {k === t.cutoffLabel && cutoffCode && (
+                <span className="ml-2 text-xs font-normal text-muted-foreground [font-family:var(--font-vb-mono),ui-monospace,monospace]">{cutoffCode}</span>
+              )}
+            </dd>
           </div>
         ))}
       </dl>
