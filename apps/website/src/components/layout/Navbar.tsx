@@ -69,12 +69,6 @@ export default function Navbar({ dictionary, locale, postSlugs }: NavbarProps) {
       img: "/images/tools/visa-bulletin.webp",
     },
     {
-      label: locale === "vi" ? "Tính ngày ưu tiên" : "Priority Date Check",
-      desc: locale === "vi" ? "Còn bao lâu tới lượt?" : "How long is my wait?",
-      href: `/${locale}/visa-bulletin#kiem-tra`,
-      img: "/images/tools/priority-date-calculator.webp",
-    },
-    {
       label: "N400 Ready",
       desc: locale === "vi" ? "Luyện thi quốc tịch" : "Citizenship test practice",
       // Same destination the old top-level link had: the app (guests land on the public page).
@@ -177,7 +171,7 @@ export default function Navbar({ dictionary, locale, postSlugs }: NavbarProps) {
         /* Centred under "Tools", like the Services menu. */
         .tools-dropdown {
           display: grid;
-          grid-template-columns: repeat(3, 208px);
+          grid-template-columns: repeat(2, 220px);
           gap: 10px;
           padding: 10px;
           border-radius: 18px;
