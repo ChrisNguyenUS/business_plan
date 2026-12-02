@@ -1,6 +1,6 @@
 // Shared body of /visa-bulletin (latest month) and /visa-bulletin/YYYY-MM.
 import Link from 'next/link';
-import { ArrowDown, ArrowUp } from 'lucide-react';
+import { ArrowDown, ArrowRight, ArrowUp, FileCheck, MessageCircle } from 'lucide-react';
 import type { Locale } from '@/lib/i18n/config';
 import { CATEGORY_LABELS } from '@/lib/visa-bulletin/categories';
 import { longDate, monthTitle, VB_COPY } from '@/lib/visa-bulletin/copy';
@@ -157,12 +157,23 @@ export default function BulletinPage({ locale, view, archive }: Props) {
           </div>
         </section>
 
-        <section aria-labelledby="vb-cta" className="mt-20 rounded-3xl bg-charcoal px-6 py-10 text-white sm:px-10 sm:py-12">
-          <h2 id="vb-cta" className="max-w-2xl text-2xl font-bold tracking-tight sm:text-3xl">{c.ctaTitle}</h2>
-          <p className="mt-3 max-w-2xl text-white/80">{c.ctaBody}</p>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <a href={MESSENGER} target="_blank" rel="noopener" className="rounded-full bg-primary px-5 py-2.5 font-semibold text-white transition-colors hover:bg-teal-dark">{c.ctaMessenger}</a>
-            <Link href={`/${locale}/contact`} className="rounded-full bg-white/10 px-5 py-2.5 font-semibold text-white transition-colors hover:bg-white/20">{c.ctaContact}</Link>
+        <section aria-labelledby="vb-cta" className="mt-20 rounded-3xl border border-primary/20 bg-teal-light px-6 py-8 sm:px-10 sm:py-10">
+          <span className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-white text-primary shadow-sm">
+            <FileCheck className="h-6 w-6" aria-hidden />
+          </span>
+          <h2 id="vb-cta" className="max-w-2xl text-2xl font-bold tracking-tight text-charcoal sm:text-3xl">{c.ctaTitle}</h2>
+          <p className="mt-2 max-w-2xl leading-relaxed text-muted-foreground">{c.ctaBody}</p>
+          <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+            <a href={MESSENGER} target="_blank" rel="noopener"
+              className="flex h-12 items-center justify-center gap-2 rounded-full bg-primary px-6 text-sm font-semibold text-white transition-colors hover:bg-teal-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+              <MessageCircle className="h-4 w-4" aria-hidden />
+              {c.ctaMessenger}
+              <ArrowRight className="h-4 w-4" aria-hidden />
+            </a>
+            <Link href={`/${locale}/contact`}
+              className="flex h-12 items-center justify-center gap-2 rounded-full border border-primary/25 bg-white px-6 text-sm font-semibold text-charcoal transition-colors hover:border-primary/50 hover:text-primary">
+              {c.ctaContact}
+            </Link>
           </div>
         </section>
 
