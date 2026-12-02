@@ -1,4 +1,10 @@
 {
   "framework": "nextjs",
-  "installCommand": "cd ../.. && pnpm install --frozen-lockfile"
+  "installCommand": "cd ../.. && pnpm install --frozen-lockfile",
+  "crons": [
+    {
+      "path": "/api/cron/visa-bulletin-watch",
+      "schedule": "0 14 * * *"
+    }
+  ]
 }
