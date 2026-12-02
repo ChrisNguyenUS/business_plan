@@ -3,17 +3,18 @@
 // "Is my priority date current?" (spec 2026-12-01 §8.3): floating pill → form → result.
 // The result lives in the URL (?cat=&born=&at=&pd=) so it can be shared on Zalo/Messenger.
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowRight, CalendarCheck, Check, Link2, X } from 'lucide-react';
+import { ArrowRight, CalendarCheck, Check, ChevronDown, Link2, X } from 'lucide-react';
 import type { Locale } from '@/lib/i18n/config';
 import { supabase } from '@/lib/supabase';
 import { trackGa } from '@/lib/analytics/events';
 import { CATEGORY_LABELS, EMPLOYMENT_BASE_ROWS, FAMILY_ROWS, type Category } from '@/lib/visa-bulletin/categories';
 import { checkPriorityDate, type BulletinForCheck, type CheckInput, type CheckResult, type Estimate } from '@/lib/visa-bulletin/check';
-import { BIRTH_COUNTRIES, parseCheckParams, seriesStats, toCheckParams, type SeriesStats } from '@/lib/visa-bulletin/checker';
+import { parseCheckParams, seriesStats, toCheckParams, type SeriesStats } from '@/lib/visa-bulletin/checker';
 import { CHECK_COPY, monthTitle, VB_COPY } from '@/lib/visa-bulletin/copy';
 import { formatViDate, toBulletinCode } from '@/lib/visa-bulletin/format';
 import { fetchSeries } from '@/lib/visa-bulletin/series';
 import MovementChart from './MovementChart';
+import { CategoryField, CountryField, DateField, FilingField, type OpenField } from './CheckerFields';
 
 const MESSENGER = 'https://m.me/mannaonesolution?ref=visa-bulletin-check';
 
@@ -58,6 +59,9 @@ export default function PriorityDateChecker({ locale, bulletin }: Props) {
   const [loading, setLoading] = useState(false);
   const [outcome, setOutcome] = useState<Outcome | null>(null);
   const [copied, setCopied] = useState(false);
+  const [openField, setOpenField] = useState<OpenField>(null);
+  // Remounts the date field when the date comes from a shared link, so its text box shows it.
+  const [dateKey, setDateKey] = useState(0);
   const dialogRef = useRef<HTMLDivElement>(null);
 
   const run = useCallback(async (input: CheckInput, source: 'form' | 'link') => {
@@ -88,7 +92,7 @@ export default function PriorityDateChecker({ locale, bulletin }: Props) {
     const fromUrl = parseCheckParams(new URLSearchParams(window.location.search));
     /* eslint-disable react-hooks/set-state-in-effect -- one-time sync from the URL, which only exists in the browser */
     if (fromUrl) {
-      setCategory(fromUrl.category); setBorn(fromUrl.birthCountry); setFiling(fromUrl.filing); setPd(fromUrl.priorityDate);
+      setCategory(fromUrl.category); setBorn(fromUrl.birthCountry); setFiling(fromUrl.filing); setPd(fromUrl.priorityDate); setDateKey((k) => k + 1);
       void run(fromUrl, 'link');
     } else if (window.location.hash === '#kiem-tra') {
       setFormOpen(true);
@@ -126,6 +130,7 @@ export default function PriorityDateChecker({ locale, bulletin }: Props) {
   function submit(e: React.FormEvent) {
     e.preventDefault();
     if (!pd) return;
+    setOpenField(null);
     void run({ category, birthCountry: born, filing, priorityDate: pd }, 'form');
   }
 
@@ -136,9 +141,6 @@ export default function PriorityDateChecker({ locale, bulletin }: Props) {
       trackGa('vb_share', { category: outcome?.input.category });
     } catch { /* clipboard blocked: the URL bar still has the link */ }
   }
-
-  const field = 'block w-full rounded-xl bg-white/10 px-3 py-2.5 text-white outline-none focus-visible:ring-2 focus-visible:ring-primary';
-  const label = 'mb-1.5 block text-sm text-white/60';
 
   return (
     <>
@@ -159,56 +161,28 @@ export default function PriorityDateChecker({ locale, bulletin }: Props) {
       {/* Form */}
       {formOpen && (
         <div className="fixed inset-x-0 bottom-0 z-[60] px-2 pb-2 sm:px-4 sm:pb-4" role="dialog" aria-modal="false" aria-labelledby="vb-check-title">
-          <form onSubmit={submit} className="mx-auto max-w-5xl rounded-3xl bg-charcoal p-5 text-white shadow-[0_-8px_40px_rgba(0,0,0,0.25)] sm:p-6">
-            <div className="mb-4 flex items-center justify-between">
-              <h2 id="vb-check-title" className="flex items-center gap-2 text-base font-semibold">
+          <form onSubmit={submit} className="mx-auto max-w-6xl rounded-[2rem] bg-[#1c1c1c] px-4 pb-4 pt-3 text-white shadow-[0_-8px_40px_rgba(0,0,0,0.3)] sm:px-6 sm:pb-6">
+            <div className="flex items-center justify-between border-b border-white/10 pb-3">
+              <h2 id="vb-check-title" className="flex items-center gap-3 text-sm font-semibold uppercase tracking-[0.12em]">
                 <CalendarCheck className="h-5 w-5 text-teal-200" aria-hidden /> {t.formTitle}
               </h2>
-              <button type="button" onClick={() => setFormOpen(false)} className="rounded-full p-2 text-white/70 hover:bg-white/10" aria-label={t.close}>
-                <X className="h-5 w-5" />
+              <button type="button" onClick={() => { setOpenField(null); setFormOpen(false); }} className="rounded-full p-2 text-white/70 hover:bg-white/10" aria-label={t.close}>
+                <ChevronDown className="h-5 w-5" aria-hidden />
               </button>
             </div>
-            <div className="grid gap-4 md:grid-cols-[1.3fr_1fr_1.2fr_1fr_auto] md:items-end">
-              <label className="block">
-                <span className={label}>{t.category}</span>
-                <select value={category} onChange={(e) => setCategory(e.target.value as Category)} className={field}>
-                  <optgroup label={t.family} className="text-charcoal">
-                    {options.family.map((k) => <option key={k} value={k}>{CATEGORY_LABELS[k].code} · {CATEGORY_LABELS[k][locale]}</option>)}
-                  </optgroup>
-                  <optgroup label={t.employment} className="text-charcoal">
-                    {options.employment.map((k) => <option key={k} value={k}>{CATEGORY_LABELS[k].code} · {CATEGORY_LABELS[k][locale]}</option>)}
-                  </optgroup>
-                </select>
-              </label>
-              <label className="block">
-                <span className={label}>{t.born}</span>
-                <select value={born} onChange={(e) => setBorn(e.target.value as CheckInput['birthCountry'])} className={field}>
-                  {BIRTH_COUNTRIES.map((k) => <option key={k} value={k} className="text-charcoal">{t.countries[k]}</option>)}
-                </select>
-              </label>
-              <fieldset>
-                <legend className={label}>{t.where}</legend>
-                <div className="grid grid-cols-2 gap-1 rounded-xl bg-white/10 p-1">
-                  {([['in_us', t.inUs, t.inUsSub], ['abroad', t.abroad, t.abroadSub]] as const).map(([v, name, sub]) => (
-                    <label key={v} className={`cursor-pointer rounded-lg px-2 py-1.5 text-center text-sm transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary ${filing === v ? 'bg-white text-charcoal' : 'text-white/80 hover:bg-white/10'}`}>
-                      <input type="radio" name="vb-filing" value={v} checked={filing === v} onChange={() => setFiling(v)} className="sr-only" />
-                      <span className="block font-semibold leading-tight">{name}</span>
-                      <span className={`block text-[11px] leading-tight ${filing === v ? 'text-muted-foreground' : 'text-white/50'}`}>{sub}</span>
-                    </label>
-                  ))}
-                </div>
-              </fieldset>
-              <label className="block">
-                <span className={label}>{t.pd}</span>
-                <input type="date" required value={pd} min="1970-01-01" max="2100-12-31" onChange={(e) => setPd(e.target.value)} className={`${field} [color-scheme:dark]`} />
-              </label>
-              <button type="submit" disabled={loading || !pd}
-                className="flex h-12 items-center justify-center gap-2 rounded-full bg-primary px-6 font-semibold transition-colors hover:bg-teal-dark disabled:opacity-50 md:w-12 md:px-0">
+            <div className="mt-3 grid gap-1 md:grid-cols-[1.5fr_1fr_1.15fr_1fr_auto] md:items-center md:gap-2">
+              <CategoryField locale={locale} open={openField} setOpen={setOpenField} value={category} onChange={setCategory}
+                family={options.family} employment={options.employment} />
+              <CountryField locale={locale} open={openField} setOpen={setOpenField} value={born} onChange={setBorn} />
+              <FilingField locale={locale} open={openField} setOpen={setOpenField} value={filing} onChange={setFiling} />
+              <DateField key={dateKey} locale={locale} open={openField} setOpen={setOpenField} value={pd} onChange={setPd} />
+              <button type="submit" disabled={loading || !pd} aria-label={t.submit}
+                className="mt-2 flex h-14 items-center justify-center gap-2 rounded-2xl bg-primary px-6 font-semibold transition-colors hover:bg-teal-dark disabled:opacity-40 md:mt-0 md:h-16 md:w-24 md:px-0">
                 <span className="md:sr-only">{loading ? t.loading : t.submit}</span>
-                <ArrowRight className="h-5 w-5" aria-hidden />
+                <ArrowRight className="h-6 w-6" aria-hidden />
               </button>
             </div>
-            <p className="mt-3 text-xs text-white/50">{t.pdHelp} {t.bornHelp}</p>
+            <p className="mt-3 px-4 text-xs text-white/45">{t.pdHelp} {t.bornHelp}</p>
           </form>
         </div>
       )}
