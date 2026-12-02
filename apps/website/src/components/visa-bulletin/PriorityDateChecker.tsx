@@ -239,7 +239,11 @@ function ResultView({ outcome, locale, bulletinMonth }: { outcome: Outcome; loca
     no_data: 'bg-surface text-muted-foreground',
   }[result.status];
   const pace = stats?.pace24 ?? null;
-  const paceText = pace === null ? '—' : pace <= 0 ? t.retreating : t.perMonth(Math.round(pace));
+  const isCurrent = cutoff?.kind === 'current';
+  const paceText = pace === null ? (isCurrent ? t.paceCurrent : '—') : pace <= 0 ? t.retreating : t.perMonth(Math.round(pace));
+  // Nothing to draw when no month moved: say why instead of showing twelve flat bars.
+  const anyMove = stats?.recent.some((m) => (m.days !== null && m.days !== 0) || /current|unavailable/.test(m.direction)) ?? false;
+  const allCurrent = !anyMove && isCurrent;
   const reason = result.chartReason === 'uscis' ? t.reason.uscis(vb.charts[result.chart], monthTitle(bulletinMonth, locale))
     : result.chartReason === 'consular' ? t.reason.consular : t.reason.uscis_unknown;
   const facts: [string, string][] = [
@@ -279,10 +283,12 @@ function ResultView({ outcome, locale, bulletinMonth }: { outcome: Outcome; loca
       {stats && stats.recent.length > 0 && (
         <section className="mt-8 rounded-2xl bg-surface p-5">
           <h3 className="text-sm font-semibold text-charcoal">{t.movementTitle}</h3>
-          <div className="mt-3"><MovementChart moves={stats.recent} locale={locale} /></div>
+          {anyMove
+            ? <div className="mt-3"><MovementChart moves={stats.recent} locale={locale} /></div>
+            : <p className="mt-3 rounded-xl bg-white px-4 py-6 text-charcoal">{allCurrent ? t.chartAllCurrent : t.chartFlat}</p>}
           <dl className="mt-4 grid grid-cols-3 gap-3">
             {([
-              [t.stats.pace, stats.pace24 === null ? '—' : t.stats.days(Math.round(stats.pace24))],
+              [t.stats.pace, stats.pace24 === null ? (isCurrent ? t.paceCurrent : '—') : t.stats.days(Math.round(stats.pace24))],
               [t.stats.stall, t.stats.months(stats.longestStall24)],
               [t.stats.retro, String(stats.retrogressions24)],
             ] as const).map(([k, v]) => (

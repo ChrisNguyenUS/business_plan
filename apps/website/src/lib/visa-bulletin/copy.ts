@@ -238,6 +238,9 @@ interface CheckCopy {
   };
   movementTitle: string;
   noChange: string;
+  chartAllCurrent: string;
+  chartFlat: string;
+  paceCurrent: string;
   stats: { pace: string; stall: string; retro: string; months: (n: number) => string; days: (n: number) => string };
   reason: { consular: string; uscis: (chart: string, month: string) => string; uscis_unknown: string };
   estimateNote: string;
@@ -288,6 +291,9 @@ export const CHECK_COPY: Record<Locale, CheckCopy> = {
     },
     movementTitle: 'Dịch chuyển 12 tháng qua',
     noChange: 'không đổi',
+    chartAllCurrent: 'Diện này ở trạng thái C (đang mở) suốt 12 tháng qua: hồ sơ đủ điều kiện đều tới lượt, nên không có ngày nào dịch chuyển để vẽ.',
+    chartFlat: 'Ngày cutoff không thay đổi trong 12 tháng qua.',
+    paceCurrent: 'Đang mở (C)',
     stats: {
       pace: 'Tốc độ trung bình (24 tháng)',
       stall: 'Đứng yên lâu nhất (24 tháng)',
@@ -346,6 +352,9 @@ export const CHECK_COPY: Record<Locale, CheckCopy> = {
     },
     movementTitle: 'Movement, last 12 months',
     noChange: 'no change',
+    chartAllCurrent: 'This category has been current (C) for the last 12 months: every qualified applicant can move ahead, so there is no date movement to chart.',
+    chartFlat: 'The cut-off date did not move in the last 12 months.',
+    paceCurrent: 'Current (C)',
     stats: {
       pace: 'Average pace (24 mo)',
       stall: 'Longest stall (24 mo)',

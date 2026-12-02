@@ -56,6 +56,13 @@ describe('longestStall and retrogressions', () => {
     expect(longestStall(series)).toBe(2);
   });
 
+  it('does not count months that stay current (C) as a stall', () => {
+    const allC = [c('2026-01-01'), c('2026-02-01'), c('2026-03-01')];
+    expect(moves(allC).map((m) => [m.direction, m.days])).toEqual([['none', null], ['none', null]]);
+    expect(longestStall(allC)).toBe(0);
+    expect(pace(allC, 2)).toBeNull();
+  });
+
   it('counts backward moves', () => {
     expect(retrogressions(series)).toBe(1);
   });

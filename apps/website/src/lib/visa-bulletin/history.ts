@@ -35,7 +35,8 @@ export function moves(series: SeriesPoint[]): Move[] {
       out.push({ month: cur.month, direction: days > 0 ? 'forward' : days < 0 ? 'backward' : 'none', days });
       continue;
     }
-    if (prev.kind === cur.kind) { out.push({ month: cur.month, direction: 'none', days: 0 }); continue; }
+    // C→C or U→U: unchanged, but there is no date that stood still, so no day count
+    if (prev.kind === cur.kind) { out.push({ month: cur.month, direction: 'none', days: null }); continue; }
     const direction: Direction =
       cur.kind === 'current' ? 'to_current'
         : cur.kind === 'unavailable' ? 'to_unavailable'
@@ -60,12 +61,12 @@ export function pace(series: SeriesPoint[], windowMonths: number): number | null
   return daysBetween(first.cutoffDate!, last.cutoffDate!) / windowMonths;
 }
 
-/** Longest run of consecutive months with no change. */
+/** Longest run of consecutive months where a dated cut-off did not move (C/U months are not stalls). */
 export function longestStall(series: SeriesPoint[]): number {
   let best = 0;
   let run = 0;
   for (const m of moves(series)) {
-    run = m.direction === 'none' ? run + 1 : 0;
+    run = m.direction === 'none' && m.days === 0 ? run + 1 : 0;
     best = Math.max(best, run);
   }
   return best;
