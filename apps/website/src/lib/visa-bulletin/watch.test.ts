@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseUscisCharts, planWatch, type WatchRow } from './watch';
+import { parseUscisArchive, parseUscisCharts, planWatch, type WatchRow } from './watch';
 
 // Shape of the USCIS "Adjustment of Status Filing Charts from the Visa Bulletin" page.
 const USCIS_HTML = `
@@ -23,6 +23,34 @@ describe('parseUscisCharts', () => {
 
   it('returns nothing for an unrelated page', () => {
     expect(parseUscisCharts('<p>Access denied</p>')).toEqual([]);
+  });
+});
+
+describe('parseUscisArchive', () => {
+  // Shape of a USCIS monthly archive page ("When to File … : August 2024")
+  const html = `<title>When to File Your Adjustment of Status Application for Family-Sponsored or Employment-Based Preference Visas: August 2024 | USCIS</title>
+    <h2>August 2024</h2><h3>Dates for Filing for Family-Sponsored Adjustment of Status Applications</h3><table>…</table>
+    <h3>Final Action Dates for Employment-Based Adjustment of Status Applications</h3><table>…</table>`;
+
+  it('reads the chart named in each section heading', () => {
+    expect(parseUscisArchive(html)).toEqual({ month: '2024-08-01', family: 'dates_for_filing', employment: 'final_action' });
+  });
+
+  it('accepts the older "Application Final Action Dates" wording', () => {
+    const old = html.replace('Final Action Dates for Employment', 'Application Final Action Dates for Employment');
+    expect(parseUscisArchive(old)?.employment).toBe('final_action');
+  });
+
+  it('reads the 2015–2018 wording, with the month from the link when the title lacks it', () => {
+    const old = `<p>June 2016 Application Final Action Dates for Filing Family-Sponsored Preference Cases: …
+      Application Final Action Dates For Employment-Based Preference Cases: …</p>`;
+    expect(parseUscisArchive(old, '2016-06-01')).toEqual({ month: '2016-06-01', family: 'final_action', employment: 'final_action' });
+    const dff = `<p>Dates for Filing Family-Sponsored Visa Applications … Application Final Action Dates for Employment-Based Preference Cases</p>`;
+    expect(parseUscisArchive(dff, '2016-01-01')?.family).toBe('dates_for_filing');
+  });
+
+  it('returns null without a month or both sections', () => {
+    expect(parseUscisArchive('<p>nothing</p>')).toBeNull();
   });
 });
 

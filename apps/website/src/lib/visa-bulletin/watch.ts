@@ -43,6 +43,32 @@ export function parseUscisCharts(html: string): UscisChoice[] {
   return [...byMonth.values()].sort((a, b) => a.month.localeCompare(b.month));
 }
 
+/**
+ * A USCIS monthly archive page ("When to File … Preference Visas: August 2024"):
+ * the chart is named in each section heading, e.g. "Dates for Filing for
+ * Family-Sponsored Adjustment of Status Applications".
+ */
+export function parseUscisArchive(html: string, fallbackMonth?: string): UscisChoice | null {
+  const text = htmlToText(html);
+  const title = new RegExp(`Preference Visas:\\s*(${MONTHS.join('|')})\\s+(\\d{4})`, 'i').exec(text);
+  const month = title
+    ? `${title[2]}-${String(MONTHS.indexOf(title[1].toLowerCase()) + 1).padStart(2, '0')}-01`
+    : fallbackMonth;
+  if (!month) return null;
+  // Headings across the years:
+  //   "Dates for Filing for Family-Sponsored Adjustment of Status Applications" (2018→)
+  //   "Final Action Dates for Employment-Based Adjustment of Status Applications"
+  //   "Application Final Action Dates for Filing Family-Sponsored Preference Cases" (2015–2018)
+  //   "Dates for Filing Family-Sponsored Visa Applications"
+  const pick = (group: string): Chart | null => {
+    const m = new RegExp(`((?:Application )?Final Action Dates|Dates for Filing(?: of)?(?: Visa)?(?: Applications)?)\\s+(?:for\\s+)?(?:Filing\\s+)?(?:of\\s+)?${group}`, 'i').exec(text);
+    return m ? (/final/i.test(m[1]) ? 'final_action' : 'dates_for_filing') : null;
+  };
+  const family = pick('Family-Sponsored');
+  const employment = pick('Employment-Based');
+  return family && employment ? { month, family, employment } : null;
+}
+
 export interface WatchRow {
   month: string;
   status: 'draft' | 'published';
