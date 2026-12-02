@@ -147,8 +147,8 @@ export default function PriorityDateChecker({ locale, bulletin }: Props) {
 
       {/* Form */}
       {formOpen && (
-        <div className="fixed inset-x-0 bottom-0 z-[60] px-2 pb-2 sm:px-4 sm:pb-4" role="dialog" aria-modal="false" aria-labelledby="vb-check-title">
-          <form onSubmit={submit} className="mx-auto max-w-6xl rounded-[2rem] bg-[#1c1c1c] px-4 pb-4 pt-3 text-white shadow-[0_-8px_40px_rgba(0,0,0,0.3)] sm:px-6 sm:pb-6">
+        <div className="fixed inset-x-0 bottom-0 z-[60] mx-auto max-w-7xl px-2 pb-2 sm:px-6 sm:pb-4 lg:px-8" role="dialog" aria-modal="false" aria-labelledby="vb-check-title">
+          <form onSubmit={submit} className="rounded-[2rem] bg-[#1c1c1c] px-4 pb-4 pt-3 text-white shadow-[0_-8px_40px_rgba(0,0,0,0.3)] sm:px-6 sm:pb-6">
             <div className="flex items-center justify-between border-b border-white/10 pb-3">
               <h2 id="vb-check-title" className="flex items-center gap-3 text-sm font-semibold uppercase tracking-[0.12em]">
                 <CalendarCheck className="h-5 w-5 text-teal-200" aria-hidden /> {t.formTitle}
@@ -164,7 +164,7 @@ export default function PriorityDateChecker({ locale, bulletin }: Props) {
               <FilingField locale={locale} open={openField} setOpen={setOpenField} value={filing} onChange={setFiling} />
               <DateField key={dateKey} locale={locale} open={openField} setOpen={setOpenField} value={pd} onChange={setPd} />
               <button type="submit" disabled={loading || !pd} aria-label={t.submit}
-                className="mt-2 flex h-14 items-center justify-center gap-2 rounded-2xl bg-primary px-6 font-semibold transition-colors hover:bg-teal-dark disabled:opacity-40 md:mt-0 md:h-16 md:w-24 md:px-0">
+                className="mt-2 flex h-14 items-center justify-center gap-2 rounded-2xl bg-primary px-6 font-semibold transition-[background-color,transform] duration-150 ease-out active:scale-[0.97] hover:bg-teal-dark disabled:opacity-40 md:mt-0 md:h-16 md:w-24 md:px-0">
                 <span className="md:sr-only">{loading ? t.loading : t.submit}</span>
                 <ArrowRight className="h-6 w-6" aria-hidden />
               </button>

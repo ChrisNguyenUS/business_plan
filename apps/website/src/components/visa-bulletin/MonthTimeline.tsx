@@ -69,7 +69,7 @@ export default function MonthTimeline({ locale, months, active, latestHref }: Pr
     return locale === 'vi' ? `Tháng ${mm}` : EN[mm - 1];
   };
 
-  const end = 'flex w-9 shrink-0 items-center justify-center self-stretch rounded-xl border bg-white text-charcoal transition-colors sm:w-14';
+  const end = 'flex w-9 shrink-0 items-center justify-center self-stretch rounded-xl border bg-white text-charcoal transition-[background-color,transform] duration-150 ease-out active:scale-[0.97] sm:w-14';
   const arrowLink = `${end} border-border hover:bg-surface focus-visible:outline-2 focus-visible:outline-primary`;
   const arrowOff = `${end} border-border/50 text-muted-foreground/40`;
 

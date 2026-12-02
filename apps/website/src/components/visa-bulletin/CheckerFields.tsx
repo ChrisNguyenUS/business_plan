@@ -12,7 +12,7 @@ import { CHECK_COPY } from '@/lib/visa-bulletin/copy';
 import { daysInMonth } from '@/lib/visa-bulletin/format';
 
 // Phones: a sheet pinned to the bottom of the screen over the form. md+: a panel above its field.
-const PANEL = 'fixed inset-x-2 bottom-2 z-[70] max-h-[80dvh] overflow-y-auto rounded-3xl bg-[#2b2b2b] p-2 text-white shadow-[0_16px_48px_rgba(0,0,0,0.45)] md:absolute md:inset-x-auto md:bottom-[calc(100%+12px)] md:left-0 md:z-10 md:max-h-none md:overflow-visible';
+const PANEL = 'fixed inset-x-2 bottom-2 z-[70] max-h-[80dvh] overflow-y-auto rounded-3xl bg-[#2b2b2b] p-2 text-white shadow-[0_16px_48px_rgba(0,0,0,0.45)] origin-bottom transition-[opacity,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] starting:translate-y-1 starting:scale-[0.98] starting:opacity-0 motion-reduce:transition-none md:absolute md:inset-x-auto md:bottom-[calc(100%+12px)] md:left-0 md:z-10 md:max-h-none md:overflow-visible';
 const ROW = 'flex w-full items-center justify-between gap-6 rounded-2xl px-4 py-3 text-left transition-colors hover:bg-white/10 focus-visible:bg-white/10 focus-visible:outline-none';
 
 /** One field of the bar: small label, big value, chevron; the panel opens above it. */
@@ -34,7 +34,7 @@ function Field({ label, value, open, onToggle, children, panelClass = '' }: {
         type="button"
         onClick={onToggle}
         aria-expanded={open}
-        className={`flex w-full items-end justify-between gap-3 rounded-2xl px-4 py-3 text-left transition-colors focus-visible:outline-2 focus-visible:outline-primary ${open ? 'bg-white/10' : 'hover:bg-white/5'}`}
+        className={`flex w-full items-end justify-between gap-3 rounded-2xl px-4 py-3 text-left transition-[background-color,transform] duration-150 ease-out active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-primary ${open ? 'bg-white/10' : 'hover:bg-white/5'}`}
       >
         <span className="min-w-0">
           <span className="block text-sm text-white/55">{label}</span>

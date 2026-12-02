@@ -45,15 +45,17 @@ export default function StickyMonthBar({ locale, months, active, latestHref, wat
   const mm = Number(active.slice(5, 7));
   const name = locale === 'vi' ? `Tháng ${mm}` : EN[mm - 1];
 
-  const arrow = 'flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-border bg-white text-charcoal transition-colors hover:bg-surface';
+  const arrow = 'flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-border bg-white text-charcoal transition-[background-color,transform] duration-150 ease-out active:scale-[0.95] hover:bg-surface';
   const arrowOff = 'flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-border/50 text-muted-foreground/40';
 
   return (
     <div
       aria-hidden={!shown}
-      className={`fixed inset-x-0 top-16 z-40 px-2 pt-2 transition-[opacity,transform] duration-200 lg:top-20 ${shown ? 'translate-y-0 opacity-100' : 'pointer-events-none -translate-y-2 opacity-0'}`}
+      className={`fixed inset-x-0 top-16 z-40 pt-2 transition-[opacity,transform] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] lg:top-20 ${shown ? 'translate-y-0 opacity-100' : 'pointer-events-none -translate-y-2 opacity-0'}`}
     >
-      <div className="mx-auto flex h-14 max-w-6xl items-center gap-3 rounded-2xl border border-border bg-white/95 px-4 shadow-[0_8px_24px_rgba(0,0,0,0.08)] backdrop-blur sm:px-6">
+      {/* Same frame as the page content: max-w-7xl with the site's side padding */}
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className="flex h-14 items-center gap-3 rounded-2xl border border-border bg-white/95 px-4 shadow-[0_8px_24px_rgba(0,0,0,0.08)] backdrop-blur sm:px-6">
         <span className="hidden shrink-0 text-lg font-bold tracking-tight text-charcoal sm:block">{c.title}</span>
 
         <nav aria-label={c.pickMonth} className="flex min-w-0 flex-1 items-center justify-center gap-2">
@@ -81,6 +83,7 @@ export default function StickyMonthBar({ locale, months, active, latestHref, wat
         <span className="shrink-0 text-lg font-semibold tracking-tight text-charcoal">
           {name} <span className="text-muted-foreground">{active.slice(0, 4)}</span>
         </span>
+      </div>
       </div>
     </div>
   );

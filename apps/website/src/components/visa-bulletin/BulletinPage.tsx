@@ -49,7 +49,7 @@ export default function BulletinPage({ locale, view, archive }: Props) {
   return (
     <div className="pb-24 pt-10 lg:pt-14 [--font-vb-mono:var(--font-jetbrains)]">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(bulletinJsonLd(locale, month, archive, bulletin.source_url)) }} />
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <nav aria-label="Breadcrumb" className="mb-8 text-sm text-muted-foreground">
           <Link href={`/${locale}`} className="hover:text-primary">{c.home}</Link>
           <span className="mx-2" aria-hidden>›</span>
@@ -165,13 +165,13 @@ export default function BulletinPage({ locale, view, archive }: Props) {
           <p className="mt-2 max-w-2xl leading-relaxed text-muted-foreground">{c.ctaBody}</p>
           <div className="mt-6 flex flex-col gap-3 sm:flex-row">
             <a href={MESSENGER} target="_blank" rel="noopener"
-              className="flex h-12 items-center justify-center gap-2 rounded-full bg-primary px-6 text-sm font-semibold text-white transition-colors hover:bg-teal-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+              className="flex h-12 items-center justify-center gap-2 rounded-full bg-primary px-6 text-sm font-semibold text-white transition-[background-color,transform] duration-150 ease-out active:scale-[0.97] hover:bg-teal-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
               <MessageCircle className="h-4 w-4" aria-hidden />
               {c.ctaMessenger}
               <ArrowRight className="h-4 w-4" aria-hidden />
             </a>
             <Link href={`/${locale}/contact`}
-              className="flex h-12 items-center justify-center gap-2 rounded-full border border-primary/25 bg-white px-6 text-sm font-semibold text-charcoal transition-colors hover:border-primary/50 hover:text-primary">
+              className="flex h-12 items-center justify-center gap-2 rounded-full border border-primary/25 bg-white px-6 text-sm font-semibold text-charcoal transition-[border-color,color,transform] duration-150 ease-out active:scale-[0.97] hover:border-primary/50 hover:text-primary">
               {c.ctaContact}
             </Link>
           </div>

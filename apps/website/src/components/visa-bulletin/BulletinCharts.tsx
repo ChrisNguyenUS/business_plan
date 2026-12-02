@@ -125,7 +125,7 @@ export default function BulletinCharts({ locale, cutoffs, previous, uscisFamily,
               aria-selected={selected}
               aria-controls={`vb-panel-${id}`}
               onClick={() => setChart(id)}
-              className={`rounded-2xl px-4 py-3 text-left transition-colors focus-visible:outline-2 focus-visible:outline-primary ${selected ? 'bg-charcoal text-white' : 'bg-surface text-charcoal hover:bg-teal-light'}`}
+              className={`rounded-2xl px-4 py-3 text-left transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-primary ${selected ? 'bg-charcoal text-white' : 'bg-surface text-charcoal hover:bg-teal-light'}`}
             >
               <span className="block text-sm font-semibold">{c.charts[id]}</span>
               <span className="mt-2 flex flex-wrap gap-1.5 text-xs">
