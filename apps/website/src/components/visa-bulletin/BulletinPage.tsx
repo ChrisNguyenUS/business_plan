@@ -12,6 +12,7 @@ import { serializeJsonLd } from '@/lib/seo/json-ld';
 import BulletinCharts from './BulletinCharts';
 import MonthTimeline from './MonthTimeline';
 import PriorityDateChecker from './PriorityDateChecker';
+import StickyMonthBar from './StickyMonthBar';
 
 interface Props {
   locale: Locale;
@@ -87,7 +88,7 @@ export default function BulletinPage({ locale, view, archive }: Props) {
           </p>
         )}
 
-        <div className="mt-8">
+        <div id="vb-timeline" className="mt-8">
           <MonthTimeline locale={locale} months={months} active={month} latestHref={`/${locale}/visa-bulletin`} />
         </div>
 
@@ -167,6 +168,7 @@ export default function BulletinPage({ locale, view, archive }: Props) {
 
         <p className="mt-10 max-w-3xl text-sm text-muted-foreground">{c.disclaimer}</p>
       </div>
+      <StickyMonthBar locale={locale} months={months} active={month} latestHref={`/${locale}/visa-bulletin`} watchId="vb-timeline" />
       {/* On every month's page; it always checks against the newest bulletin. */}
       <PriorityDateChecker
         locale={locale}

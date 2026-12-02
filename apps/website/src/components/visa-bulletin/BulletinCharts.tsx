@@ -77,9 +77,9 @@ export default function BulletinCharts({ locale, cutoffs, previous, uscisFamily,
         </caption>
         <thead>
           <tr className="text-xs font-medium text-muted-foreground">
-            <th scope="col" className="sticky top-16 lg:top-20 z-[1] bg-surface px-4 py-3 font-medium first:rounded-l-xl">{c.category}</th>
+            <th scope="col" className="sticky top-32 lg:top-36 z-[1] bg-surface px-4 py-3 font-medium first:rounded-l-xl">{c.category}</th>
             {countries.map((k) => (
-              <th key={k} scope="col" className={`${colCls(k)} sticky top-16 lg:top-20 z-[1] bg-surface px-3 py-3 text-right font-medium last:rounded-r-xl`}>
+              <th key={k} scope="col" className={`${colCls(k)} sticky top-32 lg:top-36 z-[1] bg-surface px-3 py-3 text-right font-medium last:rounded-r-xl`}>
                 {countryName(k)}
               </th>
             ))}
