@@ -1,3 +1,5 @@
+import { UserPlus, Users } from 'lucide-react'
+import { PageHeader } from '@/components/layout/PageHeader'
 import { notFound, redirect } from 'next/navigation'
 import { ClientForm } from '@/components/clients/ClientForm'
 import { getLeadConversion, getLeadPrefill } from '@/actions/leads'
@@ -22,16 +24,21 @@ export default async function NewClientPage({
   }
 
   return (
+    <>
+      <PageHeader
+        icon={Users}
+        title="New client"
+        breadcrumb={[{ label: 'Clients', href: '/clients' }]}
+        actions={
+          <span className="text-xs text-fg-tertiary">
+            Create a client profile — enter once, reuse across all cases
+          </span>
+        }
+      />
     <div className="space-y-6">
-      <div>
-        <h2 className="text-2xl font-semibold text-slate-800 tracking-tight">New Client</h2>
-        <p className="text-sm text-slate-400 mt-0.5">
-          Create a client profile — enter once, reuse across all cases
-        </p>
-      </div>
       {prefill && (
-        <div className="flex items-center gap-2 p-4 rounded-lg bg-[rgba(58,175,185,0.08)] text-sm text-[#006970]">
-          <span className="material-symbols-outlined text-[18px]">person_add</span>
+        <div className="flex items-center gap-2 p-4 rounded-lg bg-brand-soft text-sm text-primary">
+          <UserPlus className="size-3.5" aria-hidden />
           <span>
             Converting N400Ready lead <strong>{prefill.displayName}</strong> — check the details
             and enter date of birth to finish.
@@ -39,13 +46,12 @@ export default async function NewClientPage({
         </div>
       )}
       {prefill?.nameSplitFrom && (
-        <p className="text-sm text-slate-500 -mt-3">
+        <p className="text-sm text-fg-secondary -mt-3">
           Name filled from “{prefill.nameSplitFrom}” — check first/last order.
         </p>
       )}
       <div
-        className="bg-white rounded-xl p-8"
-        style={{ boxShadow: '0 12px 32px -4px rgba(0, 105, 112, 0.04)' }}
+        className="bg-background rounded-lg p-6 border border-line"
       >
         <ClientForm
           defaultValues={prefill?.values}
@@ -53,5 +59,6 @@ export default async function NewClientPage({
         />
       </div>
     </div>
+    </>
   )
 }

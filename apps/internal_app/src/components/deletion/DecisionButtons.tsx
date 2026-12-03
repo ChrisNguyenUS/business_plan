@@ -1,5 +1,6 @@
 'use client'
 
+import { Button } from '@/components/ui/button'
 import { useState, useTransition } from 'react'
 import { approveDeletionRequest, rejectDeletionRequest } from '@/actions/deletion-requests'
 
@@ -35,22 +36,20 @@ export default function DecisionButtons({ requestId, action }: { requestId: stri
     <div className="flex flex-col items-end gap-2">
       {!rejecting ? (
         <div className="flex gap-2">
-          <button
+          <Button variant="outline" size="sm"
             type="button"
             onClick={() => setRejecting(true)}
             disabled={pending}
-            className="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 border border-[#bcc9ca]/40 hover:bg-[#f1f4f9] disabled:opacity-50"
           >
             Reject
-          </button>
-          <button
+          </Button>
+          <Button variant="destructive" size="sm"
             type="button"
             onClick={approve}
             disabled={pending}
-            className="px-3 py-1.5 rounded-lg text-xs font-semibold text-white bg-red-600 hover:bg-red-700 disabled:opacity-50"
           >
             {pending ? 'Working…' : 'Approve'}
-          </button>
+          </Button>
         </div>
       ) : (
         <div className="w-72 space-y-2">
@@ -60,31 +59,28 @@ export default function DecisionButtons({ requestId, action }: { requestId: stri
             maxLength={500}
             rows={2}
             placeholder="Optional note for the staff member"
-            className="w-full text-sm border border-[#bcc9ca]/40 rounded-lg p-2 outline-none"
+            className="w-full rounded-md border border-line bg-background px-2.5 py-2 text-sm text-fg outline-none placeholder:text-fg-tertiary focus-visible:border-brand focus-visible:ring-2 focus-visible:ring-ring/30"
           />
           <div className="flex justify-end gap-2">
-            <button
+            <Button variant="ghost" size="sm"
               type="button"
               onClick={() => setRejecting(false)}
               disabled={pending}
-              className="px-3 py-1.5 text-xs font-semibold text-slate-500"
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button size="sm"
               type="button"
               onClick={() => run(() => rejectDeletionRequest(requestId, note))}
               disabled={pending}
-              className="px-3 py-1.5 rounded-lg text-xs font-semibold text-white disabled:opacity-50"
-              style={{ backgroundColor: '#006970' }}
             >
               {pending ? 'Working…' : 'Reject request'}
-            </button>
+            </Button>
           </div>
         </div>
       )}
       {message && (
-        <p className={`text-xs max-w-xs text-right ${message.kind === 'error' ? 'text-red-600' : 'text-[#006970]'}`}>
+        <p className={`text-xs max-w-xs text-right ${message.kind === 'error' ? 'text-red-600' : 'text-primary'}`}>
           {message.text}
         </p>
       )}

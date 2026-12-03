@@ -1,3 +1,5 @@
+import { Users } from 'lucide-react'
+import { PageHeader } from '@/components/layout/PageHeader'
 import { getClient } from '@/actions/clients'
 import { ClientForm } from '@/components/clients/ClientForm'
 import { notFound } from 'next/navigation'
@@ -12,19 +14,23 @@ export default async function EditClientPage({
   if (!client) notFound()
 
   return (
+    <>
+      <PageHeader
+        icon={Users}
+        title="Edit"
+        breadcrumb={[
+          { label: 'Clients', href: '/clients' },
+          { label: `${client.first_name} ${client.last_name}`, href: `/clients/${client.id}` },
+        ]}
+        actions={<span className="text-xs text-fg-tertiary">Update client information</span>}
+      />
     <div className="space-y-6">
-      <div>
-        <h2 className="text-2xl font-semibold text-slate-800 tracking-tight">
-          Edit — {client.last_name}, {client.first_name}
-        </h2>
-        <p className="text-sm text-slate-400 mt-0.5">Update client information</p>
-      </div>
       <div
-        className="bg-white rounded-xl p-8"
-        style={{ boxShadow: '0 12px 32px -4px rgba(0, 105, 112, 0.04)' }}
+        className="bg-background rounded-lg p-6 border border-line"
       >
         <ClientForm defaultValues={client} clientId={client.id} />
       </div>
     </div>
+    </>
   )
 }

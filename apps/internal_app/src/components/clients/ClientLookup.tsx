@@ -1,5 +1,6 @@
 'use client'
 
+import { CircleCheck, Search, User } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { getClients } from '@/actions/clients'
 
@@ -61,26 +62,26 @@ export default function ClientLookup({
 
   return (
     <div className="relative w-full" ref={wrapperRef}>
-      {title && <h2 className="text-2xl font-bold text-slate-800 tracking-tight mb-2">{title}</h2>}
-      {description && <p className="text-sm text-slate-500 mb-8">{description}</p>}
+      {title && <h2 className="text-sm font-medium text-fg mb-1">{title}</h2>}
+      {description && <p className="text-xs text-fg-tertiary mb-4">{description}</p>}
 
-      <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2 flex justify-between">
+      <label className="mb-1.5 flex justify-between text-xs font-medium text-fg-secondary">
         <span>Client Name or A-Number</span>
-        {value && <span className="text-[#3AAFB9] cursor-pointer hover:underline" onClick={() => { onChange('', ''); setSelectedName(''); setSearch('') }}>Clear</span>}
+        {value && <span className="text-primary cursor-pointer hover:underline" onClick={() => { onChange('', ''); setSelectedName(''); setSearch('') }}>Clear</span>}
       </label>
 
       {value ? (
-        <div className="w-full px-4 py-4 bg-green-50 border border-green-200 rounded-lg text-sm text-green-800 flex items-center justify-between">
+        <div className="w-full px-3 py-2.5 bg-green-50 border border-green-200 rounded-lg text-sm text-green-800 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="w-8 h-8 rounded bg-green-200/50 flex items-center justify-center shrink-0">
-              <span className="material-symbols-outlined text-green-700 text-sm">person</span>
+              <User className="size-3.5 text-green-700" aria-hidden />
             </div>
             <div>
               <p className="font-semibold">{selectedName}</p>
               <p className="text-xs text-green-700 mt-0.5">Selected from database</p>
             </div>
           </div>
-          <span className="material-symbols-outlined text-green-600 text-[28px]">check_circle</span>
+          <CircleCheck className="size-3.5 text-green-600" aria-hidden />
         </div>
       ) : (
         <>
@@ -90,15 +91,15 @@ export default function ClientLookup({
               onChange={(e) => { setSearch(e.target.value); setIsOpen(true) }}
               onFocus={() => setIsOpen(true)}
               placeholder="e.g. Maria"
-              className="w-full pl-4 pr-10 py-3 border-b-2 border-[#3AAFB9] bg-transparent text-lg text-slate-800 outline-none placeholder:text-slate-300 font-sans font-medium transition-colors focus:bg-slate-50 rounded-t-lg"
+              className="h-8 w-full rounded-md border border-line bg-background pl-2.5 pr-8 text-sm text-fg outline-none placeholder:text-fg-tertiary focus-visible:border-brand focus-visible:ring-2 focus-visible:ring-ring/30"
             />
-            <span className="absolute right-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-[#3AAFB9]">search</span>
+            <Search className="absolute right-2.5 top-1/2 size-3.5 -translate-y-1/2 text-fg-tertiary" aria-hidden />
           </div>
 
           {isOpen && search.trim() && (
-            <div className="absolute z-20 w-full mt-2 bg-white border border-[#ebeef3] rounded-xl shadow-[0_12px_40px_-12px_rgba(0,105,112,0.15)] overflow-hidden">
-              <div className="bg-[#f7f9ff] px-4 py-2 border-b border-[#ebeef3]">
-                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Matching Results ({visibleResults.length})</p>
+            <div className="absolute z-20 w-full mt-2 bg-background border border-line rounded-lg shadow-lg overflow-hidden">
+              <div className="bg-surface-secondary px-4 py-2 border-b border-line">
+                <p className="text-xs text-fg-tertiary">Matching results ({visibleResults.length})</p>
               </div>
               <div className="max-h-[300px] overflow-y-auto">
                 {visibleResults.length > 0 ? (
@@ -112,21 +113,21 @@ export default function ClientLookup({
                         setIsOpen(false)
                         setSearch('')
                       }}
-                      className="w-full text-left px-5 py-4 hover:bg-[#f7f9ff] border-b border-[#ebeef3] last:border-0 flex items-center gap-4 transition-colors"
+                      className="w-full text-left px-3 py-2 hover:bg-surface-secondary border-b border-line last:border-0 flex items-center gap-4 transition-colors"
                     >
-                      <div className="w-10 h-10 rounded-lg bg-[#e7f6f7] text-[#006970] flex items-center justify-center shrink-0">
-                        <span className="material-symbols-outlined text-lg">person</span>
+                      <div className="size-7 rounded-md bg-brand-soft text-primary flex items-center justify-center shrink-0">
+                        <User className="size-4" aria-hidden />
                       </div>
                       <div className="min-w-0">
-                        <p className="text-[15px] font-bold text-slate-800 truncate">{c.first_name} {c.last_name}</p>
-                        <p className="text-xs font-semibold text-slate-400 mt-0.5 truncate tracking-wide">
+                        <p className="text-sm font-medium text-fg truncate">{c.first_name} {c.last_name}</p>
+                        <p className="text-xs text-fg-tertiary truncate">
                           {c.a_number ? `A# ${c.a_number}` : 'No A-Number'}
                         </p>
                       </div>
                     </button>
                   ))
                 ) : (
-                  <div className="px-5 py-6 text-sm text-center text-slate-500 font-medium">No matching clients found.</div>
+                  <div className="px-3 py-4 text-sm text-center text-fg-secondary">No matching clients found.</div>
                 )}
               </div>
             </div>

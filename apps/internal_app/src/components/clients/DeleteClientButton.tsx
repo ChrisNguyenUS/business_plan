@@ -1,5 +1,7 @@
 'use client'
 
+import { Button } from '@/components/ui/button'
+import { Trash2 } from 'lucide-react'
 import { useState, useTransition } from 'react'
 import { deleteClient } from '@/actions/clients'
 
@@ -20,15 +22,14 @@ export default function DeleteClientButton({ id, name }: { id: string; name: str
 
   return (
     <div className="flex flex-col items-end gap-1">
-      <button
+      <Button variant="destructive" size="sm"
         type="button"
         onClick={remove}
         disabled={pending}
-        className="flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-semibold text-red-600 border border-red-200 hover:bg-red-50 transition-colors disabled:opacity-50"
       >
-        <span className="material-symbols-outlined text-sm">delete</span>
+        <Trash2 className="size-3.5" aria-hidden />
         {pending ? 'Deleting…' : 'Delete'}
-      </button>
+      </Button>
       {error && <p className="text-xs text-red-600 max-w-xs text-right">{error}</p>}
     </div>
   )

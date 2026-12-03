@@ -1,5 +1,8 @@
 'use client'
 
+import { Check, FolderOpen, FolderPlus, User, Users } from 'lucide-react'
+import { PageHeader } from '@/components/layout/PageHeader'
+import { Button } from '@/components/ui/button'
 import { useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { createCase } from '@/actions/cases'
@@ -98,11 +101,14 @@ export default function NewCasePage() {
   }
 
   return (
+    <>
+      <PageHeader
+        icon={FolderOpen}
+        title="New case"
+        breadcrumb={[{ label: 'Cases', href: '/cases' }]}
+        actions={<span className="text-xs text-fg-tertiary">Open a new immigration case</span>}
+      />
     <div className="space-y-6 max-w-3xl">
-      <div>
-        <h2 className="text-2xl font-semibold text-slate-800 tracking-tight">New Case</h2>
-        <p className="text-sm text-slate-400 mt-0.5">Open a new immigration case</p>
-      </div>
 
       <form onSubmit={handleSubmit} className="space-y-8">
         {error && (
@@ -112,43 +118,33 @@ export default function NewCasePage() {
         )}
 
         {/* Case Type */}
-        <div className="bg-white rounded-xl p-6" style={{ boxShadow: '0 12px 32px -4px rgba(0, 105, 112, 0.04)' }}>
-          <h3 className="text-base font-semibold text-slate-800 mb-4 pb-3 border-b border-[#ebeef3]">
+        <div className="bg-background rounded-lg p-6 border border-line">
+          <h3 className="text-sm font-medium text-fg mb-4 pb-3 border-b border-line">
             Case Type
           </h3>
           <div className="grid grid-cols-2 gap-3">
             {[
-              { value: 'simple', label: 'Simple Case', desc: 'One client, one or more forms', icon: 'person' },
-              { value: 'package', label: 'Package Case', desc: 'Petitioner + beneficiary, bundled forms', icon: 'group' },
+              { value: 'simple', label: 'Simple Case', desc: 'One client, one or more forms', icon: User },
+              { value: 'package', label: 'Package Case', desc: 'Petitioner + beneficiary, bundled forms', icon: Users },
             ].map((type) => (
               <button
                 key={type.value}
                 type="button"
                 onClick={() => setCaseType(type.value as 'simple' | 'package')}
-                className="flex items-start gap-4 p-4 rounded-xl border-2 transition-all text-left"
-                style={
-                  caseType === type.value
-                    ? { borderColor: '#3AAFB9', backgroundColor: 'rgba(58, 175, 185, 0.05)' }
-                    : { borderColor: '#ebeef3', backgroundColor: '#f7f9ff' }
-                }
+                className={`flex items-start gap-4 p-4 rounded-lg border-2 transition-all text-left ${
+                  caseType === type.value ? 'border-brand bg-brand-soft' : 'border-line bg-surface-secondary'
+                }`}
               >
                 <div
-                  className="w-10 h-10 rounded-lg flex items-center justify-center shrink-0"
-                  style={{
-                    backgroundColor:
-                      caseType === type.value ? 'rgba(58, 175, 185, 0.15)' : '#ebeef3',
-                  }}
+                  className={`w-10 h-10 rounded-lg flex items-center justify-center shrink-0 ${
+                    caseType === type.value ? 'bg-brand-soft text-brand' : 'bg-muted text-fg-tertiary'
+                  }`}
                 >
-                  <span
-                    className="material-symbols-outlined"
-                    style={{ color: caseType === type.value ? '#3AAFB9' : '#6d797a' }}
-                  >
-                    {type.icon}
-                  </span>
+                  <type.icon className="size-5" strokeWidth={1.6} aria-hidden />
                 </div>
                 <div>
-                  <p className="text-sm font-semibold text-slate-800">{type.label}</p>
-                  <p className="text-xs text-slate-500 mt-0.5">{type.desc}</p>
+                  <p className="text-sm font-semibold text-fg">{type.label}</p>
+                  <p className="text-xs text-fg-secondary mt-0.5">{type.desc}</p>
                 </div>
               </button>
             ))}
@@ -156,8 +152,8 @@ export default function NewCasePage() {
         </div>
 
         {/* Clients */}
-        <div className="bg-white rounded-xl p-6" style={{ boxShadow: '0 12px 32px -4px rgba(0, 105, 112, 0.04)' }}>
-          <h3 className="text-base font-semibold text-slate-800 mb-4 pb-3 border-b border-[#ebeef3]">
+        <div className="bg-background rounded-lg p-6 border border-line">
+          <h3 className="text-sm font-medium text-fg mb-4 pb-3 border-b border-line">
             {caseType === 'package' ? 'Clients (Petitioner + Beneficiary)' : 'Client'}
           </h3>
           <div className="space-y-4">
@@ -179,14 +175,14 @@ export default function NewCasePage() {
         </div>
 
         {/* Forms */}
-        <div className="bg-white rounded-xl p-6" style={{ boxShadow: '0 12px 32px -4px rgba(0, 105, 112, 0.04)' }}>
-          <h3 className="text-base font-semibold text-slate-800 mb-4 pb-3 border-b border-[#ebeef3]">
+        <div className="bg-background rounded-lg p-6 border border-line">
+          <h3 className="text-sm font-medium text-fg mb-4 pb-3 border-b border-line">
             Form Selection
           </h3>
 
           {caseType === 'package' && (
             <div className="mb-5">
-              <p className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3">
+              <p className="text-xs font-medium text-fg-secondary mb-3">
                 Package Templates
               </p>
               <div className="flex gap-2 flex-wrap">
@@ -195,12 +191,9 @@ export default function NewCasePage() {
                     key={pkg.id}
                     type="button"
                     onClick={() => applyPackageTemplate(pkg.id)}
-                    className="px-4 py-2 rounded-lg text-sm font-semibold border-2 transition-all"
-                    style={
-                      packageType === pkg.id
-                        ? { borderColor: '#3AAFB9', backgroundColor: 'rgba(58, 175, 185, 0.08)', color: '#006970' }
-                        : { borderColor: '#ebeef3', color: '#6d797a' }
-                    }
+                    className={`px-4 py-2 rounded-lg text-sm font-semibold border-2 transition-all ${
+                      packageType === pkg.id ? 'border-brand bg-brand-soft text-primary' : 'border-line text-fg-secondary'
+                    }`}
                   >
                     {pkg.name}
                   </button>
@@ -209,7 +202,7 @@ export default function NewCasePage() {
             </div>
           )}
 
-          <p className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3">
+          <p className="text-xs font-medium text-fg-secondary mb-3">
             Individual Forms
           </p>
           <div className="grid grid-cols-2 gap-2">
@@ -220,37 +213,29 @@ export default function NewCasePage() {
                   key={form.id}
                   type="button"
                   onClick={() => toggleForm(form.id)}
-                  className="flex items-center gap-3 p-3 rounded-lg border transition-all text-left"
-                  style={
-                    selected
-                      ? { borderColor: '#3AAFB9', backgroundColor: 'rgba(58, 175, 185, 0.05)' }
-                      : { borderColor: '#ebeef3' }
-                  }
+                  className={`flex items-center gap-3 p-3 rounded-lg border transition-all text-left ${
+                    selected ? 'border-brand bg-brand-soft' : 'border-line'
+                  }`}
                 >
                   <div
-                    className="w-5 h-5 rounded flex items-center justify-center shrink-0 border-2 transition-all"
-                    style={
-                      selected
-                        ? { backgroundColor: '#3AAFB9', borderColor: '#3AAFB9' }
-                        : { borderColor: '#bcc9ca' }
-                    }
+                    className={`w-5 h-5 rounded flex items-center justify-center shrink-0 border-2 transition-all ${
+                      selected ? 'bg-brand border-brand' : 'border-line-strong'
+                    }`}
                   >
                     {selected && (
-                      <span className="material-symbols-outlined text-white text-xs" style={{ fontSize: '14px' }}>
-                        check
-                      </span>
+                      <Check className="size-3 text-white" aria-hidden />
                     )}
                   </div>
                   <div>
-                    <p className="text-sm font-semibold text-slate-700">{form.name}</p>
-                    <p className="text-[11px] text-slate-400">{form.description}</p>
+                    <p className="text-sm font-semibold text-fg">{form.name}</p>
+                    <p className="text-[11px] text-fg-tertiary">{form.description}</p>
                   </div>
                 </button>
               )
             })}
           </div>
           {selectedForms.length > 0 && (
-            <p className="mt-3 text-xs text-[#006970] font-semibold">
+            <p className="mt-3 text-xs text-primary font-semibold">
               {selectedForms.length} form{selectedForms.length !== 1 ? 's' : ''} selected:{' '}
               {selectedForms.map((f) => f.toUpperCase()).join(', ')}
             </p>
@@ -258,8 +243,8 @@ export default function NewCasePage() {
         </div>
 
         {/* Notes */}
-        <div className="bg-white rounded-xl p-6" style={{ boxShadow: '0 12px 32px -4px rgba(0, 105, 112, 0.04)' }}>
-          <h3 className="text-base font-semibold text-slate-800 mb-4 pb-3 border-b border-[#ebeef3]">
+        <div className="bg-background rounded-lg p-6 border border-line">
+          <h3 className="text-sm font-medium text-fg mb-4 pb-3 border-b border-line">
             Notes
           </h3>
           <textarea
@@ -267,19 +252,13 @@ export default function NewCasePage() {
             onChange={(e) => setNotes(e.target.value)}
             rows={3}
             placeholder="Any initial notes about this case..."
-            className="w-full px-4 py-2.5 bg-[#f7f9ff] border border-[#bcc9ca]/30 rounded-lg text-sm text-slate-700 outline-none focus:ring-2 placeholder:text-slate-400 transition-all resize-none"
-            style={{ '--tw-ring-color': '#3AAFB9' } as React.CSSProperties}
+            className="w-full rounded-md border border-line bg-background px-2.5 py-2 text-sm text-fg outline-none placeholder:text-fg-tertiary focus-visible:border-brand focus-visible:ring-2 focus-visible:ring-ring/30 resize-none"
           />
         </div>
 
         {/* Actions */}
         <div className="flex gap-3">
-          <button
-            type="submit"
-            disabled={saving}
-            className="flex items-center gap-2 px-6 py-2.5 rounded-lg text-white text-sm font-semibold disabled:opacity-70 transition-all"
-            style={{ backgroundColor: '#3AAFB9' }}
-          >
+          <Button type="submit" disabled={saving}>
             {saving ? (
               <>
                 <svg className="animate-spin h-4 w-4" fill="none" viewBox="0 0 24 24">
@@ -290,20 +269,17 @@ export default function NewCasePage() {
               </>
             ) : (
               <>
-                <span className="material-symbols-outlined text-lg">create_new_folder</span>
+                <FolderPlus className="size-4" aria-hidden />
                 Create Case
               </>
             )}
-          </button>
-          <button
-            type="button"
-            onClick={() => router.back()}
-            className="px-6 py-2.5 rounded-lg text-sm font-semibold text-slate-600 border border-[#bcc9ca]/40 hover:bg-[#f1f4f9] transition-colors"
-          >
+          </Button>
+          <Button type="button" variant="outline" onClick={() => router.back()}>
             Cancel
-          </button>
+          </Button>
         </div>
       </form>
     </div>
+    </>
   )
 }

@@ -1,5 +1,8 @@
 'use client'
 
+import { Button } from '@/components/ui/button'
+import { Chip } from '@/components/ui/chip'
+import { RefreshCw } from 'lucide-react'
 import { useState } from 'react'
 import { updateReceiptNumber } from '@/actions/cases'
 import { isValidReceiptNumber } from '@/lib/utils'
@@ -47,21 +50,21 @@ export default function ReceiptNumberSection({
 
   return (
     <section>
-      <h4 className="text-sm font-black text-on-surface-variant uppercase tracking-widest mb-4">
+      <h4 className="text-xs font-medium text-fg-tertiary mb-3">
         Receipt Numbers
       </h4>
       <div className="space-y-3">
         {formsWithReceipt.map((form) => (
-          <div key={form.id} className="bg-surface-container p-4 rounded-xl border border-outline-variant/10">
+          <div key={form.id} className="bg-background p-4 rounded-lg border border-line">
             <div className="flex items-center justify-between mb-2">
-              <span className="text-xs font-black text-on-surface">{form.receipt_number}</span>
-              <span className="text-[10px] font-bold text-primary px-2 py-0.5 bg-white/50 rounded uppercase">
+              <span className="text-xs font-medium font-mono text-fg">{form.receipt_number}</span>
+              <Chip tone="teal" className="uppercase">
                 {form.form_type}
-              </span>
+              </Chip>
             </div>
             <div className="flex items-center space-x-2">
-              <span className="material-symbols-outlined text-primary text-sm">sync</span>
-              <span className="text-xs font-medium text-tertiary">
+              <RefreshCw className="size-3.5 text-primary" aria-hidden />
+              <span className="text-xs font-medium text-fg-secondary">
                 Status: {form.current_uscis_status || 'Checking...'}
               </span>
             </div>
@@ -69,12 +72,12 @@ export default function ReceiptNumberSection({
         ))}
 
         {formsWithoutReceipt.length > 0 && editingId ? (
-          <div className="bg-surface-container-low p-4 rounded-xl space-y-3">
+          <div className="bg-surface-secondary p-4 rounded-lg space-y-3">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-on-surface">
+              <span className="text-xs font-medium text-fg">
                 Add for {localForms.find((f) => f.id === editingId)?.form_type.toUpperCase()}
               </span>
-              <button onClick={() => { setEditingId(null); setError('') }} className="text-xs text-tertiary hover:text-on-surface">
+              <button onClick={() => { setEditingId(null); setError('') }} className="text-xs text-fg-secondary hover:text-fg">
                 Cancel
               </button>
             </div>
@@ -82,16 +85,17 @@ export default function ReceiptNumberSection({
               value={value}
               onChange={(e) => { setValue(e.target.value); setError('') }}
               placeholder="IOE0912345678"
-              className="w-full px-3 py-2 text-sm border border-outline-variant/30 rounded-lg focus:ring-2 focus:ring-primary-container focus:border-transparent outline-none"
+              className="h-8 w-full rounded-md border border-line bg-background px-2.5 text-sm text-fg outline-none placeholder:text-fg-tertiary focus-visible:border-brand focus-visible:ring-2 focus-visible:ring-ring/30"
             />
-            {error && <p className="text-xs text-error">{error}</p>}
-            <button
+            {error && <p className="text-xs text-destructive">{error}</p>}
+            <Button
+              size="sm"
+              className="w-full"
               onClick={() => handleSave(editingId)}
               disabled={loading || !value.trim()}
-              className="w-full py-2 bg-primary-container text-white text-xs font-bold rounded-lg hover:brightness-105 transition-all disabled:opacity-50"
             >
               {loading ? 'Saving...' : 'Save Receipt Number'}
-            </button>
+            </Button>
           </div>
         ) : (
           formsWithoutReceipt.length > 0 && (
@@ -100,7 +104,7 @@ export default function ReceiptNumberSection({
                 <button
                   key={form.id}
                   onClick={() => { setEditingId(form.id); setValue(''); setError('') }}
-                  className="w-full py-3 bg-surface-container-low text-tertiary text-xs font-bold rounded-xl border-2 border-dashed border-outline-variant/20 hover:border-primary-container hover:text-primary transition-all"
+                  className="w-full py-2.5 text-fg-secondary text-xs font-medium rounded-lg border border-dashed border-line hover:border-brand hover:text-primary transition-colors"
                 >
                   + Add Receipt Number for {form.form_type.toUpperCase()}
                 </button>
@@ -110,7 +114,7 @@ export default function ReceiptNumberSection({
         )}
 
         {formsWithoutReceipt.length === 0 && formsWithReceipt.length === 0 && (
-          <div className="p-4 text-center text-xs text-tertiary bg-surface-container-low rounded-xl">
+          <div className="p-4 text-center text-xs text-fg-secondary bg-surface-secondary rounded-lg">
             No forms added to this case.
           </div>
         )}

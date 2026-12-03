@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase/server'
 import { notFound } from 'next/navigation'
-import Link from 'next/link'
+import { FolderOpen } from 'lucide-react'
+import { PageHeader } from '@/components/layout/PageHeader'
 import { getForm } from '@/lib/forms'
 import { CopyPasteScreen } from '@/components/filing/CopyPasteScreen'
 
@@ -35,15 +36,25 @@ export default async function FilingScreenPage({
   const formDef = getForm(caseForm.form_type)
   if (!formDef) {
     return (
-      <div className="p-8 text-center text-slate-500">
+      <div className="p-8 text-center text-fg-secondary">
         No filing definition found for form type: {caseForm.form_type}
       </div>
     )
   }
 
   return (
-    <div className="flex flex-col min-h-screen">
-      <CopyPasteScreen formDef={formDef} client={client} caseId={caseId} />
-    </div>
+    <>
+      <PageHeader
+        icon={FolderOpen}
+        title={`Form ${caseForm.form_type?.toUpperCase()}`}
+        breadcrumb={[
+          { label: 'Cases', href: '/cases' },
+          { label: `${client.first_name} ${client.last_name}`, href: `/cases/${caseId}` },
+        ]}
+      />
+      <div className="flex flex-col">
+        <CopyPasteScreen formDef={formDef} client={client} caseId={caseId} />
+      </div>
+    </>
   )
 }

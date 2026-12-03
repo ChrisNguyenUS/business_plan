@@ -1,5 +1,7 @@
 'use client'
 
+import { Button } from '@/components/ui/button'
+import { Save } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { createClient_, updateClient } from '@/actions/clients'
@@ -30,7 +32,7 @@ function Field({
 }) {
   return (
     <div>
-      <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">
+      <label className="block text-xs font-medium text-fg-secondary mb-1.5">
         {label} {required && <span className="text-red-400">*</span>}
       </label>
       <input
@@ -39,10 +41,9 @@ function Field({
         defaultValue={defaultValue ?? ''}
         required={required}
         placeholder={placeholder}
-        className="w-full px-4 py-2.5 bg-[#f7f9ff] border border-[#bcc9ca]/30 rounded-lg text-sm text-slate-700 outline-none focus:ring-2 placeholder:text-slate-400 transition-all"
-        style={{ '--tw-ring-color': '#3AAFB9' } as React.CSSProperties}
+        className="h-8 w-full rounded-md border border-line bg-background px-2.5 text-sm text-fg outline-none placeholder:text-fg-tertiary focus-visible:border-brand focus-visible:ring-2 focus-visible:ring-ring/30"
       />
-      {hint && <p className="mt-1 text-[11px] text-slate-400">{hint}</p>}
+      {hint && <p className="mt-1 text-[11px] text-fg-tertiary">{hint}</p>}
     </div>
   )
 }
@@ -60,14 +61,13 @@ function SelectField({
 }) {
   return (
     <div>
-      <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">
+      <label className="block text-xs font-medium text-fg-secondary mb-1.5">
         {label}
       </label>
       <select
         name={name}
         defaultValue={defaultValue ?? ''}
-        className="w-full px-4 py-2.5 bg-[#f7f9ff] border border-[#bcc9ca]/30 rounded-lg text-sm text-slate-700 outline-none focus:ring-2 transition-all"
-        style={{ '--tw-ring-color': '#3AAFB9' } as React.CSSProperties}
+        className="h-8 w-full rounded-md border border-line bg-background px-2.5 text-sm text-fg outline-none focus-visible:border-brand focus-visible:ring-2 focus-visible:ring-ring/30"
       >
         <option value="">— Select —</option>
         {options.map((o) => (
@@ -82,7 +82,7 @@ function SelectField({
 
 function SectionHeader({ title }: { title: string }) {
   return (
-    <h3 className="text-base font-semibold text-slate-800 border-b border-[#ebeef3] pb-3 mb-5">
+    <h3 className="text-sm font-medium text-fg border-b border-line pb-3 mb-5">
       {title}
     </h3>
   )
@@ -235,7 +235,7 @@ export function ClientForm({ defaultValues, clientId, sourceLeadId }: Props) {
       <section>
         <SectionHeader title="Notes" />
         <div>
-          <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">
+          <label className="block text-xs font-medium text-fg-secondary mb-1.5">
             Internal Notes
           </label>
           <textarea
@@ -243,20 +243,14 @@ export function ClientForm({ defaultValues, clientId, sourceLeadId }: Props) {
             rows={4}
             defaultValue={d.notes ?? ''}
             placeholder="Any additional notes about this client..."
-            className="w-full px-4 py-2.5 bg-[#f7f9ff] border border-[#bcc9ca]/30 rounded-lg text-sm text-slate-700 outline-none focus:ring-2 placeholder:text-slate-400 transition-all resize-none"
-            style={{ '--tw-ring-color': '#3AAFB9' } as React.CSSProperties}
+            className="w-full rounded-md border border-line bg-background px-2.5 py-2 text-sm text-fg outline-none placeholder:text-fg-tertiary focus-visible:border-brand focus-visible:ring-2 focus-visible:ring-ring/30 resize-none"
           />
         </div>
       </section>
 
       {/* Actions */}
-      <div className="flex gap-3 pt-4 border-t border-[#ebeef3]">
-        <button
-          type="submit"
-          disabled={saving}
-          className="flex items-center gap-2 px-6 py-2.5 rounded-lg text-white text-sm font-semibold disabled:opacity-70 transition-all"
-          style={{ backgroundColor: saving ? '#2D8E96' : '#3AAFB9' }}
-        >
+      <div className="flex gap-3 pt-4 border-t border-line">
+        <Button type="submit" disabled={saving}>
           {saving ? (
             <>
               <svg className="animate-spin h-4 w-4" fill="none" viewBox="0 0 24 24">
@@ -267,18 +261,14 @@ export function ClientForm({ defaultValues, clientId, sourceLeadId }: Props) {
             </>
           ) : (
             <>
-              <span className="material-symbols-outlined text-lg">save</span>
+              <Save className="size-4" aria-hidden />
               {clientId ? 'Save Changes' : 'Create Client'}
             </>
           )}
-        </button>
-        <button
-          type="button"
-          onClick={() => router.back()}
-          className="px-6 py-2.5 rounded-lg text-sm font-semibold text-slate-600 border border-[#bcc9ca]/40 hover:bg-[#f1f4f9] transition-colors"
-        >
+        </Button>
+        <Button type="button" variant="outline" onClick={() => router.back()}>
           Cancel
-        </button>
+        </Button>
       </div>
     </form>
   )

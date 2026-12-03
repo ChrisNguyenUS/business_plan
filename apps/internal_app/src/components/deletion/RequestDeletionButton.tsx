@@ -1,5 +1,7 @@
 'use client'
 
+import { Button } from '@/components/ui/button'
+import { EyeOff, Trash2 } from 'lucide-react'
 import { useState, useTransition } from 'react'
 import { requestDeletion } from '@/actions/deletion-requests'
 import { actionLabel, type EntityType } from '@/lib/deletion/requests'
@@ -45,19 +47,20 @@ export default function RequestDeletionButton({
   return (
     <div className="flex flex-col items-end gap-2">
       {alreadyPending ? null : !open ? (
-        <button
+        <Button variant="destructive" size="sm"
           type="button"
           onClick={() => setOpen(true)}
-          className="flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-semibold text-red-600 border border-red-200 hover:bg-red-50 transition-colors"
         >
-          <span className="material-symbols-outlined text-sm">
-            {entityType === 'lead' ? 'visibility_off' : 'delete'}
-          </span>
+          {entityType === 'lead' ? (
+            <EyeOff className="size-3.5" aria-hidden />
+          ) : (
+            <Trash2 className="size-3.5" aria-hidden />
+          )}
           {label}
-        </button>
+        </Button>
       ) : (
-        <div className="w-80 bg-white rounded-lg border border-[#bcc9ca]/40 p-3 space-y-2 shadow-sm">
-          <p className="text-xs font-semibold text-slate-600">
+        <div className="w-80 bg-background rounded-lg border border-line p-3 space-y-2 shadow-sm">
+          <p className="text-xs font-semibold text-fg-secondary">
             {actionLabel(entityType)} — why? An admin will review it.
           </p>
           <textarea
@@ -65,33 +68,29 @@ export default function RequestDeletionButton({
             onChange={(e) => setReason(e.target.value)}
             maxLength={500}
             rows={3}
-            className="w-full text-sm border border-[#bcc9ca]/40 rounded-lg p-2 outline-none focus:ring-2"
-            style={{ '--tw-ring-color': '#3AAFB9' } as React.CSSProperties}
+            className="w-full rounded-md border border-line bg-background px-2.5 py-2 text-sm text-fg outline-none placeholder:text-fg-tertiary focus-visible:border-brand focus-visible:ring-2 focus-visible:ring-ring/30"
             placeholder="e.g. Duplicate of another record"
           />
           <div className="flex justify-end gap-2">
-            <button
+            <Button variant="ghost" size="sm"
               type="button"
               onClick={() => setOpen(false)}
               disabled={pending}
-              className="px-3 py-1.5 text-xs font-semibold text-slate-500 hover:text-slate-700"
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button size="sm"
               type="button"
               onClick={submit}
               disabled={pending || !reason.trim()}
-              className="px-3 py-1.5 rounded-lg text-xs font-semibold text-white disabled:opacity-50"
-              style={{ backgroundColor: '#006970' }}
             >
               {pending ? 'Sending…' : 'Send request'}
-            </button>
+            </Button>
           </div>
         </div>
       )}
       {message && (
-        <p className={`text-xs max-w-xs text-right ${message.kind === 'error' ? 'text-red-600' : 'text-[#006970]'}`}>
+        <p className={`text-xs max-w-xs text-right ${message.kind === 'error' ? 'text-red-600' : 'text-primary'}`}>
           {message.text}
         </p>
       )}

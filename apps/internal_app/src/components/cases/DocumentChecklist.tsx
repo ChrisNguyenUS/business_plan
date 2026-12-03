@@ -1,5 +1,8 @@
 'use client'
 
+import { Button } from '@/components/ui/button'
+import { Chip } from '@/components/ui/chip'
+import { Circle, CircleCheck, CirclePlus, Download, Eye, TriangleAlert } from 'lucide-react'
 import { useState } from 'react'
 import { toggleDocumentReceived } from '@/actions/cases'
 
@@ -62,29 +65,29 @@ export default function DocumentChecklist({
   }
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       {/* Progress Header */}
-      <div className="bg-surface-container-low p-6 rounded-xl flex flex-wrap md:flex-nowrap items-center justify-between gap-4">
+      <div className="bg-background border border-line p-5 rounded-lg flex flex-wrap md:flex-nowrap items-center justify-between gap-4">
         <div className="flex-grow md:mr-12 w-full">
           <div className="flex justify-between items-center mb-2">
-            <span className="text-sm font-bold text-on-surface">Overall Completion</span>
-            <span className="text-sm font-bold text-primary">{progressPercent}%</span>
+            <span className="text-sm font-medium text-fg">Overall Completion</span>
+            <span className="text-sm font-medium text-primary">{progressPercent}%</span>
           </div>
-          <div className="w-full h-2 bg-surface-container-highest rounded-full overflow-hidden">
+          <div className="w-full h-2 bg-surface-secondary rounded-full overflow-hidden">
             <div
-              className="h-full rounded-full transition-all"
-              style={{ width: `${progressPercent}%`, background: 'linear-gradient(135deg, #006970 0%, #3AAFB9 100%)' }}
+              className="h-full rounded-full bg-brand transition-all"
+              style={{ width: `${progressPercent}%` }}
             />
           </div>
-          <p className="text-xs text-tertiary mt-2">
+          <p className="text-xs text-fg-secondary mt-2">
             {receivedDocs} of {totalDocs} documents received and verified.
           </p>
         </div>
         {receivedDocs > 0 && (
-          <button className="px-5 py-2.5 text-white rounded-lg text-sm font-bold shadow-lg shadow-primary/20 hover:scale-[1.02] transition-all flex items-center justify-center space-x-2 shrink-0 w-full md:w-auto" style={{ background: 'linear-gradient(135deg, #006970 0%, #3AAFB9 100%)' }}>
-            <span className="material-symbols-outlined text-sm">download</span>
-            <span>Download All as ZIP</span>
-          </button>
+          <Button size="sm" className="shrink-0 w-full md:w-auto">
+            <Download aria-hidden />
+            Download All as ZIP
+          </Button>
         )}
       </div>
 
@@ -96,19 +99,19 @@ export default function DocumentChecklist({
 
         return (
           <section key={key}>
-            <div className="flex items-center justify-between mb-4 px-2">
-              <h4 className="text-sm font-black text-on-surface-variant uppercase tracking-widest">{label}</h4>
+            <div className="flex items-center justify-between mb-2 px-1">
+              <h4 className="text-xs font-medium text-fg-tertiary">{label}</h4>
               {groupMissing > 0 ? (
-                <span className="text-xs font-bold text-error">Missing {groupMissing} items</span>
+                <span className="text-xs font-medium text-destructive">Missing {groupMissing} items</span>
               ) : (
-                <span className="text-xs font-bold text-tertiary">{groupReceived} of {groupDocs.length} Completed</span>
+                <span className="text-xs text-fg-secondary">{groupReceived} of {groupDocs.length} Completed</span>
               )}
             </div>
-            <div className="bg-surface-container-lowest rounded-xl overflow-hidden border border-[#ebeef3]">
+            <div className="bg-background rounded-lg overflow-hidden border border-line">
               {groupDocs.map((doc) => (
                 <div
                   key={doc.id}
-                  className="p-4 flex flex-wrap items-center justify-between group hover:bg-surface-container-low transition-colors border-b border-surface-container-high last:border-0"
+                  className="px-4 py-3 flex flex-wrap items-center justify-between group hover:bg-surface-secondary transition-colors border-b border-line last:border-0"
                 >
                   <div className="flex items-center space-x-4">
                     <button
@@ -117,34 +120,34 @@ export default function DocumentChecklist({
                       className="disabled:opacity-50"
                     >
                       {doc.received ? (
-                        <span className="material-symbols-outlined text-primary" style={{ fontVariationSettings: "'FILL' 1" }}>check_circle</span>
+                        <CircleCheck className="size-4 text-primary" aria-hidden />
                       ) : (
-                        <span className="material-symbols-outlined text-surface-variant cursor-pointer hover:text-primary transition-colors">radio_button_unchecked</span>
+                        <Circle className="size-4 text-fg-light cursor-pointer hover:text-primary transition-colors" aria-hidden />
                       )}
                     </button>
-                    <span className={`text-sm font-semibold ${doc.received ? 'text-on-surface' : 'text-tertiary'}`}>
+                    <span className={`text-sm ${doc.received ? 'text-fg' : 'text-fg-secondary'}`}>
                       {doc.label}
                     </span>
                   </div>
                   <div className="flex items-center space-x-4 mt-2 sm:mt-0 ml-10 sm:ml-0">
                     {doc.received ? (
                       <>
-                        <span className="text-xs text-tertiary font-medium">Uploaded</span>
-                        <button className="text-primary hover:bg-primary/10 p-1.5 rounded-md transition-all">
-                          <span className="material-symbols-outlined text-lg">visibility</span>
-                        </button>
+                        <span className="text-xs text-fg-secondary font-medium">Uploaded</span>
+                        <Button variant="ghost" size="icon-sm" aria-label="View document">
+                          <Eye aria-hidden />
+                        </Button>
                       </>
                     ) : (
                       <>
                         {doc.required && (
-                          <span className="flex items-center space-x-1 px-2 py-0.5 bg-error-container text-on-error-container text-[10px] font-bold rounded uppercase">
-                            <span className="material-symbols-outlined text-[10px]">warning</span>
-                            <span>Missing</span>
-                          </span>
+                          <Chip tone="red">
+                            <TriangleAlert className="size-3" aria-hidden />
+                            Missing
+                          </Chip>
                         )}
-                        <button className="text-primary text-xs font-bold border border-primary-container px-3 py-1 rounded hover:bg-primary-container hover:text-white transition-all">
+                        <Button variant="outline" size="xs">
                           Upload
-                        </button>
+                        </Button>
                       </>
                     )}
                   </div>
@@ -156,16 +159,16 @@ export default function DocumentChecklist({
       })}
 
       {docs.length === 0 && (
-        <div className="p-8 text-center text-sm text-tertiary bg-surface-container-lowest rounded-xl border border-[#ebeef3]">
+        <div className="p-8 text-center text-sm text-fg-secondary bg-background rounded-lg border border-line">
           No checklist items yet.
         </div>
       )}
 
       <div className="flex justify-center pt-4">
-        <button className="flex items-center space-x-2 text-tertiary hover:text-primary font-bold text-sm transition-all group">
-          <span className="material-symbols-outlined group-hover:rotate-90 transition-transform">add_circle</span>
-          <span>Add Custom Item</span>
-        </button>
+        <Button variant="ghost" size="sm">
+          <CirclePlus aria-hidden />
+          Add Custom Item
+        </Button>
       </div>
     </div>
   )
