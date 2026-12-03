@@ -62,6 +62,10 @@ export function parseDolTimes(text: string): ParseResult {
     const m = re.exec(table);
     if (!m) {
       if (queue === 'PERM') errors.push('Bảng PWD không có hàng PERM (hoặc tháng trong hàng đó không đọc được).');
+      // A row that is there but unreadable must not vanish quietly (it would show as "not published").
+      else if (new RegExp(`(?:^|\\s)${queue.replace('-', '\\-')}\\s`, 'i').test(table)) {
+        errors.push(`Hàng ${queue} trong bảng PWD không đọc được tháng. Kiểm tra trang gốc.`);
+      }
       continue;
     }
     const oews = m[1] === '--' ? null : toYm(m[1]);
@@ -75,16 +79,26 @@ export function parseDolTimes(text: string): ParseResult {
   };
 
   const pwdBacklog: DolSnapshot['pwdBacklog'] = {};
-  const blockRe = new RegExp(`(${QUEUE_ALT}) Receipt Month\\w* Remaining Requests\\w*((?:\\s+${MONTH_WORD}\\s+[\\d,]+)+)`, 'gi');
-  for (let m = blockRe.exec(pwd); m; m = blockRe.exec(pwd)) {
+  // Each backlog table runs from its header to the next header or the [i] footnote. Anything in it
+  // that is not a "Month YYYY  N" row is an error, so one odd row cannot cut the table short.
+  const headRe = new RegExp(`(${QUEUE_ALT}) Receipt Month\\w* Remaining Requests\\w*`, 'gi');
+  const heads = [...pwd.matchAll(headRe)];
+  const footIdx = pwd.indexOf('[i]');
+  heads.forEach((h, i) => {
+    const start = h.index! + h[0].length;
+    const next = heads[i + 1]?.index ?? (footIdx > start ? footIdx : pwd.length);
+    const segment = pwd.slice(start, next);
+    const queue = h[1].toUpperCase() as PwdQueue;
     const rows: BacklogRow[] = [];
     const rowRe = new RegExp(`(${MONTH_WORD})\\s+([\\d,]+)`, 'gi');
-    for (let r = rowRe.exec(m[2]); r; r = rowRe.exec(m[2])) {
+    for (const r of segment.matchAll(rowRe)) {
       const ym = toYm(r[1]);
       if (ym) rows.push({ month: ym, remaining: toInt(r[2]) });
     }
-    pwdBacklog[m[1].toUpperCase() as PwdQueue] = rows;
-  }
+    const leftover = segment.replace(rowRe, '').trim();
+    if (leftover) errors.push(`Bảng hồ sơ tồn ${queue} có dòng không đọc được: "${leftover.slice(0, 40)}".`);
+    pwdBacklog[queue] = rows;
+  });
   if (!pwdBacklog.PERM?.length) errors.push('Không thấy bảng hồ sơ PWD loại PERM còn tồn ("PERM Receipt Month … Remaining Requests").');
 
   // ----- PERM -----

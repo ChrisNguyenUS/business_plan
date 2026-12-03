@@ -96,4 +96,12 @@ describe('parseDolTimes — refuses to guess', () => {
   it('a zero average', () => {
     expect(errorsOf(fixture.replace('Last 30 Days\t300', 'Last 30 Days\t0')).join(' ')).toMatch(/30/);
   });
+
+  it('a non-PERM PWD row whose month cannot be read (review #1)', () => {
+    expect(errorsOf(fixture.replace('H-1B\tJuly 2026\tJuly 2026', 'H-1B\tJul. 2026\tJuly 2026')).join(' ')).toMatch(/H-1B/);
+  });
+
+  it('one unreadable row inside a backlog table (review #2)', () => {
+    expect(errorsOf(fixture.replace('June 2026\t30', 'Jun 2026\t30')).join(' ')).toMatch(/tồn.*PERM|PERM.*tồn/);
+  });
 });
