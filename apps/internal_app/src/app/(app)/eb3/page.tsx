@@ -1,0 +1,157 @@
+import Link from 'next/link'
+import { Banknote, Building2, CalendarClock, Clock, Flag, Plane, Plus, Route, User } from 'lucide-react'
+import { getEb3Cases, getLatestBulletin } from '@/actions/eb3'
+import { PageHeader } from '@/components/layout/PageHeader'
+import { ViewBar } from '@/components/ui/view-bar'
+import { DataCell, DataRow, DataTable, type DataColumn } from '@/components/ui/data-table'
+import { DateCell, MutedText, NameCell } from '@/components/ui/cells'
+import { EmptyState } from '@/components/ui/empty-state'
+import { Button } from '@/components/ui/button'
+import { Eb3StageChip } from '@/components/eb3/Eb3StageChip'
+import { PdBadge } from '@/components/eb3/PdBadge'
+import { balanceDue } from '@/lib/eb3/balance'
+import { clientName, filterCases, listHref, parseListParams } from '@/lib/eb3/list'
+import { checkPriorityDate, type BulletinSnapshot } from '@/lib/eb3/priority-date'
+import { EB3_STAGES, PATH_SHORT, STAGE_LABELS } from '@/lib/eb3/stages'
+import type { Eb3ListRow } from '@/lib/eb3/types'
+import { formatCurrency, formatDate, getInitials } from '@/lib/utils'
+
+export const dynamic = 'force-dynamic'
+
+const COLUMNS: DataColumn[] = [
+  { key: 'client', label: 'Client', icon: User, className: 'w-64' },
+  { key: 'stage', label: 'Stage', icon: Flag },
+  { key: 'path', label: 'Path', icon: Route, className: 'w-16' },
+  { key: 'employer', label: 'Employer', icon: Building2 },
+  { key: 'pd', label: 'Priority date', icon: CalendarClock },
+  { key: 'turn', label: 'Bulletin', icon: Plane },
+  { key: 'due', label: 'Balance', icon: Banknote },
+  { key: 'updated', label: 'Updated', icon: Clock },
+]
+
+const pdOf = (row: Eb3ListRow, bulletin: BulletinSnapshot | null) =>
+  checkPriorityDate({ priorityDate: row.priority_date, path: row.path, category: row.visa_category, bulletin })
+
+export default async function Eb3Page({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | undefined>>
+}) {
+  const params = parseListParams(await searchParams)
+  const [cases, bulletin] = await Promise.all([getEb3Cases(), getLatestBulletin()])
+  const isKanban = params.view === 'kanban'
+  const shown = filterCases(cases, { q: params.q, stage: isKanban ? null : params.stage })
+
+  const views = [
+    { label: 'Table', href: listHref(params, { view: 'table' }), active: !isKanban },
+    { label: 'Kanban', href: listHref(params, { view: 'kanban' }), active: isKanban },
+  ]
+  const filters = isKanban
+    ? [
+        {
+          label: 'Path',
+          options: [
+            { label: 'Consular (VN)', href: listHref(params, { branch: 'vn' }), active: params.branch === 'vn' },
+            { label: 'Adjustment (US)', href: listHref(params, { branch: 'us' }), active: params.branch === 'us' },
+          ],
+        },
+        {
+          label: 'On hold / Cancelled',
+          options: [
+            { label: 'Hidden', href: listHref(params, { showSide: false }), active: !params.showSide },
+            { label: 'Shown', href: listHref(params, { showSide: true }), active: params.showSide },
+          ],
+        },
+      ]
+    : [
+        {
+          label: 'Stage',
+          options: [
+            { label: 'All stages', href: listHref(params, { stage: null }), active: params.stage === null },
+            ...EB3_STAGES.map((stage) => ({
+              label: STAGE_LABELS[stage],
+              href: listHref(params, { stage }),
+              active: params.stage === stage,
+            })),
+          ],
+        },
+      ]
+
+  return (
+    <>
+      <PageHeader
+        flush
+        icon={Plane}
+        title="EB-3"
+        actions={
+          <Button asChild size="sm">
+            <Link href="/eb3/new">
+              <Plus aria-hidden />
+              New EB-3 case
+            </Link>
+          </Button>
+        }
+      />
+      <div className="-mx-6 -mb-6">
+        <ViewBar
+          views={views}
+          count={shown.length}
+          filters={filters}
+          search={{
+            name: 'q',
+            placeholder: 'Search client name…',
+            defaultValue: params.q || undefined,
+            keep: {
+              view: isKanban ? 'kanban' : undefined,
+              stage: params.stage ?? undefined,
+              branch: params.branch === 'us' ? 'us' : undefined,
+              side: params.showSide ? '1' : undefined,
+            },
+            clearHref: listHref(params, { q: '' }),
+          }}
+        />
+        {cases.length === 0 ? (
+          <EmptyState icon={Plane} title="No EB-3 cases yet" action={{ label: 'Create the first one', href: '/eb3/new' }} />
+        ) : shown.length === 0 && !isKanban ? (
+          <EmptyState icon={Plane} title="No EB-3 cases match" action={{ label: 'Clear filters', href: '/eb3' }} />
+        ) : isKanban ? null : (
+          <DataTable columns={COLUMNS} footer={`${shown.length} EB-3 case${shown.length !== 1 ? 's' : ''}`}>
+            {shown.map((row) => {
+              const due = balanceDue(row.fee_total, [{ amount: row.paid }])
+              return (
+                <DataRow key={row.id}>
+                  <DataCell>
+                    <NameCell
+                      href={`/eb3/${row.id}`}
+                      initials={row.client ? getInitials(row.client.first_name, row.client.last_name) : '?'}
+                      name={clientName(row.client)}
+                    />
+                  </DataCell>
+                  <DataCell>
+                    <Eb3StageChip stage={row.stage} />
+                  </DataCell>
+                  <DataCell>{PATH_SHORT[row.path]}</DataCell>
+                  <DataCell title={row.employer_name ?? undefined}>
+                    {row.employer_name ?? <MutedText>—</MutedText>}
+                  </DataCell>
+                  <DataCell className="tabular-nums">
+                    {row.priority_date ? formatDate(row.priority_date) : <MutedText>—</MutedText>}
+                  </DataCell>
+                  <DataCell>
+                    <PdBadge result={pdOf(row, bulletin)} />
+                  </DataCell>
+                  <DataCell className="tabular-nums">
+                    {due === null ? <MutedText>—</MutedText> : formatCurrency(due)}
+                  </DataCell>
+                  <DataCell>
+                    <DateCell value={row.updated_at} />
+                  </DataCell>
+                </DataRow>
+              )
+            })}
+          </DataTable>
+        )}
+      </div>
+    </>
+  )
+}
