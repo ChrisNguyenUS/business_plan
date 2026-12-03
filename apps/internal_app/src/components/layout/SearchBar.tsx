@@ -2,7 +2,9 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { Search } from 'lucide-react'
 
+/** Sidebar search: Enter opens the Clients list filtered by the query. */
 export default function SearchBar() {
   const [query, setQuery] = useState('')
   const router = useRouter()
@@ -23,16 +25,17 @@ export default function SearchBar() {
 
   return (
     <div className="relative">
-      <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-lg">
-        search
-      </span>
+      <Search
+        className="pointer-events-none absolute top-1/2 left-2 size-3.5 -translate-y-1/2 text-fg-tertiary"
+        aria-hidden
+      />
       <input
         value={query}
         onChange={(e) => setQuery(e.target.value)}
         onKeyDown={handleKeyDown}
-        placeholder="Search cases, clients..."
-        className="pl-10 pr-4 py-1.5 bg-[#f1f4f9] rounded-full border-none text-sm w-64 outline-none focus:ring-2"
-        style={{ '--tw-ring-color': '#3AAFB9' } as React.CSSProperties}
+        placeholder="Search clients…"
+        aria-label="Search clients"
+        className="h-7 w-full rounded-md border border-transparent bg-transparent pr-2 pl-7 text-sm text-fg outline-none placeholder:text-fg-tertiary hover:bg-sidebar-accent focus:border-line-strong focus:bg-background"
         autoComplete="off"
       />
     </div>
