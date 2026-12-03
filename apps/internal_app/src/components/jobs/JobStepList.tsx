@@ -1,5 +1,8 @@
 'use client'
 
+import { Button } from '@/components/ui/button'
+import { Chip } from '@/components/ui/chip'
+import type { ChipTone } from '@/lib/ui/chip-tones'
 import { useState, useTransition } from 'react'
 import { emailStepUpdate, updateJobStep } from '@/actions/jobs'
 import { emailKindFor } from '@/lib/jobs/email'
@@ -12,17 +15,17 @@ import {
 import type { JobStepRow } from '@/lib/jobs/types'
 
 const STATUS_DOT: Record<StepStatus, string> = {
-  todo: 'bg-slate-300',
+  todo: 'bg-line-strong',
   in_progress: 'bg-blue-500',
   waiting_client: 'bg-amber-500',
   done: 'bg-green-500',
-  skipped: 'bg-slate-200',
+  skipped: 'bg-muted',
 }
 
-const OWNER_STYLE: Record<JobStepRow['owner'], string> = {
-  manna: 'bg-[rgba(58,175,185,0.1)] text-[#006970]',
-  client: 'bg-amber-50 text-amber-700',
-  third_party: 'bg-slate-100 text-slate-600',
+const OWNER_TONE: Record<JobStepRow['owner'], ChipTone> = {
+  manna: 'teal',
+  client: 'amber',
+  third_party: 'gray',
 }
 
 type Message = { kind: 'ok' | 'error'; text: string } | null
@@ -86,20 +89,18 @@ function StepRow({ step, clientEmail }: { step: JobStepRow; clientEmail: string 
         <div className="min-w-0 flex-1 space-y-3">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="min-w-0">
-              <p className="text-sm font-semibold text-slate-800">
+              <p className="text-sm font-medium text-fg">
                 {step.position}. {step.title_en}{' '}
-                <span
-                  className={`align-middle text-[10px] font-bold uppercase px-2 py-0.5 rounded-full ${OWNER_STYLE[step.owner]}`}
-                >
+                <Chip tone={OWNER_TONE[step.owner]} className="align-middle">
                   {STEP_OWNER_LABELS[step.owner].en}
-                </span>
+                </Chip>
               </p>
-              <p className="text-xs text-slate-400">{step.title_vi}</p>
+              <p className="text-xs text-fg-tertiary">{step.title_vi}</p>
               {step.description_en && (
-                <p className="mt-1 text-xs text-slate-500">{step.description_en}</p>
+                <p className="mt-1 text-xs text-fg-secondary">{step.description_en}</p>
               )}
               {step.description_vi && (
-                <p className="text-xs text-slate-400">{step.description_vi}</p>
+                <p className="text-xs text-fg-tertiary">{step.description_vi}</p>
               )}
             </div>
             <select
@@ -107,7 +108,7 @@ function StepRow({ step, clientEmail }: { step: JobStepRow; clientEmail: string 
               value={status}
               onChange={(e) => setStatus(e.target.value as StepStatus)}
               disabled={pending}
-              className="rounded-lg border border-[#bcc9ca]/60 bg-white px-3 py-1.5 text-sm text-slate-700"
+              className="h-8 rounded-md border border-line bg-background px-2.5 text-sm text-fg outline-none focus-visible:border-brand focus-visible:ring-2 focus-visible:ring-ring/30"
             >
               {STEP_STATUSES.map((s) => (
                 <option key={s} value={s}>
@@ -119,7 +120,7 @@ function StepRow({ step, clientEmail }: { step: JobStepRow; clientEmail: string 
 
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
             <label className="block">
-              <span className="mb-1 block text-[10px] font-bold uppercase tracking-wider text-slate-400">
+              <span className="mb-1 block text-xs font-medium text-fg-secondary">
                 Client note (shown to the client in the portal)
               </span>
               <textarea
@@ -127,11 +128,11 @@ function StepRow({ step, clientEmail }: { step: JobStepRow; clientEmail: string 
                 onChange={(e) => setClientNote(e.target.value)}
                 rows={2}
                 disabled={pending}
-                className="w-full rounded-lg border border-[#bcc9ca]/60 px-3 py-2 text-sm text-slate-700"
+                className="w-full rounded-md border border-line bg-background px-2.5 py-2 text-sm text-fg outline-none placeholder:text-fg-tertiary focus-visible:border-brand focus-visible:ring-2 focus-visible:ring-ring/30"
               />
             </label>
             <label className="block">
-              <span className="mb-1 block text-[10px] font-bold uppercase tracking-wider text-slate-400">
+              <span className="mb-1 block text-xs font-medium text-fg-secondary">
                 Internal note (staff only)
               </span>
               <textarea
@@ -139,33 +140,30 @@ function StepRow({ step, clientEmail }: { step: JobStepRow; clientEmail: string 
                 onChange={(e) => setInternalNote(e.target.value)}
                 rows={2}
                 disabled={pending}
-                className="w-full rounded-lg border border-[#bcc9ca]/60 px-3 py-2 text-sm text-slate-700"
+                className="w-full rounded-md border border-line bg-background px-2.5 py-2 text-sm text-fg outline-none placeholder:text-fg-tertiary focus-visible:border-brand focus-visible:ring-2 focus-visible:ring-ring/30"
               />
             </label>
           </div>
 
           <div className="flex items-center gap-3">
-            <button
+            <Button size="sm"
               type="button"
               onClick={() => save(false)}
               disabled={!dirty || pending}
-              className="rounded-lg px-4 py-1.5 text-sm font-semibold text-white disabled:opacity-40"
-              style={{ backgroundColor: '#3AAFB9' }}
             >
               {pending ? 'Saving…' : 'Save'}
-            </button>
+            </Button>
             {canEmail && (
-              <button
+              <Button variant="outline" size="sm"
                 type="button"
                 onClick={() => save(true)}
                 disabled={!clientEmail || pending}
-                className="rounded-lg border border-[#3AAFB9] px-4 py-1.5 text-sm font-semibold text-[#006970] disabled:opacity-40"
               >
                 Save &amp; email
-              </button>
+              </Button>
             )}
             {canEmail && (
-              <span className="text-xs text-slate-500">
+              <span className="text-xs text-fg-secondary">
                 {clientEmail
                   ? `Save & email will write to ${clientEmail}`
                   : 'This client has no email on file, so it cannot be emailed.'}
@@ -196,7 +194,7 @@ export default function JobStepList({
   clientEmail: string | null
 }) {
   return (
-    <ul className="divide-y divide-[#ebeef3]">
+    <ul className="divide-y divide-line-light">
       {steps.map((step) => (
         <StepRow key={step.id} step={step} clientEmail={clientEmail} />
       ))}

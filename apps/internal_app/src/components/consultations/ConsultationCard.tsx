@@ -1,6 +1,8 @@
 'use client'
 
+import { BadgeCheck, UserPlus } from 'lucide-react'
 import Link from 'next/link'
+import { Button } from '@/components/ui/button'
 import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { updateConsultation } from '@/actions/consultations'
@@ -18,7 +20,7 @@ import {
 } from '@/lib/n400/consultation'
 
 const fieldClass =
-  'w-full px-3 py-2 bg-[#f7f9ff] border border-[#bcc9ca]/30 rounded-lg text-sm text-slate-700 outline-none focus:ring-2 disabled:opacity-50'
+  'w-full rounded-md border border-line bg-background px-2.5 py-1.5 text-sm text-fg outline-none placeholder:text-fg-tertiary focus-visible:border-brand focus-visible:ring-2 focus-visible:ring-ring/30 disabled:opacity-50'
 
 function formatDate(value: string): string {
   return new Date(value).toLocaleDateString('en-US', {
@@ -82,21 +84,20 @@ export default function ConsultationCard({
     <form
       onSubmit={handleSubmit}
       onChange={() => setSaved(false)}
-      className="bg-white rounded-xl p-5 space-y-4"
-      style={{ boxShadow: '0 12px 32px -4px rgba(0, 105, 112, 0.04)' }}
+      className="bg-background rounded-lg p-5 space-y-4 border border-line"
     >
       <input type="hidden" name="expected_updated_at" value={row.updated_at} />
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
           <Link
             href={`/leads/${row.user_id}`}
-            className="text-sm font-semibold text-slate-800 hover:underline"
+            className="text-sm font-medium text-fg hover:underline"
           >
             {row.name || 'Unnamed'}
           </Link>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <p className="text-xs text-fg-secondary mt-0.5">
             {row.phone ? (
-              <a href={`tel:${row.phone}`} className="text-[#006970] font-semibold">
+              <a href={`tel:${row.phone}`} className="text-primary font-medium hover:underline">
                 {row.phone}
               </a>
             ) : (
@@ -106,7 +107,7 @@ export default function ConsultationCard({
             {topicLabel(row.topic)}
             {row.preferred_time ? ` · prefers ${row.preferred_time}` : ''}
           </p>
-          <p className="text-[11px] text-slate-400 mt-0.5">
+          <p className="text-[11px] text-fg-tertiary mt-0.5">
             Requested {formatDate(row.created_at)}
             {showAge && ` · ${updatedAgoLabel(daysSince(row.updated_at))}`}
             {needsOutcome && (
@@ -116,27 +117,24 @@ export default function ConsultationCard({
         </div>
         {row.outcome === 'won' &&
           (clientId ? (
-            <Link
-              href={`/clients/${clientId}`}
-              className="shrink-0 flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold text-[#006970] border border-[#3AAFB9]/40"
-            >
-              <span className="material-symbols-outlined text-sm">badge</span>
-              View client
-            </Link>
+            <Button asChild variant="outline" size="sm" className="shrink-0">
+              <Link href={`/clients/${clientId}`}>
+                <BadgeCheck aria-hidden />
+                View client
+              </Link>
+            </Button>
           ) : (
-            <Link
-              href={`/clients/new?fromLead=${row.user_id}`}
-              className="shrink-0 flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold text-white"
-              style={{ backgroundColor: '#3AAFB9' }}
-            >
-              <span className="material-symbols-outlined text-sm">person_add</span>
-              Convert to Client
-            </Link>
+            <Button asChild size="sm" className="shrink-0">
+              <Link href={`/clients/new?fromLead=${row.user_id}`}>
+                <UserPlus aria-hidden />
+                Convert to Client
+              </Link>
+            </Button>
           ))}
       </div>
 
       <div className="grid grid-cols-2 gap-3">
-        <label className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
+        <label className="text-xs text-fg-tertiary">
           Status
           <select
             name="status"
@@ -154,7 +152,7 @@ export default function ConsultationCard({
             ))}
           </select>
         </label>
-        <label className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
+        <label className="text-xs text-fg-tertiary">
           Outcome {!isDone && <span className="normal-case">(after Done)</span>}
           <select
             name="outcome"
@@ -199,14 +197,9 @@ export default function ConsultationCard({
           </p>
         )}
         {error && <p className="text-xs text-red-600 font-medium">{error}</p>}
-        <button
-          type="submit"
-          disabled={saving}
-          className="px-4 py-2 rounded-lg text-white text-sm font-semibold disabled:opacity-60"
-          style={{ backgroundColor: '#3AAFB9' }}
-        >
+        <Button type="submit" size="sm" disabled={saving}>
           {saving ? 'Saving…' : 'Save'}
-        </button>
+        </Button>
       </div>
     </form>
   )

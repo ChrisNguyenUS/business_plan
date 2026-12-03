@@ -45,7 +45,7 @@ export default function RequestDeletionButton({
   if (alreadyPending && !message) return null
 
   return (
-    <div className="flex flex-col items-end gap-2">
+    <div className="relative flex flex-col items-end gap-2">
       {alreadyPending ? null : !open ? (
         <Button variant="destructive" size="sm"
           type="button"
@@ -59,7 +59,7 @@ export default function RequestDeletionButton({
           {label}
         </Button>
       ) : (
-        <div className="w-80 bg-background rounded-lg border border-line p-3 space-y-2 shadow-sm">
+        <div className="absolute right-0 top-full z-50 mt-1 w-80 bg-background rounded-lg border border-line p-3 space-y-2 shadow-lg">
           <p className="text-xs font-semibold text-fg-secondary">
             {actionLabel(entityType)} — why? An admin will review it.
           </p>
@@ -90,7 +90,7 @@ export default function RequestDeletionButton({
         </div>
       )}
       {message && (
-        <p className={`text-xs max-w-xs text-right ${message.kind === 'error' ? 'text-red-600' : 'text-primary'}`}>
+        <p className={`absolute right-0 top-full z-50 mt-1 w-64 text-xs text-right ${message.kind === 'error' ? 'text-red-600' : 'text-primary'}`}>
           {message.text}
         </p>
       )}

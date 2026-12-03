@@ -1,5 +1,7 @@
 'use client'
 
+import { Eye, EyeOff } from 'lucide-react'
+import { Button } from '@/components/ui/button'
 import { useState, useTransition } from 'react'
 import { setLeadHidden } from '@/actions/leads'
 
@@ -31,19 +33,12 @@ export default function HideLeadButton({
   }
 
   return (
-    <div className="flex flex-col items-end gap-1">
-      <button
-        type="button"
-        onClick={toggle}
-        disabled={pending}
-        className="flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-semibold text-slate-600 border border-[#bcc9ca]/40 hover:bg-[#f1f4f9] transition-colors disabled:opacity-50"
-      >
-        <span className="material-symbols-outlined text-sm">
-          {hidden ? 'visibility' : 'visibility_off'}
-        </span>
+    <div className="relative flex flex-col items-end gap-1">
+      <Button variant="outline" size="sm" type="button" onClick={toggle} disabled={pending}>
+        {hidden ? <Eye aria-hidden /> : <EyeOff aria-hidden />}
         {pending ? 'Saving…' : hidden ? 'Unhide' : 'Hide lead'}
-      </button>
-      {error && <p className="text-xs text-red-600">{error}</p>}
+      </Button>
+      {error && <p className="absolute right-0 top-full z-50 mt-1 w-64 text-xs text-red-600 text-right">{error}</p>}
     </div>
   )
 }

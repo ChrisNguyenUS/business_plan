@@ -1,3 +1,5 @@
+import { BriefcaseBusiness } from 'lucide-react'
+import { PageHeader } from '@/components/layout/PageHeader'
 import { getClientBrief, getJobTemplates } from '@/actions/jobs'
 import NewJobForm from '@/components/jobs/NewJobForm'
 
@@ -20,14 +22,20 @@ export default async function NewJobPage({
     : null
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h2 className="text-2xl font-semibold text-slate-800 tracking-tight">New Job</h2>
-        <p className="text-sm text-slate-400 mt-0.5">
-          Pick a client and a service. The steps are copied from the template.
-        </p>
+    <>
+      <PageHeader
+        icon={BriefcaseBusiness}
+        title="New job"
+        breadcrumb={[{ label: 'Jobs', href: '/jobs' }]}
+        actions={
+          <span className="text-xs text-fg-tertiary">
+            Pick a client and a service. The steps are copied from the template.
+          </span>
+        }
+      />
+      <div className="space-y-6">
+        <NewJobForm templates={templates} initialClient={initialClient} />
       </div>
-      <NewJobForm templates={templates} initialClient={initialClient} />
-    </div>
+    </>
   )
 }

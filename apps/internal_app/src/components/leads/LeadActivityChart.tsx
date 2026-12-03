@@ -1,6 +1,5 @@
 import type { ActivitySummary } from '@/lib/n400/activity'
 
-const BAR_COLOR = '#006970'
 const CHART_HEIGHT = 96
 
 function label(day: string): string {
@@ -21,20 +20,19 @@ export default function LeadActivityChart({ daily }: { daily: ActivitySummary['d
 
   return (
     <div
-      className="bg-white rounded-xl p-6"
-      style={{ boxShadow: '0 12px 32px -4px rgba(0, 105, 112, 0.04)' }}
+      className="bg-background rounded-lg p-6 border border-line"
     >
       <div className="flex items-baseline justify-between mb-4">
-        <h3 className="text-sm font-bold text-slate-700 uppercase tracking-widest">
+        <h3 className="text-sm font-medium text-fg">
           Questions per day
         </h3>
-        <span className="text-[11px] text-slate-400">
+        <span className="text-[11px] text-fg-tertiary">
           {total} in the last 30 days · peak {peak}
         </span>
       </div>
 
       <div
-        className="flex items-end gap-[2px] border-b border-[#ebeef3]"
+        className="flex items-end gap-[2px] border-b border-line"
         style={{ height: CHART_HEIGHT }}
         aria-hidden="true"
       >
@@ -44,10 +42,10 @@ export default function LeadActivityChart({ daily }: { daily: ActivitySummary['d
             // Full-height column = hit target bigger than the bar itself.
             <div key={d.day} className="group relative flex-1 h-full flex items-end">
               <div
-                className="w-full rounded-t-[4px] transition-opacity group-hover:opacity-80"
-                style={{ height: h, backgroundColor: BAR_COLOR }}
+                className="w-full rounded-t-[4px] bg-primary transition-opacity group-hover:opacity-80"
+                style={{ height: h }}
               />
-              <div className="pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-1 hidden group-hover:block whitespace-nowrap rounded-md bg-slate-800 px-2 py-1 text-[11px] text-white z-10">
+              <div className="pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-1 hidden group-hover:block whitespace-nowrap rounded-md bg-fg px-2 py-1 text-[11px] text-white z-10">
                 {label(d.day)}: {d.questions} {d.questions === 1 ? 'question' : 'questions'}
               </div>
             </div>
@@ -55,7 +53,7 @@ export default function LeadActivityChart({ daily }: { daily: ActivitySummary['d
         })}
       </div>
 
-      <div className="flex justify-between mt-1.5 text-[11px] text-slate-400">
+      <div className="flex justify-between mt-1.5 text-[11px] text-fg-tertiary">
         <span>{label(daily[0].day)}</span>
         <span>Today</span>
       </div>

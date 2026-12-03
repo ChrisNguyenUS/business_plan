@@ -1,14 +1,15 @@
+import { CircleCheck, CircleMinus, Clock, Eye, Lock, SkipForward, type LucideIcon } from 'lucide-react'
 import { LEAD_TIME_ZONE } from '@/lib/n400/activity'
 import type { ProfilingRow, ProfilingStatus } from '@/lib/n400/profiling-status'
 
 // Icon + words for every status, so state never rides on colour alone.
-const STATUS_STYLE: Record<ProfilingStatus, { icon: string; color: string }> = {
-  answered: { icon: 'check_circle', color: '#006970' },
-  ignored: { icon: 'visibility', color: '#b45309' },
-  skipped: { icon: 'skip_next', color: '#64748b' },
-  not_asked: { icon: 'schedule', color: '#94a3b8' },
-  locked: { icon: 'lock', color: '#cbd5e1' },
-  not_applicable: { icon: 'remove_circle_outline', color: '#cbd5e1' },
+const STATUS_STYLE: Record<ProfilingStatus, { icon: LucideIcon; color: string }> = {
+  answered: { icon: CircleCheck, color: 'text-primary' },
+  ignored: { icon: Eye, color: 'text-amber-700' },
+  skipped: { icon: SkipForward, color: 'text-fg-secondary' },
+  not_asked: { icon: Clock, color: 'text-fg-tertiary' },
+  locked: { icon: Lock, color: 'text-fg-light' },
+  not_applicable: { icon: CircleMinus, color: 'text-fg-light' },
 }
 
 function formatDay(value: string | null): string | null {
@@ -26,8 +27,8 @@ function StatusText({ row }: { row: ProfilingRow }) {
     case 'answered':
       return (
         <>
-          <span className="font-semibold text-slate-800">{row.answer}</span>
-          {day && <span className="text-slate-400"> · {day}</span>}
+          <span className="font-semibold text-fg">{row.answer}</span>
+          {day && <span className="text-fg-tertiary"> · {day}</span>}
         </>
       )
     case 'ignored':
@@ -37,11 +38,11 @@ function StatusText({ row }: { row: ProfilingRow }) {
         </span>
       )
     case 'skipped':
-      return <span className="text-slate-600">Skipped{day ? ` · ${day}` : ''}</span>
+      return <span className="text-fg-secondary">Skipped{day ? ` · ${day}` : ''}</span>
     case 'not_applicable':
-      return <span className="text-slate-400">Not applicable</span>
+      return <span className="text-fg-tertiary">Not applicable</span>
     default:
-      return <span className="text-slate-400">{row.note}</span>
+      return <span className="text-fg-tertiary">{row.note}</span>
   }
 }
 
@@ -52,14 +53,13 @@ export default function LeadProfilingCard({ rows }: { rows: ProfilingRow[] }) {
 
   return (
     <div
-      className="bg-white rounded-xl p-6"
-      style={{ boxShadow: '0 12px 32px -4px rgba(0, 105, 112, 0.04)' }}
+      className="bg-background rounded-lg p-6 border border-line"
     >
       <div className="flex items-baseline justify-between mb-2">
-        <h3 className="text-sm font-bold text-slate-700 uppercase tracking-widest">
+        <h3 className="text-sm font-medium text-fg">
           Profiling questions
         </h3>
-        <span className="text-[11px] text-slate-400">
+        <span className="text-[11px] text-fg-tertiary">
           {answered} of {applicable.length} answered
         </span>
       </div>
@@ -70,20 +70,14 @@ export default function LeadProfilingCard({ rows }: { rows: ProfilingRow[] }) {
           return (
             <li
               key={row.key}
-              className="flex items-center gap-3 py-2.5 border-b border-[#f1f4f9] last:border-0"
+              className="flex items-center gap-3 py-2.5 border-b border-line last:border-0"
             >
-              <span
-                className="material-symbols-outlined text-[18px] shrink-0"
-                style={{ color: style.color }}
-                aria-hidden="true"
-              >
-                {style.icon}
-              </span>
+              <style.icon className={`size-4 shrink-0 ${style.color}`} strokeWidth={1.6} aria-hidden />
               <span
                 className={`text-sm flex-1 min-w-0 ${
                   row.status === 'locked' || row.status === 'not_applicable'
-                    ? 'text-slate-400'
-                    : 'text-slate-700'
+                    ? 'text-fg-tertiary'
+                    : 'text-fg'
                 }`}
               >
                 {row.question}

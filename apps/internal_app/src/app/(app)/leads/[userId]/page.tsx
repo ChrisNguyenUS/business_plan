@@ -1,3 +1,6 @@
+import { BadgeCheck, EyeOff, TrendingUp, UserPlus } from 'lucide-react'
+import { PageHeader } from '@/components/layout/PageHeader'
+import { Button } from '@/components/ui/button'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import {
@@ -50,10 +53,47 @@ export default async function LeadDetailPage({
   const questions = new Map(questionsOf(profiling.definitions).map((d) => [d.question_key, d]))
 
   return (
+    <>
+      <PageHeader
+        icon={TrendingUp}
+        title={lead.full_name || 'Unnamed lead'}
+        breadcrumb={[{ label: 'Leads', href: '/leads' }]}
+        actions={
+          <>
+            <span className="text-xs text-fg-tertiary">{lead.email ?? '—'}</span>
+            {isAdmin ? (
+              <HideLeadButton userId={lead.user_id} hidden={hiddenAt !== null} />
+            ) : (
+              !hiddenAt && (
+                <RequestDeletionButton
+                  entityType="lead"
+                  entityId={lead.user_id}
+                  alreadyPending={!!pendingRequest}
+                />
+              )
+            )}
+            {clientId ? (
+              <Button asChild variant="outline" size="sm">
+                <Link href={`/clients/${clientId}`}>
+                  <BadgeCheck aria-hidden />
+                  View client
+                </Link>
+              </Button>
+            ) : (
+              <Button asChild size="sm">
+                <Link href={`/clients/new?fromLead=${lead.user_id}`}>
+                  <UserPlus aria-hidden />
+                  Convert to Client
+                </Link>
+              </Button>
+            )}
+          </>
+        }
+      />
     <div className="space-y-6">
       {hiddenAt && (
         <div className="flex items-center gap-2 p-4 rounded-lg bg-amber-50 text-sm text-amber-800">
-          <span className="material-symbols-outlined text-[18px]">visibility_off</span>
+          <EyeOff className="size-3.5" aria-hidden />
           <span>
             Hidden from the Leads list and the Sales-Ready email since{' '}
             {new Date(hiddenAt).toLocaleDateString('en-US', {
@@ -72,53 +112,6 @@ export default async function LeadDetailPage({
           createdAt={pendingRequest.createdAt}
         />
       )}
-      <div className="flex items-end justify-between gap-4">
-        <div>
-          <Link
-            href="/leads"
-            className="inline-flex items-center gap-1 text-xs font-semibold text-slate-400 hover:text-slate-600 transition-colors"
-          >
-            <span className="material-symbols-outlined text-sm">arrow_back</span>
-            Back to Leads
-          </Link>
-          <h2 className="text-2xl font-semibold text-slate-800 tracking-tight mt-1">
-            {lead.full_name || 'Unnamed lead'}
-          </h2>
-          <p className="text-sm text-slate-400 mt-0.5">{lead.email ?? '—'}</p>
-        </div>
-        <div className="flex items-start gap-2 shrink-0">
-        {isAdmin ? (
-          <HideLeadButton userId={lead.user_id} hidden={hiddenAt !== null} />
-        ) : (
-          !hiddenAt && (
-            <RequestDeletionButton
-              entityType="lead"
-              entityId={lead.user_id}
-              alreadyPending={!!pendingRequest}
-            />
-          )
-        )}
-        {clientId ? (
-          <Link
-            href={`/clients/${clientId}`}
-            className="flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-semibold text-[#006970] border border-[#3AAFB9]/40 hover:bg-[rgba(58,175,185,0.08)] transition-colors shrink-0"
-          >
-            <span className="material-symbols-outlined text-sm">badge</span>
-            View client
-          </Link>
-        ) : (
-          <Link
-            href={`/clients/new?fromLead=${lead.user_id}`}
-            className="flex items-center gap-1.5 px-4 py-2 rounded-lg text-white text-sm font-semibold transition-all shrink-0"
-            style={{ backgroundColor: '#3AAFB9' }}
-          >
-            <span className="material-symbols-outlined text-sm">person_add</span>
-            Convert to Client
-          </Link>
-        )}
-        </div>
-      </div>
-
       <LeadKpis summary={summary} />
       <LeadProfilingCard rows={profilingRows} />
       <LeadActivityChart daily={summary.daily} />
@@ -135,5 +128,6 @@ export default async function LeadDetailPage({
         <LeadSummaryPanel lead={lead} weakSection={weakSection} />
       </div>
     </div>
+    </>
   )
 }

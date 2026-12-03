@@ -12,14 +12,13 @@ function formatDay(value: string | null): string {
 function Tile({ label, value, sub }: { label: string; value: string; sub: string }) {
   return (
     <div
-      className="bg-white rounded-xl p-5"
-      style={{ boxShadow: '0 12px 32px -4px rgba(0, 105, 112, 0.04)' }}
+      className="bg-background rounded-lg p-5 border border-line"
     >
-      <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">{label}</p>
-      <p className="text-3xl font-semibold text-slate-800 tracking-tight mt-1 tabular-nums">
+      <p className="text-xs text-fg-tertiary">{label}</p>
+      <p className="text-3xl font-semibold text-fg tracking-tight mt-1 tabular-nums">
         {value}
       </p>
-      <p className="text-xs text-slate-500 mt-1">{sub}</p>
+      <p className="text-xs text-fg-secondary mt-1">{sub}</p>
     </div>
   )
 }

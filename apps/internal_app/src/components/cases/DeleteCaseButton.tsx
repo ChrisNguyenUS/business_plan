@@ -27,7 +27,7 @@ export default function DeleteCaseButton({ id }: { id: string }) {
   }
 
   return (
-    <div className="flex flex-col items-end gap-1">
+    <div className="relative flex flex-col items-end gap-1">
       <Button variant="destructive" size="sm"
         type="button"
         onClick={remove}
@@ -36,7 +36,7 @@ export default function DeleteCaseButton({ id }: { id: string }) {
         <Trash2 className="size-3.5" aria-hidden />
         {pending ? 'Deleting…' : 'Delete'}
       </Button>
-      {error && <p className="text-xs text-red-600 max-w-xs text-right">{error}</p>}
+      {error && <p className="absolute right-0 top-full z-50 mt-1 w-64 text-xs text-red-600 text-right">{error}</p>}
     </div>
   )
 }

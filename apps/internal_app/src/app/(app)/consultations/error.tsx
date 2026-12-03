@@ -1,5 +1,8 @@
 'use client'
 
+import { CircleAlert } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+
 export default function ConsultationsError({
   unstable_retry,
 }: {
@@ -8,19 +11,13 @@ export default function ConsultationsError({
 }) {
   return (
     <div
-      className="bg-white rounded-xl p-12 text-center max-w-4xl"
-      style={{ boxShadow: '0 12px 32px -4px rgba(0, 105, 112, 0.04)' }}
+      className="bg-background rounded-lg p-12 text-center max-w-4xl border border-line"
     >
-      <span className="material-symbols-outlined text-4xl text-slate-200">error</span>
-      <p className="mt-3 text-slate-500 font-medium">Couldn&apos;t load consultations</p>
-      <button
-        type="button"
-        onClick={() => unstable_retry()}
-        className="mt-4 px-4 py-2 rounded-lg text-white text-sm font-semibold"
-        style={{ backgroundColor: '#3AAFB9' }}
-      >
+      <CircleAlert className="mx-auto size-8 text-fg-light" strokeWidth={1.6} aria-hidden />
+      <p className="mt-3 text-fg-secondary font-medium">Couldn&apos;t load consultations</p>
+      <Button type="button" size="sm" className="mt-4" onClick={() => unstable_retry()}>
         Try again
-      </button>
+      </Button>
     </div>
   )
 }
