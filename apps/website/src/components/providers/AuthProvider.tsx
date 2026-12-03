@@ -35,7 +35,8 @@ interface AuthContextType {
   signIn: (email: string, password: string) => Promise<{ error: string | null }>;
   // hasSession is false when Supabase requires email confirmation first.
   signUp: (email: string, password: string, fullName: string) => Promise<{ error: string | null; hasSession: boolean }>;
-  signInWithOAuth: (provider: OAuthProvider) => Promise<{ error: string | null }>;
+  // next: same-site path to land on after sign-in; defaults to N400 Ready.
+  signInWithOAuth: (provider: OAuthProvider, next?: string) => Promise<{ error: string | null }>;
   signOut: () => Promise<void>;
   refreshProfile: () => Promise<void>;
 }
@@ -129,11 +130,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return { error: error?.message ?? null, hasSession: !!data?.session };
   };
 
-  const signInWithOAuth = async (provider: OAuthProvider) => {
+  const signInWithOAuth = async (provider: OAuthProvider, next = '/n400ready') => {
     const { error } = await supabase.auth.signInWithOAuth({
       provider,
       options: {
-        redirectTo: `${window.location.origin}/api/auth/callback?next=/n400ready`,
+        redirectTo: `${window.location.origin}/api/auth/callback?next=${encodeURIComponent(next)}`,
       },
     });
     return { error: error?.message ?? null };

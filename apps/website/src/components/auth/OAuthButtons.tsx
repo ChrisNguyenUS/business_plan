@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { useParams } from "next/navigation";
+import { safeNextPath } from "@/lib/auth/safe-next";
 import { useAuth, type OAuthProvider } from "@/components/providers/AuthProvider";
 
 const PROVIDERS: { id: OAuthProvider; label: string }[] = [
@@ -55,18 +57,25 @@ function ProviderIcon({ provider }: { provider: OAuthProvider }) {
 }
 
 /**
- * Shared OAuth sign-in buttons for login and signup pages.
- * Redirects through /api/auth/callback; errors surface inline.
+ * Shared OAuth sign-in buttons for the client login and signup pages.
+ * Redirects through /api/auth/callback to the client portal, or to ?next
+ * when a link (e.g. from N400 Ready) asked for another destination.
+ * Errors surface inline.
  */
 export function OAuthButtons() {
   const { signInWithOAuth } = useAuth();
+  const { locale } = useParams<{ locale: string }>();
   const [loadingProvider, setLoadingProvider] = useState<OAuthProvider | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   async function handleClick(provider: OAuthProvider) {
     setError(null);
     setLoadingProvider(provider);
-    const { error: err } = await signInWithOAuth(provider);
+    // Read ?next at click time, like the signup page does.
+    const next =
+      safeNextPath(new URLSearchParams(window.location.search).get("next")) ??
+      `/${locale}/portal`;
+    const { error: err } = await signInWithOAuth(provider, next);
     if (err) {
       setError(err);
       setLoadingProvider(null);
