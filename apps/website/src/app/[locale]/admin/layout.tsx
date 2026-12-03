@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useParams, usePathname } from "next/navigation";
-import { LayoutDashboard, Inbox, Users, FileText, Settings, Menu, X, ShieldAlert, GraduationCap, CalendarClock } from "lucide-react";
+import { LayoutDashboard, Inbox, Users, FileText, Settings, Menu, X, ShieldAlert, GraduationCap, CalendarClock, Timer } from "lucide-react";
 import { useAuth } from "@/components/providers/AuthProvider";
 
 const ADMIN_NAV = [
@@ -14,6 +14,7 @@ const ADMIN_NAV = [
   { key: "content", label: "Content Editor", icon: Settings },
   { key: "n400", label: "N400 App", icon: GraduationCap },
   { key: "visa-bulletin", label: "Visa Bulletin", icon: CalendarClock },
+  { key: "dol-processing-times", label: "DOL times", icon: Timer },
 ];
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
