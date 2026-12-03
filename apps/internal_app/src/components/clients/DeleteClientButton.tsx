@@ -30,7 +30,7 @@ export default function DeleteClientButton({ id, name }: { id: string; name: str
         <Trash2 className="size-3.5" aria-hidden />
         {pending ? 'Deleting…' : 'Delete'}
       </Button>
-      {error && <p className="absolute right-0 top-full z-50 mt-1 w-64 text-xs text-red-600 text-right">{error}</p>}
+      {error && <p className="absolute right-0 top-full z-50 mt-1 w-64 rounded-md border border-line bg-background px-2 py-1 shadow-md text-xs text-red-600 text-right">{error}</p>}
     </div>
   )
 }

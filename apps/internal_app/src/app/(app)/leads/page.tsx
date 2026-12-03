@@ -169,7 +169,7 @@ export default async function LeadsPage({
             {leads.map((lead) => (
               <DataRow key={lead.user_id}>
                 <DataCell>
-                  <span className="flex items-center gap-2">
+                  <span className="flex min-w-0 items-center gap-2">
                     <NameCell
                       href={`/leads/${lead.user_id}`}
                       initials={initialsOf(lead.full_name, lead.email)}
@@ -185,7 +185,7 @@ export default async function LeadsPage({
                   </span>
                 </DataCell>
                 <DataCell>
-                  <span className="flex items-center gap-2">
+                  <span className="flex min-w-0 items-center gap-2">
                     <span className="font-medium tabular-nums">{lead.effective_score}</span>
                     <LeadStatusBadge status={lead.effective_status} />
                   </span>

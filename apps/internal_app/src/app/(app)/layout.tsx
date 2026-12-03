@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation'
 import { cookies } from 'next/headers'
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar'
 import AppSidebar from '@/components/layout/AppSidebar'
+import { MobileNavBar } from '@/components/layout/MobileNavBar'
 import { getPendingDeletionCount } from '@/actions/deletion-requests'
 
 export default async function AppLayout({
@@ -61,7 +62,8 @@ export default async function AppLayout({
         isAdmin={isAdmin}
         pendingDeletions={pendingDeletions}
       />
-      <SidebarInset className="h-[calc(100svh-1rem)] overflow-hidden border border-line md:peer-data-[variant=inset]:rounded-lg md:peer-data-[variant=inset]:shadow-none">
+      <SidebarInset className="h-svh md:h-[calc(100svh-1rem)] overflow-hidden border border-line md:peer-data-[variant=inset]:rounded-lg md:peer-data-[variant=inset]:shadow-none">
+        <MobileNavBar />
         <div className="flex-1 overflow-auto p-6">{children}</div>
       </SidebarInset>
     </SidebarProvider>

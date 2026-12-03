@@ -66,3 +66,23 @@ describe('DateCell', () => {
     expect(screen.getByText('—')).toBeInTheDocument()
   })
 })
+
+describe('DataCell truncation', () => {
+  // max-width on a <td> is ignored by auto-layout tables; the truncating box must be a block inside the cell.
+  it('wraps its content in a truncating block and passes title through to it', () => {
+    render(
+      <table>
+        <tbody>
+          <tr>
+            <DataCell title="a-very-long-email@example.com">a-very-long-email@example.com</DataCell>
+          </tr>
+        </tbody>
+      </table>
+    )
+    const cell = screen.getByRole('cell')
+    const box = cell.firstElementChild as HTMLElement
+    expect(box).toHaveClass('truncate')
+    expect(box).toHaveAttribute('title', 'a-very-long-email@example.com')
+    expect(cell).not.toHaveClass('truncate')
+  })
+})

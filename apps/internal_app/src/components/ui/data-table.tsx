@@ -56,14 +56,25 @@ export function DataRow({ className, ...props }: React.ComponentProps<typeof Tab
   return <TableRow className={cn('border-0 hover:bg-hover', className)} {...props} />
 }
 
-export function DataCell({ className, ...props }: React.ComponentProps<typeof TableCell>) {
+export function DataCell({
+  className,
+  children,
+  title,
+  ...props
+}: React.ComponentProps<typeof TableCell>) {
+  // max-width on a <td> does nothing in an auto-layout table, so the box that
+  // truncates is a block inside the cell; it carries the full text in title.
   return (
     <TableCell
       className={cn(
-        'h-8 max-w-72 truncate border-r border-b border-line-light px-2 py-0 text-sm text-fg last:border-r-0',
+        'h-8 border-r border-b border-line-light px-2 py-0 text-sm text-fg last:border-r-0',
         className
       )}
       {...props}
-    />
+    >
+      <div className="max-w-72 truncate" title={title}>
+        {children}
+      </div>
+    </TableCell>
   )
 }

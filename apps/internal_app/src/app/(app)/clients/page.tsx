@@ -91,8 +91,12 @@ export default async function ClientsPage({
                       name={`${client.last_name}, ${client.first_name}${client.middle_name ? ` ${client.middle_name}` : ''}`}
                     />
                   </DataCell>
-                  <DataCell>{client.phone ? <Chip>{client.phone}</Chip> : <MutedText>—</MutedText>}</DataCell>
-                  <DataCell>{client.email ? <Chip>{client.email}</Chip> : <MutedText>—</MutedText>}</DataCell>
+                  <DataCell title={client.phone ?? undefined}>
+                    {client.phone ? <Chip><span className="truncate">{client.phone}</span></Chip> : <MutedText>—</MutedText>}
+                  </DataCell>
+                  <DataCell title={client.email ?? undefined}>
+                    {client.email ? <Chip><span className="truncate">{client.email}</span></Chip> : <MutedText>—</MutedText>}
+                  </DataCell>
                   <DataCell className="font-mono text-xs">
                     {client.a_number ? `A# ${client.a_number}` : <MutedText>—</MutedText>}
                   </DataCell>

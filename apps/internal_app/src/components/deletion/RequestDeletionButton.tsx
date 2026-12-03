@@ -46,7 +46,7 @@ export default function RequestDeletionButton({
 
   return (
     <div className="relative flex flex-col items-end gap-2">
-      {alreadyPending ? null : !open ? (
+      {!alreadyPending && (
         <Button variant="destructive" size="sm"
           type="button"
           onClick={() => setOpen(true)}
@@ -58,7 +58,8 @@ export default function RequestDeletionButton({
           )}
           {label}
         </Button>
-      ) : (
+      )}
+      {open && (
         <div className="absolute right-0 top-full z-50 mt-1 w-80 bg-background rounded-lg border border-line p-3 space-y-2 shadow-lg">
           <p className="text-xs font-semibold text-fg-secondary">
             {actionLabel(entityType)} — why? An admin will review it.
@@ -90,7 +91,7 @@ export default function RequestDeletionButton({
         </div>
       )}
       {message && (
-        <p className={`absolute right-0 top-full z-50 mt-1 w-64 text-xs text-right ${message.kind === 'error' ? 'text-red-600' : 'text-primary'}`}>
+        <p className={`absolute right-0 top-full z-50 mt-1 w-64 rounded-md border border-line bg-background px-2 py-1 shadow-md text-xs text-right ${message.kind === 'error' ? 'text-red-600' : 'text-primary'}`}>
           {message.text}
         </p>
       )}
