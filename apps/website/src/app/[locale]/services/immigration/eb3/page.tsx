@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { CheckCircle, MapPin, Plane } from "lucide-react";
 import type { Locale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
@@ -124,6 +125,11 @@ export default async function Eb3Page({ params }: { params: Promise<{ locale: st
             ))}
           </ol>
           <p className="text-sm text-muted-foreground mt-6 p-4 rounded-lg bg-muted/50">{eb3.steps_note}</p>
+          <p className="text-sm mt-3">
+            <Link href={`/${locale}/dol-processing-times`} className="font-semibold text-primary hover:underline">
+              {locale === "vi" ? "Xem thời gian DOL đang xử lý PWD và PERM tháng này →" : "See how long DOL is taking for PWD and PERM this month →"}
+            </Link>
+          </p>
         </section>
 
         {/* 5. Who fits */}

@@ -69,6 +69,12 @@ export default function Navbar({ dictionary, locale, postSlugs }: NavbarProps) {
       img: "/images/tools/visa-bulletin.webp",
     },
     {
+      label: locale === "vi" ? "Thời gian xử lý DOL" : "DOL processing times",
+      desc: locale === "vi" ? "PERM và PWD mất bao lâu?" : "How long PERM and PWD take",
+      href: `/${locale}/dol-processing-times`,
+      img: "/images/tools/case-processing-times.webp",
+    },
+    {
       label: "N400 Ready",
       desc: locale === "vi" ? "Luyện thi quốc tịch" : "Citizenship test practice",
       // Same destination the old top-level link had: the app (guests land on the public page).
@@ -78,7 +84,7 @@ export default function Navbar({ dictionary, locale, postSlugs }: NavbarProps) {
       imgStyle: { width: "92%", marginLeft: "4%", marginTop: "6px" },
     },
   ];
-  const toolsActive = pathname.startsWith(`/${locale}/visa-bulletin`);
+  const toolsActive = pathname.startsWith(`/${locale}/visa-bulletin`) || pathname.startsWith(`/${locale}/dol-processing-times`);
 
   const isActive = (href: string) => {
     if (href === `/${locale}`) return pathname === `/${locale}`;

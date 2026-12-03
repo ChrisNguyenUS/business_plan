@@ -11,6 +11,8 @@ vi.mock("@/lib/blog/queries", () => ({
     },
   ],
 }));
+// DOL times data is published, so /dol-processing-times is a live sitemap URL.
+vi.mock("@/lib/dol-times/public", () => ({ getDolView: async () => ({ latest: {}, history: [], previous: null }) }));
 
 import sitemap from "../sitemap";
 import { GET } from "./route";

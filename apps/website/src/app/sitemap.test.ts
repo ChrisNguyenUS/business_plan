@@ -3,6 +3,8 @@ import type { BlogPostRow } from "@/lib/blog/types";
 
 const listPublishedPosts = vi.fn<() => Promise<BlogPostRow[]>>();
 vi.mock("@/lib/blog/queries", () => ({ listPublishedPosts: () => listPublishedPosts() }));
+const getDolView = vi.fn<() => Promise<unknown>>();
+vi.mock("@/lib/dol-times/public", () => ({ getDolView: () => getDolView() }));
 
 import sitemap from "./sitemap";
 
@@ -17,6 +19,7 @@ const viPost: BlogPostRow = {
 // Braces matter: a function returned from beforeEach is run as teardown.
 beforeEach(() => {
   listPublishedPosts.mockResolvedValue([]);
+  getDolView.mockResolvedValue(null);
 });
 afterEach(() => vi.useRealTimers());
 
@@ -117,5 +120,19 @@ describe("sitemap.xml", () => {
     });
     expect(entries.some((e) => e.url.includes("/en/blog/topics/"))).toBe(false);
     expect(entries.some((e) => e.url.includes("/blog/chu-de/the-xanh"))).toBe(false);
+  });
+
+  it("lists /vi and /en dol-processing-times when DOL data is published", async () => {
+    getDolView.mockResolvedValue({ latest: {}, history: [], previous: null });
+    const urls = (await sitemap()).map((e) => e.url);
+    expect(urls).toContain("https://www.mannaos.com/vi/dol-processing-times");
+    expect(urls).toContain("https://www.mannaos.com/en/dol-processing-times");
+  });
+
+  it("leaves dol-processing-times out when there is no data or the read fails", async () => {
+    getDolView.mockResolvedValue(null);
+    expect((await sitemap()).some((e) => e.url.includes("dol-processing-times"))).toBe(false);
+    getDolView.mockRejectedValue(new Error("db down"));
+    expect((await sitemap()).some((e) => e.url.includes("dol-processing-times"))).toBe(false);
   });
 });

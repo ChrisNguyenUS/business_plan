@@ -2,7 +2,8 @@ import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { isValidLocale, type Locale } from '@/lib/i18n/config';
 import { getDolView } from '@/lib/dol-times/public';
-import { DOL_COPY } from '@/lib/dol-times/copy';
+import { dolJsonLd, dolMetadata } from '@/lib/dol-times/seo';
+import { serializeJsonLd } from '@/lib/seo/json-ld';
 import DolTimesPage from '@/components/dol-times/DolTimesPage';
 
 type Props = { params: Promise<{ locale: string }> };
@@ -17,11 +18,11 @@ async function load(params: Props['params']) {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { locale } = await load(params);
-  return { title: DOL_COPY[locale].metaTitleShort };
+  const { locale, view } = await load(params);
+  return dolMetadata(locale, view.latest);
 }
 
 export default async function DolProcessingTimesPage({ params }: Props) {
   const { locale, view } = await load(params);
-  return <DolTimesPage locale={locale} view={view} />;
+  return <DolTimesPage locale={locale} view={view} jsonLd={serializeJsonLd(dolJsonLd(locale, view.latest))} />;
 }

@@ -9,6 +9,7 @@ import type { BlogPostRow } from "@/lib/blog/types";
 import { SITE_URL } from "@/lib/seo/site";
 import { ALL_STATE_SLUGS } from "@/lib/n400/public/state-slugs";
 import { listPublishedMonths } from "@/lib/visa-bulletin/public";
+import { getDolView } from "@/lib/dol-times/public";
 
 // sitemap.ts sits outside [locale] and would otherwise be built once per deploy;
 // regenerate hourly so posts published from the admin show up without a redeploy.
@@ -59,8 +60,18 @@ async function bulletinMonths(): Promise<string[]> {
   }
 }
 
+// Same rule again: the DOL times page is listed only when it has published data (it 404s otherwise).
+async function hasDolTimes(): Promise<boolean> {
+  try {
+    return (await getDolView()) !== null;
+  } catch (error) {
+    console.error(`sitemap: DOL times unavailable — ${error instanceof Error ? error.message : String(error)}`);
+    return false;
+  }
+}
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [posts, months] = await Promise.all([publishedPosts(), bulletinMonths()]);
+  const [posts, months, dolTimes] = await Promise.all([publishedPosts(), bulletinMonths(), hasDolTimes()]);
 
   // A locale's blog index is listed only when it has posts (empty ones are noindex).
   const withPosts = locales.filter((l) => posts.some((p) => postSlugs(p)[l]));
@@ -111,6 +122,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...ALL_STATE_SLUGS.flatMap((slug) => urls(`/n400ready/states/${slug}`, 0.6, "monthly")),
     ...urls("/visa-bulletin", 0.9, "weekly"),
     ...months.slice(0, -1).flatMap((m) => urls(`/visa-bulletin/${m.slice(0, 7)}`, 0.4, "yearly")),
+    ...(dolTimes ? urls("/dol-processing-times", 0.8, "monthly") : []),
     ...urls("/about", 0.8, "monthly"),
     ...urls("/contact", 0.8, "weekly"),
     ...blogIndex,
