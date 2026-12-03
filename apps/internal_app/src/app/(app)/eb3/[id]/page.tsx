@@ -1,0 +1,69 @@
+import Link from 'next/link'
+import { notFound } from 'next/navigation'
+import { Plane } from 'lucide-react'
+import { getEb3Case, getLatestBulletin } from '@/actions/eb3'
+import { isCurrentUserAdmin } from '@/lib/auth/is-admin'
+import { PageHeader } from '@/components/layout/PageHeader'
+import { Eb3CaseMenu } from '@/components/eb3/Eb3CaseMenu'
+import { Eb3StageChip } from '@/components/eb3/Eb3StageChip'
+import { Eb3StageMenu } from '@/components/eb3/Eb3StageMenu'
+import { Eb3Timeline } from '@/components/eb3/Eb3Timeline'
+import { PdBadge } from '@/components/eb3/PdBadge'
+import { clientName } from '@/lib/eb3/list'
+import { checkPriorityDate, describePd } from '@/lib/eb3/priority-date'
+import { CATEGORY_LABELS, PATH_LABELS } from '@/lib/eb3/stages'
+
+export const dynamic = 'force-dynamic'
+
+export default async function Eb3CasePage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params
+  const [eb3, bulletin, isAdmin] = await Promise.all([getEb3Case(id), getLatestBulletin(), isCurrentUserAdmin()])
+  // A malformed id, a missing row and an RLS-hidden row are the same thing here.
+  if (!eb3) notFound()
+
+  const pd = checkPriorityDate({
+    priorityDate: eb3.priority_date,
+    path: eb3.path,
+    category: eb3.visa_category,
+    bulletin,
+  })
+
+  return (
+    <>
+      <PageHeader
+        icon={Plane}
+        title={clientName(eb3.client)}
+        breadcrumb={[{ label: 'EB-3', href: '/eb3' }]}
+        actions={
+          <>
+            <Eb3StageMenu caseId={eb3.id} path={eb3.path} stage={eb3.stage} />
+            <Eb3CaseMenu caseId={eb3.id} path={eb3.path} stage={eb3.stage} isAdmin={isAdmin} />
+          </>
+        }
+      />
+      <div className="space-y-4">
+        <div className="flex flex-wrap items-center gap-2 text-sm text-fg-secondary">
+          <Eb3StageChip stage={eb3.stage} />
+          <span>
+            {PATH_LABELS[eb3.path]} · {CATEGORY_LABELS[eb3.visa_category]}
+          </span>
+          {eb3.client && (
+            <Link href={`/clients/${eb3.client.id}`} className="text-primary hover:underline">
+              Client profile
+            </Link>
+          )}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2 rounded-lg border border-line bg-background px-4 py-3 text-sm">
+          <PdBadge result={pd} />
+          <span className="text-fg-secondary">{describePd(pd, eb3.priority_date)}</span>
+        </div>
+
+        <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_20rem]">
+          <div className="space-y-4" data-slot="eb3-sections" />
+          <Eb3Timeline caseId={eb3.id} events={eb3.events} />
+        </div>
+      </div>
+    </>
+  )
+}
