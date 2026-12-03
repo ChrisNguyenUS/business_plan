@@ -50,18 +50,6 @@ export default function BulletinPage({ locale, view, archive }: Props) {
     <div className="pb-24 pt-10 lg:pt-14 [--font-vb-mono:var(--font-jetbrains)]">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(bulletinJsonLd(locale, month, archive, bulletin.source_url)) }} />
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <nav aria-label="Breadcrumb" className="mb-8 text-sm text-muted-foreground">
-          <Link href={`/${locale}`} className="hover:text-primary">{c.home}</Link>
-          <span className="mx-2" aria-hidden>›</span>
-          {archive ? (
-            <>
-              <Link href={`/${locale}/visa-bulletin`} className="hover:text-primary">{c.title}</Link>
-              <span className="mx-2" aria-hidden>›</span>
-              <span>{monthTitle(month, locale)}</span>
-            </>
-          ) : <span>{c.title}</span>}
-        </nav>
-
         <header className="grid gap-6 lg:grid-cols-[1fr_auto] lg:items-end">
           <h1 className="text-[2.75rem] font-bold leading-[1.02] tracking-[-0.03em] text-charcoal sm:text-6xl lg:text-7xl">
             <span className="block whitespace-nowrap">{c.title}</span>

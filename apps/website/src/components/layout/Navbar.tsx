@@ -176,10 +176,10 @@ export default function Navbar({ dictionary, locale, postSlugs }: NavbarProps) {
           transition: background 0.15s ease, color 0.15s ease;
           text-decoration: none;
         }
-        /* Centred under "Tools", like the Services menu. */
+        /* Centred under "Tools", like the Services menu; one row, one card per tool. */
         .tools-dropdown {
           display: grid;
-          grid-template-columns: repeat(2, 220px);
+          grid-template-columns: repeat(3, 220px);
           gap: 10px;
           padding: 10px;
           border-radius: 18px;

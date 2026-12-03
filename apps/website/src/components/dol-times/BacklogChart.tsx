@@ -34,7 +34,7 @@ export default function BacklogChart({ rows, locale, title, unit }: { rows: Back
               <title>{`${monthLabel(r.month, locale)} · ${num(r.remaining)} ${unit}`}</title>
               <rect x={x} y={y} width={barW} height={Math.max(h, 1)} rx="4" className="fill-primary/80" />
               <text x={x + barW / 2} y={y - 8} textAnchor="middle"
-                className="fill-charcoal text-[14px] [font-family:var(--font-jetbrains),ui-monospace,monospace]">{num(r.remaining)}</text>
+                className="fill-charcoal text-[14px] tabular-nums">{num(r.remaining)}</text>
               <text x={x + barW / 2} y={H - PAD_BOTTOM + 22} textAnchor="middle" className="fill-muted-foreground text-[14px]">{short(r.month)}</text>
             </g>
           );

@@ -17,7 +17,7 @@ export default function CaseStatusGuide({ locale }: { locale: Locale }) {
         <dl className="mt-3 divide-y divide-border/70 border-y border-border/70">
           {c.guideStatuses.map((s) => (
             <div key={s.name} className="grid gap-1 py-3 sm:grid-cols-[11rem_1fr] sm:gap-4">
-              <dt className="font-semibold text-charcoal [font-family:var(--font-jetbrains),ui-monospace,monospace] text-sm">{s.name}</dt>
+              <dt className="font-semibold text-charcoal">{s.name}</dt>
               <dd className="text-charcoal">{s.text}</dd>
             </div>
           ))}

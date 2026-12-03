@@ -5,7 +5,7 @@ import type { Locale } from '@/lib/i18n/config';
 import { changeSentences, DOL_COPY } from '@/lib/dol-times/copy';
 import { diffSnapshots } from '@/lib/dol-times/diff';
 import { permRangeDays } from '@/lib/dol-times/estimate';
-import { dateLabel, daysToMonths, monthLabel } from '@/lib/dol-times/format';
+import { addMonthsYm, dateLabel, daysToMonths, monthLabel, ymOf } from '@/lib/dol-times/format';
 import type { DolView } from '@/lib/dol-times/public';
 import { PWD_QUEUES, type PwdQueue, type Ym } from '@/lib/dol-times/types';
 import BacklogChart from './BacklogChart';
@@ -16,7 +16,7 @@ import TrendChart from './TrendChart';
 
 const DOL_TIMES_URL = 'https://flag.dol.gov/processingtimes';
 const MESSENGER = 'https://m.me/mannaonesolution?ref=dol-times';
-const MONO = '[font-family:var(--font-jetbrains),ui-monospace,monospace]';
+const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 
 export default function DolTimesPage({ locale, view, jsonLd }: { locale: Locale; view: DolView; jsonLd?: string }) {
   const c = DOL_COPY[locale];
@@ -31,31 +31,28 @@ export default function DolTimesPage({ locale, view, jsonLd }: { locale: Locale;
     <div className="pb-24 pt-10 lg:pt-14">
       {jsonLd && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />}
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <nav aria-label="Breadcrumb" className="mb-8 text-sm text-muted-foreground">
-          <Link href={`/${locale}`} className="hover:text-primary">{c.home}</Link>
-          <span className="mx-2" aria-hidden>›</span>
-          <span>{c.title}</span>
-        </nav>
-
-        <header className="grid gap-6 lg:grid-cols-[1fr_auto] lg:items-end">
-          <h1 className="text-[2.5rem] font-bold leading-[1.02] tracking-[-0.03em] text-charcoal sm:text-6xl lg:text-7xl">
+        {/* Same two-line title as Visa Bulletin: the tool, then the month of DOL's update. */}
+        <header className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,28rem)] xl:items-end xl:gap-16">
+          <h1 className="text-[2.25rem] font-bold leading-[1.05] tracking-[-0.03em] text-charcoal [text-wrap:balance] sm:text-5xl lg:text-6xl">
             <span className="block">{c.title}</span>
-            <span className="block text-muted-foreground/80">{c.titleSub}</span>
+            <span className="block text-muted-foreground/80">{cap(monthLabel(addMonthsYm(ymOf(s.permAsOf), 1), locale))}</span>
           </h1>
-          <p className="max-w-md text-lg leading-relaxed text-charcoal lg:pb-2">{c.lead}</p>
+          <p className="text-lg leading-relaxed text-charcoal max-w-2xl [text-wrap:pretty] xl:pb-1">{c.lead}</p>
         </header>
 
+        {/* Two figures with one structure: label, value at the same size, a short note. */}
         <div className="mt-10 grid gap-4 sm:grid-cols-2">
-          <div className="rounded-2xl bg-teal-light px-5 py-5 sm:px-6">
+          <div className="rounded-2xl bg-teal-light px-5 py-5 sm:px-7 sm:py-6">
             <p className="text-sm font-semibold text-primary">{c.heroPermLabel}</p>
             <p className="mt-1 text-3xl font-bold tracking-tight text-charcoal sm:text-4xl">{c.heroPerm(daysToMonths(min), daysToMonths(max))}</p>
-            <p className={`mt-2 text-sm text-muted-foreground ${MONO}`}>{c.heroAverages(s.permDays.d30, s.permDays.d90, s.permDays.d180)}</p>
+            <p className="mt-2 text-sm tabular-nums text-muted-foreground">{c.heroAverages(s.permDays.d30, s.permDays.d90, s.permDays.d180)}</p>
           </div>
-          <div className="rounded-2xl border border-border px-5 py-5 sm:px-6">
-            <p className="text-sm font-semibold text-muted-foreground">PWD</p>
-            <p className="mt-1 text-2xl font-bold tracking-tight text-charcoal sm:text-3xl">
-              {permPwd?.oews ? c.heroPwd(month(permPwd.oews)!) : c.pwdNotPublished}
+          <div className="rounded-2xl bg-surface px-5 py-5 sm:px-7 sm:py-6">
+            <p className="text-sm font-semibold text-muted-foreground">{c.heroPwdLabel}</p>
+            <p className="mt-1 text-3xl font-bold tracking-tight text-charcoal sm:text-4xl">
+              {permPwd?.oews ? cap(month(permPwd.oews)!) : c.pwdNotPublished}
             </p>
+            {permPwd?.oews && <p className="mt-2 text-sm text-muted-foreground">{c.heroPwdNote}</p>}
           </div>
         </div>
 
@@ -79,7 +76,7 @@ export default function DolTimesPage({ locale, view, jsonLd }: { locale: Locale;
           <h2 id="dol-pwd" className="text-2xl font-bold tracking-tight text-charcoal sm:text-3xl">{c.pwdTitle}</h2>
           <div className="mt-5 overflow-x-auto rounded-2xl border border-border">
             <table className="w-full text-left text-sm sm:text-base">
-              <thead className="bg-surface text-xs uppercase tracking-[0.08em] text-muted-foreground">
+              <thead className="bg-surface text-sm text-muted-foreground">
                 <tr>
                   <th scope="col" className="px-3 py-3 font-semibold sm:px-4">{c.pwdQueue}</th>
                   <th scope="col" className="px-3 py-3 font-semibold sm:px-4">{c.pwdOews}</th>
@@ -89,9 +86,9 @@ export default function DolTimesPage({ locale, view, jsonLd }: { locale: Locale;
               <tbody>
                 {s.pwdQueues.map((q) => (
                   <tr key={q.queue} className={`border-t border-border ${q.queue === 'PERM' ? 'bg-teal-light/60 font-semibold' : ''}`}>
-                    <th scope="row" className={`px-3 py-3 text-charcoal sm:px-4 ${MONO}`}>{q.queue}</th>
+                    <th scope="row" className="px-3 py-3 text-charcoal sm:px-4">{q.queue}</th>
                     {[q.oews, q.nonOews].map((v, i) => (
-                      <td key={i} className="px-3 py-3 text-charcoal sm:px-4">
+                      <td key={i} className="px-3 py-3 tabular-nums text-charcoal sm:px-4">
                         {v ? month(v) : <span title={c.pwdNotPublished} className="text-muted-foreground">—</span>}
                       </td>
                     ))}
