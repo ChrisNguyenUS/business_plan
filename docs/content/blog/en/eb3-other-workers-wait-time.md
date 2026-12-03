@@ -42,7 +42,7 @@ Other Workers waits longer than Skilled Workers because it gets at most 10,000 n
 | Waiting for a visa number | Department of State | Depends on the monthly Visa Bulletin |
 | Consular interview or I-485 | Consulate / USCIS | Depends on the Ho Chi Minh City consulate's or the USCIS office's schedule |
 
-PERM and prevailing wage figures are from the [Department of Labor's processing times page](https://flag.dol.gov/processingtimes) and law firm summaries. The way DOL publishes these numbers changed recently, so sources report slightly different figures.
+PERM and prevailing wage figures are from the [Department of Labor's processing times page](https://flag.dol.gov/processingtimes) and law firm summaries. The way DOL publishes these numbers changed recently, so sources report slightly different figures. Current PERM and PWD processing times are updated every month on our [PERM and PWD processing times](/en/dol-processing-times) page.
 
 ## An example of how the math works (not a prediction for your case)
 

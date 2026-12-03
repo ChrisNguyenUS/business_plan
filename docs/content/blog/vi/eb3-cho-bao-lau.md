@@ -42,7 +42,7 @@ Diện Other Workers chờ lâu hơn nhánh Skilled Workers vì mỗi năm chỉ
 | Chờ visa theo ngày ưu tiên | Bộ Ngoại giao | Phụ thuộc Visa Bulletin hằng tháng |
 | Phỏng vấn lãnh sự hoặc I-485 | Lãnh sự / USCIS | Tùy lịch của Tổng Lãnh sự quán TP.HCM hoặc văn phòng USCIS |
 
-Số liệu PERM và mức lương theo [trang Processing Times của Bộ Lao động](https://flag.dol.gov/processingtimes) và các bản tóm tắt của hãng luật. Cách Bộ Lao động công bố số liệu này đã thay đổi gần đây, nên các nguồn ghi con số hơi khác nhau.
+Số liệu PERM và mức lương theo [trang Processing Times của Bộ Lao động](https://flag.dol.gov/processingtimes) và các bản tóm tắt của hãng luật. Cách Bộ Lao động công bố số liệu này đã thay đổi gần đây, nên các nguồn ghi con số hơi khác nhau. Số ngày DOL đang xử lý PERM và PWD được cập nhật mỗi tháng ở trang [Thời gian xử lý PERM và PWD](/vi/dol-processing-times).
 
 ## Ví dụ để hiểu cách tính (không phải dự đoán cho hồ sơ của bạn)
 
