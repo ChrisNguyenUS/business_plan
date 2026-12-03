@@ -1,6 +1,9 @@
 import Link from 'next/link'
 import { getConsultations } from '@/actions/consultations'
 import ConsultationCard from '@/components/consultations/ConsultationCard'
+import { Headset } from 'lucide-react'
+import { PageHeader } from '@/components/layout/PageHeader'
+import { EmptyState } from '@/components/ui/empty-state'
 import { isUuid } from '@/lib/n400/lead-prefill'
 import {
   INBOX_TABS,
@@ -48,58 +51,55 @@ export default async function ConsultationsPage({
   }
 
   return (
-    <div className="space-y-6 max-w-4xl">
-      <div>
-        <h2 className="text-2xl font-semibold text-slate-800 tracking-tight">Consultations</h2>
-        <p className="text-sm text-slate-400 mt-0.5">
-          {waiting === 0
-            ? lead
-              ? 'Nothing waiting from this lead'
-              : 'Nobody waiting for a call'
-            : lead
-              ? `${waiting} waiting for a call from this lead`
-              : `${waiting} waiting for a call`}
-          {closedCapped && tab === 'closed' && ' · Closed shows the 500 most recently updated'}
+    <>
+      <PageHeader
+        icon={Headset}
+        title="Consultations"
+        actions={
+          <span className="text-xs text-fg-tertiary">
+            {waiting === 0
+              ? lead
+                ? 'Nothing waiting from this lead'
+                : 'Nobody waiting for a call'
+              : lead
+                ? `${waiting} waiting for a call from this lead`
+                : `${waiting} waiting for a call`}
+            {closedCapped && tab === 'closed' && ' · Closed shows the 500 most recently updated'}
+          </span>
+        }
+      />
+      <div className="max-w-4xl space-y-4">
+      {lead && (
+        <p className="text-sm text-fg-secondary">
+          Showing requests from this lead ·{' '}
+          <Link
+            href={tab === 'open' ? '/consultations' : `/consultations?tab=${tab}`}
+            className="font-medium text-primary hover:underline"
+          >
+            Show all
+          </Link>
         </p>
-        {lead && (
-          <p className="text-sm text-slate-500 mt-1">
-            Showing requests from this lead ·{' '}
-            <Link
-              href={tab === 'open' ? '/consultations' : `/consultations?tab=${tab}`}
-              className="font-semibold text-[#006970] hover:underline"
-            >
-              Show all
-            </Link>
-          </p>
-        )}
-      </div>
+      )}
 
-      <div className="flex gap-2">
+      <nav className="-mx-6 flex gap-4 border-b border-line px-6" aria-label="Inbox tabs">
         {INBOX_TABS.map((t) => (
           <Link
             key={t}
             href={tabHref(t)}
-            className={`px-4 py-2 rounded-lg text-sm font-semibold transition-colors ${
-              t === tab
-                ? 'bg-[rgba(58,175,185,0.12)] text-[#006970]'
-                : 'text-slate-500 hover:bg-[#f1f4f9]'
+            aria-current={t === tab ? 'page' : undefined}
+            className={`-mb-px border-b-2 py-2 text-sm transition-colors ${
+              t === tab ? 'border-fg font-medium text-fg' : 'border-transparent text-fg-tertiary hover:text-fg-secondary'
             }`}
           >
-            {TAB_LABELS[t]} · {byTab[t].length}
+            {TAB_LABELS[t]} <span className="text-fg-tertiary">{byTab[t].length}</span>
           </Link>
         ))}
-      </div>
+      </nav>
 
       {visible.length === 0 ? (
-        <div
-          className="bg-white rounded-xl p-12 text-center"
-          style={{ boxShadow: '0 12px 32px -4px rgba(0, 105, 112, 0.04)' }}
-        >
-          <span className="material-symbols-outlined text-4xl text-slate-200">support_agent</span>
-          <p className="mt-3 text-slate-500 font-medium">No {TAB_LABELS[tab].toLowerCase()} requests</p>
-        </div>
+        <EmptyState icon={Headset} title={`No ${TAB_LABELS[tab].toLowerCase()} requests`} />
       ) : (
-        <div className="space-y-4">
+        <div className="space-y-3">
           {visible.map((row) => (
             <ConsultationCard
               key={row.id}
@@ -110,6 +110,7 @@ export default async function ConsultationsPage({
           ))}
         </div>
       )}
-    </div>
+      </div>
+    </>
   )
 }

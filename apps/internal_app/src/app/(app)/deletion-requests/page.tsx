@@ -3,15 +3,17 @@ import { getDeletionRequests } from '@/actions/deletion-requests'
 import { isCurrentUserAdmin } from '@/lib/auth/is-admin'
 import { actionLabel, entityHref, type DeletionRequestRow } from '@/lib/deletion/requests'
 import DecisionButtons from '@/components/deletion/DecisionButtons'
+import { Trash2 } from 'lucide-react'
+import { PageHeader } from '@/components/layout/PageHeader'
+import { Chip } from '@/components/ui/chip'
+import type { ChipTone } from '@/lib/ui/chip-tones'
 
 export const dynamic = 'force-dynamic'
 
-const CARD = { boxShadow: '0 12px 32px -4px rgba(0, 105, 112, 0.04)' }
-
-const STATUS_STYLE: Record<DeletionRequestRow['status'], string> = {
-  pending: 'bg-amber-50 text-amber-700',
-  approved: 'bg-[rgba(58,175,185,0.1)] text-[#006970]',
-  rejected: 'bg-slate-100 text-slate-600',
+const STATUS_TONE: Record<DeletionRequestRow['status'], ChipTone> = {
+  pending: 'amber',
+  approved: 'teal',
+  rejected: 'gray',
 }
 
 function formatDate(value: string | null): string {
@@ -24,15 +26,15 @@ function ItemCell({ row }: { row: DeletionRequestRow }) {
   const gone = row.status === 'approved' && row.entity_type !== 'lead'
   return (
     <div>
-      <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+      <p className="text-xs text-fg-tertiary">
         {actionLabel(row.entity_type)}
       </p>
       {gone ? (
-        <p className="text-sm font-semibold text-slate-500">{row.entity_label}</p>
+        <p className="text-sm font-medium text-fg-secondary">{row.entity_label}</p>
       ) : (
         <Link
           href={entityHref(row.entity_type, row.entity_id)}
-          className="text-sm font-semibold text-slate-800 hover:underline"
+          className="text-sm font-medium text-fg hover:underline"
         >
           {row.entity_label}
         </Link>
@@ -49,28 +51,29 @@ export default async function DeletionRequestsPage() {
   const who = (id: string | null) => (id ? names[id] ?? 'Unknown' : '—')
 
   return (
-    <div className="space-y-6 max-w-5xl">
-      <div>
-        <h2 className="text-2xl font-semibold text-slate-800 tracking-tight">Deletion requests</h2>
-        <p className="text-sm text-slate-400 mt-0.5">
-          {isAdmin
-            ? `${pending.length} waiting for you`
-            : 'Your requests to delete a case or client, or hide a lead'}
-        </p>
-      </div>
-
-      <section className="bg-white rounded-xl p-6 space-y-4" style={CARD}>
-        <h3 className="text-base font-semibold text-slate-800">Pending</h3>
+    <>
+      <PageHeader
+        icon={Trash2}
+        title="Deletion requests"
+        actions={
+          <span className="text-xs text-fg-tertiary">
+            {isAdmin ? `${pending.length} waiting for you` : 'Your requests to delete a case or client, or hide a lead'}
+          </span>
+        }
+      />
+      <div className="max-w-5xl space-y-6">
+      <section className="space-y-2">
+        <h3 className="text-sm font-medium text-fg-secondary">Pending</h3>
         {pending.length === 0 ? (
-          <p className="text-sm text-slate-400 py-4 text-center">Nothing waiting.</p>
+          <p className="rounded-lg border border-line py-6 text-center text-sm text-fg-tertiary">Nothing waiting.</p>
         ) : (
-          <ul className="divide-y divide-[#f1f4f9]">
+          <ul className="divide-y divide-line-light rounded-lg border border-line">
             {pending.map((row) => (
-              <li key={row.id} className="py-4 flex items-start justify-between gap-6">
+              <li key={row.id} className="flex items-start justify-between gap-6 px-4 py-3">
                 <div className="space-y-1 min-w-0">
                   <ItemCell row={row} />
-                  <p className="text-sm text-slate-600 break-words">“{row.reason}”</p>
-                  <p className="text-[11px] text-slate-400">
+                  <p className="text-sm break-words text-fg-secondary">“{row.reason}”</p>
+                  <p className="text-xs text-fg-tertiary">
                     {who(row.requested_by)} · {formatDate(row.created_at)}
                   </p>
                 </div>
@@ -81,35 +84,34 @@ export default async function DeletionRequestsPage() {
         )}
       </section>
 
-      <section className="bg-white rounded-xl p-6 space-y-4" style={CARD}>
-        <h3 className="text-base font-semibold text-slate-800">History</h3>
+      <section className="space-y-2">
+        <h3 className="text-sm font-medium text-fg-secondary">History</h3>
         {decided.length === 0 ? (
-          <p className="text-sm text-slate-400 py-4 text-center">No decisions yet.</p>
+          <p className="rounded-lg border border-line py-6 text-center text-sm text-fg-tertiary">No decisions yet.</p>
         ) : (
-          <ul className="divide-y divide-[#f1f4f9]">
+          <ul className="divide-y divide-line-light rounded-lg border border-line">
             {decided.map((row) => (
-              <li key={row.id} className="py-4 flex items-start justify-between gap-6">
+              <li key={row.id} className="flex items-start justify-between gap-6 px-4 py-3">
                 <div className="space-y-1 min-w-0">
                   <ItemCell row={row} />
-                  <p className="text-sm text-slate-600 break-words">“{row.reason}”</p>
-                  <p className="text-[11px] text-slate-400">
+                  <p className="text-sm break-words text-fg-secondary">“{row.reason}”</p>
+                  <p className="text-xs text-fg-tertiary">
                     Asked by {who(row.requested_by)} · {formatDate(row.created_at)} · decided by{' '}
                     {who(row.decided_by)} · {formatDate(row.decided_at)}
                   </p>
                   {row.decision_note && (
-                    <p className="text-xs text-slate-500">Note: {row.decision_note}</p>
+                    <p className="text-xs text-fg-secondary">Note: {row.decision_note}</p>
                   )}
                 </div>
-                <span
-                  className={`text-[10px] px-2.5 py-0.5 rounded-full font-bold capitalize shrink-0 ${STATUS_STYLE[row.status]}`}
-                >
+                <Chip tone={STATUS_TONE[row.status]} dot className="shrink-0 capitalize">
                   {row.status}
-                </span>
+                </Chip>
               </li>
             ))}
           </ul>
         )}
       </section>
-    </div>
+      </div>
+    </>
   )
 }
