@@ -80,7 +80,7 @@ Danh sách này là nguồn duy nhất trong code: `src/lib/eb3/stages.ts`. Migr
 ### 1.5 Thanh toán
 
 - `ALTER TABLE payments ADD COLUMN eb3_case_id uuid REFERENCES eb3_cases(id) ON DELETE SET NULL` + index.
-- Bảng `payments` hiện chưa có màn hình nào dùng; policy đã có từ migration 016 giữ nguyên: **staff đọc + ghi thanh toán (logged_by = chính mình), chỉ admin sửa/xoá**. Phần 2 chỉ làm "Ghi thanh toán" và danh sách; nút sửa/xoá thanh toán chỉ hiện với admin.
+- Bảng `payments` hiện chưa có màn hình nào dùng; policy đã có từ migration 016 giữ nguyên: **staff đọc + ghi thanh toán (logged_by = chính mình), chỉ admin sửa/xoá**. Phần 2 chỉ làm "Ghi thanh toán", danh sách, và nút **Xoá** thanh toán (chỉ hiện với admin). Không có nút sửa: muốn sửa thì admin xoá rồi ghi lại.
 - **Còn nợ = `fee_total` − tổng `payments.amount` của hồ sơ**, tính khi hiển thị, không lưu. `fee_total` trống → hiện "Chưa nhập phí", không tính nợ.
 
 ### 1.6 Trigger
@@ -135,7 +135,7 @@ Chọn bảng: `vn_consular` → `final_action`; `us_aos` → `uscis_employment_
 
 ## 3. Màn hình
 
-Dùng lại khung Phần 1: `PageHeader`, `ViewBar`, `DataTable`/`DataRow`/`DataCell`, `Chip`, shadcn trong `src/components/ui/`. Chữ trên màn hình bằng tiếng Việt, đồng bộ với các trang hiện có.
+Dùng lại khung Phần 1: `PageHeader`, `ViewBar`, `DataTable`/`DataRow`/`DataCell`, `Chip`, shadcn trong `src/components/ui/`. Chữ trên màn hình bằng **tiếng Anh**, đồng bộ với các trang hiện có của app (sửa 2026-12-03 khi viết plan: toàn bộ internal app đang dùng tiếng Anh). Tên giai đoạn tiếng Anh nằm trong `stages.ts`; tên tiếng Việt ở bảng §1.4 là nghĩa để đối chiếu.
 
 ### 3.1 Thanh bên
 
