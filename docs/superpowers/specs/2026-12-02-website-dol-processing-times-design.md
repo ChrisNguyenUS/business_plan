@@ -30,10 +30,10 @@ Thành công = người dùng điện thoại chọn bước + tháng nộp, tro
 | Trang | VI | EN |
 |---|---|---|
 | Trang chính | `/vi/dol-processing-times` | `/en/dol-processing-times` |
-| Kết quả ô tính (chia sẻ được) | `/vi/dol-processing-times?buoc=perm&thang=2026-03` | `/en/dol-processing-times?step=perm&filed=2026-03` |
+| Kết quả ô tính (chia sẻ được) | `/vi/dol-processing-times?step=perm&filed=2026-03` | `/en/dol-processing-times?step=perm&filed=2026-03` |
 | Admin | `/[locale]/admin/dol-processing-times` | |
 
-- Tham số ô tính chỉ đọc ở trình duyệt (`useSearchParams` trong `Suspense`), trang vẫn ISR. Canonical là URL không tham số.
+- Một bộ tham số chung cho cả 2 ngôn ngữ (`step=perm|pwd`, `filed=YYYY-MM`, PWD thêm `queue`, `source=oews|non_oews`), như Visa Bulletin. Tham số ô tính chỉ đọc ở trình duyệt (`useSearchParams` trong `Suspense`), trang vẫn ISR. Canonical là URL không tham số.
 - Không có trang lưu trữ theo tháng ở bản đầu (số liệu một tháng quá ít để thành trang riêng). Lịch sử nằm trong biểu đồ xu hướng (§8.4).
 
 ## 4. Dữ liệu
@@ -112,7 +112,7 @@ Phần đọc database tách riêng: `src/lib/dol-times/queries.ts` (server-only
 
 **PERM:**
 - `min = min(days_30, days_90, days_180)`, `max = max(...)`.
-- Sớm nhất = ngày 1 của `F` + `min` ngày; muộn nhất = ngày cuối của `F` + `max` ngày. Hiển thị theo tháng: "khoảng tháng 1/2027 – tháng 3/2027".
+- Sớm nhất = ngày 1 của `F` + `min` ngày; muộn nhất = ngày cuối của `F` + `max` ngày. Hiển thị theo tháng, vd. nộp 3/2026 với 300–360 ngày → "khoảng tháng 12/2026 – tháng 3/2027".
 - Nếu muộn nhất < `perm_as_of` → trạng thái **"Đã quá thời gian trung bình"**: "Theo số trung bình, hồ sơ nộp tháng này thường đã có kết quả. Nếu chưa nhận được, hãy tra trạng thái trên FLAG — hồ sơ có thể đang bị Audit." + nút FLAG.
 - Nếu sớm nhất ≤ `perm_as_of` ≤ muộn nhất → **"Đang trong khoảng thường có kết quả"**.
 - Còn lại → **"Dự kiến"** + khoảng tháng.
