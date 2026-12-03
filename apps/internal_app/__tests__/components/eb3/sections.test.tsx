@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { Eb3FieldCard } from '@/components/eb3/Eb3FieldCard'
 import { Eb3Dependents } from '@/components/eb3/Eb3Dependents'
 import { Eb3Payments } from '@/components/eb3/Eb3Payments'
@@ -41,7 +41,8 @@ describe('Eb3FieldCard', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Save' }))
     expect(await screen.findByRole('alert')).toHaveTextContent('PERM filed must be a real date.')
     ;(updateEb3Fields as jest.Mock).mockResolvedValueOnce({ ok: true, value: null })
-    fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+    // The error shows before the save transition ends; wait for the button to come back.
+    fireEvent.click(await screen.findByRole('button', { name: 'Save' }))
     await waitFor(() => expect(screen.getByRole('button', { name: 'Edit' })).toBeInTheDocument())
     expect((updateEb3Fields as jest.Mock).mock.calls[1].slice(0, 2)).toEqual(['c1', 'dates'])
   })
@@ -62,13 +63,14 @@ describe('Eb3Dependents', () => {
     expect([sent.get('full_name'), sent.get('relation'), sent.get('dependent_id')]).toEqual(['Bao', 'child', null])
   })
 
-  it('removes a person after confirming', () => {
+  it('removes a person after confirming', async () => {
     ;(removeEb3Dependent as jest.Mock).mockResolvedValue({ ok: true, value: null })
     jest.spyOn(window, 'confirm').mockReturnValue(true)
     render(<Eb3Dependents caseId="c1" dependents={people} />)
     expect(screen.getByText('Spouse · 01/02/1990')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Remove Mai' }))
     expect(removeEb3Dependent).toHaveBeenCalledWith('c1', 'd1')
+    await act(async () => {})
   })
 })
 
@@ -84,7 +86,7 @@ describe('Eb3Payments', () => {
     expect(screen.getByText('Overpaid $500.00')).toBeInTheDocument()
   })
 
-  it('lets only admins delete a payment', () => {
+  it('lets only admins delete a payment', async () => {
     const { rerender } = render(<Eb3Payments caseId="c1" feeTotal={5000} payments={payments} isAdmin={false} />)
     expect(screen.queryByRole('button', { name: /Delete payment/ })).toBeNull()
     rerender(<Eb3Payments caseId="c1" feeTotal={5000} payments={payments} isAdmin />)
@@ -92,6 +94,7 @@ describe('Eb3Payments', () => {
     ;(removeEb3Payment as jest.Mock).mockResolvedValue({ ok: true, value: null })
     fireEvent.click(screen.getByRole('button', { name: 'Delete payment of $1,500.00' }))
     expect(removeEb3Payment).toHaveBeenCalledWith('c1', 'p1')
+    await act(async () => {})
   })
 
   it('logs a payment once, even on a double click', async () => {
@@ -105,7 +108,7 @@ describe('Eb3Payments', () => {
     fireEvent.click(save)
     expect(await screen.findByRole('button', { name: 'Saving…' })).toBeDisabled()
     fireEvent.click(screen.getByRole('button', { name: 'Saving…' }))
-    finish({ ok: true, value: null })
+    await act(async () => finish({ ok: true, value: null }))
     await waitFor(() => expect(screen.queryByLabelText('Amount')).toBeNull())
     expect(logEb3Payment).toHaveBeenCalledTimes(1)
   })

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { Eb3Kanban, type KanbanCard } from '@/components/eb3/Eb3Kanban'
 import { changeEb3Stage } from '@/actions/eb3'
 
@@ -52,6 +52,7 @@ it('moves a card and saves the new stage', async () => {
   drag('Nguyen, An', 'Contract signed')
   expect(within(column('Contract signed')).getByText('Nguyen, An')).toBeInTheDocument()
   expect(changeStage).toHaveBeenCalledWith('c1', 'contract')
+  await act(async () => {})
 })
 
 it('puts the card back and says why when saving fails', async () => {
