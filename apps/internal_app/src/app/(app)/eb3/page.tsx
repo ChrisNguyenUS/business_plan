@@ -9,10 +9,11 @@ import { EmptyState } from '@/components/ui/empty-state'
 import { Button } from '@/components/ui/button'
 import { Eb3StageChip } from '@/components/eb3/Eb3StageChip'
 import { PdBadge } from '@/components/eb3/PdBadge'
+import { Eb3Kanban } from '@/components/eb3/Eb3Kanban'
 import { balanceDue } from '@/lib/eb3/balance'
-import { clientName, filterCases, listHref, parseListParams } from '@/lib/eb3/list'
+import { branchPath, clientName, daysInStage, filterCases, kanbanCases, listHref, parseListParams } from '@/lib/eb3/list'
 import { checkPriorityDate, type BulletinSnapshot } from '@/lib/eb3/priority-date'
-import { EB3_STAGES, PATH_SHORT, STAGE_LABELS } from '@/lib/eb3/stages'
+import { EB3_STAGES, PATH_SHORT, STAGE_LABELS, kanbanStages } from '@/lib/eb3/stages'
 import type { Eb3ListRow } from '@/lib/eb3/types'
 import { formatCurrency, formatDate, getInitials } from '@/lib/utils'
 
@@ -114,7 +115,20 @@ export default async function Eb3Page({
           <EmptyState icon={Plane} title="No EB-3 cases yet" action={{ label: 'Create the first one', href: '/eb3/new' }} />
         ) : shown.length === 0 && !isKanban ? (
           <EmptyState icon={Plane} title="No EB-3 cases match" action={{ label: 'Clear filters', href: '/eb3' }} />
-        ) : isKanban ? null : (
+        ) : isKanban ? (
+          <Eb3Kanban
+            columns={kanbanStages(branchPath(params.branch), params.showSide)}
+            cards={kanbanCases(shown, params.branch, params.showSide).map((row) => ({
+              id: row.id,
+              name: clientName(row.client),
+              employer: row.employer_name,
+              stage: row.stage,
+              path: row.path,
+              pd: pdOf(row, bulletin),
+              daysInStage: daysInStage(row.stage_changed_at),
+            }))}
+          />
+        ) : (
           <DataTable columns={COLUMNS} footer={`${shown.length} EB-3 case${shown.length !== 1 ? 's' : ''}`}>
             {shown.map((row) => {
               const due = balanceDue(row.fee_total, [{ amount: row.paid }])
