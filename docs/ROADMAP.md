@@ -135,6 +135,14 @@
 - [x] **Lát 2 — Email cho khách — XONG 2026-10-16:** Resend từ internal app, bảng `job_notifications` (migration 012 trên prod), email song ngữ; owner smoke test đạt, merge + push `991808f9`.
 - [ ] **Lát 3 — Mời khách vào portal:** `client_portal_invites`, RPC `claim_portal_invite` và `portal_my_services`, tab My Services có dòng thời gian.
 
+### Internal App UI refresh (Twenty style, 5 phần)
+> Spec: `docs/superpowers/specs/2026-12-03-internal-app-ui-refresh-design.md`. Plan phần 1: `docs/superpowers/plans/2026-12-03-internal-app-ui-refresh.md`.
+- [x] Internal App UI refresh, Part 1/5 (Twenty style, teal accent, shadcn/ui): light collapsible sidebar, PageHeader, ViewBar + DataTable on Cases/Clients/Leads/Jobs, Twenty tokens on every page, Material Symbols removed (specs/2026-12-03-internal-app-ui-refresh-design.md)
+- [ ] Internal App Part 2/5: EB-3 section (table + Kanban by stage, record page with Timeline, priority date vs Visa Bulletin)
+- [ ] Internal App Part 3/5: saved views, bulk select, inline edit, favorites
+- [ ] Internal App Part 4/5: tasks + notes
+- [ ] Internal App Part 5/5: side panel + Cmd+K
+
 ## Track 2 — Website (MannaOS.com) Rollout
 - [x] **Website Phase 1A — Marketing Landing** — Bilingual (EN/VI) Next.js 16 site with Home, 4 Service pages, About, Contact, Privacy Policy, ToS, floating buttons, SEO (sitemap, robots, JSON-LD), contact form (Supabase + Resend), deployed on Vercel. Shared Supabase project `ffsrlmtqzlidnuitkdvw`.
 - [x] **Website Phase 2 — Auth + Client Portal** — Supabase Auth (login/signup/forgot-password) with cookie-based sessions, profiles table + RLS, middleware route protection, portal layout with My Services / Explore Services tabs.
