@@ -1,5 +1,8 @@
 'use client'
 
+import { Check, Sparkles } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { Chip } from '@/components/ui/chip'
 import { useState } from 'react'
 import Link from 'next/link'
 import { createCrossSellJob, type CrossSellOpportunity } from '@/actions/crossSell'
@@ -11,15 +14,15 @@ export default function CrossSellCard({
   opportunities: CrossSellOpportunity[]
 }) {
   return (
-    <div className="bg-surface-container-lowest rounded-xl p-6 shadow-[0_12px_32px_-4px_rgba(0,105,112,0.04)] bg-gradient-to-br from-white to-primary/5">
-      <div className="flex items-center gap-2 mb-6">
-        <span className="material-symbols-outlined text-primary-container">auto_awesome</span>
-        <h3 className="text-lg font-semibold text-slate-800">Cross-Sell Opportunities</h3>
+    <div className="bg-background rounded-lg p-5 border border-line">
+      <div className="flex items-center gap-2 mb-4">
+        <Sparkles className="size-4 text-brand" aria-hidden />
+        <h3 className="text-sm font-medium text-fg">Cross-Sell Opportunities</h3>
       </div>
 
-      <div className="space-y-4">
+      <div className="space-y-3">
         {opportunities.length === 0 ? (
-          <div className="p-4 text-center text-sm text-slate-500 bg-surface-container-low rounded-lg">
+          <div className="p-4 text-center text-sm text-fg-secondary bg-surface-secondary rounded-lg">
             No cross-sell opportunities at this time.
           </div>
         ) : (
@@ -49,59 +52,51 @@ function OpportunityItem({ opportunity }: { opportunity: CrossSellOpportunity })
   }
 
   return (
-    <div className="p-4 bg-white/60 rounded-xl border border-white/80 shadow-sm">
+    <div className="p-3 rounded-lg border border-line">
       <div className="flex justify-between items-start">
         <div>
-          <p className="text-sm font-bold text-slate-800">{opportunity.clientName}</p>
-          <p className="text-xs text-slate-500">
+          <p className="text-sm font-medium text-fg">{opportunity.clientName}</p>
+          <p className="text-xs text-fg-secondary">
             {opportunity.formTypes.join(', ')} — {opportunity.triggerLabel}
           </p>
         </div>
-        <span className="text-[10px] font-bold text-primary bg-primary/10 px-2 py-0.5 rounded-full">
-          {opportunity.triggerLabel.toUpperCase()}
-        </span>
+        <Chip tone="teal">{opportunity.triggerLabel}</Chip>
       </div>
 
-      <div className="mt-4 flex items-center gap-2">
-        <span className="text-[11px] font-bold text-slate-400">SUGGEST:</span>
+      <div className="mt-3 flex items-center gap-2">
+        <span className="text-xs text-fg-tertiary">Suggest</span>
         <div className="flex gap-1.5 flex-wrap">
           {opportunity.suggestedServices.map((s) => (
-            <span
-              key={s.type}
-              className="text-[10px] px-2 py-1 bg-surface-container-high text-on-surface rounded-full"
-            >
-              {s.label}
-            </span>
+            <Chip key={s.type}>{s.label}</Chip>
           ))}
         </div>
       </div>
 
-      <div className="mt-4 flex gap-2">
+      <div className="mt-3 flex gap-2">
         {opportunity.suggestedServices.map((s) =>
           sentServices.has(s.type) ? (
             <span
               key={s.type}
-              className="flex-1 py-2 text-center text-[11px] font-bold text-green-700 bg-green-50 rounded-lg"
+              className="flex-1 inline-flex h-7 items-center justify-center gap-1 text-xs font-medium text-green-700 bg-green-50 rounded-md"
             >
-              ✓ Job Created
+              <Check className="size-3.5" aria-hidden />
+              Job Created
             </span>
           ) : (
-            <button
+            <Button
               key={s.type}
+              size="sm"
+              className="flex-1"
               onClick={() => handleSendOffer(s.type)}
               disabled={loading !== null}
-              className="flex-1 py-2 bg-primary-container text-white text-[11px] font-bold uppercase tracking-wider rounded-lg hover:brightness-105 transition-all disabled:opacity-50"
             >
               {loading === s.type ? 'Creating...' : `Send ${s.label}`}
-            </button>
+            </Button>
           )
         )}
-        <Link
-          href={`/clients/${opportunity.clientId}`}
-          className="py-2 px-4 bg-slate-100 text-slate-600 text-[11px] font-bold uppercase tracking-wider rounded-lg hover:bg-slate-200 transition-all text-center"
-        >
-          Profile
-        </Link>
+        <Button asChild variant="outline" size="sm">
+          <Link href={`/clients/${opportunity.clientId}`}>Profile</Link>
+        </Button>
       </div>
     </div>
   )

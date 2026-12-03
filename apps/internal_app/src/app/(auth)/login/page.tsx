@@ -1,5 +1,7 @@
 'use client'
 
+import { Button } from '@/components/ui/button'
+import { ArrowRight, ShieldCheck } from 'lucide-react'
 import { Suspense, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useRouter, useSearchParams } from 'next/navigation'
@@ -32,48 +34,40 @@ function LoginForm() {
   }
 
   return (
-    <div
-      className="flex flex-col items-center justify-center min-h-screen p-4"
-      style={{ backgroundColor: '#F1F3F5' }}
-    >
+    <div className="flex flex-col items-center justify-center min-h-screen p-4 bg-canvas">
       <main className="w-full max-w-[420px]">
         {/* Login Card */}
-        <div
-          className="bg-white rounded-xl p-10 flex flex-col items-center"
-          style={{ boxShadow: '0 12px 32px -4px rgba(0, 105, 112, 0.08)' }}
-        >
+        <div className="bg-background rounded-lg border border-line p-8 flex flex-col items-center">
           {/* Logo Area */}
-          <div className="mb-10 text-center">
+          <div className="mb-8 text-center">
             <div className="flex items-center justify-center mb-4">
               <div className="relative w-14 h-14 flex items-center justify-center">
                 <div
-                  className="w-14 h-14 rounded-xl flex items-center justify-center text-white text-2xl font-black"
-                  style={{ background: 'linear-gradient(135deg, #006970 0%, #3AAFB9 100%)' }}
+                  className="w-14 h-14 rounded-lg flex items-center justify-center text-white text-2xl font-semibold bg-primary"
                 >
                   M
                 </div>
-                <div className="absolute -bottom-1 -right-1 bg-white rounded-full p-0.5">
-                  <div className="w-3 h-3 rounded-full" style={{ backgroundColor: '#3AAFB9' }} />
+                <div className="absolute -bottom-1 -right-1 bg-background rounded-full p-0.5">
+                  <div className="w-3 h-3 rounded-full bg-brand" />
                 </div>
               </div>
             </div>
-            <h1 className="text-3xl font-extrabold tracking-tighter text-[#2C2C2C] mb-0.5">
+            <h1 className="text-2xl font-semibold tracking-tight text-fg mb-0.5">
               MANNA
             </h1>
             <p
-              className="text-[10px] font-bold tracking-[0.2em] uppercase"
-              style={{ color: '#3AAFB9' }}
+              className="text-xs font-medium tracking-[0.2em] text-brand"
             >
               ONE SOLUTION
             </p>
           </div>
 
           {/* Welcome Text */}
-          <div className="w-full mb-8">
-            <h2 className="text-2xl font-semibold text-[#212529] tracking-tight mb-1">
+          <div className="w-full mb-6">
+            <h2 className="text-lg font-semibold text-fg mb-1">
               Welcome Back
             </h2>
-            <p className="text-sm text-[#6d797a] font-medium">
+            <p className="text-sm text-fg-secondary">
               Sign in to your staff account
             </p>
           </div>
@@ -87,7 +81,7 @@ function LoginForm() {
                   href="https://mannaos.com"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="underline font-bold"
+                  className="underline font-medium"
                 >
                   mannaos.com
                 </a>
@@ -104,11 +98,11 @@ function LoginForm() {
           )}
 
           {/* Form */}
-          <form onSubmit={handleSubmit} className="w-full space-y-5">
+          <form onSubmit={handleSubmit} className="w-full space-y-4">
             {/* Email */}
             <div className="space-y-1.5">
               <label
-                className="text-xs font-bold text-[#3d494a] uppercase tracking-wider"
+                className="text-xs font-medium text-fg-secondary"
                 htmlFor="email"
               >
                 Email Address
@@ -121,8 +115,7 @@ function LoginForm() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
-                className="w-full px-4 py-3 bg-[#f1f4f9] border border-[#bcc9ca]/30 rounded-lg text-sm text-[#181c20] outline-none transition-all focus:ring-2 placeholder:text-[#bcc9ca]"
-                style={{ '--tw-ring-color': '#3AAFB9' } as React.CSSProperties}
+                className="h-9 w-full rounded-md border border-line bg-background px-2.5 text-sm text-fg outline-none placeholder:text-fg-tertiary focus-visible:border-brand focus-visible:ring-2 focus-visible:ring-ring/30"
               />
             </div>
 
@@ -130,7 +123,7 @@ function LoginForm() {
             <div className="space-y-1.5">
               <div className="flex justify-between items-center">
                 <label
-                  className="text-xs font-bold text-[#3d494a] uppercase tracking-wider"
+                  className="text-xs font-medium text-fg-secondary"
                   htmlFor="password"
                 >
                   Password
@@ -144,26 +137,13 @@ function LoginForm() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
-                className="w-full px-4 py-3 bg-[#f1f4f9] border border-[#bcc9ca]/30 rounded-lg text-sm text-[#181c20] outline-none transition-all focus:ring-2 placeholder:text-[#bcc9ca]"
+                className="h-9 w-full rounded-md border border-line bg-background px-2.5 text-sm text-fg outline-none placeholder:text-fg-tertiary focus-visible:border-brand focus-visible:ring-2 focus-visible:ring-ring/30"
               />
             </div>
 
             {/* Submit */}
-            <div className="pt-4">
-              <button
-                type="submit"
-                disabled={loading}
-                className="w-full font-bold py-3.5 px-6 rounded-lg transition-all duration-200 flex justify-center items-center gap-2 group text-white disabled:opacity-70"
-                style={{ backgroundColor: loading ? '#2D8E96' : '#3AAFB9' }}
-                onMouseEnter={(e) => {
-                  if (!loading)
-                    (e.currentTarget as HTMLButtonElement).style.backgroundColor = '#006970'
-                }}
-                onMouseLeave={(e) => {
-                  if (!loading)
-                    (e.currentTarget as HTMLButtonElement).style.backgroundColor = '#3AAFB9'
-                }}
-              >
+            <div className="pt-2">
+              <Button type="submit" size="lg" disabled={loading} className="group w-full">
                 {loading ? (
                   <>
                     <svg
@@ -190,25 +170,18 @@ function LoginForm() {
                 ) : (
                   <>
                     <span>Sign In</span>
-                    <span className="material-symbols-outlined text-lg group-hover:translate-x-1 transition-transform">
-                      arrow_forward
-                    </span>
+                    <ArrowRight className="size-4 group-hover:translate-x-0.5 transition-transform" aria-hidden />
                   </>
                 )}
-              </button>
+              </Button>
             </div>
           </form>
 
           {/* Security notice */}
-          <div className="mt-8 pt-8 border-t border-[#ebeef3] w-full">
-            <div className="flex items-center gap-3 p-3 bg-[#f1f4f9] rounded-lg">
-              <span
-                className="material-symbols-outlined"
-                style={{ color: '#3AAFB9' }}
-              >
-                shield_person
-              </span>
-              <p className="text-[11px] text-[#3d494a] leading-relaxed">
+          <div className="mt-6 pt-6 border-t border-line w-full">
+            <div className="flex items-center gap-3 p-3 bg-surface-secondary rounded-lg">
+              <ShieldCheck className="size-4 text-brand" aria-hidden />
+              <p className="text-xs text-fg-secondary leading-relaxed">
                 Internal access only. Use your MOS staff credentials.
               </p>
             </div>
@@ -217,10 +190,10 @@ function LoginForm() {
 
         {/* Footer */}
         <footer className="mt-8 text-center space-y-1">
-          <p className="text-[11px] font-medium text-[#6d797a] uppercase tracking-widest">
+          <p className="text-xs text-fg-tertiary">
             Manna One Solution — One Stop, All Solutions.
           </p>
-          <p className="text-[11px] font-medium text-[#6d797a]/60 uppercase tracking-widest">
+          <p className="text-xs text-fg-light">
             Houston, TX
           </p>
         </footer>

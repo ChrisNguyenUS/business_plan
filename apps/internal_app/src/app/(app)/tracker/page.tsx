@@ -1,6 +1,9 @@
 import { createClient } from '@/lib/supabase/server'
 import { setReceiptNumber, checkCaseStatus } from '@/actions/tracker'
 import Link from 'next/link'
+import { ScanSearch } from 'lucide-react'
+import { PageHeader } from '@/components/layout/PageHeader'
+import { Button } from '@/components/ui/button'
 
 export default async function TrackerPage() {
   const supabase = await createClient()
@@ -19,63 +22,59 @@ export default async function TrackerPage() {
     .order('last_checked_at', { ascending: true, nullsFirst: true })
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold">USCIS Case Tracker</h1>
-      </div>
-
-      <div className="overflow-x-auto">
-        <table className="w-full text-left text-sm text-gray-300">
-          <thead className="text-gray-400 bg-gray-900 border-b border-gray-800">
+    <>
+      <PageHeader icon={ScanSearch} title="USCIS Tracker" />
+      <div className="overflow-x-auto rounded-lg border border-line bg-background">
+        <table className="w-full text-left text-sm text-fg">
+          <thead className="text-xs text-fg-tertiary border-b border-line">
             <tr>
-              <th className="p-3 font-medium rounded-tl-lg">Client</th>
-              <th className="p-3 font-medium">Form</th>
-              <th className="p-3 font-medium">Receipt Number</th>
-              <th className="p-3 font-medium">USCIS Status</th>
-              <th className="p-3 font-medium rounded-tr-lg">Action</th>
+              <th className="px-3 py-2 font-normal">Client</th>
+              <th className="px-3 py-2 font-normal">Form</th>
+              <th className="px-3 py-2 font-normal">Receipt Number</th>
+              <th className="px-3 py-2 font-normal">USCIS Status</th>
+              <th className="px-3 py-2 font-normal">Action</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-800">
+          <tbody className="divide-y divide-line-light">
             {forms?.map((f: any) => (
-              <tr key={f.id} className="hover:bg-gray-900/50 transition-colors">
-                <td className="p-3">
-                  <Link href={`/cases/${f.cases.id}`} className="font-medium text-blue-400 hover:text-blue-300">
+              <tr key={f.id} className="hover:bg-surface-secondary transition-colors">
+                <td className="px-3 py-2">
+                  <Link href={`/cases/${f.cases.id}`} className="font-medium text-primary hover:underline">
                     {(f.cases.primary_client as any)?.last_name}, {(f.cases.primary_client as any)?.first_name}
                   </Link>
                 </td>
-                <td className="p-3 font-mono">{f.form_type.toUpperCase()}</td>
-                <td className="p-3">
+                <td className="px-3 py-2 font-mono">{f.form_type.toUpperCase()}</td>
+                <td className="px-3 py-2">
                   <form action={async (formData) => {
                     'use server'
                     await setReceiptNumber(f.id, formData.get('receipt') as string)
                   }} className="flex max-w-[200px]">
                     <input name="receipt" defaultValue={f.receipt_number ?? ''} placeholder="IOE..."
-                      className="w-full px-2 py-1 text-sm rounded-l bg-gray-800 text-white border border-gray-700" />
-                    <button type="submit" className="px-2 py-1 bg-gray-700 rounded-r text-xs hover:bg-gray-600">Save</button>
+                      className="h-7 w-full rounded-md border border-line bg-background px-2.5 text-sm text-fg outline-none placeholder:text-fg-tertiary focus-visible:border-brand focus-visible:ring-2 focus-visible:ring-ring/30 font-mono" />
+                    <Button type="submit" variant="outline" size="sm" className="ml-1.5">Save</Button>
                   </form>
                 </td>
-                <td className="p-3">
+                <td className="px-3 py-2">
                   <p className="font-medium">{f.current_uscis_status ?? 'Unknown'}</p>
-                  <p className="text-xs text-gray-500">
+                  <p className="text-xs text-fg-tertiary">
                     {f.last_checked_at ? new Date(f.last_checked_at).toLocaleDateString() : 'Never checked'}
                   </p>
                 </td>
-                <td className="p-3">
+                <td className="px-3 py-2">
                   <form action={async () => {
                     'use server'
                     await checkCaseStatus(f.id)
                   }}>
-                    <button type="submit" disabled={!f.receipt_number}
-                      className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed rounded text-xs text-white">
+                    <Button type="submit" size="sm" disabled={!f.receipt_number}>
                       Check Now
-                    </button>
+                    </Button>
                   </form>
                 </td>
               </tr>
             ))}
             {(!forms || forms.length === 0) && (
               <tr>
-                <td colSpan={5} className="p-6 text-center text-gray-500">
+                <td colSpan={5} className="p-6 text-center text-fg-tertiary">
                   No cases found. Create a case first.
                 </td>
               </tr>
@@ -83,6 +82,6 @@ export default async function TrackerPage() {
           </tbody>
         </table>
       </div>
-    </div>
+    </>
   )
 }

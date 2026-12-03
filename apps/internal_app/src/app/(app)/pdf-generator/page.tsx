@@ -1,5 +1,8 @@
+import { ArrowRight, FileText, Inbox } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
 import Link from 'next/link'
+import { PageHeader } from '@/components/layout/PageHeader'
+import { Button } from '@/components/ui/button'
 
 export const dynamic = 'force-dynamic'
 
@@ -14,20 +17,24 @@ export default async function GlobalPDFGeneratorPage() {
     .limit(10)
 
   return (
+    <>
+      <PageHeader
+        icon={FileText}
+        title="PDF Generator"
+        actions={
+          <span className="text-xs text-fg-tertiary">
+            Select a recent case and form to generate a native USCIS ACROForm.
+          </span>
+        }
+      />
     <div className="max-w-4xl space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-800 tracking-tight">Global PDF Generator</h1>
-          <p className="text-sm text-slate-500 mt-1">Select a recent case and form to generate a native USCIS ACROForm.</p>
-        </div>
-      </div>
 
-      <div className="bg-white rounded-xl shadow-[0_12px_32px_-4px_rgba(0,105,112,0.04)] overflow-hidden border border-[#ebeef3]">
-        <div className="px-6 py-4 border-b border-[#ebeef3] bg-surface-container-lowest">
-          <h2 className="text-sm font-semibold text-slate-800 uppercase tracking-widest">Recent Case Forms</h2>
+      <div className="bg-background rounded-lg overflow-hidden border border-line">
+        <div className="px-4 py-3 border-b border-line">
+          <h2 className="text-sm font-medium text-fg">Recent Case Forms</h2>
         </div>
         
-        <div className="divide-y divide-[#ebeef3]">
+        <div className="divide-y divide-line-light">
           {(recentCases || []).map(c => {
             const clientName = `${(c.primary_client as any)?.first_name} ${(c.primary_client as any)?.last_name}`
             const forms = c.case_forms as any[]
@@ -35,41 +42,40 @@ export default async function GlobalPDFGeneratorPage() {
             if (!forms || forms.length === 0) return null
             
             return forms.map(form => (
-              <div key={form.id} className="flex items-center justify-between px-6 py-4 hover:bg-[#f7f9ff] transition-colors">
+              <div key={form.id} className="flex items-center justify-between px-4 py-3 hover:bg-surface-secondary transition-colors">
                 <div className="flex items-center gap-4">
-                  <div className="w-10 h-10 rounded bg-[#e7f6f7] text-[#006970] flex items-center justify-center shrink-0 shadow-sm border border-[#3AAFB9]/20">
-                    <span className="material-symbols-outlined text-lg">description</span>
+                  <div className="size-8 rounded-md bg-brand-soft text-primary flex items-center justify-center shrink-0">
+                    <FileText className="size-4" aria-hidden />
                   </div>
                   <div>
-                    <p className="text-[15px] font-bold text-slate-800">
+                    <p className="text-sm font-medium text-fg">
                       Form {form.form_type.toUpperCase()}
-                      <span className="mx-2 text-slate-300">|</span>
-                      <span className="font-medium text-slate-600">{clientName}</span>
+                      <span className="mx-2 text-fg-light">|</span>
+                      <span className="font-medium text-fg-secondary">{clientName}</span>
                     </p>
-                    <p className="text-xs text-slate-400 mt-0.5">Case ID: {c.id.split('-')[0]} • Added {new Date(form.created_at).toLocaleDateString()}</p>
+                    <p className="text-xs text-fg-tertiary mt-0.5">Case ID: {c.id.split('-')[0]} • Added {new Date(form.created_at).toLocaleDateString()}</p>
                   </div>
                 </div>
                 
-                <Link 
-                  href={`/cases/${c.id}/pdf/${form.id}`}
-                  className="flex items-center gap-2 px-5 py-2 rounded-lg text-sm font-bold uppercase tracking-wider text-white hover:brightness-105 transition-all shadow-md focus:ring-2 focus:ring-[#3AAFB9]/40"
-                  style={{ background: 'linear-gradient(135deg, #006970 0%, #3AAFB9 100%)' }}
-                >
-                  Generate PDF
-                  <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
-                </Link>
+                <Button asChild size="sm">
+                  <Link href={`/cases/${c.id}/pdf/${form.id}`}>
+                    Generate PDF
+                    <ArrowRight aria-hidden />
+                  </Link>
+                </Button>
               </div>
             ))
           })}
           
           {(!recentCases || recentCases.length === 0) && (
             <div className="px-6 py-12 text-center">
-              <span className="material-symbols-outlined text-slate-300 text-4xl mb-3">inbox</span>
-              <p className="text-slate-500 font-medium">No forms available for generation.</p>
+              <Inbox className="mx-auto size-8 text-fg-light mb-3" strokeWidth={1.6} aria-hidden />
+              <p className="text-fg-secondary font-medium">No forms available for generation.</p>
             </div>
           )}
         </div>
       </div>
     </div>
+    </>
   )
 }
