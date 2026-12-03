@@ -9,6 +9,10 @@ import { Eb3StageChip } from '@/components/eb3/Eb3StageChip'
 import { Eb3StageMenu } from '@/components/eb3/Eb3StageMenu'
 import { Eb3Timeline } from '@/components/eb3/Eb3Timeline'
 import { PdBadge } from '@/components/eb3/PdBadge'
+import { Eb3Dependents } from '@/components/eb3/Eb3Dependents'
+import { Eb3FieldCard } from '@/components/eb3/Eb3FieldCard'
+import { Eb3Payments } from '@/components/eb3/Eb3Payments'
+import { DATES_FIELDS, EMPLOYER_FIELDS } from '@/lib/eb3/fields'
 import { clientName } from '@/lib/eb3/list'
 import { checkPriorityDate, describePd } from '@/lib/eb3/priority-date'
 import { CATEGORY_LABELS, PATH_LABELS } from '@/lib/eb3/stages'
@@ -60,7 +64,19 @@ export default async function Eb3CasePage({ params }: { params: Promise<{ id: st
         </div>
 
         <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_20rem]">
-          <div className="space-y-4" data-slot="eb3-sections" />
+          <div className="space-y-4">
+            <Eb3FieldCard caseId={eb3.id} group="dates" title="Dates and numbers" fields={DATES_FIELDS} values={eb3} />
+            <Eb3FieldCard
+              caseId={eb3.id}
+              group="employer"
+              title="Employer and job"
+              note="The client will be able to see this."
+              fields={EMPLOYER_FIELDS}
+              values={eb3}
+            />
+            <Eb3Dependents caseId={eb3.id} dependents={eb3.dependents} />
+            <Eb3Payments caseId={eb3.id} feeTotal={eb3.fee_total} payments={eb3.payments} isAdmin={isAdmin} />
+          </div>
           <Eb3Timeline caseId={eb3.id} events={eb3.events} />
         </div>
       </div>
