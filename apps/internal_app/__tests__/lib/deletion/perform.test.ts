@@ -19,6 +19,15 @@ describe('deleteCaseRow', () => {
 })
 
 describe('deleteClientRow', () => {
+  it('refuses while an EB-3 case remains and never deletes', async () => {
+    const { client, ops } = fakeSupabase((op) => (op.table === 'eb3_cases' ? { count: 1 } : { count: 0 }))
+    expect(await deleteClientRow(client, ID)).toEqual({
+      ok: false,
+      error: 'This client still has 1 EB-3 case. Delete it first.',
+    })
+    expect(ops.some((o) => o.action === 'delete' || o.action === 'update')).toBe(false)
+  })
+
   it('refuses while cases remain and never deletes', async () => {
     const { client, ops } = fakeSupabase((op) => (op.table === 'cases' ? { count: 1 } : { count: 0 }))
     expect(await deleteClientRow(client, ID)).toEqual({

@@ -6,6 +6,8 @@ import CaseStatusChip from '@/components/cases/CaseStatusChip'
 import type { ChipTone } from '@/lib/ui/chip-tones'
 import { createClient } from '@/lib/supabase/server'
 import { getClient } from '@/actions/clients'
+import { getEb3CasesForClient } from '@/actions/eb3'
+import { Eb3StageChip } from '@/components/eb3/Eb3StageChip'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { getInitials, formatDate, timeAgo } from '@/lib/utils'
@@ -64,9 +66,10 @@ export default async function ClientProfilePage({
     .limit(5)
 
   // Jobs are admin-only in v1 (2026-04-16 roles plan): staff never see this section.
-  const [isAdmin, pendingRequest] = await Promise.all([
+  const [isAdmin, pendingRequest, eb3Cases] = await Promise.all([
     isCurrentUserAdmin(),
     getPendingRequestFor('client', id),
+    getEb3CasesForClient(id),
   ])
   const jobs = isAdmin ? await getJobsForClient(id) : []
 
@@ -101,6 +104,23 @@ export default async function ClientProfilePage({
           requesterName={pendingRequest.requesterName}
           createdAt={pendingRequest.createdAt}
         />
+      )}
+      {eb3Cases.length > 0 && (
+        <div className="rounded-lg border border-line bg-background px-4 py-3">
+          <p className="mb-1.5 text-xs text-fg-tertiary">EB-3</p>
+          <ul className="space-y-1">
+            {eb3Cases.map((eb3) => (
+              <li key={eb3.id}>
+                <Link
+                  href={`/eb3/${eb3.id}`}
+                  className="inline-flex items-center gap-2 text-sm text-primary hover:underline"
+                >
+                  EB-3 case <Eb3StageChip stage={eb3.stage} />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
       {/* Header */}
       <div className="flex items-start justify-between">

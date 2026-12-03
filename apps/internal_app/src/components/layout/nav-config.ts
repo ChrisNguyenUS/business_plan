@@ -6,6 +6,7 @@ import {
   FolderOpen,
   Headset,
   LayoutDashboard,
+  Plane,
   ScanSearch,
   Trash2,
   TrendingUp,
@@ -50,6 +51,7 @@ const NAV: NavGroupDef[] = [
     items: [
       { href: '/cases', label: 'Cases', icon: FolderOpen },
       { href: '/clients', label: 'Clients', icon: Users },
+      { href: '/eb3', label: 'EB-3', icon: Plane },
       { href: '/jobs', label: 'Jobs', icon: BriefcaseBusiness, adminOnly: true },
     ],
   },

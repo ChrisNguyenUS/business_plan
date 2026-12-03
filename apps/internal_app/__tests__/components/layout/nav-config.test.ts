@@ -16,6 +16,7 @@ describe('buildNav', () => {
       '/notifications',
       '/cases',
       '/clients',
+      '/eb3',
       '/jobs',
       '/leads',
       '/consultations',
@@ -23,6 +24,10 @@ describe('buildNav', () => {
       '/tracker',
       '/deletion-requests',
     ])
+  })
+
+  it('shows EB-3 to staff too', () => {
+    expect(hrefs(buildNav({ isAdmin: false, pendingDeletions: 0 }))).toContain('/eb3')
   })
 
   it('puts the pending count on Deletion requests only when there is one', () => {

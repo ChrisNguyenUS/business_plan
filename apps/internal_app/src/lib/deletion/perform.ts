@@ -24,18 +24,24 @@ export async function deleteCaseRow(supabase: SupabaseClient, id: string): Promi
   return { ok: true, value: ['/cases', `/cases/${id}`, ...clientIds.map((c) => `/clients/${c}`)] }
 }
 
-/** Blocked while the client has cases or jobs (owner decision 2026-10-20). */
+/** Blocked while the client has cases, jobs or EB-3 cases (owner decision 2026-10-20, 021). */
 export async function deleteClientRow(supabase: SupabaseClient, id: string): Promise<Result<string[]>> {
-  const [cases, jobs] = await Promise.all([
+  const [cases, jobs, eb3Cases] = await Promise.all([
     supabase
       .from('cases')
       .select('id', { count: 'exact', head: true })
       .or(`primary_client_id.eq.${id},secondary_client_id.eq.${id}`),
     supabase.from('jobs').select('id', { count: 'exact', head: true }).eq('client_id', id),
+    supabase.from('eb3_cases').select('id', { count: 'exact', head: true }).eq('client_id', id),
   ])
   if (cases.error) return { ok: false, error: cases.error.message }
   if (jobs.error) return { ok: false, error: jobs.error.message }
-  const blocker = clientDeleteBlocker({ cases: cases.count ?? 0, jobs: jobs.count ?? 0 })
+  if (eb3Cases.error) return { ok: false, error: eb3Cases.error.message }
+  const blocker = clientDeleteBlocker({
+    cases: cases.count ?? 0,
+    jobs: jobs.count ?? 0,
+    eb3Cases: eb3Cases.count ?? 0,
+  })
   if (blocker) return { ok: false, error: blocker }
 
   // A spouse link is only a pointer, and its FK would block the delete.
