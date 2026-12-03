@@ -50,10 +50,10 @@ describe('month helpers', () => {
 
 describe('formatTableDate', () => {
   it('writes day-month-year for Vietnamese readers', () => {
-    expect(formatTableDate('2001-04-22', 'vi')).toBe('22-04-01');
+    expect(formatTableDate('2001-04-22', 'vi')).toBe('22/04/01');
   });
 
   it('writes month-day-year for English readers', () => {
-    expect(formatTableDate('2001-04-22', 'en')).toBe('04-22-01');
+    expect(formatTableDate('2001-04-22', 'en')).toBe('04/22/01');
   });
 });
