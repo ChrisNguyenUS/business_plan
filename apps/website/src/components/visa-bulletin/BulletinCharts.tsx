@@ -8,7 +8,7 @@ import {
   type Category, type Chart, type Country, type Cutoff, type Group,
 } from '@/lib/visa-bulletin/categories';
 import { VB_COPY } from '@/lib/visa-bulletin/copy';
-import { formatViDate, toBulletinCode } from '@/lib/visa-bulletin/format';
+import { formatTableDate, toBulletinCode } from '@/lib/visa-bulletin/format';
 
 interface Props {
   locale: Locale;
@@ -56,7 +56,7 @@ export default function BulletinCharts({ locale, cutoffs, previous, uscisFamily,
       ? <abbr title={c.currentHelp} className="font-semibold no-underline decoration-dotted underline-offset-4 [text-decoration-line:underline]">C</abbr>
       : cell.kind === 'unavailable'
         ? <abbr title={c.unavailableHelp} className="font-semibold text-red-700 decoration-dotted underline-offset-4 [text-decoration-line:underline]">U</abbr>
-        : <time dateTime={cell.cutoffDate!} title={formatViDate(cell.cutoffDate!)}>{toBulletinCode(cell.cutoffDate!)}</time>;
+        : <time dateTime={cell.cutoffDate!} title={toBulletinCode(cell.cutoffDate!)}>{formatTableDate(cell.cutoffDate!, locale)}</time>;
     return (
       <span className="inline-flex items-center gap-1">
         {value}

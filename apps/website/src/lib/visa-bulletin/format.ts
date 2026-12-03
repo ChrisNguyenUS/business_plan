@@ -28,6 +28,15 @@ export function toBulletinCode(iso: string): string {
   return `${d}${MONTHS[Number(m) - 1]}${y.slice(2)}`;
 }
 
+/**
+ * Cut-off date as the table shows it, in the reader's order:
+ * vi "2001-04-22" -> "22-04-01" (DD-MM-YY), en -> "04-22-01" (MM-DD-YY).
+ */
+export function formatTableDate(iso: string, locale: 'vi' | 'en'): string {
+  const [y, m, d] = iso.split('-');
+  return locale === 'vi' ? `${d}-${m}-${y.slice(2)}` : `${m}-${d}-${y.slice(2)}`;
+}
+
 /** "2022-06-01" -> "1/6/2022" */
 export function formatViDate(iso: string): string {
   const [y, m, d] = iso.split('-').map(Number);

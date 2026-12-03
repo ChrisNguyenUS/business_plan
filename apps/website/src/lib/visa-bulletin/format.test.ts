@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseBulletinDate, toBulletinCode, formatViDate, addMonths, monthKey } from './format';
+import { parseBulletinDate, toBulletinCode, formatViDate, formatTableDate, addMonths, monthKey } from './format';
 
 describe('parseBulletinDate', () => {
   it('reads DDMMMYY into an ISO date', () => {
@@ -45,5 +45,15 @@ describe('month helpers', () => {
     expect(monthKey('2026-12-01')).toBe('2026-12');
     expect(addMonths('2026-12-01', 1)).toBe('2027-01-01');
     expect(addMonths('2026-01-01', -1)).toBe('2025-12-01');
+  });
+});
+
+describe('formatTableDate', () => {
+  it('writes day-month-year for Vietnamese readers', () => {
+    expect(formatTableDate('2001-04-22', 'vi')).toBe('22-04-01');
+  });
+
+  it('writes month-day-year for English readers', () => {
+    expect(formatTableDate('2001-04-22', 'en')).toBe('04-22-01');
   });
 });

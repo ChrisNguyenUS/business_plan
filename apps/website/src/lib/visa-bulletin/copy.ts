@@ -268,7 +268,7 @@ export const CHECK_COPY: Record<Locale, CheckCopy> = {
     employment: 'Bảo lãnh việc làm',
     born: 'Nơi sinh',
     bornHelp: 'Tính theo nơi sinh, không theo quốc tịch.',
-    countries: { VN: 'Việt Nam', CN: 'Trung Quốc (đại lục)', IN: 'Ấn Độ', MX: 'Mexico', PH: 'Philippines', SV: 'El Salvador', GT: 'Guatemala', HN: 'Honduras', OTHER: 'Nước khác' },
+    countries: { VN: 'Việt Nam', CN: 'Trung Quốc', IN: 'Ấn Độ', MX: 'Mexico', PH: 'Philippines', SV: 'El Salvador', GT: 'Guatemala', HN: 'Honduras', OTHER: 'Nước khác' },
     where: 'Bạn đang ở đâu',
     inUs: 'Ở Mỹ',
     inUsSub: 'Nộp I-485 trong nước',

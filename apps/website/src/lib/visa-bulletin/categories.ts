@@ -62,7 +62,7 @@ export const CATEGORY_LABELS: Record<Category, Label> = {
 
 export const COUNTRY_LABELS: Record<Country, { vi: string; en: string }> = {
   ALL: { vi: 'Các nước còn lại', en: 'All other areas' },
-  CN: { vi: 'Trung Quốc (đại lục)', en: 'China (mainland)' },
+  CN: { vi: 'Trung Quốc', en: 'China (mainland)' },
   SV: { vi: 'El Salvador, Guatemala, Honduras', en: 'El Salvador, Guatemala, Honduras' },
   IN: { vi: 'Ấn Độ', en: 'India' },
   MX: { vi: 'Mexico', en: 'Mexico' },
