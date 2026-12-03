@@ -1,3 +1,5 @@
+import type { ChipTone } from '@/lib/ui/chip-tones'
+
 export type UserRole = 'staff' | 'admin'
 
 export interface Profile {
@@ -37,15 +39,32 @@ export const CASE_STATUSES = [
 
 export type CaseStatus = (typeof CASE_STATUSES)[number]
 
-export const CASE_STATUS_COLORS: Record<CaseStatus, string> = {
-  documents_pending: 'bg-amber-100 text-amber-700',
-  ready_to_file: 'bg-primary/10 text-primary',
-  submitted: 'bg-blue-100 text-blue-700',
-  receipt_received: 'bg-sky-100 text-sky-700',
-  in_progress: 'bg-slate-200 text-slate-700',
-  rfe_issued: 'bg-error-container/50 text-error',
-  approved: 'bg-green-600 text-white',
-  denied: 'bg-red-600 text-white',
+// Chip colour per status (Twenty-style tag palette, see src/lib/ui/chip-tones.ts).
+export const CASE_STATUS_COLORS: Record<CaseStatus, ChipTone> = {
+  documents_pending: 'amber',
+  ready_to_file: 'teal',
+  submitted: 'blue',
+  receipt_received: 'sky',
+  in_progress: 'gray',
+  rfe_issued: 'red',
+  approved: 'green',
+  denied: 'red',
+}
+
+// Final outcomes get a filled chip so they stand out in a long list.
+export const CASE_STATUS_SOLID: ReadonlySet<CaseStatus> = new Set<CaseStatus>(['approved', 'denied'])
+
+// Sentence-case names for chips and filters (CASE_STATUS_LABELS stays upper
+// case for the places that already print it that way).
+export const CASE_STATUS_TITLES: Record<CaseStatus, string> = {
+  documents_pending: 'Documents pending',
+  ready_to_file: 'Ready to file',
+  submitted: 'Submitted',
+  receipt_received: 'Receipt received',
+  in_progress: 'In progress',
+  rfe_issued: 'RFE issued',
+  approved: 'Approved',
+  denied: 'Denied',
 }
 
 export const CASE_STATUS_LABELS: Record<CaseStatus, string> = {

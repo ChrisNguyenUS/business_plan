@@ -2,7 +2,8 @@
 
 import { useState, useRef, useEffect } from 'react'
 import { updateCaseStatus } from '@/actions/cases'
-import { CASE_STATUSES, CASE_STATUS_LABELS, CASE_STATUS_COLORS, type CaseStatus } from '@/types'
+import { CASE_STATUSES, CASE_STATUS_LABELS, type CaseStatus } from '@/types'
+import CaseStatusChip from '@/components/cases/CaseStatusChip'
 
 export default function StatusDropdown({
   caseId,
@@ -61,9 +62,7 @@ export default function StatusDropdown({
               onClick={() => handleSelect(s)}
               className={`w-full text-left px-4 py-2 text-sm flex items-center gap-2 hover:bg-surface-container-low transition-colors ${s === status ? 'font-bold text-primary' : 'text-on-surface'}`}
             >
-              <span className={`inline-block px-2 py-0.5 rounded text-[10px] font-bold ${CASE_STATUS_COLORS[s]}`}>
-                {CASE_STATUS_LABELS[s]}
-              </span>
+              <CaseStatusChip status={s} />
             </button>
           ))}
         </div>
