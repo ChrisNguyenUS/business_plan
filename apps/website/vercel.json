@@ -5,6 +5,10 @@
     {
       "path": "/api/cron/visa-bulletin-watch",
       "schedule": "0 14 * * *"
+    },
+    {
+      "path": "/api/cron/dol-times-reminder",
+      "schedule": "0 14 9,12,15 * *"
     }
   ]
 }
