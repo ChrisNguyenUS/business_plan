@@ -7,7 +7,7 @@ import { Link2, MessageCircle } from 'lucide-react';
 import type { Locale } from '@/lib/i18n/config';
 import { trackGa } from '@/lib/analytics/events';
 import { DOL_COPY, estimateSentence } from '@/lib/dol-times/copy';
-import { estimate, parseEstimateParams, toEstimateParams, type Estimate, type EstimateInput, type WageSource } from '@/lib/dol-times/estimate';
+import { cleanPageLocation, estimate, parseEstimateParams, parseFiledInput, toEstimateParams, type Estimate, type EstimateInput, type WageSource } from '@/lib/dol-times/estimate';
 import { PWD_QUEUES, type DolSnapshot, type PwdQueue } from '@/lib/dol-times/types';
 import { FLAG_SEARCH_URL } from './CaseStatusGuide';
 
@@ -15,6 +15,10 @@ const MESSENGER = 'https://m.me/mannaonesolution?ref=dol-times';
 const thisMonth = () => new Date().toISOString().slice(0, 7);
 
 interface Outcome { input: EstimateInput; result: Estimate }
+
+/** GA4 attaches the page URL to every hit; send it without ?filed= so the filing month never leaves. */
+const track = (event: string, params: Record<string, string>) =>
+  trackGa(event, { ...params, page_location: cleanPageLocation(window.location.href) });
 
 export default function DolEstimator({ locale, snapshot }: { locale: Locale; snapshot: DolSnapshot }) {
   const c = DOL_COPY[locale];
@@ -24,6 +28,7 @@ export default function DolEstimator({ locale, snapshot }: { locale: Locale; sna
   const [source, setSource] = useState<WageSource>('oews');
   const [outcome, setOutcome] = useState<Outcome | null>(null);
   const [copied, setCopied] = useState(false);
+  const [filedError, setFiledError] = useState(false);
 
   const run = useCallback((input: EstimateInput, from: 'form' | 'link') => {
     const result = estimate(input, snapshot, new Date().toISOString().slice(0, 10));
@@ -35,7 +40,7 @@ export default function DolEstimator({ locale, snapshot }: { locale: Locale; sna
     window.history.replaceState(null, '', url);
     const params: Record<string, string> = { step: input.step, kind: result.kind, from };
     if (input.step === 'pwd') { params.queue = input.queue; params.source = input.source; }
-    trackGa('dol_estimate', params);
+    track('dol_estimate', params);
   }, [snapshot]);
 
   // A shared link opens straight on its result; junk params are ignored.
@@ -54,15 +59,17 @@ export default function DolEstimator({ locale, snapshot }: { locale: Locale; sna
 
   function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (!/^\d{4}-\d{2}$/.test(filed)) return;
-    run(step === 'perm' ? { step, filed } : { step, filed, queue, source }, 'form');
+    const ym = parseFiledInput(filed);
+    setFiledError(!ym);
+    if (!ym) return;
+    run(step === 'perm' ? { step, filed: ym } : { step, filed: ym, queue, source }, 'form');
   }
 
   async function copyLink() {
     try {
       await navigator.clipboard.writeText(window.location.href);
       setCopied(true);
-      trackGa('dol_share', { step: outcome?.input.step ?? step });
+      track('dol_share', { step: outcome?.input.step ?? step });
     } catch { /* clipboard blocked: the URL bar still has the link */ }
   }
 
@@ -88,7 +95,10 @@ export default function DolEstimator({ locale, snapshot }: { locale: Locale; sna
       <form onSubmit={submit} className="mt-5 grid gap-4 sm:grid-cols-[minmax(0,12rem)_1fr] sm:items-end">
         <label className="text-sm font-medium text-charcoal">
           {c.estFiled}
-          <input type="month" required value={filed} min="2015-01" max="2035-12" onChange={(e) => setFiled(e.target.value)} className={field} />
+          <input type="month" required value={filed} min="2015-01" max="2035-12" placeholder="YYYY-MM"
+            aria-invalid={filedError} aria-describedby={filedError ? 'dol-filed-error' : undefined}
+            onChange={(e) => { setFiled(e.target.value); setFiledError(false); }} className={field} />
+          {filedError && <span id="dol-filed-error" role="alert" className="mt-1 block text-xs font-normal text-red-700">{c.estFiledError}</span>}
         </label>
         {step === 'pwd' ? (
           <div className="grid gap-4 sm:grid-cols-2">
@@ -128,12 +138,12 @@ export default function DolEstimator({ locale, snapshot }: { locale: Locale; sna
                 <Link2 className="h-4 w-4" aria-hidden />{copied ? c.estCopied : c.estCopy}
               </button>
               {showFlag && (
-                <a href={FLAG_SEARCH_URL} target="_blank" rel="noopener" onClick={() => trackGa('dol_flag_click', { from: 'estimate' })}
+                <a href={FLAG_SEARCH_URL} target="_blank" rel="noopener" onClick={() => track('dol_flag_click', { from: 'estimate' })}
                   className="flex h-11 items-center justify-center rounded-full border border-primary/25 bg-white px-5 text-sm font-semibold text-charcoal transition-[border-color,color,transform] duration-150 ease-out active:scale-[0.97] hover:border-primary/50 hover:text-primary">
                   {c.estFlag}
                 </a>
               )}
-              <a href={MESSENGER} target="_blank" rel="noopener" onClick={() => trackGa('dol_cta_click', { from: 'estimate' })}
+              <a href={MESSENGER} target="_blank" rel="noopener" onClick={() => track('dol_cta_click', { from: 'estimate' })}
                 className="flex h-11 items-center justify-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-white transition-[background-color,transform] duration-150 ease-out active:scale-[0.97] hover:bg-teal-dark">
                 <MessageCircle className="h-4 w-4" aria-hidden />{c.estCta}
               </a>

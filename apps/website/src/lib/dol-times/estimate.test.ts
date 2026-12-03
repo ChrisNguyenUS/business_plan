@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { estimate, parseEstimateParams, permRangeDays, toEstimateParams } from './estimate';
+import { cleanPageLocation, estimate, parseEstimateParams, parseFiledInput, permRangeDays, toEstimateParams } from './estimate';
 import type { DolSnapshot } from './types';
 
 const snap: DolSnapshot = {
@@ -82,5 +82,27 @@ describe('URL params', () => {
   it('pwd without queue/source falls back to PERM + OEWS', () => {
     expect(parseEstimateParams(new URLSearchParams('step=pwd&filed=2026-03')))
       .toEqual({ step: 'pwd', filed: '2026-03', queue: 'PERM', source: 'oews' });
+  });
+});
+
+describe('parseFiledInput (review #4: browsers without a month picker)', () => {
+  it('accepts YYYY-MM and the ways people type a month', () => {
+    expect(parseFiledInput('2026-03')).toBe('2026-03');
+    expect(parseFiledInput('03/2026')).toBe('2026-03');
+    expect(parseFiledInput('3/2026')).toBe('2026-03');
+    expect(parseFiledInput(' 3-2026 ')).toBe('2026-03');
+  });
+  it('rejects anything else', () => {
+    expect(parseFiledInput('')).toBeNull();
+    expect(parseFiledInput('13/2026')).toBeNull();
+    expect(parseFiledInput('March 2026')).toBeNull();
+    expect(parseFiledInput('2026')).toBeNull();
+  });
+});
+
+describe('cleanPageLocation (review #3: GA4 must not get the filing month)', () => {
+  it('drops the query and hash', () => {
+    expect(cleanPageLocation('https://www.mannaos.com/vi/dol-processing-times?step=perm&filed=2026-03#uoc-tinh'))
+      .toBe('https://www.mannaos.com/vi/dol-processing-times');
   });
 });

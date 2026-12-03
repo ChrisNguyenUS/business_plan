@@ -60,3 +60,19 @@ export function parseEstimateParams(p: URLSearchParams): EstimateInput | null {
   if (!PWD_QUEUES.includes(queue) || (source !== 'oews' && source !== 'non_oews')) return null;
   return { step, filed, queue, source };
 }
+
+/** Month typed by hand where the browser has no month picker: "2026-03", "03/2026", "3-2026". */
+export function parseFiledInput(raw: string): Ym | null {
+  const s = raw.trim();
+  if (isYm(s)) return s;
+  const m = /^(\d{1,2})[/-](\d{4})$/.exec(s);
+  if (!m) return null;
+  const ym = `${m[2]}-${m[1].padStart(2, '0')}`;
+  return isYm(ym) ? ym : null;
+}
+
+/** Page URL for analytics without ?step=&filed= (the filing month never goes to GA4). */
+export function cleanPageLocation(href: string): string {
+  const u = new URL(href);
+  return `${u.origin}${u.pathname}`;
+}
