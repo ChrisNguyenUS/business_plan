@@ -8,21 +8,18 @@ export default function JobProgressBar({
   stepCount: number
 }) {
   return (
-    <div className="flex items-center gap-3 min-w-[150px]">
+    <div className="flex items-center gap-3 min-w-36">
       <div
-        className="h-2 flex-1 rounded-full bg-[#ebeef3] overflow-hidden"
+        className="h-1.5 flex-1 overflow-hidden rounded-full bg-line"
         role="progressbar"
         aria-label="Job progress"
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={progress.percent}
       >
-        <div
-          className="h-full rounded-full"
-          style={{ width: `${progress.percent}%`, backgroundColor: '#3AAFB9' }}
-        />
+        <div className="h-full rounded-full bg-brand" style={{ width: `${progress.percent}%` }} />
       </div>
-      <span className="min-w-16 whitespace-nowrap text-right text-xs font-semibold text-slate-500 tabular-nums">
+      <span className="min-w-16 whitespace-nowrap text-right text-xs text-fg-tertiary tabular-nums">
         {formatProgressLabel(progress, stepCount)}
       </span>
     </div>
