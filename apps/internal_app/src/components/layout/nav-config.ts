@@ -1,4 +1,6 @@
 import type { LucideIcon } from 'lucide-react'
+import type { FavoriteLink } from '@/lib/views/db'
+import type { FavoriteKind } from '@/lib/views/query'
 import {
   Bell,
   BriefcaseBusiness,
@@ -7,6 +9,7 @@ import {
   Headset,
   LayoutDashboard,
   Plane,
+  Rows3,
   ScanSearch,
   Trash2,
   TrendingUp,
@@ -102,4 +105,23 @@ export function buildNav({
 /** "/cases/123" lights up Cases; "/casesX" does not. */
 export function isNavItemActive(pathname: string, href: string): boolean {
   return pathname === href || pathname.startsWith(`${href}/`)
+}
+
+export const FAVORITE_ICONS: Record<FavoriteKind, LucideIcon> = {
+  client: Users,
+  eb3: Plane,
+  case: FolderOpen,
+  job: BriefcaseBusiness,
+  lead: TrendingUp,
+  view: Rows3,
+}
+
+/** The menu with my favorites as a group under Dashboard / Notifications; unchanged when I have none. */
+export function withFavorites(groups: NavGroup[], favorites: readonly FavoriteLink[]): NavGroup[] {
+  if (favorites.length === 0) return groups
+  const group: NavGroup = {
+    label: 'Favorites',
+    items: favorites.map((fav) => ({ href: fav.href, label: fav.label, icon: FAVORITE_ICONS[fav.kind] })),
+  }
+  return [groups[0], group, ...groups.slice(1)]
 }

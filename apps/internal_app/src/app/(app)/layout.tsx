@@ -5,6 +5,7 @@ import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar'
 import AppSidebar from '@/components/layout/AppSidebar'
 import { MobileNavBar } from '@/components/layout/MobileNavBar'
 import { getPendingDeletionCount } from '@/actions/deletion-requests'
+import { getFavoriteLinks } from '@/actions/views'
 
 export default async function AppLayout({
   children,
@@ -38,14 +39,20 @@ export default async function AppLayout({
     .toUpperCase()
     .slice(0, 2)
 
-  // Admins see how many deletion requests wait for them.
-  // A nav badge must never take the whole app down: on error, show none.
-  const pendingDeletions = isAdmin
-    ? await getPendingDeletionCount().catch((error: unknown) => {
-        console.error('[layout] pending deletion count failed', error)
-        return 0
-      })
-    : 0
+  // Admins see how many deletion requests wait for them; everyone sees their favorites.
+  // Nav extras must never take the whole app down: on error, show none.
+  const [pendingDeletions, favorites] = await Promise.all([
+    isAdmin
+      ? getPendingDeletionCount().catch((error: unknown) => {
+          console.error('[layout] pending deletion count failed', error)
+          return 0
+        })
+      : 0,
+    getFavoriteLinks().catch((error: unknown) => {
+      console.error('[layout] favorites failed', error)
+      return []
+    }),
+  ])
 
   // The sidebar remembers expanded/collapsed in the shadcn "sidebar_state" cookie.
   const sidebarOpen = (await cookies()).get('sidebar_state')?.value !== 'false'
@@ -61,6 +68,7 @@ export default async function AppLayout({
         initials={initials}
         isAdmin={isAdmin}
         pendingDeletions={pendingDeletions}
+        favorites={favorites}
       />
       <SidebarInset className="h-svh md:h-[calc(100svh-1rem)] overflow-hidden border border-line md:peer-data-[variant=inset]:rounded-lg md:peer-data-[variant=inset]:shadow-none">
         <MobileNavBar />

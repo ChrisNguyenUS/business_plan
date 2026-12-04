@@ -27,18 +27,21 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import SearchBar from '@/components/layout/SearchBar'
-import { buildNav, isNavItemActive, type NavGroup } from '@/components/layout/nav-config'
+import { buildNav, isNavItemActive, withFavorites, type NavGroup } from '@/components/layout/nav-config'
+import type { FavoriteLink } from '@/lib/views/db'
 
 export interface AppSidebarProps {
   displayName: string
   initials: string
   isAdmin: boolean
   pendingDeletions: number
+  /** My pinned records and views, names already resolved (layout.tsx). */
+  favorites: FavoriteLink[]
 }
 
-export default function AppSidebar({ displayName, initials, isAdmin, pendingDeletions }: AppSidebarProps) {
+export default function AppSidebar({ displayName, initials, isAdmin, pendingDeletions, favorites }: AppSidebarProps) {
   const pathname = usePathname()
-  const groups = buildNav({ isAdmin, pendingDeletions })
+  const groups = withFavorites(buildNav({ isAdmin, pendingDeletions }), favorites)
 
   return (
     <Sidebar variant="inset" collapsible="icon">
@@ -126,7 +129,7 @@ function NavSection({ group, pathname }: { group: NavGroup; pathname: string }) 
         <SidebarGroupContent>
           <SidebarMenu className="gap-0.5">
             {group.items.map((item) => (
-              <SidebarMenuItem key={item.href}>
+              <SidebarMenuItem key={`${item.href}|${item.label}`}>
                 <SidebarMenuButton
                   asChild
                   size="sm"
@@ -134,7 +137,7 @@ function NavSection({ group, pathname }: { group: NavGroup; pathname: string }) 
                   tooltip={item.label}
                   className="text-fg-secondary data-active:text-fg"
                 >
-                  <Link href={item.href}>
+                  <Link href={item.href} title={item.label}>
                     <item.icon strokeWidth={1.6} aria-hidden />
                     <span>{item.label}</span>
                   </Link>

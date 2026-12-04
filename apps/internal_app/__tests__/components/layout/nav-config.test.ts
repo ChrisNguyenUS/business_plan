@@ -1,4 +1,5 @@
-import { buildNav, isNavItemActive } from '@/components/layout/nav-config'
+import { Rows3, Users } from 'lucide-react'
+import { buildNav, isNavItemActive, withFavorites } from '@/components/layout/nav-config'
 
 const hrefs = (groups: ReturnType<typeof buildNav>) => groups.flatMap((g) => g.items.map((i) => i.href))
 
@@ -50,5 +51,25 @@ describe('isNavItemActive', () => {
     ['/', '/dashboard', false],
   ])('%s against %s → %s', (pathname, href, expected) => {
     expect(isNavItemActive(pathname, href)).toBe(expected)
+  })
+})
+
+describe('withFavorites', () => {
+  const base = buildNav({ isAdmin: false, pendingDeletions: 0 })
+
+  it('adds nothing when there are no favorites', () => {
+    expect(withFavorites(base, [])).toBe(base)
+  })
+
+  it('puts Favorites right under the top items, with an icon per kind', () => {
+    const groups = withFavorites(base, [
+      { id: 'f1', kind: 'client', label: 'Nguyen, An', href: '/clients/c1' },
+      { id: 'f2', kind: 'view', label: 'Hot leads', href: '/leads?status=hot' },
+    ])
+    expect(groups.map((g) => g.label)).toEqual([null, 'Favorites', ...base.slice(1).map((g) => g.label)])
+    expect(groups[1].items).toEqual([
+      { href: '/clients/c1', label: 'Nguyen, An', icon: Users },
+      { href: '/leads?status=hot', label: 'Hot leads', icon: Rows3 },
+    ])
   })
 })
