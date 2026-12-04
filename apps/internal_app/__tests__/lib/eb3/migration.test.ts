@@ -50,6 +50,6 @@ describe('migration 022 narrows the signed-in grants', () => {
     expect(fix).toContain('REVOKE ALL ON TABLE public.eb3_cases, public.eb3_events, public.eb3_dependents FROM authenticated;')
     expect(fix).toContain('GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.eb3_cases, public.eb3_dependents TO authenticated;')
     expect(fix).toContain('GRANT SELECT, INSERT, DELETE ON TABLE public.eb3_events TO authenticated;')
-    expect(fix).not.toMatch(/TRUNCATE|GRANT ALL/)
+    expect(fix).not.toMatch(/^GRANT[^;]*(TRUNCATE|ALL)/m)
   })
 })
