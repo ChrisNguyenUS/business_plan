@@ -1,6 +1,7 @@
 import type { LucideIcon } from 'lucide-react'
 import { cn } from 'cn'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { RowCheckbox, SelectAllCheckbox } from '@/components/bulk/selection'
 
 export interface DataColumn {
   key: string
@@ -13,14 +14,17 @@ export interface DataColumn {
 /**
  * Display-only table in Twenty style: 32px rows, icon + label headers, thin
  * column rules. Each page renders its own rows with DataRow / DataCell.
- * Sorting, selection and inline edit are Part 3 of the redesign.
+ * Pass `selectable` (inside a SelectionProvider) for a checkbox column; sorting
+ * and inline edit come later.
  */
 export function DataTable({
   columns,
   children,
   footer,
+  selectable,
 }: {
   columns: DataColumn[]
+  selectable?: boolean
   children: React.ReactNode
   footer?: React.ReactNode
 }) {
@@ -29,6 +33,11 @@ export function DataTable({
       <Table className="border-separate border-spacing-0">
         <TableHeader className="[&_tr]:border-0">
           <TableRow className="hover:bg-transparent">
+            {selectable && (
+              <TableHead className="h-8 w-8 border-r border-b border-line-light px-2">
+                <SelectAllCheckbox />
+              </TableHead>
+            )}
             {columns.map(({ key, label, icon: Icon, className }) => (
               <TableHead
                 key={key}
@@ -53,7 +62,15 @@ export function DataTable({
 }
 
 export function DataRow({ className, ...props }: React.ComponentProps<typeof TableRow>) {
-  return <TableRow className={cn('border-0 hover:bg-hover', className)} {...props} />
+  return (
+    <TableRow
+      className={cn(
+        'border-0 hover:bg-hover [&:has([data-slot=checkbox][data-state=checked])]:bg-muted',
+        className
+      )}
+      {...props}
+    />
+  )
 }
 
 export function DataCell({
@@ -75,6 +92,15 @@ export function DataCell({
       <div className="max-w-72 truncate" title={title}>
         {children}
       </div>
+    </TableCell>
+  )
+}
+
+/** The checkbox cell of a selectable table; label names the row for screen readers. */
+export function DataSelectCell({ id, label }: { id: string; label: string }) {
+  return (
+    <TableCell className="h-8 w-8 border-r border-b border-line-light px-2 py-0">
+      <RowCheckbox id={id} label={label} />
     </TableCell>
   )
 }
