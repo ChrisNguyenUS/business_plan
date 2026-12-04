@@ -155,3 +155,21 @@ it('exports only the selected rows, in table order', async () => {
   expect(Buffer.from(bytes).toString('utf8')).toBe(`﻿Client,ID\r\n"Tran, Binh",${B}\r\n`)
   click.mockRestore()
 })
+
+it('says it is working while a batch runs, then shows any notice', async () => {
+  let finish: (value: unknown) => void = () => {}
+  ;(bulkRequestDeletion as jest.Mock).mockReturnValue(new Promise((resolve) => (finish = resolve)))
+  setup(config({ remove: { mode: 'request', kind: 'case' } }))
+  tick('Nguyen, An')
+  fireEvent.click(button('Request deletion'))
+  const dialog = screen.getByRole('dialog')
+  fireEvent.change(within(dialog).getByRole('textbox', { name: 'Reason' }), { target: { value: 'Duplicate' } })
+  await act(async () => fireEvent.click(within(dialog).getByRole('button', { name: 'Send request' })))
+  expect(screen.getByRole('toolbar')).toHaveTextContent('Working on 1 case…')
+  await act(async () =>
+    finish({ ok: true, value: { done: [A], skipped: [], notice: 'The admin email was not sent for 1 request.' } })
+  )
+  expect(await screen.findByRole('status')).toHaveTextContent(
+    'Requested deletion for 1 · The admin email was not sent for 1 request.'
+  )
+})

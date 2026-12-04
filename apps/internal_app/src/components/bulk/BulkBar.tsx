@@ -56,8 +56,9 @@ export function BulkBar({ rows, config }: { rows: readonly BulkRow[]; config: Bu
         }
         const labels = new Map(rows.map((row) => [row.id, row.label]))
         replace(result.value.skipped.map((skip) => skip.id))
+        const summary = describeOutcome(verb, result.value)
         setReport({
-          message: describeOutcome(verb, result.value),
+          message: result.value.notice ? `${summary} · ${result.value.notice}` : summary,
           error: false,
           skipped: result.value.skipped.map((skip) => ({ ...skip, label: labels.get(skip.id) ?? skip.id })),
         })
@@ -78,7 +79,9 @@ export function BulkBar({ rows, config }: { rows: readonly BulkRow[]; config: Bu
       >
         {ids.length > 0 && (
           <>
-            <span className="px-1 font-medium tabular-nums">{ids.length} selected</span>
+            <span className="px-1 font-medium tabular-nums">
+              {pending ? `Working on ${ids.length} ${noun}…` : `${ids.length} selected`}
+            </span>
             {status && (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>

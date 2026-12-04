@@ -8,6 +8,8 @@ export interface BulkSkip {
 export interface BulkOutcome {
   done: string[]
   skipped: BulkSkip[]
+  /** Something the person should know about rows that were done, e.g. an email that failed. */
+  notice?: string
 }
 
 /**

@@ -8,6 +8,7 @@ import {
 import { createClient } from '@/lib/supabase/server'
 import { getCurrentAdminId } from '@/lib/auth/is-admin'
 import { revalidatePath } from 'next/cache'
+import { sendWithResend } from '@/lib/jobs/mailer'
 import { fakeSupabase, type Op, type Reply } from '../lib/deletion/fake-supabase'
 
 jest.mock('@/lib/supabase/server', () => ({ createClient: jest.fn() }))
@@ -133,4 +134,23 @@ it('unhides leads', async () => {
   const fake = useDb(() => ({ data: [] }))
   expect(await bulkSetLeadHidden([A], false)).toEqual({ ok: true, value: { done: [A], skipped: [] } })
   expect(fake.ops.map((op) => [op.table, op.action])).toEqual([['hidden_leads', 'delete']])
+})
+
+it('says when the admin email failed for some requests', async () => {
+  ;(sendWithResend as jest.Mock).mockResolvedValueOnce({ ok: false, error: 'rate limited' })
+  useDb((op) => {
+    if (op.table === 'cases') return { data: { id: A, primary_client: null } }
+    return {
+      data: {
+        id: 'r1', entity_type: 'case', entity_id: A, entity_label: 'MOS-11111111', reason: 'Duplicate',
+        status: 'pending', requested_by: null, decided_by: null, decided_at: null, decision_note: null,
+        created_at: '2026-12-04T00:00:00Z',
+      },
+    }
+  })
+  const result = await bulkRequestDeletion('case', [A, B], 'Duplicate')
+  expect(result).toEqual({
+    ok: true,
+    value: { done: [A, B], skipped: [], notice: 'The admin email was not sent for 1 request.' },
+  })
 })

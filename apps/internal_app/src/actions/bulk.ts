@@ -91,10 +91,17 @@ export async function bulkRequestDeletion(kind: unknown, ids: unknown, reason: u
   const { entityType, reason: cleanReason } = checked.value
 
   const deps = deletionDeps(await createClient())
-  const outcome = await runEach(parsed.value, (id) =>
-    submitRequest(deps, { entityType, entityId: id, reason: cleanReason })
-  )
+  let emailFailures = 0
+  const outcome = await runEach(parsed.value, async (id) => {
+    const result = await submitRequest(deps, { entityType, entityId: id, reason: cleanReason })
+    if (result.ok && result.value.emailError) emailFailures++
+    return result
+  })
   refresh(['/deletion-requests', ...outcome.done.map((id) => entityHref(entityType, id))])
+  // The one-row button tells staff when the admin email failed; so does the batch.
+  if (emailFailures > 0) {
+    outcome.notice = `The admin email was not sent for ${emailFailures} ${emailFailures === 1 ? 'request' : 'requests'}.`
+  }
   return { ok: true, value: outcome }
 }
 

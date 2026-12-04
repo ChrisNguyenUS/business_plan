@@ -95,5 +95,5 @@ All UI copy is English.
 ## Risks
 
 - Large batches send many emails (one per staff request). Capped by the 200-row limit; revisit with a digest email if it becomes noise.
-- Sequential rows make a 200-row delete slow (a few seconds). Acceptable for an internal tool; the bar shows pending state.
+- Sequential rows are slow: a client delete or a staff request is several round trips (plus an email), so 200 rows can take 30–100 seconds. The bar shows "Working on N …" meanwhile. If the server function hits its time limit, the bar says "Could not finish. Refresh to see what changed."; rows already done stay done, and a retry skips them (for example "already pending"). Prefer batches of a few dozen rows.
 - Server-rendered tables plus a client context: the row checkbox must not break the server render of each row. `RowCheckbox` is the only client part inside a row.
