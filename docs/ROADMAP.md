@@ -140,6 +140,9 @@
 - [x] Internal App UI refresh, Part 1/5 (Twenty style, teal accent, shadcn/ui): light collapsible sidebar, PageHeader, ViewBar + DataTable on Cases/Clients/Leads/Jobs, Twenty tokens on every page, Material Symbols removed (specs/2026-12-03-internal-app-ui-refresh-design.md)
 - [x] Internal App Part 2/5: EB-3 section (table + Kanban by stage, record page with Timeline, priority date vs Visa Bulletin) — shipped 2026-12-03, migrations 021 + 022 (specs/2026-12-03-internal-app-eb3-design.md)
 - [ ] Internal App Part 3/5: saved views, bulk select, inline edit, favorites
+  - [x] Part 3a: favorites + saved views (team-shared views, personal pins, sidebar Favorites) — shipped 2026-12-04, migration 023 (specs/2026-12-03-internal-app-favorites-saved-views-design.md)
+  - [ ] Part 3b: bulk select + bulk actions
+  - [ ] Part 3c: inline edit
 - [ ] Internal App Part 4/5: tasks + notes
 - [ ] Internal App Part 5/5: side panel + Cmd+K
 
