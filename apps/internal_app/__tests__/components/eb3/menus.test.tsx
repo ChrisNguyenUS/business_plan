@@ -57,3 +57,16 @@ it('locks the path change once the case is inside a branch', () => {
   expect(changeEb3Path).not.toHaveBeenCalled()
   expect(screen.getByText('Only before NVC or I-485')).toBeInTheDocument()
 })
+
+it('says so instead of crashing when deleting fails on the network', async () => {
+  const { removeEb3Case } = jest.requireMock('@/actions/eb3') as { removeEb3Case: jest.Mock }
+  removeEb3Case.mockRejectedValue(new Error('fetch failed'))
+  const confirm = jest.spyOn(window, 'confirm').mockReturnValue(true)
+  render(<Eb3CaseMenu caseId="c1" path="vn_consular" stage="screening" isAdmin />)
+  open(/more actions/i)
+  await act(async () => {
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Delete case' }))
+  })
+  expect(await screen.findByText('Could not delete the case. Try again.')).toBeInTheDocument()
+  confirm.mockRestore()
+})

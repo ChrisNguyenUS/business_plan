@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from 'react'
 import { Ellipsis } from 'lucide-react'
+import { unstable_rethrow } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -54,8 +55,13 @@ export function Eb3CaseMenu({
     setError(null)
     startTransition(async () => {
       // On success the action redirects to /eb3 and never returns.
-      const result = await removeEb3Case(caseId)
-      if (!result.ok) setError(result.error)
+      try {
+        const result = await removeEb3Case(caseId)
+        if (!result.ok) setError(result.error)
+      } catch (err) {
+        unstable_rethrow(err) // let Next's redirect through
+        setError('Could not delete the case. Try again.')
+      }
     })
   }
 
