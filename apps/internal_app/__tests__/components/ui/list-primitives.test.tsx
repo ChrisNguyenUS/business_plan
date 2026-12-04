@@ -4,6 +4,15 @@ import { ViewBar } from '@/components/ui/view-bar'
 import { DataCell, DataRow, DataTable } from '@/components/ui/data-table'
 import { DateCell, NameCell } from '@/components/ui/cells'
 
+// ViewBar renders the client ViewMenu, which uses the router and the view actions.
+jest.mock('next/navigation', () => ({ useRouter: () => ({ push: jest.fn() }), unstable_rethrow: () => {} }))
+jest.mock('@/actions/views', () => ({
+  saveView: jest.fn(),
+  renameSavedView: jest.fn(),
+  deleteSavedView: jest.fn(),
+  toggleFavorite: jest.fn(),
+}))
+
 describe('ViewBar', () => {
   const views = [
     { label: 'All Cases', href: '/cases', active: false },

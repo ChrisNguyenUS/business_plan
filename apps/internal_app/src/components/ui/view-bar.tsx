@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { ChevronDown, ListFilter, Rows3, Search, X } from 'lucide-react'
+import { ListFilter, Search, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -7,6 +7,8 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { LinkMenuItems, type LinkOption, type LinkOptionGroup } from '@/components/ui/link-menu'
+import { ViewMenu } from '@/components/views/ViewMenu'
+import type { SavedViewState } from '@/lib/views/query'
 
 export interface ViewBarSearch {
   /** Query parameter name, e.g. "q". */
@@ -29,32 +31,22 @@ export function ViewBar({
   count,
   search,
   filters,
+  saved,
 }: {
   views: LinkOption[]
   count: number
   search?: ViewBarSearch
   filters?: LinkOptionGroup[]
+  /** Team saved views of this page; leave out on pages without them. */
+  saved?: SavedViewState | null
 }) {
-  const current = views.find((view) => view.active) ?? views[0]
   const activeFilters = (filters ?? []).filter((group) =>
     group.options.some((option, index) => option.active && index > 0)
   ).length
 
   return (
     <div className="flex h-10 items-center justify-between gap-3 border-b border-line px-3">
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button variant="ghost" size="sm" className="text-fg-secondary">
-            <Rows3 aria-hidden />
-            <span className="text-fg">{current?.label}</span>
-            <span className="text-fg-tertiary">· {count}</span>
-            <ChevronDown aria-hidden />
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="start" className="min-w-52">
-          <LinkMenuItems groups={[{ options: views }]} />
-        </DropdownMenuContent>
-      </DropdownMenu>
+      <ViewMenu views={views} count={count} saved={saved} />
 
       <div className="flex items-center gap-1">
         {search && (
