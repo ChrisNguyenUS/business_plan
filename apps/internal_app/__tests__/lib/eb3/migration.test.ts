@@ -40,3 +40,16 @@ describe('migration 021 access rules', () => {
     expect(sql).not.toMatch(/ON public\.eb3_events\s+FOR UPDATE/)
   })
 })
+
+// Supabase's default privileges give `authenticated` ALL on a new table,
+// TRUNCATE included (TRUNCATE ignores RLS). 021 only revoked anon; 022 fixes it.
+describe('migration 022 narrows the signed-in grants', () => {
+  const fix = readFileSync(join(__dirname, '../../../supabase/migrations/022_eb3_grants.sql'), 'utf8')
+
+  it('takes everything back from authenticated, then grants only what the policies use', () => {
+    expect(fix).toContain('REVOKE ALL ON TABLE public.eb3_cases, public.eb3_events, public.eb3_dependents FROM authenticated;')
+    expect(fix).toContain('GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.eb3_cases, public.eb3_dependents TO authenticated;')
+    expect(fix).toContain('GRANT SELECT, INSERT, DELETE ON TABLE public.eb3_events TO authenticated;')
+    expect(fix).not.toMatch(/TRUNCATE|GRANT ALL/)
+  })
+})
