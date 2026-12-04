@@ -5,6 +5,8 @@ export type Chart = 'final_action' | 'dates_for_filing'
 
 /** EB-3 clients are born in Vietnam; the bulletin row is per country of birth. */
 export const EB3_COUNTRY = 'VN'
+/** Vietnam has no column of its own in most bulletins: it then goes by "All Chargeability". */
+export const FALLBACK_COUNTRY = 'ALL'
 
 export interface Cutoff {
   chart: Chart
@@ -51,9 +53,9 @@ export function checkPriorityDate({
   if (!priorityDate) return { status: 'no_pd' }
   if (!bulletin) return { status: 'no_bulletin' }
   const chart = chartForPath(path, bulletin.uscisEmploymentChart)
-  const cell = bulletin.cutoffs.find(
-    (c) => c.chart === chart && c.category === category && c.country === EB3_COUNTRY
-  )
+  const cells = bulletin.cutoffs.filter((c) => c.chart === chart && c.category === category)
+  const cell =
+    cells.find((c) => c.country === EB3_COUNTRY) ?? cells.find((c) => c.country === FALLBACK_COUNTRY)
   if (!cell) return { status: 'no_bulletin' }
   const base = { chart, bulletinMonth: bulletin.month, cutoffDate: cell.cutoff_date }
   if (cell.kind === 'current') return { status: 'current', ...base }

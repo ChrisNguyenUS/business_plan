@@ -1,7 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { ClientBrief, Result } from '@/lib/jobs/types'
 import { totalPaid } from './balance'
-import { EB3_COUNTRY, type BulletinSnapshot, type Chart, type Cutoff } from './priority-date'
+import { EB3_COUNTRY, FALLBACK_COUNTRY, type BulletinSnapshot, type Chart, type Cutoff } from './priority-date'
 import { STAGE_LABELS, canChangePath, isStageAllowed, type Eb3Path, type Eb3Stage } from './stages'
 import type { DependentInput, FieldPatch, NewEb3CaseInput, NoteInput, PaymentInput } from './validation'
 import type {
@@ -113,7 +113,7 @@ export async function findEb3Case(db: Db, id: string): Promise<Eb3Detail | null>
   return { ...toCaseRow(raw), client: (raw.client as ClientBrief | null) ?? null, events, dependents, payments }
 }
 
-/** Newest published bulletin, Vietnam EB-3 cells only. null on any problem (spec §5). */
+/** Newest published bulletin, EB-3 cells for Vietnam and All Chargeability only. null on any problem (spec §5). */
 export async function latestBulletin(db: Db): Promise<BulletinSnapshot | null> {
   const { data, error } = await db
     .from('visa_bulletins')
@@ -128,7 +128,9 @@ export async function latestBulletin(db: Db): Promise<BulletinSnapshot | null> {
     month: raw.month as string,
     uscisEmploymentChart: (raw.uscis_employment_chart as Chart | null) ?? null,
     cutoffs: ((raw.cutoffs as Cutoff[] | null) ?? []).filter(
-      (c) => c.country === EB3_COUNTRY && (c.category === 'EB3_OW' || c.category === 'EB3')
+      (c) =>
+        (c.country === EB3_COUNTRY || c.country === FALLBACK_COUNTRY) &&
+        (c.category === 'EB3_OW' || c.category === 'EB3')
     ),
   }
 }

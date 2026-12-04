@@ -37,8 +37,21 @@ describe('checkPriorityDate', () => {
     expect(check('2022-01-01', bulletin([{}]), 'vn_consular', 'EB3')).toEqual({ status: 'no_bulletin' })
   })
 
-  it('reads Vietnam only', () => {
+  it('ignores other countries', () => {
     expect(check('2022-01-01', bulletin([{ country: 'CN' }]))).toEqual({ status: 'no_bulletin' })
+  })
+
+  it('uses All Chargeability when the bulletin has no Vietnam column (the usual case)', () => {
+    expect(check('2022-12-31', bulletin([{ country: 'ALL' }, { country: 'CN', cutoff_date: '2020-01-01' }]))).toMatchObject({
+      status: 'current',
+      cutoffDate: '2023-01-01',
+    })
+  })
+
+  it('prefers a Vietnam column over All Chargeability when one is listed', () => {
+    expect(
+      check('2022-12-31', bulletin([{ country: 'ALL', cutoff_date: '2023-01-01' }, { country: 'VN', cutoff_date: '2022-06-01' }]))
+    ).toMatchObject({ status: 'waiting', cutoffDate: '2022-06-01' })
   })
 
   it('is current when the priority date is earlier than the cutoff', () => {

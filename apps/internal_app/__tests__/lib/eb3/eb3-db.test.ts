@@ -64,7 +64,7 @@ describe('findEb3Case', () => {
 })
 
 describe('latestBulletin', () => {
-  it('keeps Vietnam EB-3 cells of the newest published bulletin', async () => {
+  it('keeps Vietnam and All Chargeability EB-3 cells of the newest published bulletin', async () => {
     const { client, ops } = fakeSupabase(() => ({
       data: {
         month: '2026-12-01',
@@ -73,11 +73,12 @@ describe('latestBulletin', () => {
           { chart: 'final_action', category: 'EB3_OW', country: 'VN', kind: 'date', cutoff_date: '2023-01-01' },
           { chart: 'final_action', category: 'EB3_OW', country: 'CN', kind: 'date', cutoff_date: '2021-01-01' },
           { chart: 'final_action', category: 'EB2', country: 'VN', kind: 'current', cutoff_date: null },
+          { chart: 'final_action', category: 'EB3_OW', country: 'ALL', kind: 'date', cutoff_date: '2022-06-01' },
         ],
       },
     }))
     const b = await latestBulletin(client)
-    expect(b?.cutoffs).toHaveLength(1)
+    expect(b?.cutoffs.map((c) => c.country)).toEqual(['VN', 'ALL'])
     expect(has(ops[0], 'eq', 'status', 'published')).toBe(true)
   })
 

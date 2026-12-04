@@ -103,7 +103,7 @@ Nhắc lại bài học 009: `authenticated` ≠ staff (người dùng app N400 
 
 ### 1.8 Đọc Visa Bulletin
 
-Đọc `visa_bulletins` + `visa_bulletin_cutoffs` của website (anon đọc được bản `published`). Lấy **bản `published` có `month` lớn nhất**, rồi ô `(chart, category = visa_category, country = 'VN')`.
+Đọc `visa_bulletins` + `visa_bulletin_cutoffs` của website (anon đọc được bản `published`). Lấy **bản `published` có `month` lớn nhất**, rồi ô `(chart, category = visa_category, country = 'VN')`; bulletin thường không có cột Việt Nam riêng, khi đó dùng ô `country = 'ALL'` (All Chargeability), giống website.
 
 ## 2. Logic thuần (có test, không đụng giao diện)
 
