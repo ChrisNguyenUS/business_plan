@@ -1,5 +1,7 @@
 import { ChevronRight, FolderOpen, Pencil, Plus, TrendingUp, TriangleAlert, Users } from 'lucide-react'
 import { PageHeader } from '@/components/layout/PageHeader'
+import { FavoriteButton } from '@/components/views/FavoriteButton'
+import { getIsFavorite } from '@/actions/views'
 import { Button } from '@/components/ui/button'
 import { Chip } from '@/components/ui/chip'
 import CaseStatusChip from '@/components/cases/CaseStatusChip'
@@ -66,10 +68,11 @@ export default async function ClientProfilePage({
     .limit(5)
 
   // Jobs are admin-only in v1 (2026-04-16 roles plan): staff never see this section.
-  const [isAdmin, pendingRequest, eb3Cases] = await Promise.all([
+  const [isAdmin, pendingRequest, eb3Cases, starred] = await Promise.all([
     isCurrentUserAdmin(),
     getPendingRequestFor('client', id),
     getEb3CasesForClient(id),
+    getIsFavorite('client', id),
   ])
   const jobs = isAdmin ? await getJobsForClient(id) : []
 
@@ -87,6 +90,7 @@ export default async function ClientProfilePage({
         icon={Users}
         title={`${client.first_name} ${client.last_name}`}
         breadcrumb={[{ label: 'Clients', href: '/clients' }]}
+        actions={<FavoriteButton kind="client" target={id} initial={starred} />}
       />
     <div className="space-y-6 max-w-4xl">
       {already === '1' && (

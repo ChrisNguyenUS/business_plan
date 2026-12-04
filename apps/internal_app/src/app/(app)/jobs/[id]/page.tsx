@@ -1,5 +1,7 @@
 import { BriefcaseBusiness } from 'lucide-react'
 import { PageHeader } from '@/components/layout/PageHeader'
+import { FavoriteButton } from '@/components/views/FavoriteButton'
+import { getIsFavorite } from '@/actions/views'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { getJob, getJobNotifications } from '@/actions/jobs'
@@ -19,7 +21,7 @@ export default async function JobDetailPage({
 }) {
   const { id } = await params
 
-  const [job, notifications] = await Promise.all([getJob(id), getJobNotifications(id)])
+  const [job, notifications, starred] = await Promise.all([getJob(id), getJobNotifications(id), getIsFavorite('job', id)])
   // A malformed id, a missing row and an RLS-hidden row are the same thing here.
   if (!job) notFound()
 
@@ -31,6 +33,7 @@ export default async function JobDetailPage({
         icon={BriefcaseBusiness}
         title={job.description || 'Untitled job'}
         breadcrumb={[{ label: 'Jobs', href: '/jobs' }]}
+        actions={<FavoriteButton kind="job" target={id} initial={starred} />}
       />
     <div className="space-y-6 max-w-4xl">
       <div className="flex flex-wrap items-center gap-2 text-sm text-fg-secondary">

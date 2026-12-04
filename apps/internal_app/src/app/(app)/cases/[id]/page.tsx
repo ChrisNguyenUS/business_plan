@@ -1,5 +1,7 @@
 import { ArrowUpRight, ChartColumn, FileText, FolderOpen } from 'lucide-react'
 import { PageHeader } from '@/components/layout/PageHeader'
+import { FavoriteButton } from '@/components/views/FavoriteButton'
+import { getIsFavorite } from '@/actions/views'
 import { Chip } from '@/components/ui/chip'
 import { getCase } from '@/actions/cases'
 import { notFound } from 'next/navigation'
@@ -24,9 +26,10 @@ export default async function CaseDetailPage({
   const { id } = await params
   const caseData = await getCase(id).catch(() => null)
   if (!caseData) notFound()
-  const [isAdmin, pendingRequest] = await Promise.all([
+  const [isAdmin, pendingRequest, starred] = await Promise.all([
     isCurrentUserAdmin(),
     getPendingRequestFor('case', id),
+    getIsFavorite('case', id),
   ])
 
   const c = caseData as any
@@ -47,6 +50,7 @@ export default async function CaseDetailPage({
         breadcrumb={[{ label: 'Cases', href: '/cases' }]}
         actions={
           <>
+            <FavoriteButton kind="case" target={id} initial={starred} />
             <StatusDropdown caseId={id} currentStatus={caseStatus} />
             {isAdmin ? (
               <DeleteCaseButton id={id} />

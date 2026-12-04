@@ -1,5 +1,7 @@
 import { BadgeCheck, EyeOff, TrendingUp, UserPlus } from 'lucide-react'
 import { PageHeader } from '@/components/layout/PageHeader'
+import { FavoriteButton } from '@/components/views/FavoriteButton'
+import { getIsFavorite } from '@/actions/views'
 import { Button } from '@/components/ui/button'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
@@ -37,7 +39,7 @@ export default async function LeadDetailPage({
   // Missing row and RLS-filtered row are the same thing from here.
   if (!lead) notFound()
 
-  const [timeline, weakSection, profiling, clientId, hiddenAt, isAdmin, pendingRequest] = await Promise.all([
+  const [timeline, weakSection, profiling, clientId, hiddenAt, isAdmin, pendingRequest, starred] = await Promise.all([
     getLeadTimeline(userId),
     getLeadWeakSection(userId),
     getLeadProfiling(userId),
@@ -45,6 +47,7 @@ export default async function LeadDetailPage({
     getLeadHiddenAt(userId),
     isCurrentUserAdmin(),
     getPendingRequestFor('lead', userId),
+    getIsFavorite('lead', userId),
   ])
 
   const summary = summarizeActivity(timeline.events)
@@ -60,6 +63,7 @@ export default async function LeadDetailPage({
         breadcrumb={[{ label: 'Leads', href: '/leads' }]}
         actions={
           <>
+            <FavoriteButton kind="lead" target={lead.user_id} initial={starred} />
             <span className="text-xs text-fg-tertiary">{lead.email ?? '—'}</span>
             {isAdmin ? (
               <HideLeadButton userId={lead.user_id} hidden={hiddenAt !== null} />

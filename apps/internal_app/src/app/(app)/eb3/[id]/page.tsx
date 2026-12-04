@@ -4,6 +4,8 @@ import { Plane } from 'lucide-react'
 import { getEb3Case, getLatestBulletin } from '@/actions/eb3'
 import { isCurrentUserAdmin } from '@/lib/auth/is-admin'
 import { PageHeader } from '@/components/layout/PageHeader'
+import { FavoriteButton } from '@/components/views/FavoriteButton'
+import { getIsFavorite } from '@/actions/views'
 import { Eb3CaseMenu } from '@/components/eb3/Eb3CaseMenu'
 import { Eb3StageChip } from '@/components/eb3/Eb3StageChip'
 import { Eb3StageMenu } from '@/components/eb3/Eb3StageMenu'
@@ -21,7 +23,12 @@ export const dynamic = 'force-dynamic'
 
 export default async function Eb3CasePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
-  const [eb3, bulletin, isAdmin] = await Promise.all([getEb3Case(id), getLatestBulletin(), isCurrentUserAdmin()])
+  const [eb3, bulletin, isAdmin, starred] = await Promise.all([
+    getEb3Case(id),
+    getLatestBulletin(),
+    isCurrentUserAdmin(),
+    getIsFavorite('eb3', id),
+  ])
   // A malformed id, a missing row and an RLS-hidden row are the same thing here.
   if (!eb3) notFound()
 
@@ -40,6 +47,7 @@ export default async function Eb3CasePage({ params }: { params: Promise<{ id: st
         breadcrumb={[{ label: 'EB-3', href: '/eb3' }]}
         actions={
           <>
+            <FavoriteButton kind="eb3" target={eb3.id} initial={starred} />
             <Eb3StageMenu caseId={eb3.id} path={eb3.path} stage={eb3.stage} />
             <Eb3CaseMenu caseId={eb3.id} path={eb3.path} stage={eb3.stage} isAdmin={isAdmin} />
           </>
