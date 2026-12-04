@@ -14,6 +14,7 @@ import { ViewBar } from '@/components/ui/view-bar'
 import { DataCell, DataRow, DataSelectCell, DataTable, type DataColumn } from '@/components/ui/data-table'
 import { MutedText, NameCell } from '@/components/ui/cells'
 import { Chip } from '@/components/ui/chip'
+import { ClientFieldCell } from '@/components/inline/cells'
 import { EmptyState } from '@/components/ui/empty-state'
 import { Button } from '@/components/ui/button'
 
@@ -139,14 +140,14 @@ export default async function ClientsPage({
                       name={`${client.last_name}, ${client.first_name}${client.middle_name ? ` ${client.middle_name}` : ''}`}
                     />
                   </DataCell>
-                  <DataCell title={client.phone ?? undefined}>
-                    {client.phone ? <Chip><span className="truncate">{client.phone}</span></Chip> : <MutedText>—</MutedText>}
+                  <DataCell>
+                    <ClientFieldCell id={client.id} field="phone" value={client.phone} />
                   </DataCell>
-                  <DataCell title={client.email ?? undefined}>
-                    {client.email ? <Chip><span className="truncate">{client.email}</span></Chip> : <MutedText>—</MutedText>}
+                  <DataCell>
+                    <ClientFieldCell id={client.id} field="email" value={client.email} />
                   </DataCell>
                   <DataCell className="font-mono text-xs">
-                    {client.a_number ? `A# ${client.a_number}` : <MutedText>—</MutedText>}
+                    <ClientFieldCell id={client.id} field="a_number" value={client.a_number} />
                   </DataCell>
                   <DataCell>
                     {services.length === 0 ? (
