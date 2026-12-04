@@ -13,7 +13,7 @@ import { DataCell, DataRow, DataSelectCell, DataTable, type DataColumn } from '@
 import { DateCell, MutedText, NameCell } from '@/components/ui/cells'
 import { EmptyState } from '@/components/ui/empty-state'
 import { Button } from '@/components/ui/button'
-import { Eb3StageChip } from '@/components/eb3/Eb3StageChip'
+import { Eb3FieldCell, Eb3StageCell } from '@/components/inline/cells'
 import { PdBadge } from '@/components/eb3/PdBadge'
 import { Eb3Kanban } from '@/components/eb3/Eb3Kanban'
 import { balanceDue } from '@/lib/eb3/balance'
@@ -21,7 +21,7 @@ import { branchPath, clientName, daysInStage, filterCases, kanbanCases, listHref
 import { checkPriorityDate, type BulletinSnapshot } from '@/lib/eb3/priority-date'
 import { EB3_STAGES, PATH_SHORT, STAGE_LABELS, kanbanStages } from '@/lib/eb3/stages'
 import type { Eb3ListRow } from '@/lib/eb3/types'
-import { formatCurrency, formatDate, getInitials } from '@/lib/utils'
+import { formatCurrency, getInitials } from '@/lib/utils'
 
 export const dynamic = 'force-dynamic'
 
@@ -185,14 +185,14 @@ export default async function Eb3Page({
                     />
                   </DataCell>
                   <DataCell>
-                    <Eb3StageChip stage={row.stage} />
+                    <Eb3StageCell id={row.id} stage={row.stage} path={row.path} />
                   </DataCell>
                   <DataCell>{PATH_SHORT[row.path]}</DataCell>
-                  <DataCell title={row.employer_name ?? undefined}>
-                    {row.employer_name ?? <MutedText>—</MutedText>}
+                  <DataCell>
+                    <Eb3FieldCell id={row.id} field="employer_name" value={row.employer_name} />
                   </DataCell>
                   <DataCell className="tabular-nums">
-                    {row.priority_date ? formatDate(row.priority_date) : <MutedText>—</MutedText>}
+                    <Eb3FieldCell id={row.id} field="priority_date" value={row.priority_date} />
                   </DataCell>
                   <DataCell>
                     <PdBadge result={pdOf(row, bulletin)} />

@@ -11,11 +11,11 @@ import { CASE_STATUSES, CASE_STATUS_TITLES, type CaseStatus } from '@/types'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { ViewBar } from '@/components/ui/view-bar'
 import { DataCell, DataRow, DataSelectCell, DataTable, type DataColumn } from '@/components/ui/data-table'
-import { DateCell, MutedText, NameCell } from '@/components/ui/cells'
+import { DateCell, NameCell } from '@/components/ui/cells'
 import { Chip } from '@/components/ui/chip'
 import { EmptyState } from '@/components/ui/empty-state'
 import { Button } from '@/components/ui/button'
-import CaseStatusChip from '@/components/cases/CaseStatusChip'
+import { CaseStatusCell, ReceiptCell } from '@/components/inline/cells'
 
 export const dynamic = 'force-dynamic'
 
@@ -33,7 +33,7 @@ interface CaseListItem {
   status: CaseStatus
   created_at: string | null
   primary_client: { first_name: string; last_name: string } | null
-  case_forms: { form_type: string; receipt_number: string | null }[] | null
+  case_forms: { id: string; form_type: string; receipt_number: string | null }[] | null
 }
 
 const caseLabel = (c: CaseListItem) =>
@@ -121,7 +121,6 @@ export default async function CasesPage({
             {cases.map((c: any) => {
               const client = c.primary_client
               const forms = c.case_forms ?? []
-              const receipts = forms.filter((f: any) => f.receipt_number)
               const initials = client
                 ? `${client.first_name?.[0] ?? ''}${client.last_name?.[0] ?? ''}`.toUpperCase()
                 : '??'
@@ -148,17 +147,17 @@ export default async function CasesPage({
                     </span>
                   </DataCell>
                   <DataCell>
-                    <CaseStatusChip status={c.status} />
+                    <CaseStatusCell id={c.id} status={c.status} />
                   </DataCell>
-                  <DataCell className="font-mono text-xs">
-                    {receipts.length > 0 ? (
-                      receipts
-                        .slice(0, 2)
-                        .map((f: any) => f.receipt_number)
-                        .join(', ')
-                    ) : (
-                      <MutedText>—</MutedText>
-                    )}
+                  <DataCell>
+                    <ReceiptCell
+                      caseId={c.id}
+                      forms={forms.map((f: { id: string; form_type: string; receipt_number: string | null }) => ({
+                        id: f.id,
+                        formType: f.form_type,
+                        receipt: f.receipt_number,
+                      }))}
+                    />
                   </DataCell>
                   <DataCell>
                     <DateCell value={c.created_at} />
