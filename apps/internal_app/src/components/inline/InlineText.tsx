@@ -40,6 +40,7 @@ export function InlineText({
   // True only while the input is open, so Enter + unmount (blur) or Esc + blur never save twice.
   const open = useRef(false)
   const button = useRef<HTMLButtonElement>(null)
+  const field = useRef<HTMLInputElement>(null)
 
   function start() {
     open.current = true
@@ -57,6 +58,11 @@ export function InlineText({
 
   function commit(refocus: boolean) {
     if (!open.current) return
+    // An unfinished date reads as '' (badInput); never let that clear the stored date.
+    if (field.current?.validity?.badInput) {
+      setFormatError('Finish the date or clear it.')
+      return
+    }
     const parsed = validate(draft)
     if (!parsed.ok) {
       setFormatError(parsed.error)
@@ -84,6 +90,7 @@ export function InlineText({
     return (
       <span className="block">
         <input
+          ref={field}
           autoFocus
           type={type}
           aria-label={label}

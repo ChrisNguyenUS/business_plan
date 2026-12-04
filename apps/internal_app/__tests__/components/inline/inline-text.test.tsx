@@ -94,3 +94,18 @@ it('goes back to the old value when the call fails', async () => {
   expect(screen.getByRole('button', { name: 'Edit Phone' })).toHaveTextContent('555-1234')
   expect(screen.getByRole('alert')).toHaveTextContent('Not saved: offline')
 })
+
+it('refuses to save a half-typed date instead of clearing it', async () => {
+  const onSave = jest.fn(async (value: string | null) => saved(value))
+  render(
+    <InlineText label="Priority date" type="date" value="2026-01-31" validate={(raw) => parseField('priority_date', raw)} onSave={onSave} />
+  )
+  fireEvent.click(screen.getByRole('button', { name: 'Edit Priority date' }))
+  const field = screen.getByLabelText('Priority date') as HTMLInputElement
+  // A browser reports '' plus validity.badInput for an unfinished date; jsdom has no date UI, so set both.
+  Object.defineProperty(field, 'validity', { value: { badInput: true } })
+  fireEvent.change(field, { target: { value: '' } })
+  await act(async () => fireEvent.keyDown(field, { key: 'Enter' }))
+  expect(onSave).not.toHaveBeenCalled()
+  expect(screen.getByRole('alert')).toHaveTextContent('Finish the date or clear it.')
+})

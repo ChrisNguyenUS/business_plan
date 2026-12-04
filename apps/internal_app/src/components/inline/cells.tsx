@@ -100,7 +100,14 @@ export function ReceiptCell({
           {receipts.length > 0 ? receipts.slice(0, 2).join(', ') : <span className="text-fg-tertiary">—</span>}
         </button>
       </PopoverTrigger>
-      <PopoverContent>
+      {/* The popover unmounts on an outside press before the browser blurs the
+          input, so blur it first: InlineText saves on blur. */}
+      <PopoverContent
+        onPointerDownOutside={() => {
+          const active = document.activeElement
+          if (active instanceof HTMLElement) active.blur()
+        }}
+      >
         <p className="mb-2 text-xs font-medium text-fg-secondary">Receipt numbers</p>
         <ul className="space-y-1.5">
           {forms.map((form) => {

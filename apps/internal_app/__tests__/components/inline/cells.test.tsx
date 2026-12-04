@@ -55,3 +55,19 @@ it('edits each form receipt in a popover', async () => {
   await act(async () => fireEvent.keyDown(screen.getByRole('textbox', { name: 'I130 receipt' }), { key: 'Enter' }))
   expect(saveReceiptNumber).toHaveBeenCalledWith(CASE, FORM, 'IOE0912345678')
 })
+
+it('saves a typed receipt when staff click outside the popover', async () => {
+  render(<ReceiptCell caseId={CASE} forms={[{ id: FORM, formType: 'i130', receipt: null }]} />)
+  fireEvent.click(screen.getByRole('button', { name: 'Edit receipt numbers' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Edit I130 receipt' }))
+  const field = screen.getByRole('textbox', { name: 'I130 receipt' })
+  field.focus()
+  fireEvent.change(field, { target: { value: 'IOE0912345678' } })
+  // Radix starts listening for outside presses one tick after opening.
+  await act(() => new Promise((resolve) => setTimeout(resolve, 0)))
+  await act(async () => {
+    fireEvent.pointerDown(document.body)
+    fireEvent.mouseDown(document.body)
+  })
+  expect(saveReceiptNumber).toHaveBeenCalledWith(CASE, FORM, 'IOE0912345678')
+})
