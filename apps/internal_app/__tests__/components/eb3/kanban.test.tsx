@@ -73,3 +73,14 @@ it('ignores a drop on the same column, on a stage of the other path, or of a dra
   expect(changeStage).not.toHaveBeenCalled()
   expect(within(column('Screening')).getByText('Nguyen, An')).toBeInTheDocument()
 })
+
+it('lets fresh server data win over an earlier drag (another person moved the card)', async () => {
+  changeStage.mockResolvedValue({ ok: true, value: null })
+  const columns: KanbanCard['stage'][] = ['screening', 'contract', 'employer_match']
+  const { rerender } = render(<Eb3Kanban cards={[card()]} columns={columns} />)
+  drag('Nguyen, An', 'Contract signed')
+  await act(async () => {})
+  rerender(<Eb3Kanban cards={[card({ stage: 'contract' })]} columns={columns} />)
+  rerender(<Eb3Kanban cards={[card({ stage: 'employer_match' })]} columns={columns} />)
+  expect(within(column('Employer matched')).getByText('Nguyen, An')).toBeInTheDocument()
+})

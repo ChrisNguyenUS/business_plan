@@ -28,21 +28,26 @@ export const EB3_DRAG_TYPE = 'application/x-eb3-case'
  * is just a link to the record page, where the stage is changed (spec §3.2).
  */
 export function Eb3Kanban({ cards, columns }: { cards: KanbanCard[]; columns: Eb3Stage[] }) {
-  const [moved, setMoved] = useState<Record<string, Eb3Stage>>({})
+  // A drag shows its stage only while the server still reports the stage the
+  // card had when it was dragged; once fresh data arrives, the server wins.
+  const [moved, setMoved] = useState<Record<string, { stage: Eb3Stage; from: Eb3Stage }>>({})
   const [over, setOver] = useState<Eb3Stage | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [, startTransition] = useTransition()
 
-  const stageOf = (card: KanbanCard) => moved[card.id] ?? card.stage
+  const stageOf = (card: KanbanCard) => {
+    const entry = moved[card.id]
+    return entry && entry.from === card.stage ? entry.stage : card.stage
+  }
 
   function drop(stage: Eb3Stage, cardId: string) {
     setOver(null)
     const card = cards.find((c) => c.id === cardId)
     if (!card) return
-    const previous = stageOf(card)
-    if (previous === stage || !isStageAllowed(card.path, stage)) return
+    const shown = stageOf(card)
+    if (shown === stage || !isStageAllowed(card.path, stage)) return
     setError(null)
-    setMoved((m) => ({ ...m, [card.id]: stage }))
+    setMoved((m) => ({ ...m, [card.id]: { stage, from: card.stage } }))
     startTransition(async () => {
       let message: string | null = null
       try {
@@ -52,7 +57,13 @@ export function Eb3Kanban({ cards, columns }: { cards: KanbanCard[]; columns: Eb
         message = 'Try again.'
       }
       if (message) {
-        setMoved((m) => ({ ...m, [card.id]: previous }))
+        // Undo only this drag: a later drag of the same card keeps its own entry.
+        setMoved((m) => {
+          if (m[card.id]?.stage !== stage) return m
+          const rest = { ...m }
+          delete rest[card.id]
+          return rest
+        })
         setError(`Could not move ${card.name}: ${message}`)
       }
     })
