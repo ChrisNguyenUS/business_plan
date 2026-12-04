@@ -1,6 +1,9 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { Result } from '@/lib/jobs/types'
 import type { FavoriteKind, SavedViewRow, ViewPage } from '@/lib/views/query'
+import { SERVICE_LABELS } from '@/lib/jobs/filters'
+import type { JobServiceType } from '@/lib/jobs/types'
+import { viewHref } from '@/lib/views/query'
 
 // Supabase access for saved views and favorites. Who may do what is decided by
 // RLS (migration 023); these functions only shape calls and errors.
@@ -99,4 +102,104 @@ export async function isFavorite(db: Db, kind: FavoriteKind, target: string): Pr
     .eq(targetColumn(kind), target)
     .limit(1)
   return !error && (data ?? []).length > 0
+}
+
+export interface FavoriteLink {
+  id: string
+  kind: FavoriteKind
+  label: string
+  href: string
+}
+
+type Person = { first_name: string | null; last_name: string | null }
+type Link = Pick<FavoriteLink, 'label' | 'href'>
+
+/** PostgREST returns a to-one embed as an object, but its types allow an array. */
+const one = <T>(value: T | T[] | null | undefined): T | null => (Array.isArray(value) ? value[0] ?? null : value ?? null)
+
+const firstLast = (person: Person | null) =>
+  (person ? [person.first_name, person.last_name].filter(Boolean).join(' ') : '') || 'Unknown client'
+
+/** "Last, First" — the same form as clientName() in lib/eb3/list.ts, which needs the client id. */
+const lastFirst = (person: Person | null) =>
+  person ? `${person.last_name ?? ''}, ${person.first_name ?? ''}` : 'Unknown client'
+
+async function load<R extends { id: string }>(
+  query: PromiseLike<{ data: unknown; error: unknown }>,
+  toLink: (row: R) => Link
+): Promise<Map<string, Link>> {
+  const { data, error } = await query
+  if (error) throw error
+  return new Map(((data ?? []) as R[]).map((row) => [row.id, toLink(row)]))
+}
+
+// One query per kind, `in('id', ids)`. RLS decides what comes back.
+const LOADERS: Record<FavoriteKind, (db: Db, ids: string[]) => Promise<Map<string, Link>>> = {
+  client: (db, ids) =>
+    load<{ id: string } & Person>(db.from('clients').select('id, first_name, last_name').in('id', ids), (r) => ({
+      label: lastFirst(r),
+      href: `/clients/${r.id}`,
+    })),
+  eb3: (db, ids) =>
+    load<{ id: string; client: Person | Person[] | null }>(
+      db.from('eb3_cases').select('id, client:clients!eb3_cases_client_id_fkey(first_name, last_name)').in('id', ids),
+      (r) => ({ label: lastFirst(one(r.client)), href: `/eb3/${r.id}` })
+    ),
+  case: (db, ids) =>
+    load<{ id: string; case_type: string | null; primary_client: Person | Person[] | null }>(
+      db
+        .from('cases')
+        .select('id, case_type, primary_client:clients!cases_primary_client_id_fkey(first_name, last_name)')
+        .in('id', ids),
+      (r) => ({
+        label: [firstLast(one(r.primary_client)), r.case_type].filter(Boolean).join(' · '),
+        href: `/cases/${r.id}`,
+      })
+    ),
+  job: (db, ids) =>
+    load<{ id: string; service_type: JobServiceType; client: Person | Person[] | null }>(
+      db.from('jobs').select('id, service_type, client:clients(first_name, last_name)').in('id', ids),
+      (r) => ({
+        label: `${firstLast(one(r.client))} · ${SERVICE_LABELS[r.service_type] ?? r.service_type}`,
+        href: `/jobs/${r.id}`,
+      })
+    ),
+  lead: (db, ids) =>
+    load<{ id: string; full_name: string | null; email: string | null }>(
+      db.from('n400_leads_view').select('id:user_id, full_name, email').in('user_id', ids),
+      (r) => ({ label: r.full_name || r.email || 'Unnamed lead', href: `/leads/${r.id}` })
+    ),
+  view: (db, ids) =>
+    load<{ id: string; page: SavedViewRow['page']; name: string; query: string }>(
+      db.from('saved_views').select('id, page, name, query').in('id', ids),
+      (r) => ({ label: r.name, href: viewHref(r.page, r.query) })
+    ),
+}
+
+const targetOf = (fav: FavoriteRow) => (fav.kind === 'view' ? fav.view_id : fav.record_id) ?? ''
+
+/**
+ * Sidebar links for my favorites, names read fresh. A record that is gone or
+ * hidden is left out, and a kind whose query fails is left out whole: the
+ * sidebar never breaks because of a favorite. Order is the pinned order.
+ */
+export async function resolveFavorites(db: Db, favorites: readonly FavoriteRow[]): Promise<FavoriteLink[]> {
+  const kinds = [...new Set(favorites.map((fav) => fav.kind))]
+  const found = new Map(
+    await Promise.all(
+      kinds.map(async (kind) => {
+        const ids = favorites.filter((fav) => fav.kind === kind).map(targetOf)
+        try {
+          return [kind, await LOADERS[kind](db, ids)] as const
+        } catch (error) {
+          console.error(`[favorites] could not read ${kind} names`, error)
+          return [kind, new Map<string, Link>()] as const
+        }
+      })
+    )
+  )
+  return favorites.flatMap((fav) => {
+    const link = found.get(fav.kind)?.get(targetOf(fav))
+    return link ? [{ id: fav.id, kind: fav.kind, ...link }] : []
+  })
 }
