@@ -2,9 +2,14 @@ import Link from 'next/link'
 import { Banknote, Building2, CalendarClock, Clock, Flag, Plane, Plus, Route, User } from 'lucide-react'
 import { getEb3Cases, getLatestBulletin } from '@/actions/eb3'
 import { getSavedViewState } from '@/actions/views'
+import { isCurrentUserAdmin } from '@/lib/auth/is-admin'
+import { normalizeQuery } from '@/lib/views/query'
+import { csvDate } from '@/lib/bulk/csv'
+import type { BulkConfig, BulkRow } from '@/lib/bulk/types'
+import { BulkTable } from '@/components/bulk/BulkTable'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { ViewBar } from '@/components/ui/view-bar'
-import { DataCell, DataRow, DataTable, type DataColumn } from '@/components/ui/data-table'
+import { DataCell, DataRow, DataSelectCell, DataTable, type DataColumn } from '@/components/ui/data-table'
 import { DateCell, MutedText, NameCell } from '@/components/ui/cells'
 import { EmptyState } from '@/components/ui/empty-state'
 import { Button } from '@/components/ui/button'
@@ -41,9 +46,42 @@ export default async function Eb3Page({
 }) {
   const raw = await searchParams
   const params = parseListParams(raw)
-  const [cases, bulletin, saved] = await Promise.all([getEb3Cases(), getLatestBulletin(), getSavedViewState('eb3', raw)])
+  const [cases, bulletin, saved, isAdmin] = await Promise.all([
+    getEb3Cases(),
+    getLatestBulletin(),
+    getSavedViewState('eb3', raw),
+    isCurrentUserAdmin(),
+  ])
   const isKanban = params.view === 'kanban'
   const shown = filterCases(cases, { q: params.q, stage: isKanban ? null : params.stage })
+  const bulkRows: BulkRow[] = shown.map((row) => {
+    const due = balanceDue(row.fee_total, [{ amount: row.paid }])
+    return {
+      id: row.id,
+      label: clientName(row.client),
+      csv: [
+        clientName(row.client),
+        STAGE_LABELS[row.stage],
+        PATH_SHORT[row.path],
+        row.employer_name ?? '',
+        csvDate(row.priority_date),
+        due === null ? '' : String(due),
+        csvDate(row.updated_at),
+        row.id,
+      ],
+    }
+  })
+  const bulk: BulkConfig = {
+    page: 'eb3',
+    noun: ['EB-3 case', 'EB-3 cases'],
+    status: {
+      kind: 'eb3',
+      label: 'Change stage',
+      options: EB3_STAGES.map((value) => ({ value, label: STAGE_LABELS[value] })),
+    },
+    remove: isAdmin ? { mode: 'delete', kind: 'eb3' } : undefined,
+    csvColumns: ['Client', 'Stage', 'Path', 'Employer', 'Priority date', 'Balance', 'Updated', 'ID'],
+  }
 
   const views = [
     { label: 'Table', href: listHref(params, { view: 'table' }), active: !isKanban },
@@ -132,11 +170,13 @@ export default async function Eb3Page({
             }))}
           />
         ) : (
-          <DataTable columns={COLUMNS} footer={`${shown.length} EB-3 case${shown.length !== 1 ? 's' : ''}`}>
+          <BulkTable key={normalizeQuery('eb3', raw)} rows={bulkRows} config={bulk}>
+          <DataTable selectable columns={COLUMNS} footer={`${shown.length} EB-3 case${shown.length !== 1 ? 's' : ''}`}>
             {shown.map((row) => {
               const due = balanceDue(row.fee_total, [{ amount: row.paid }])
               return (
                 <DataRow key={row.id}>
+                  <DataSelectCell id={row.id} label={clientName(row.client)} />
                   <DataCell>
                     <NameCell
                       href={`/eb3/${row.id}`}
@@ -167,6 +207,7 @@ export default async function Eb3Page({
               )
             })}
           </DataTable>
+          </BulkTable>
         )}
       </div>
     </>

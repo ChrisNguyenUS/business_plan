@@ -141,7 +141,7 @@
 - [x] Internal App Part 2/5: EB-3 section (table + Kanban by stage, record page with Timeline, priority date vs Visa Bulletin) — shipped 2026-12-03, migrations 021 + 022 (specs/2026-12-03-internal-app-eb3-design.md)
 - [ ] Internal App Part 3/5: saved views, bulk select, inline edit, favorites
   - [x] Part 3a: favorites + saved views (team-shared views, personal pins, sidebar Favorites) — shipped 2026-12-04, migration 023 (specs/2026-12-03-internal-app-favorites-saved-views-design.md)
-  - [ ] Part 3b: bulk select + bulk actions
+  - [x] Part 3b: bulk select + bulk actions (status/stage, delete or request deletion, hide/unhide leads, CSV) — shipped 2026-12-04, no migration (specs/2026-12-04-internal-app-bulk-select-design.md)
   - [ ] Part 3c: inline edit
 - [ ] Internal App Part 4/5: tasks + notes
 - [ ] Internal App Part 5/5: side panel + Cmd+K

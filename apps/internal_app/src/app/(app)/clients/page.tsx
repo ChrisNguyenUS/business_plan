@@ -2,12 +2,16 @@ import Link from 'next/link'
 import { AtSign, Briefcase, Hash, Phone, Plus, Upload, UserPlus, User, Users } from 'lucide-react'
 import { getClients } from '@/actions/clients'
 import { getSavedViewState } from '@/actions/views'
+import { isCurrentUserAdmin } from '@/lib/auth/is-admin'
+import { normalizeQuery } from '@/lib/views/query'
+import type { BulkConfig, BulkRow } from '@/lib/bulk/types'
+import { BulkTable } from '@/components/bulk/BulkTable'
 import { getInitials } from '@/lib/utils'
 import type { ServiceTag } from '@/types'
 import type { ChipTone } from '@/lib/ui/chip-tones'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { ViewBar } from '@/components/ui/view-bar'
-import { DataCell, DataRow, DataTable, type DataColumn } from '@/components/ui/data-table'
+import { DataCell, DataRow, DataSelectCell, DataTable, type DataColumn } from '@/components/ui/data-table'
 import { MutedText, NameCell } from '@/components/ui/cells'
 import { Chip } from '@/components/ui/chip'
 import { EmptyState } from '@/components/ui/empty-state'
@@ -31,13 +35,53 @@ const COLUMNS: DataColumn[] = [
   { key: 'actions', label: 'Actions', icon: Plus, className: 'w-32' },
 ]
 
+interface ClientListItem {
+  id: string
+  first_name: string
+  middle_name: string | null
+  last_name: string
+  phone: string | null
+  email: string | null
+  a_number: string | null
+  services_used: string[] | null
+}
+
+const clientLabel = (c: ClientListItem) => `${c.last_name}, ${c.first_name}`
+
+function clientBulkRows(clients: ClientListItem[]): BulkRow[] {
+  return clients.map((c) => ({
+    id: c.id,
+    label: clientLabel(c),
+    csv: [
+      c.last_name,
+      c.first_name,
+      c.middle_name ?? '',
+      c.phone ?? '',
+      c.email ?? '',
+      c.a_number ?? '',
+      (c.services_used ?? []).join(' '),
+      c.id,
+    ],
+  }))
+}
+
 export default async function ClientsPage({
   searchParams,
 }: {
   searchParams: Promise<{ q?: string }>
 }) {
   const params = await searchParams
-  const [clients, saved] = await Promise.all([getClients(params.q), getSavedViewState('clients', params)])
+  const [clients, saved, isAdmin] = await Promise.all([
+    getClients(params.q),
+    getSavedViewState('clients', params),
+    isCurrentUserAdmin(),
+  ])
+  const bulk: BulkConfig = {
+    page: 'clients',
+    noun: ['client', 'clients'],
+    remove: isAdmin ? { mode: 'delete', kind: 'client' } : { mode: 'request', kind: 'client' },
+    csvColumns: ['Last name', 'First name', 'Middle name', 'Phone', 'Email', 'A-Number', 'Services', 'ID'],
+  }
 
   return (
     <>
@@ -81,11 +125,13 @@ export default async function ClientsPage({
             action={params.q ? { label: 'Clear search', href: '/clients' } : { label: 'Add your first client', href: '/clients/new' }}
           />
         ) : (
-          <DataTable columns={COLUMNS} footer={`${clients.length} client${clients.length !== 1 ? 's' : ''}`}>
+          <BulkTable key={normalizeQuery('clients', params)} rows={clientBulkRows(clients as ClientListItem[])} config={bulk}>
+          <DataTable selectable columns={COLUMNS} footer={`${clients.length} client${clients.length !== 1 ? 's' : ''}`}>
             {clients.map((client: any) => {
               const services: ServiceTag[] = client.services_used ?? []
               return (
                 <DataRow key={client.id}>
+                  <DataSelectCell id={client.id} label={`${client.last_name}, ${client.first_name}`} />
                   <DataCell>
                     <NameCell
                       href={`/clients/${client.id}`}
@@ -128,6 +174,7 @@ export default async function ClientsPage({
               )
             })}
           </DataTable>
+          </BulkTable>
         )}
       </div>
     </>
