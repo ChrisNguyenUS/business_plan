@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { CalendarClock, FileText, FolderOpen, FolderPlus, Hash, User, CircleDot } from 'lucide-react'
 import { getCases } from '@/actions/cases'
+import { getSavedViewState } from '@/actions/views'
 import { CASE_STATUSES, CASE_STATUS_TITLES, type CaseStatus } from '@/types'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { ViewBar } from '@/components/ui/view-bar'
@@ -29,7 +30,7 @@ export default async function CasesPage({
   const params = await searchParams
   const status = params.status as CaseStatus | undefined
 
-  const cases = await getCases({ status })
+  const [cases, saved] = await Promise.all([getCases({ status }), getSavedViewState('cases', params)])
 
   const views = [
     { label: 'All Cases', href: '/cases', active: !status },
@@ -56,7 +57,7 @@ export default async function CasesPage({
         }
       />
       <div className="-mx-6 -mb-6">
-        <ViewBar views={views} count={cases.length} />
+        <ViewBar views={views} count={cases.length} saved={saved} />
         {cases.length === 0 ? (
           <EmptyState
             icon={FolderOpen}

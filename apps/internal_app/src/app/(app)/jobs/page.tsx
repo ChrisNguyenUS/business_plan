@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { BriefcaseBusiness, CalendarClock, CircleDot, DollarSign, ListChecks, Plus, User } from 'lucide-react'
 import { getJobs } from '@/actions/jobs'
+import { getSavedViewState } from '@/actions/views'
 import JobProgressBar from '@/components/jobs/JobProgressBar'
 import JobStatusBadge from '@/components/jobs/JobStatusBadge'
 import {
@@ -48,9 +49,10 @@ export default async function JobsPage({
 }: {
   searchParams: Promise<{ status?: string | string[]; service?: string | string[] }>
 }) {
-  const filters = parseJobFilters(await searchParams)
+  const raw = await searchParams
+  const filters = parseJobFilters(raw)
   const hasFilters = Boolean(filters.status || filters.service)
-  const jobs = await getJobs(filters)
+  const [jobs, saved] = await Promise.all([getJobs(filters), getSavedViewState('jobs', raw)])
 
   return (
     <>
@@ -75,6 +77,7 @@ export default async function JobsPage({
             active: filters.status === view.value,
           }))}
           count={jobs.length}
+          saved={saved}
           filters={[
             {
               label: 'Service',

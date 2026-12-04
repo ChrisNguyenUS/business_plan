@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { Banknote, Building2, CalendarClock, Clock, Flag, Plane, Plus, Route, User } from 'lucide-react'
 import { getEb3Cases, getLatestBulletin } from '@/actions/eb3'
+import { getSavedViewState } from '@/actions/views'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { ViewBar } from '@/components/ui/view-bar'
 import { DataCell, DataRow, DataTable, type DataColumn } from '@/components/ui/data-table'
@@ -38,8 +39,9 @@ export default async function Eb3Page({
 }: {
   searchParams: Promise<Record<string, string | undefined>>
 }) {
-  const params = parseListParams(await searchParams)
-  const [cases, bulletin] = await Promise.all([getEb3Cases(), getLatestBulletin()])
+  const raw = await searchParams
+  const params = parseListParams(raw)
+  const [cases, bulletin, saved] = await Promise.all([getEb3Cases(), getLatestBulletin(), getSavedViewState('eb3', raw)])
   const isKanban = params.view === 'kanban'
   const shown = filterCases(cases, { q: params.q, stage: isKanban ? null : params.stage })
 
@@ -97,6 +99,7 @@ export default async function Eb3Page({
         <ViewBar
           views={views}
           count={shown.length}
+          saved={saved}
           filters={filters}
           search={{
             name: 'q',

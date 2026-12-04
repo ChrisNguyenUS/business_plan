@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { AtSign, Briefcase, Hash, Phone, Plus, Upload, UserPlus, User, Users } from 'lucide-react'
 import { getClients } from '@/actions/clients'
+import { getSavedViewState } from '@/actions/views'
 import { getInitials } from '@/lib/utils'
 import type { ServiceTag } from '@/types'
 import type { ChipTone } from '@/lib/ui/chip-tones'
@@ -36,7 +37,7 @@ export default async function ClientsPage({
   searchParams: Promise<{ q?: string }>
 }) {
   const params = await searchParams
-  const clients = await getClients(params.q)
+  const [clients, saved] = await Promise.all([getClients(params.q), getSavedViewState('clients', params)])
 
   return (
     <>
@@ -65,6 +66,7 @@ export default async function ClientsPage({
         <ViewBar
           views={[{ label: params.q ? 'Search results' : 'All Clients', href: '/clients', active: true }]}
           count={clients.length}
+          saved={saved}
           search={{
             name: 'q',
             placeholder: 'Search name, A-Number, phone, email…',

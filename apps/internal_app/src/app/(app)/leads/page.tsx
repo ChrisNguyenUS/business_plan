@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { BadgeCheck, CalendarDays, Flame, Gauge, Milestone, TrendingUp, User, Activity } from 'lucide-react'
 import { getLeads } from '@/actions/leads'
+import { getSavedViewState } from '@/actions/views'
 import { LEADS_PAGE_SIZE } from '@/lib/n400/leads-shape'
 import LeadStatusBadge from '@/components/leads/LeadStatusBadge'
 import type { LeadStatus } from '@mannaos/n400-growth'
@@ -64,12 +65,10 @@ export default async function LeadsPage({
   // Only admins can hide leads, so only they get the Hidden view.
   const isAdmin = await isCurrentUserAdmin()
   const showHidden = isAdmin && params.hidden === '1'
-  const { leads, total, page, convertedClientIds } = await getLeads({
-    q: params.q,
-    status: params.status,
-    page: requestedPage,
-    hidden: showHidden,
-  })
+  const [{ leads, total, page, convertedClientIds }, saved] = await Promise.all([
+    getLeads({ q: params.q, status: params.status, page: requestedPage, hidden: showHidden }),
+    getSavedViewState('leads', params),
+  ])
 
   const totalPages = Math.max(1, Math.ceil(total / LEADS_PAGE_SIZE))
   const hasFilters = Boolean(params.q || params.status || showHidden)
@@ -117,6 +116,7 @@ export default async function LeadsPage({
         <ViewBar
           views={views}
           count={total}
+          saved={saved}
           search={{
             name: 'q',
             placeholder: 'Search name or email…',
