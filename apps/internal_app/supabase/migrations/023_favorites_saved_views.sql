@@ -18,9 +18,13 @@ CREATE TABLE public.saved_views (
   name text NOT NULL CONSTRAINT saved_views_name_length CHECK (char_length(btrim(name)) BETWEEN 1 AND 60),
   query text NOT NULL DEFAULT '' CONSTRAINT saved_views_query_length CHECK (char_length(query) <= 500),
   created_by uuid NOT NULL DEFAULT auth.uid() REFERENCES public.profiles(id) ON DELETE CASCADE,
-  created_at timestamptz NOT NULL DEFAULT now()
+  created_at timestamptz NOT NULL DEFAULT now(),
+  -- One view per filter set: the menu finds the current view by its filters,
+  -- so a second view with the same filters could never be opened as current
+  -- (and so never renamed, deleted or pinned).
+  CONSTRAINT saved_views_filters_once UNIQUE (page, query)
 );
-CREATE INDEX saved_views_page_idx ON public.saved_views (page);
+-- saved_views_filters_once (page, query) also serves lookups by page.
 CREATE INDEX saved_views_created_by_idx ON public.saved_views (created_by);
 
 CREATE TABLE public.favorites (

@@ -13,6 +13,7 @@ export type Db = Pick<SupabaseClient, 'from'>
 export const NAME_ERROR = 'Name must be 1–60 characters.'
 export const NOT_YOURS = 'View not found or not yours to change.'
 export const FAVORITE_ERROR = 'Could not update favorites.'
+export const DUPLICATE_VIEW = 'A view with these filters already exists.'
 
 const OK: Result<null> = { ok: true, value: null }
 
@@ -44,6 +45,7 @@ export async function createView(
     .insert({ page: input.page, name, query: input.query })
     .select('id')
     .single()
+  if (error?.code === '23505') return { ok: false, error: DUPLICATE_VIEW }
   if (error || !data) return { ok: false, error: 'Could not save the view.' }
   return { ok: true, value: { id: (data as { id: string }).id } }
 }

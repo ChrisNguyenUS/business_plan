@@ -16,6 +16,10 @@ describe('migration 023', () => {
     expect(quotedList(/favorites_kind_known CHECK \(kind IN \(([^)]*)\)\)/)).toEqual(['client', 'eb3', 'case', 'job', 'lead', 'view'])
   })
 
+  it('allows one saved view per page and filter set', () => {
+    expect(sql).toMatch(/CONSTRAINT saved_views_filters_once UNIQUE \(page, query\)/)
+  })
+
   it('takes every default right back from authenticated before granting', () => {
     expect(sql).toMatch(/REVOKE ALL ON TABLE public\.saved_views, public\.favorites FROM anon, PUBLIC, authenticated;/)
     expect(sql).not.toMatch(/GRANT ALL/i)

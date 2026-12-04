@@ -50,7 +50,7 @@ it('names the matching saved view and lists the saved group', () => {
   open()
   expect(screen.getByText('Saved')).toBeInTheDocument()
   expect(items()).toEqual(
-    expect.arrayContaining(['My hot leads', 'Save current view…', 'Add to favorites', 'Rename…', 'Delete view'])
+    expect.arrayContaining(['My hot leads', 'Add to favorites', 'Rename…', 'Delete view'])
   )
 })
 
@@ -60,6 +60,23 @@ it('hides Rename and Delete from people who cannot edit the view', () => {
   expect(items()).not.toContain('Rename…')
   expect(items()).not.toContain('Delete view')
   expect(items()).toContain('Add to favorites')
+})
+
+it('does not offer to save a view that is already saved', () => {
+  render(<ViewMenu views={views} count={3} saved={state()} />)
+  open()
+  expect(items()).not.toContain('Save current view…')
+})
+
+it('keeps the menu modal, so a click outside closes it instead of reaching the table', () => {
+  render(
+    <>
+      <ViewMenu views={views} count={3} saved={state()} />
+      <button type="button">row</button>
+    </>
+  )
+  open()
+  expect(screen.getByText('row').closest('[aria-hidden="true"]')).not.toBeNull()
 })
 
 it('offers only Save when no saved view matches', () => {

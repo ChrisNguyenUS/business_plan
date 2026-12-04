@@ -1,4 +1,5 @@
 import {
+  DUPLICATE_VIEW,
   FAVORITE_ERROR,
   NAME_ERROR,
   NOT_YOURS,
@@ -37,6 +38,14 @@ describe('views', () => {
       value: { id: 'v1' },
     })
     expect(ops[0].payload).toEqual({ page: 'leads', name: '😀'.repeat(60), query: 'status=hot' })
+  })
+
+  it('says so when a view with the same filters already exists', async () => {
+    const { client } = fakeSupabase(() => ({ error: { message: 'dup', code: '23505' } }))
+    expect(await createView(client, { page: 'leads', name: 'Hot', query: 'status=hot' })).toEqual({
+      ok: false,
+      error: DUPLICATE_VIEW,
+    })
   })
 
   it('says so when a rename or delete touches no row', async () => {

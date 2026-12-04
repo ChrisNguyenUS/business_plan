@@ -66,6 +66,10 @@ export function ViewMenu({ views, count, saved }: { views: LinkOption[]; count: 
     })
   }
 
+  // Open the dialog once the menu has closed: a modal menu and a modal dialog
+  // must not hold the page at the same time.
+  const openDialog = (which: 'save' | 'rename') => () => setTimeout(() => setDialog(which), 0)
+
   function flipFavorite() {
     if (!saved || !current) return
     run(() => toggleFavorite('view', current.id, !saved.isFavorite), 'Could not update favorites.')
@@ -79,8 +83,7 @@ export function ViewMenu({ views, count, saved }: { views: LinkOption[]; count: 
 
   return (
     <div className="relative">
-      {/* modal={false}: a dialog opened from a menu item must not inherit the menu's pointer lock. */}
-      <DropdownMenu modal={false}>
+      <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button variant="ghost" size="sm" className="text-fg-secondary" disabled={pending}>
             <Rows3 aria-hidden />
@@ -94,7 +97,7 @@ export function ViewMenu({ views, count, saved }: { views: LinkOption[]; count: 
           {saved && (
             <>
               <DropdownMenuSeparator />
-              <DropdownMenuItem onSelect={() => setDialog('save')}>Save current view…</DropdownMenuItem>
+              {!current && <DropdownMenuItem onSelect={openDialog('save')}>Save current view…</DropdownMenuItem>}
               {current && (
                 <DropdownMenuItem onSelect={flipFavorite}>
                   {saved.isFavorite ? 'Remove from favorites' : 'Add to favorites'}
@@ -102,7 +105,7 @@ export function ViewMenu({ views, count, saved }: { views: LinkOption[]; count: 
               )}
               {current && saved.canEdit && (
                 <>
-                  <DropdownMenuItem onSelect={() => setDialog('rename')}>Rename…</DropdownMenuItem>
+                  <DropdownMenuItem onSelect={openDialog('rename')}>Rename…</DropdownMenuItem>
                   <DropdownMenuItem onSelect={remove} className="text-destructive focus:text-destructive">
                     Delete view
                   </DropdownMenuItem>
