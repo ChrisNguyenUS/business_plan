@@ -2,6 +2,10 @@ import Link from 'next/link'
 import { BriefcaseBusiness, CalendarClock, CircleDot, DollarSign, ListChecks, Plus, User } from 'lucide-react'
 import { getJobs } from '@/actions/jobs'
 import { getSavedViewState } from '@/actions/views'
+import { normalizeQuery } from '@/lib/views/query'
+import { csvDate } from '@/lib/bulk/csv'
+import type { BulkConfig, BulkRow } from '@/lib/bulk/types'
+import { BulkTable } from '@/components/bulk/BulkTable'
 import JobProgressBar from '@/components/jobs/JobProgressBar'
 import JobStatusBadge from '@/components/jobs/JobStatusBadge'
 import {
@@ -15,7 +19,7 @@ import { deriveProgress } from '@/lib/jobs/progress'
 import { formatCurrency, formatDate } from '@/lib/utils'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { ViewBar } from '@/components/ui/view-bar'
-import { DataCell, DataRow, DataTable, type DataColumn } from '@/components/ui/data-table'
+import { DataCell, DataRow, DataSelectCell, DataTable, type DataColumn } from '@/components/ui/data-table'
 import { MutedText } from '@/components/ui/cells'
 import { Chip } from '@/components/ui/chip'
 import { EmptyState } from '@/components/ui/empty-state'
@@ -53,6 +57,26 @@ export default async function JobsPage({
   const filters = parseJobFilters(raw)
   const hasFilters = Boolean(filters.status || filters.service)
   const [jobs, saved] = await Promise.all([getJobs(filters), getSavedViewState('jobs', raw)])
+  const jobClient = (job: (typeof jobs)[number]) =>
+    job.client ? `${job.client.last_name}, ${job.client.first_name}` : ''
+  const bulkRows: BulkRow[] = jobs.map((job) => ({
+    id: job.id,
+    label: job.description || 'Untitled job',
+    csv: [
+      jobClient(job),
+      job.description,
+      SERVICE_LABELS[job.service_type],
+      String(job.fee),
+      job.status,
+      csvDate(job.deadline),
+      job.id,
+    ],
+  }))
+  const bulk: BulkConfig = {
+    page: 'jobs',
+    noun: ['job', 'jobs'],
+    csvColumns: ['Client', 'Description', 'Service', 'Fee', 'Status', 'Deadline', 'ID'],
+  }
 
   return (
     <>
@@ -96,9 +120,11 @@ export default async function JobsPage({
             action={hasFilters ? { label: 'Clear filters', href: '/jobs' } : { label: 'New Job', href: '/jobs/new' }}
           />
         ) : (
-          <DataTable columns={COLUMNS} footer={`${jobs.length} job${jobs.length !== 1 ? 's' : ''}`}>
+          <BulkTable key={normalizeQuery('jobs', raw)} rows={bulkRows} config={bulk}>
+          <DataTable selectable columns={COLUMNS} footer={`${jobs.length} job${jobs.length !== 1 ? 's' : ''}`}>
             {jobs.map((job) => (
               <DataRow key={job.id}>
+                <DataSelectCell id={job.id} label={job.description || 'Untitled job'} />
                 <DataCell className="font-medium">
                   {job.client ? `${job.client.last_name}, ${job.client.first_name}` : <MutedText>—</MutedText>}
                 </DataCell>
@@ -121,6 +147,7 @@ export default async function JobsPage({
               </DataRow>
             ))}
           </DataTable>
+          </BulkTable>
         )}
       </div>
     </>

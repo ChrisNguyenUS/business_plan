@@ -2,13 +2,17 @@ import Link from 'next/link'
 import { BadgeCheck, CalendarDays, Flame, Gauge, Milestone, TrendingUp, User, Activity } from 'lucide-react'
 import { getLeads } from '@/actions/leads'
 import { getSavedViewState } from '@/actions/views'
+import { normalizeQuery } from '@/lib/views/query'
+import { csvDate } from '@/lib/bulk/csv'
+import type { BulkConfig, BulkRow } from '@/lib/bulk/types'
+import { BulkTable } from '@/components/bulk/BulkTable'
 import { LEADS_PAGE_SIZE } from '@/lib/n400/leads-shape'
 import LeadStatusBadge from '@/components/leads/LeadStatusBadge'
 import type { LeadStatus } from '@mannaos/n400-growth'
 import { isCurrentUserAdmin } from '@/lib/auth/is-admin'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { ViewBar } from '@/components/ui/view-bar'
-import { DataCell, DataRow, DataTable, type DataColumn } from '@/components/ui/data-table'
+import { DataCell, DataRow, DataSelectCell, DataTable, type DataColumn } from '@/components/ui/data-table'
 import { MutedText, NameCell } from '@/components/ui/cells'
 import { Chip } from '@/components/ui/chip'
 import { EmptyState } from '@/components/ui/empty-state'
@@ -71,6 +75,29 @@ export default async function LeadsPage({
   ])
 
   const totalPages = Math.max(1, Math.ceil(total / LEADS_PAGE_SIZE))
+  const leadLabel = (lead: (typeof leads)[number]) => lead.full_name || lead.email || 'Unnamed lead'
+  const bulkRows: BulkRow[] = leads.map((lead) => ({
+    id: lead.user_id,
+    label: leadLabel(lead),
+    csv: [
+      lead.full_name ?? '',
+      lead.email ?? '',
+      String(lead.effective_score),
+      STATUS_LABELS[lead.effective_status] ?? lead.effective_status,
+      lead.journey_stage ? lead.journey_stage.replace(/_/g, ' ') : '',
+      String(lead.current_streak ?? 0),
+      csvDate(lead.last_activity_date),
+      csvDate(lead.interview_date),
+      lead.user_id,
+    ],
+  }))
+  const bulk: BulkConfig = {
+    page: 'leads',
+    noun: ['lead', 'leads'],
+    hide: isAdmin ? !showHidden : undefined,
+    remove: isAdmin ? undefined : { mode: 'request', kind: 'lead' },
+    csvColumns: ['Name', 'Email', 'Score', 'Status', 'Stage', 'Streak', 'Last active', 'Interview', 'ID'],
+  }
   const hasFilters = Boolean(params.q || params.status || showHidden)
 
   const linkFor = (overrides: Record<string, string | undefined>) => {
@@ -141,7 +168,9 @@ export default async function LeadsPage({
             />
           )
         ) : (
+          <BulkTable key={`${normalizeQuery('leads', params)}|${page}`} rows={bulkRows} config={bulk}>
           <DataTable
+            selectable
             columns={COLUMNS}
             footer={
               <div className="flex w-full items-center justify-between">
@@ -168,6 +197,7 @@ export default async function LeadsPage({
           >
             {leads.map((lead) => (
               <DataRow key={lead.user_id}>
+                <DataSelectCell id={lead.user_id} label={leadLabel(lead)} />
                 <DataCell>
                   <span className="flex min-w-0 items-center gap-2">
                     <NameCell
@@ -199,6 +229,7 @@ export default async function LeadsPage({
               </DataRow>
             ))}
           </DataTable>
+          </BulkTable>
         )}
       </div>
     </>
