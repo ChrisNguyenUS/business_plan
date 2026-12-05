@@ -84,3 +84,10 @@ it('finds an A-Number stored without the A when the A is typed', async () => {
   await getClients('a123456038')
   expect(list.ops[0].calls.find(([name]) => name === 'or')?.[1]).toContain('a_number.ilike.%123456038%')
 })
+
+it('leaves hidden leads out, like the Leads page', async () => {
+  const fake = useDb((op) => (op.table === 'hidden_leads' ? { data: [{ user_id: L }] } : rows(op)))
+  const result = await searchRecords('doe')
+  expect(result.ok && result.value.leads).toEqual([])
+  expect(has(fake.ops.find((op) => op.table === 'hidden_leads'), 'in', 'user_id', [L])).toBe(true)
+})
