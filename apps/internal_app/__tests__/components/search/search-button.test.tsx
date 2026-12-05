@@ -23,3 +23,18 @@ it('remembers the record a page shows', () => {
   render(<RecordVisit kind="eb3" id={A} label="Doe, John" />)
   expect(JSON.parse(window.localStorage.getItem(RECENT_KEY) ?? '[]')).toEqual([{ kind: 'eb3', id: A, label: 'Doe, John' }])
 })
+
+it('shows Ctrl K off a Mac and hides the hint on small screens', () => {
+  const platform = jest.spyOn(window.navigator, 'platform', 'get').mockReturnValue('Win32')
+  render(<SearchButton />)
+  const hint = screen.getByText('Ctrl K')
+  expect(hint).toHaveClass('hidden', 'md:inline')
+  platform.mockRestore()
+})
+
+it('shows ⌘K on a Mac', () => {
+  const platform = jest.spyOn(window.navigator, 'platform', 'get').mockReturnValue('MacIntel')
+  render(<SearchButton />)
+  expect(screen.getByText('⌘K')).toBeInTheDocument()
+  platform.mockRestore()
+})
