@@ -29,7 +29,7 @@ export function fakeSupabase(reply: (op: Op) => Reply = () => ({})) {
         op.calls.push([name, ...args])
         return chain
       }
-      for (const m of ['select', 'eq', 'or', 'in', 'is', 'not', 'lte', 'ilike', 'order', 'limit', 'maybeSingle', 'single']) {
+      for (const m of ['select', 'eq', 'or', 'in', 'is', 'not', 'lte', 'ilike', 'order', 'limit', 'range', 'maybeSingle', 'single']) {
         chain[m] = record(m)
       }
       for (const a of ['insert', 'update', 'delete'] as const) {

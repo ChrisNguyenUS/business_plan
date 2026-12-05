@@ -1,5 +1,6 @@
 import { searchRecords } from '@/actions/search'
 import { getClients } from '@/actions/clients'
+import { getLeads } from '@/actions/leads'
 import { createClient } from '@/lib/supabase/server'
 import { EMPTY_HITS } from '@/lib/search/types'
 import { fakeSupabase, has, type Op, type Reply } from '../lib/deletion/fake-supabase'
@@ -90,4 +91,11 @@ it('leaves hidden leads out, like the Leads page', async () => {
   const result = await searchRecords('doe')
   expect(result.ok && result.value.leads).toEqual([])
   expect(has(fake.ops.find((op) => op.table === 'hidden_leads'), 'in', 'user_id', [L])).toBe(true)
+})
+
+it('cleans the Leads list search too', async () => {
+  const fake = useDb(() => ({ data: [], count: 0 }))
+  await getLeads({ q: 'doe,(x)' })
+  const list = fake.ops.find((op) => op.table === 'n400_leads_view')
+  expect(list?.calls.find(([name]) => name === 'or')?.[1]).toBe('full_name.ilike.%doe x%,email.ilike.%doe x%')
 })
