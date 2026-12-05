@@ -5,6 +5,8 @@ import { Bell } from 'lucide-react'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { EmptyState } from '@/components/ui/empty-state'
 import { Button } from '@/components/ui/button'
+import { taskIdsLinks } from '@/lib/tasks/tasks-db'
+import { notificationHref } from '@/lib/tasks/notification-href'
 
 export const dynamic = 'force-dynamic'
 
@@ -14,13 +16,16 @@ export default async function NotificationsPage() {
 
   const { data: notifications } = await supabase
     .from('notifications')
-    .select('*, case:cases(id, primary_client:clients!cases_primary_client_id_fkey(first_name, last_name))')
+    .select('id, created_at, type, message, entity_id, read')
     .eq('staff_id', user?.id)
     .order('created_at', { ascending: false })
     .limit(50)
 
-  const items = notifications ?? []
-  const unreadCount = items.filter((n: any) => !n.read).length
+  type Row = { id: string; created_at: string; type: string; message: string; entity_id: string | null; read: boolean }
+  const items = (notifications ?? []) as Row[]
+  const unreadCount = items.filter((n) => !n.read).length
+  const taskIds = items.filter((n) => n.type === 'task_due' && n.entity_id).map((n) => n.entity_id as string)
+  const links = await taskIdsLinks(supabase, taskIds).catch(() => new Map())
 
   return (
     <>
@@ -34,7 +39,9 @@ export default async function NotificationsPage() {
           <EmptyState icon={Bell} title="No notifications yet" />
         ) : (
           <ul className="divide-y divide-line-light rounded-lg border border-line">
-            {items.map((n: any) => (
+            {items.map((n) => {
+              const href = notificationHref(n, links)
+              return (
               <li key={n.id} className="flex items-start justify-between gap-4 px-4 py-3">
                 <div className="flex min-w-0 items-start gap-3">
                   <span
@@ -43,23 +50,17 @@ export default async function NotificationsPage() {
                   />
                   <div className="min-w-0">
                     <p className={`text-sm ${n.read ? 'text-fg-secondary' : 'font-medium text-fg'}`}>{n.message}</p>
-                    {n.case?.id && (
-                      <p className="mt-0.5 text-xs text-fg-tertiary">
-                        Case #{n.case.id.slice(0, 8).toUpperCase()}
-                        {n.case.primary_client &&
-                          ` · ${n.case.primary_client.last_name}, ${n.case.primary_client.first_name}`}
-                      </p>
-                    )}
                     <p className="mt-0.5 text-xs text-fg-tertiary">{timeAgo(n.created_at)}</p>
                   </div>
                 </div>
-                {n.case?.id && (
+                {href && (
                   <Button asChild variant="ghost" size="xs">
-                    <Link href={`/cases/${n.case.id}`}>View case</Link>
+                    <Link href={href}>Open</Link>
                   </Button>
                 )}
               </li>
-            ))}
+              )
+            })}
           </ul>
         )}
       </div>

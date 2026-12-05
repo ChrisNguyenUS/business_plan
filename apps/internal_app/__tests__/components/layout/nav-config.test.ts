@@ -4,6 +4,14 @@ import { buildNav, isNavItemActive, withFavorites } from '@/components/layout/na
 const hrefs = (groups: ReturnType<typeof buildNav>) => groups.flatMap((g) => g.items.map((i) => i.href))
 
 describe('buildNav', () => {
+  it('puts my due task count on Dashboard', () => {
+    const nav = buildNav({ isAdmin: false, pendingDeletions: 0, dueTasks: 3 })
+    const dashboard = nav.flatMap((g) => g.items).find((i) => i.href === '/dashboard')
+    expect(dashboard?.badge).toBe(3)
+    const none = buildNav({ isAdmin: false, pendingDeletions: 0, dueTasks: 0 })
+    expect(none.flatMap((g) => g.items).find((i) => i.href === '/dashboard')?.badge).toBeUndefined()
+  })
+
   it('hides Jobs and the Admin group from staff', () => {
     const nav = buildNav({ isAdmin: false, pendingDeletions: 5 })
     expect(hrefs(nav)).not.toContain('/jobs')
