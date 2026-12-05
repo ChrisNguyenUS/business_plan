@@ -18,6 +18,10 @@ import { DATES_FIELDS, EMPLOYER_FIELDS } from '@/lib/eb3/fields'
 import { clientName } from '@/lib/eb3/list'
 import { checkPriorityDate, describePd } from '@/lib/eb3/priority-date'
 import { CATEGORY_LABELS, PATH_LABELS } from '@/lib/eb3/stages'
+import { createClient } from '@/lib/supabase/server'
+import { TasksPanel } from '@/components/tasks/TasksPanel'
+import { listTasksFor } from '@/lib/tasks/tasks-db'
+import { todayInTexas } from '@/lib/tasks/dates'
 
 export const dynamic = 'force-dynamic'
 
@@ -31,6 +35,11 @@ export default async function Eb3CasePage({ params }: { params: Promise<{ id: st
   ])
   // A malformed id, a missing row and an RLS-hidden row are the same thing here.
   if (!eb3) notFound()
+  const tasks = await listTasksFor(await createClient(), { kind: 'eb3', id: eb3.id }).catch((error: unknown) => {
+    console.error('[eb3] tasks failed', error)
+    return []
+  })
+  const today = todayInTexas(new Date())
 
   const pd = checkPriorityDate({
     priorityDate: eb3.priority_date,
@@ -85,7 +94,10 @@ export default async function Eb3CasePage({ params }: { params: Promise<{ id: st
             <Eb3Dependents caseId={eb3.id} dependents={eb3.dependents} />
             <Eb3Payments caseId={eb3.id} feeTotal={eb3.fee_total} payments={eb3.payments} isAdmin={isAdmin} />
           </div>
-          <Eb3Timeline caseId={eb3.id} events={eb3.events} />
+          <div className="space-y-4">
+            <TasksPanel tasks={tasks} link={{ kind: 'eb3', id: eb3.id }} today={today} />
+            <Eb3Timeline caseId={eb3.id} events={eb3.events} />
+          </div>
         </div>
       </div>
     </>

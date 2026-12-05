@@ -7,6 +7,9 @@ import { getCrossSellOpportunities } from '@/actions/crossSell'
 import CrossSellCard from '@/components/dashboard/CrossSellCard'
 import UscisStatusAlertsPanel from '@/components/dashboard/UscisStatusAlertsPanel'
 import RecentCasesTable from '@/components/dashboard/RecentCasesTable'
+import { MyTasks } from '@/components/tasks/MyTasks'
+import { listMyOpenTasks } from '@/lib/tasks/tasks-db'
+import { todayInTexas } from '@/lib/tasks/dates'
 
 export default async function DashboardPage() {
   const supabase = await createClient()
@@ -58,6 +61,11 @@ export default async function DashboardPage() {
   ])
 
   const crossSellOpportunities = await getCrossSellOpportunities()
+  const myTasks = await listMyOpenTasks(supabase).catch((error: unknown) => {
+    console.error('[dashboard] tasks failed', error)
+    return []
+  })
+  const today = todayInTexas(new Date())
 
   return (
     <>
@@ -146,6 +154,8 @@ export default async function DashboardPage() {
           </div>
         </Link>
       </div>
+
+      <MyTasks tasks={myTasks} today={today} />
 
       <div className="grid grid-cols-12 gap-8 items-start">
         {/* Recent Cases Column */}

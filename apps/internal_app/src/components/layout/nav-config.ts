@@ -83,9 +83,11 @@ const NAV: NavGroupDef[] = [
 export function buildNav({
   isAdmin,
   pendingDeletions,
+  dueTasks = 0,
 }: {
   isAdmin: boolean
   pendingDeletions: number
+  dueTasks?: number
 }): NavGroup[] {
   return NAV.filter((group) => isAdmin || !group.adminOnly)
     .map((group) => ({
@@ -94,9 +96,9 @@ export function buildNav({
         .filter((item) => isAdmin || !item.adminOnly)
         .map((item): NavItem => {
           const entry: NavItem = { href: item.href, label: item.label, icon: item.icon }
-          return item.href === '/deletion-requests' && pendingDeletions > 0
-            ? { ...entry, badge: pendingDeletions }
-            : entry
+          if (item.href === '/deletion-requests' && pendingDeletions > 0) return { ...entry, badge: pendingDeletions }
+          if (item.href === '/dashboard' && dueTasks > 0) return { ...entry, badge: dueTasks }
+          return entry
         }),
     }))
     .filter((group) => group.items.length > 0)

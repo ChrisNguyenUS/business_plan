@@ -6,6 +6,9 @@ import AppSidebar from '@/components/layout/AppSidebar'
 import { MobileNavBar } from '@/components/layout/MobileNavBar'
 import { getPendingDeletionCount } from '@/actions/deletion-requests'
 import { getFavoriteLinks } from '@/actions/views'
+import { countDueTasks } from '@/lib/tasks/tasks-db'
+import { runDueReminders } from '@/lib/tasks/reminders'
+import { todayInTexas } from '@/lib/tasks/dates'
 
 export default async function AppLayout({
   children,
@@ -41,7 +44,9 @@ export default async function AppLayout({
 
   // Admins see how many deletion requests wait for them; everyone sees their favorites.
   // Nav extras must never take the whole app down: on error, show none.
-  const [pendingDeletions, favorites] = await Promise.all([
+  // Due reminders run first so the bell already has today's rows.
+  await runDueReminders(supabase)
+  const [pendingDeletions, favorites, dueTasks] = await Promise.all([
     isAdmin
       ? getPendingDeletionCount().catch((error: unknown) => {
           console.error('[layout] pending deletion count failed', error)
@@ -51,6 +56,10 @@ export default async function AppLayout({
     getFavoriteLinks().catch((error: unknown) => {
       console.error('[layout] favorites failed', error)
       return []
+    }),
+    countDueTasks(supabase, todayInTexas(new Date())).catch((error: unknown) => {
+      console.error('[layout] due task count failed', error)
+      return 0
     }),
   ])
 
@@ -68,6 +77,7 @@ export default async function AppLayout({
         initials={initials}
         isAdmin={isAdmin}
         pendingDeletions={pendingDeletions}
+        dueTasks={dueTasks}
         favorites={favorites}
       />
       <SidebarInset className="h-svh md:h-[calc(100svh-1rem)] overflow-hidden border border-line md:peer-data-[variant=inset]:rounded-lg md:peer-data-[variant=inset]:shadow-none">

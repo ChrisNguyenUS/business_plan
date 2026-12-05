@@ -143,7 +143,7 @@
   - [x] Part 3a: favorites + saved views (team-shared views, personal pins, sidebar Favorites) — shipped 2026-12-04, migration 023 (specs/2026-12-03-internal-app-favorites-saved-views-design.md)
   - [x] Part 3b: bulk select + bulk actions (status/stage, delete or request deletion, hide/unhide leads, CSV) — shipped 2026-12-04, no migration (specs/2026-12-04-internal-app-bulk-select-design.md)
   - [x] Part 3c: inline edit (case status + receipts, client phone/email/A-Number, EB-3 stage/employer/PD) — shipped 2026-12-04, no migration (specs/2026-12-04-internal-app-inline-edit-design.md)
-- [ ] Internal App Part 4/5: tasks + notes
+- [x] Internal App Part 4/5: tasks + notes — personal tasks on Case/Client/EB-3 + Dashboard My tasks + bell reminder, Case/Client notes timeline; migration 024; shipped 2026-12-04 (specs/2026-12-04-internal-app-tasks-notes-design.md)
 - [ ] Internal App Part 5/5: side panel + Cmd+K
 
 ## Track 2 — Website (MannaOS.com) Rollout
