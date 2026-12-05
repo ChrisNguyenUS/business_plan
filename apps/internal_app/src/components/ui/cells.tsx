@@ -1,20 +1,26 @@
 import Link from 'next/link'
 import { timeAgo } from '@/lib/utils'
+import { PeekLink } from '@/components/peek/PeekLink'
+import type { Peek } from '@/lib/peek/param'
 
-/** First column: initials avatar + name, linking to the record. */
+/** First column: initials avatar + name, linking to the record (or its side panel when `peek` is set). */
 export function NameCell({
   href,
   name,
   initials,
   sub,
+  peek,
 }: {
   href: string
   name: string
   initials: string
   sub?: string
+  peek?: Peek
 }) {
-  return (
-    <Link href={href} className="group/name flex min-w-0 items-center gap-2" title={sub ? `${name} · ${sub}` : name}>
+  const className = 'group/name flex min-w-0 items-center gap-2'
+  const title = sub ? `${name} · ${sub}` : name
+  const content = (
+    <>
       <span
         aria-hidden
         className="flex size-5 shrink-0 items-center justify-center rounded-sm bg-brand text-[10px] font-semibold text-white"
@@ -23,6 +29,15 @@ export function NameCell({
       </span>
       <span className="truncate font-medium text-fg group-hover/name:underline">{name}</span>
       {sub && <span className="truncate text-xs text-fg-tertiary">{sub}</span>}
+    </>
+  )
+  return peek ? (
+    <PeekLink href={href} peek={peek} className={className} title={title}>
+      {content}
+    </PeekLink>
+  ) : (
+    <Link href={href} className={className} title={title}>
+      {content}
     </Link>
   )
 }
