@@ -1,7 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { caseTypeLabel, personName } from './format'
 import { HIT_LIMIT, type Hit } from './types'
-import { clientSearchFilter } from './term'
+import { clientNameFilter, clientSearchFilter, leadSearchFilter } from './term'
 
 type Db = Pick<SupabaseClient, 'from'>
 const LEAD_CANDIDATES = 20
@@ -30,9 +30,8 @@ export async function searchClients(db: Db, term: string): Promise<Hit[]> {
 
 /** Clients whose name matches: the cases and EB-3 cases are found through them. */
 export async function clientIdsByName(db: Db, term: string): Promise<string[]> {
-  const like = `%${term}%`
   const data = rows<{ id: string }>(
-    await db.from('clients').select('id').or(`last_name.ilike.${like},first_name.ilike.${like}`).limit(50)
+    await db.from('clients').select('id').or(clientNameFilter(term)).limit(50)
   )
   return data.map((c) => c.id)
 }
@@ -79,13 +78,12 @@ export async function searchEb3(db: Db, term: string, clientIds: string[]): Prom
  * both queries stay small however many leads are hidden.
  */
 export async function searchLeads(db: Db, term: string): Promise<Hit[]> {
-  const like = `%${term}%`
   const found = rows<{ user_id: string; full_name: string | null; email: string | null }>(
     await db
       .from('n400_leads_view')
       .select('user_id, full_name, email')
       .eq('role', 'client')
-      .or(`full_name.ilike.${like},email.ilike.${like}`)
+      .or(leadSearchFilter(term))
       .limit(LEAD_CANDIDATES)
   )
   if (found.length === 0) return []
