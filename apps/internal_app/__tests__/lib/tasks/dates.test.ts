@@ -38,6 +38,12 @@ it('groups open tasks into overdue, today, the next 7 days and no date', () => {
   expect(groups.noDate.map((x) => x.id)).toEqual(['none'])
 })
 
+it('keeps tasks due after the next 7 days in a later group so they never vanish', () => {
+  const groups = groupTasks([t('far', '2026-12-12'), t('farther', '2027-01-20')], '2026-12-04')
+  expect(groups.upcoming).toEqual([])
+  expect(groups.later.map((x) => x.id)).toEqual(['far', 'farther'])
+})
+
 it('sorts open by due date (no date last), then done', () => {
   const sorted = sortTasks([t('none', null), t('done', '2026-12-01', 'x'), t('b', '2026-12-09'), t('a', '2026-12-02')])
   expect(sorted.map((x) => x.id)).toEqual(['a', 'b', 'none', 'done'])

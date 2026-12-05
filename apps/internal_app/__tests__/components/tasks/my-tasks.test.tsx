@@ -29,3 +29,10 @@ it('says when there is nothing open', () => {
   expect(screen.getByText('No open tasks')).toBeInTheDocument()
   expect(screen.getByRole('textbox', { name: 'New task' })).toBeInTheDocument()
 })
+
+it('lists a task due weeks from now under Later instead of hiding it', () => {
+  render(<MyTasks today="2026-12-04" tasks={[row('far', '2027-01-20')]} />)
+  const group = screen.getByRole('group', { name: 'Later' })
+  expect(within(group).getByRole('checkbox', { name: 'Done: Task far' })).toBeInTheDocument()
+  expect(screen.queryByText('No open tasks')).not.toBeInTheDocument()
+})

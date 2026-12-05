@@ -10,6 +10,7 @@ const GROUPS = [
   ['overdue', 'Overdue'],
   ['today', 'Today'],
   ['upcoming', 'Upcoming'],
+  ['later', 'Later'],
   ['noDate', 'No date'],
 ] as const
 

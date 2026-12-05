@@ -8,6 +8,7 @@ export interface TaskGroups<T> {
   overdue: T[]
   today: T[]
   upcoming: T[]
+  later: T[]
   noDate: T[]
 }
 
@@ -38,16 +39,17 @@ export function sortTasks<T extends Dated>(tasks: T[]): T[] {
   return [...tasks].sort((a, b) => (key(a) < key(b) ? -1 : key(a) > key(b) ? 1 : 0))
 }
 
-/** Open tasks only; "upcoming" is the next 7 days. Later dates are not listed. */
+/** Open tasks only; "upcoming" is the next 7 days, anything after that is "later". */
 export function groupTasks<T extends Dated>(tasks: T[], today: string): TaskGroups<T> {
   const week = addDays(today, 7)
-  const groups: TaskGroups<T> = { overdue: [], today: [], upcoming: [], noDate: [] }
+  const groups: TaskGroups<T> = { overdue: [], today: [], upcoming: [], later: [], noDate: [] }
   for (const task of sortTasks(tasks)) {
     if (task.done_at) continue
     if (!task.due_on) groups.noDate.push(task)
     else if (task.due_on < today) groups.overdue.push(task)
     else if (task.due_on === today) groups.today.push(task)
     else if (task.due_on <= week) groups.upcoming.push(task)
+    else groups.later.push(task)
   }
   return groups
 }
