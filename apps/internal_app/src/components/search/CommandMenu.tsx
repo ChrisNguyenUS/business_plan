@@ -5,9 +5,10 @@ import { useRouter } from 'next/navigation'
 import { Dialog as DialogPrimitive } from 'radix-ui'
 import { searchRecords } from '@/actions/search'
 import { Command, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command'
-import { buildCommands, filterCommands, type AppCommand } from '@/lib/search/commands'
+import { NEW_TASK_HREF, buildCommands, filterCommands, type AppCommand } from '@/lib/search/commands'
 import { MIN_TERM, cleanSearchTerm } from '@/lib/search/term'
 import { isTyping } from '@/lib/search/is-typing'
+import { FOCUS_NEW_TASK_EVENT } from '@/lib/tasks/focus'
 import { pushRecent, readRecent, type RecentItem } from '@/lib/search/recent'
 import { PEEK_LIST, parsePeek, peekHref, recordHref, type Peek } from '@/lib/peek/param'
 import type { Hit, SearchHits } from '@/lib/search/types'
@@ -56,6 +57,8 @@ export function CommandMenu({ isAdmin, favorites }: { isAdmin: boolean; favorite
   const [recent, setRecent] = useState<RecentItem[]>([])
   const [selected, setSelected] = useState('')
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  // Set by go(): after a navigation, focus belongs to the new page, not the button that opened the menu.
+  const leaving = useRef<'page' | 'new-task' | null>(null)
   const request = useRef(0)
   const commands = useMemo(() => buildCommands({ isAdmin }), [isAdmin])
 
@@ -118,6 +121,7 @@ export function CommandMenu({ isAdmin, favorites }: { isAdmin: boolean; favorite
   }
 
   function go(href: string) {
+    leaving.current = href === NEW_TASK_HREF ? 'new-task' : 'page'
     show(false)
     router.push(href)
   }
@@ -150,6 +154,13 @@ export function CommandMenu({ isAdmin, favorites }: { isAdmin: boolean; favorite
         <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/10 supports-backdrop-filter:backdrop-blur-xs" />
         <DialogPrimitive.Content
           aria-describedby={undefined}
+          onCloseAutoFocus={(event) => {
+            if (!leaving.current) return
+            event.preventDefault()
+            // The Dashboard may already be showing ?add=task, so autoFocus won't fire again.
+            if (leaving.current === 'new-task') window.dispatchEvent(new Event(FOCUS_NEW_TASK_EVENT))
+            leaving.current = null
+          }}
           className="fixed top-[15vh] left-1/2 z-50 w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 overflow-hidden rounded-lg border border-line bg-popover shadow-lg"
         >
           <DialogPrimitive.Title className="sr-only">Search</DialogPrimitive.Title>

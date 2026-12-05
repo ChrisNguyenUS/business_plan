@@ -1,4 +1,5 @@
-import { render, screen, within } from '@testing-library/react'
+import { act, render, screen, within } from '@testing-library/react'
+import { FOCUS_NEW_TASK_EVENT } from '@/lib/tasks/focus'
 import { MyTasks } from '@/components/tasks/MyTasks'
 import type { TaskRow } from '@/lib/tasks/types'
 
@@ -40,4 +41,12 @@ it('lists a task due weeks from now under Later instead of hiding it', () => {
 it('puts the cursor in Add a task when opened from New task', () => {
   render(<MyTasks today="2026-12-04" tasks={[]} focusAdd />)
   expect(screen.getByRole('textbox', { name: 'New task' })).toHaveFocus()
+})
+
+it('takes focus again when New task is chosen while already on the Dashboard', () => {
+  render(<MyTasks today="2026-12-04" tasks={[]} focusAdd />)
+  const field = screen.getByRole('textbox', { name: 'New task' })
+  field.blur()
+  act(() => void window.dispatchEvent(new Event(FOCUS_NEW_TASK_EVENT)))
+  expect(field).toHaveFocus()
 })

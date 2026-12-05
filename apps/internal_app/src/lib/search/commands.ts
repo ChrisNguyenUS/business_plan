@@ -7,11 +7,13 @@ export interface AppCommand {
   group: 'Go to' | 'Create'
 }
 
+export const NEW_TASK_HREF = '/dashboard?add=task'
+
 const CREATE: AppCommand[] = [
   { id: 'new-client', label: 'New client', href: '/clients/new', group: 'Create' },
   { id: 'new-case', label: 'New case', href: '/cases/new', group: 'Create' },
   { id: 'new-eb3', label: 'New EB-3 case', href: '/eb3/new', group: 'Create' },
-  { id: 'new-task', label: 'New task', href: '/dashboard?add=task', group: 'Create' },
+  { id: 'new-task', label: 'New task', href: NEW_TASK_HREF, group: 'Create' },
 ]
 
 /** The sidebar's pages for this viewer (same role filter) plus the create commands. */

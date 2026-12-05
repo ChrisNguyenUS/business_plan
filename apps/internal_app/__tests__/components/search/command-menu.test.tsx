@@ -1,8 +1,9 @@
-import { act, fireEvent, render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { CommandMenu, openCommandMenu } from '@/components/search/CommandMenu'
 import { searchRecords } from '@/actions/search'
 import { EMPTY_HITS, type Hit } from '@/lib/search/types'
 import { RECENT_KEY } from '@/lib/search/recent'
+import { FOCUS_NEW_TASK_EVENT } from '@/lib/tasks/focus'
 
 const push = jest.fn()
 jest.mock('next/navigation', () => ({ useRouter: () => ({ push }) }))
@@ -169,4 +170,15 @@ it('ignores Cmd+Enter when the highlighted record is no longer shown', () => {
   expect(screen.queryByRole('option', { name: /Doe, John/ })).toBeNull()
   fireEvent.keyDown(input, { key: 'Enter', metaKey: true })
   expect(push).not.toHaveBeenCalled()
+})
+
+it('asks the Dashboard to focus Add a task after New task', async () => {
+  const listener = jest.fn()
+  window.addEventListener(FOCUS_NEW_TASK_EVENT, listener)
+  menu()
+  act(() => openCommandMenu())
+  fireEvent.click(screen.getByRole('option', { name: 'New task' }))
+  expect(push).toHaveBeenCalledWith('/dashboard?add=task')
+  await waitFor(() => expect(listener).toHaveBeenCalledTimes(1))
+  window.removeEventListener(FOCUS_NEW_TASK_EVENT, listener)
 })
