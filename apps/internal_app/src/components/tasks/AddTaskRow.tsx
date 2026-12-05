@@ -1,0 +1,66 @@
+'use client'
+
+import { useState, useTransition } from 'react'
+import { unstable_rethrow } from 'next/navigation'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { addTask } from '@/actions/tasks'
+import type { TaskLink } from '@/lib/tasks/types'
+import { parseDueOn, parseTaskTitle } from '@/lib/tasks/validation'
+
+/** Title + optional date; Enter or Add saves. The new task appears when the page refreshes. */
+export function AddTaskRow({ link }: { link: TaskLink | null }) {
+  const [title, setTitle] = useState('')
+  const [due, setDue] = useState('')
+  const [error, setError] = useState<string | null>(null)
+  const [pending, startTransition] = useTransition()
+
+  function submit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const parsedTitle = parseTaskTitle(title)
+    if (!parsedTitle.ok) return setError(parsedTitle.error)
+    const parsedDue = parseDueOn(due)
+    if (!parsedDue.ok) return setError(parsedDue.error)
+    setError(null)
+    startTransition(async () => {
+      try {
+        const result = await addTask({ title: parsedTitle.value, due_on: parsedDue.value ?? '', link })
+        if (!result.ok) return setError(result.error)
+        setTitle('')
+        setDue('')
+      } catch (err) {
+        unstable_rethrow(err)
+        setError('Could not add the task. Try again.')
+      }
+    })
+  }
+
+  return (
+    <form onSubmit={submit} className="space-y-1">
+      <div className="flex items-center gap-1.5">
+        <Input
+          aria-label="New task"
+          placeholder="Add a task…"
+          value={title}
+          onChange={(event) => setTitle(event.target.value)}
+          className="h-7 flex-1 text-sm"
+        />
+        <Input
+          aria-label="Due date"
+          type="date"
+          value={due}
+          onChange={(event) => setDue(event.target.value)}
+          className="h-7 w-32 text-xs"
+        />
+        <Button type="submit" size="xs" disabled={pending}>
+          Add
+        </Button>
+      </div>
+      {error && (
+        <p role="alert" className="text-xs text-red-600">
+          {error}
+        </p>
+      )}
+    </form>
+  )
+}
