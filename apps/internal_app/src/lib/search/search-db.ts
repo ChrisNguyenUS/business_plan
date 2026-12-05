@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { caseTypeLabel, personName } from './format'
 import { HIT_LIMIT, type Hit } from './types'
+import { clientSearchFilter } from './term'
 
 type Db = Pick<SupabaseClient, 'from'>
 type Person = { first_name: string | null; last_name: string | null }
@@ -14,12 +15,11 @@ function rows<T>(result: { data: unknown; error: unknown }): T[] {
 }
 
 export async function searchClients(db: Db, term: string): Promise<Hit[]> {
-  const like = `%${term}%`
   const data = rows<Person & { id: string; a_number: string | null }>(
     await db
       .from('clients')
       .select('id, first_name, last_name, a_number')
-      .or(`last_name.ilike.${like},first_name.ilike.${like},a_number.ilike.${like},phone.ilike.${like},email.ilike.${like}`)
+      .or(clientSearchFilter(term))
       .order('last_name')
       .limit(HIT_LIMIT)
   )

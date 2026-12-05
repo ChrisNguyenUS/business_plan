@@ -74,3 +74,13 @@ it('cleans the Clients list search too', async () => {
   await getClients('doe,(x)')
   expect(fake.ops[0].calls.find(([name]) => name === 'or')?.[1]).toContain('last_name.ilike.%doe x%')
 })
+
+it('finds an A-Number stored without the A when the A is typed', async () => {
+  const fake = useDb(rows)
+  await searchRecords('A123456038')
+  const people = fake.ops.find((op) => op.table === 'clients' && has(op, 'select', 'id, first_name, last_name, a_number'))
+  expect(people?.calls.find(([name]) => name === 'or')?.[1]).toContain('a_number.ilike.%123456038%')
+  const list = useDb(() => ({ data: [] }))
+  await getClients('a123456038')
+  expect(list.ops[0].calls.find(([name]) => name === 'or')?.[1]).toContain('a_number.ilike.%123456038%')
+})
