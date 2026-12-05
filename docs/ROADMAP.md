@@ -144,7 +144,7 @@
   - [x] Part 3b: bulk select + bulk actions (status/stage, delete or request deletion, hide/unhide leads, CSV) — shipped 2026-12-04, no migration (specs/2026-12-04-internal-app-bulk-select-design.md)
   - [x] Part 3c: inline edit (case status + receipts, client phone/email/A-Number, EB-3 stage/employer/PD) — shipped 2026-12-04, no migration (specs/2026-12-04-internal-app-inline-edit-design.md)
 - [x] Internal App Part 4/5: tasks + notes — personal tasks on Case/Client/EB-3 + Dashboard My tasks + bell reminder, Case/Client notes timeline; migration 024; shipped 2026-12-04 (specs/2026-12-04-internal-app-tasks-notes-design.md)
-- [ ] Internal App Part 5/5: side panel + Cmd+K
+- [x] Internal App Part 5/5: side panel + Cmd+K — records open in a side panel over Clients/Cases/EB-3/Leads (quick edit, tasks, notes), Cmd+K search/go to/create/recent; no migration; shipped 2026-12-05 (specs/2026-12-05-internal-app-side-panel-cmdk-design.md)
 
 ## Track 2 — Website (MannaOS.com) Rollout
 - [x] **Website Phase 1A — Marketing Landing** — Bilingual (EN/VI) Next.js 16 site with Home, 4 Service pages, About, Contact, Privacy Policy, ToS, floating buttons, SEO (sitemap, robots, JSON-LD), contact form (Supabase + Resend), deployed on Vercel. Shared Supabase project `ffsrlmtqzlidnuitkdvw`.
