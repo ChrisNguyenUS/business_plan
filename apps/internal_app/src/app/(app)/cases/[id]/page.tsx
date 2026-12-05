@@ -15,6 +15,12 @@ import RequestDeletionButton from '@/components/deletion/RequestDeletionButton'
 import PendingRequestBanner from '@/components/deletion/PendingRequestBanner'
 import { getPendingRequestFor } from '@/actions/deletion-requests'
 import { isCurrentUserAdmin } from '@/lib/auth/is-admin'
+import { createClient } from '@/lib/supabase/server'
+import { TasksPanel } from '@/components/tasks/TasksPanel'
+import { NotesPanel } from '@/components/notes/NotesPanel'
+import { listTasksFor } from '@/lib/tasks/tasks-db'
+import { listNotes } from '@/lib/notes/notes-db'
+import { todayInTexas } from '@/lib/tasks/dates'
 
 export const dynamic = 'force-dynamic'
 
@@ -31,6 +37,18 @@ export default async function CaseDetailPage({
     getPendingRequestFor('case', id),
     getIsFavorite('case', id),
   ])
+  const supabase = await createClient()
+  const [tasks, notes] = await Promise.all([
+    listTasksFor(supabase, { kind: 'case', id }).catch((error: unknown) => {
+      console.error('[case] tasks failed', error)
+      return []
+    }),
+    listNotes(supabase, { kind: 'case', id }).catch((error: unknown) => {
+      console.error('[case] notes failed', error)
+      return []
+    }),
+  ])
+  const today = todayInTexas(new Date())
 
   const c = caseData as any
   const primaryClient = c.primary_client
@@ -131,6 +149,8 @@ export default async function CaseDetailPage({
 
         {/* Right: Secondary Info */}
         <div className="col-span-12 lg:col-span-4 space-y-8">
+          <TasksPanel tasks={tasks} link={{ kind: 'case', id }} today={today} />
+          <NotesPanel record={{ kind: 'case', id }} notes={notes} legacy={c.notes ?? null} isAdmin={isAdmin} />
 
           {/* Filing Assistant Section */}
           <section>

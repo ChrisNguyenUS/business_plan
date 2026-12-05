@@ -23,6 +23,11 @@ import DeleteClientButton from '@/components/clients/DeleteClientButton'
 import RequestDeletionButton from '@/components/deletion/RequestDeletionButton'
 import PendingRequestBanner from '@/components/deletion/PendingRequestBanner'
 import { getPendingRequestFor } from '@/actions/deletion-requests'
+import { TasksPanel } from '@/components/tasks/TasksPanel'
+import { NotesPanel } from '@/components/notes/NotesPanel'
+import { listTasksFor } from '@/lib/tasks/tasks-db'
+import { listNotes } from '@/lib/notes/notes-db'
+import { todayInTexas } from '@/lib/tasks/dates'
 
 export const dynamic = 'force-dynamic'
 
@@ -75,6 +80,17 @@ export default async function ClientProfilePage({
     getIsFavorite('client', id),
   ])
   const jobs = isAdmin ? await getJobsForClient(id) : []
+  const [tasks, notes] = await Promise.all([
+    listTasksFor(supabase, { kind: 'client', id }).catch((error: unknown) => {
+      console.error('[client] tasks failed', error)
+      return []
+    }),
+    listNotes(supabase, { kind: 'client', id }).catch((error: unknown) => {
+      console.error('[client] notes failed', error)
+      return []
+    }),
+  ])
+  const today = todayInTexas(new Date())
 
   const addr = client.address as Record<string, string> | null
   const addressStr = addr
@@ -92,7 +108,8 @@ export default async function ClientProfilePage({
         breadcrumb={[{ label: 'Clients', href: '/clients' }]}
         actions={<FavoriteButton kind="client" target={id} initial={starred} />}
       />
-    <div className="space-y-6 max-w-4xl">
+    <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_20rem]">
+    <div className="min-w-0 max-w-4xl space-y-6">
       {already === '1' && (
         <div className="flex items-center gap-2 p-4 rounded-lg bg-amber-50 text-sm text-amber-800">
           <TriangleAlert className="size-3.5" aria-hidden />
@@ -208,14 +225,6 @@ export default async function ClientProfilePage({
           <InfoBlock label="A-Number" value={client.a_number ? `A# ${client.a_number}` : null} />
           <InfoBlock label="SSN" value={client.ssn ? '•••-••-••••' : null} />
         </div>
-        {client.notes && (
-          <div className="mt-4 pt-4 border-t border-line">
-            <p className="text-xs text-fg-tertiary mb-2">
-              Notes
-            </p>
-            <p className="text-sm text-fg-secondary whitespace-pre-wrap">{client.notes}</p>
-          </div>
-        )}
       </div>
 
       {/* Case History */}
@@ -322,6 +331,11 @@ export default async function ClientProfilePage({
           )}
         </div>
       )}
+    </div>
+      <aside className="space-y-4">
+        <TasksPanel tasks={tasks} link={{ kind: 'client', id }} today={today} />
+        <NotesPanel record={{ kind: 'client', id }} notes={notes} legacy={client.notes ?? null} isAdmin={isAdmin} />
+      </aside>
     </div>
     </>
   )
