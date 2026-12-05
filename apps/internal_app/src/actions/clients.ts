@@ -8,6 +8,7 @@ import { getCurrentAdminId } from '@/lib/auth/is-admin'
 import { deleteClientRow } from '@/lib/deletion/perform'
 import { closePendingFor, deletionDeps } from '@/lib/deletion/flow'
 import type { Result } from '@/lib/jobs/types'
+import { cleanSearchTerm } from '@/lib/search/term'
 
 export async function getClients(query?: string) {
   const supabase = await createClient()
@@ -18,9 +19,10 @@ export async function getClients(query?: string) {
     )
     .order('last_name')
 
-  if (query) {
+  const term = cleanSearchTerm(query)
+  if (term) {
     q = q.or(
-      `last_name.ilike.%${query}%,first_name.ilike.%${query}%,a_number.ilike.%${query}%,phone.ilike.%${query}%,email.ilike.%${query}%`
+      `last_name.ilike.%${term}%,first_name.ilike.%${term}%,a_number.ilike.%${term}%,phone.ilike.%${term}%,email.ilike.%${term}%`
     )
   }
 
