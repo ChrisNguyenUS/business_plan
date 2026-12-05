@@ -2,6 +2,8 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { Eb3Kanban, type KanbanCard } from '@/components/eb3/Eb3Kanban'
 import { changeEb3Stage } from '@/actions/eb3'
 
+const push = jest.fn()
+jest.mock('next/navigation', () => ({ useRouter: () => ({ push }) }))
 jest.mock('@/actions/eb3', () => ({ changeEb3Stage: jest.fn() }))
 const changeStage = changeEb3Stage as jest.Mock
 
@@ -83,4 +85,12 @@ it('lets fresh server data win over an earlier drag (another person moved the ca
   rerender(<Eb3Kanban cards={[card({ stage: 'contract' })]} columns={columns} />)
   rerender(<Eb3Kanban cards={[card({ stage: 'employer_match' })]} columns={columns} />)
   expect(within(column('Employer matched')).getByText('Nguyen, An')).toBeInTheDocument()
+})
+
+it('opens the side panel when a card name is clicked', () => {
+  const id = '11111111-1111-4111-8111-111111111111'
+  window.history.pushState({}, '', '/eb3?view=kanban')
+  render(<Eb3Kanban cards={[card({ id })]} columns={['screening']} />)
+  fireEvent.click(screen.getByRole('link', { name: 'Nguyen, An' }))
+  expect(push).toHaveBeenCalledWith(`/eb3?view=kanban&peek=eb3%3A${id}`, { scroll: false })
 })

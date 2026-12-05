@@ -25,6 +25,7 @@ import { getPendingRequestFor } from '@/actions/deletion-requests'
 import { isCurrentUserAdmin } from '@/lib/auth/is-admin'
 import { groupTimeline, summarizeActivity } from '@/lib/n400/activity'
 import { answersFromLead, describeProfiling, questionsOf } from '@/lib/n400/profiling-status'
+import { RecordVisit } from '@/components/search/RecordVisit'
 
 export const dynamic = 'force-dynamic'
 
@@ -57,6 +58,7 @@ export default async function LeadDetailPage({
 
   return (
     <>
+      <RecordVisit kind="lead" id={userId} label={lead.full_name || lead.email || 'Unnamed'} />
       <PageHeader
         icon={TrendingUp}
         title={lead.full_name || 'Unnamed lead'}

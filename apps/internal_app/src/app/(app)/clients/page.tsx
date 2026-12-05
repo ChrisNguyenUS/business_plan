@@ -1,3 +1,6 @@
+import { parsePeek } from '@/lib/peek/param'
+import { loadPeek } from '@/lib/peek/load'
+import { PeekPanel } from '@/components/peek/PeekPanel'
 import Link from 'next/link'
 import { AtSign, Briefcase, Hash, Phone, Plus, Upload, UserPlus, User, Users } from 'lucide-react'
 import { getClients } from '@/actions/clients'
@@ -69,13 +72,15 @@ function clientBulkRows(clients: ClientListItem[]): BulkRow[] {
 export default async function ClientsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string }>
+  searchParams: Promise<{ q?: string; peek?: string | string[] }>
 }) {
   const params = await searchParams
-  const [clients, saved, isAdmin] = await Promise.all([
+  const peek = parsePeek(params.peek)
+  const [clients, saved, isAdmin, peekData] = await Promise.all([
     getClients(params.q),
     getSavedViewState('clients', params),
     isCurrentUserAdmin(),
+    peek ? loadPeek(peek) : Promise.resolve(null),
   ])
   const bulk: BulkConfig = {
     page: 'clients',
@@ -136,6 +141,7 @@ export default async function ClientsPage({
                   <DataCell>
                     <NameCell
                       href={`/clients/${client.id}`}
+                      peek={{ kind: 'client', id: client.id }}
                       initials={getInitials(client.first_name, client.last_name)}
                       name={`${client.last_name}, ${client.first_name}${client.middle_name ? ` ${client.middle_name}` : ''}`}
                     />
@@ -178,6 +184,7 @@ export default async function ClientsPage({
           </BulkTable>
         )}
       </div>
+      {peek && <PeekPanel key={`${peek.kind}:${peek.id}`} data={peekData} />}
     </>
   )
 }
