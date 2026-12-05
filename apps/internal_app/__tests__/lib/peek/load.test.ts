@@ -5,7 +5,10 @@ import { getEb3Case, getEb3CasesForClient } from '@/actions/eb3'
 import { isCurrentUserAdmin } from '@/lib/auth/is-admin'
 
 jest.mock('@/lib/supabase/server', () => ({
-  createClient: jest.fn(async () => require('../deletion/fake-supabase').fakeSupabase(() => ({ data: [] })).client),
+  createClient: jest.fn(async () => {
+    const { fakeSupabase } = jest.requireActual<typeof import('../deletion/fake-supabase')>('../deletion/fake-supabase')
+    return fakeSupabase(() => ({ data: [] })).client
+  }),
 }))
 jest.mock('@/lib/tasks/tasks-db', () => ({ listTasksFor: jest.fn(async () => []) }))
 jest.mock('@/lib/notes/notes-db', () => ({ listNotes: jest.fn(async () => []) }))
