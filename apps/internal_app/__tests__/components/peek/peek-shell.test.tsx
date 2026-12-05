@@ -62,3 +62,18 @@ it('has the full-page link, favorite star and close button in the header', () =>
   expect(screen.getByRole('link', { name: 'Open full page' })).toHaveAttribute('href', `/clients/${A}`)
   expect(screen.getByRole('button', { name: 'Close panel' })).toBeInTheDocument()
 })
+
+it('lets Esc cancel a field being edited instead of closing the panel', () => {
+  window.history.pushState({}, '', `/clients?peek=client%3A${A}`)
+  render(
+    <PeekSheet>
+      <PeekUnavailable />
+      <input aria-label="Phone" />
+    </PeekSheet>
+  )
+  const input = screen.getByLabelText('Phone')
+  input.focus()
+  fireEvent.keyDown(input, { key: 'Escape' })
+  expect(push).not.toHaveBeenCalled()
+  expect(screen.getByText("This record isn't available.")).toBeInTheDocument()
+})

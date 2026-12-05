@@ -7,6 +7,7 @@ import { searchRecords } from '@/actions/search'
 import { Command, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command'
 import { buildCommands, filterCommands, type AppCommand } from '@/lib/search/commands'
 import { MIN_TERM, cleanSearchTerm } from '@/lib/search/term'
+import { isTyping } from '@/lib/search/is-typing'
 import { pushRecent, readRecent, type RecentItem } from '@/lib/search/recent'
 import { PEEK_LIST, parsePeek, peekHref, recordHref, type Peek } from '@/lib/peek/param'
 import type { Hit, SearchHits } from '@/lib/search/types'
@@ -26,10 +27,6 @@ const HIT_GROUPS = [
   ['eb3', 'EB-3'],
   ['leads', 'Leads'],
 ] as const
-
-function isTyping(target: EventTarget | null): boolean {
-  return target instanceof HTMLElement && (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))
-}
 
 const recordValue = (peek: Peek) => `rec:${peek.kind}:${peek.id}`
 
