@@ -97,6 +97,8 @@ export function CommandMenu({ isAdmin, favorites }: { isAdmin: boolean; favorite
       setStatus('idle')
       return
     }
+    // Old hits must not stay clickable under a new term while it loads.
+    setHits(null)
     setStatus('loading')
     timer.current = setTimeout(async () => {
       try {
