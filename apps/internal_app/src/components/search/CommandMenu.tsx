@@ -28,6 +28,9 @@ const HIT_GROUPS = [
   ['leads', 'Leads'],
 ] as const
 
+/** Recent can hold a client, a case and an EB-3 case with the same name. */
+const KIND_LABELS: Record<Peek['kind'], string> = { client: 'Client', case: 'Case', eb3: 'EB-3', lead: 'Lead' }
+
 const recordValue = (peek: Peek) => `rec:${peek.kind}:${peek.id}`
 
 function peekOfValue(value: string): Peek | null {
@@ -172,7 +175,7 @@ export function CommandMenu({ isAdmin, favorites }: { isAdmin: boolean; favorite
                 <CommandGroup heading="Recent">
                   {recent.map((item) => (
                     <CommandItem key={recordValue(item)} value={recordValue(item)} onSelect={() => openRecord(item, item.label, false)}>
-                      <RecordRow label={item.label} />
+                      <RecordRow label={item.label} sub={KIND_LABELS[item.kind]} />
                     </CommandItem>
                   ))}
                 </CommandGroup>

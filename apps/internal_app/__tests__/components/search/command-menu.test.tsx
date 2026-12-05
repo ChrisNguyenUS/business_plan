@@ -143,3 +143,30 @@ it('hides the previous results while a new search is loading', async () => {
   expect(screen.queryByRole('option', { name: /Doe, John/ })).toBeNull()
   jest.useRealTimers()
 })
+
+it('says what kind each recent record is', () => {
+  window.localStorage.setItem(
+    RECENT_KEY,
+    JSON.stringify([
+      { kind: 'client', id: A, label: 'Doe, John' },
+      { kind: 'eb3', id: C, label: 'Doe, John' },
+    ])
+  )
+  menu()
+  act(() => openCommandMenu())
+  const recent = within(screen.getByRole('group', { name: 'Recent' }))
+  expect(recent.getByRole('option', { name: /Doe, John.*Client/ })).toBeInTheDocument()
+  expect(recent.getByRole('option', { name: /Doe, John.*EB-3/ })).toBeInTheDocument()
+})
+
+it('ignores Cmd+Enter when the highlighted record is no longer shown', () => {
+  window.localStorage.setItem(RECENT_KEY, JSON.stringify([{ kind: 'client', id: A, label: 'Doe, John' }]))
+  menu()
+  act(() => openCommandMenu())
+  fireEvent.pointerMove(screen.getByRole('option', { name: /Doe, John/ }))
+  const input = screen.getByRole('combobox')
+  fireEvent.change(input, { target: { value: 'x' } })
+  expect(screen.queryByRole('option', { name: /Doe, John/ })).toBeNull()
+  fireEvent.keyDown(input, { key: 'Enter', metaKey: true })
+  expect(push).not.toHaveBeenCalled()
+})
