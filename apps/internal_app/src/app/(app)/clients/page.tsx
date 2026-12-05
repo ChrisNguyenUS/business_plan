@@ -76,11 +76,12 @@ export default async function ClientsPage({
 }) {
   const params = await searchParams
   const peek = parsePeek(params.peek)
+  const adminCheck = isCurrentUserAdmin()
   const [clients, saved, isAdmin, peekData] = await Promise.all([
     getClients(params.q),
     getSavedViewState('clients', params),
-    isCurrentUserAdmin(),
-    peek ? loadPeek(peek) : Promise.resolve(null),
+    adminCheck,
+    peek ? adminCheck.then((admin) => loadPeek(peek, admin)) : Promise.resolve(null),
   ])
   const bulk: BulkConfig = {
     page: 'clients',

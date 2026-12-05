@@ -4,7 +4,6 @@ import { getCase } from '@/actions/cases'
 import { getEb3Case, getEb3CasesForClient } from '@/actions/eb3'
 import { getLead, getLeadHiddenAt } from '@/actions/leads'
 import { getIsFavorite } from '@/actions/views'
-import { isCurrentUserAdmin } from '@/lib/auth/is-admin'
 import { listTasksFor } from '@/lib/tasks/tasks-db'
 import { listNotes } from '@/lib/notes/notes-db'
 import { todayInTexas } from '@/lib/tasks/dates'
@@ -32,10 +31,10 @@ function addressOf(raw: unknown): string | null {
   return text || null
 }
 
-async function loadClient(db: Db, id: string): Promise<ClientPeekData | null> {
+async function loadClient(db: Db, id: string, isAdmin: boolean): Promise<ClientPeekData | null> {
   const client = await getClient(id).catch(() => null)
   if (!client) return null
-  const [cases, eb3, tasks, notes, isAdmin, starred] = await Promise.all([
+  const [cases, eb3, tasks, notes, starred] = await Promise.all([
     db
       .from('cases')
       .select('id, status, case_type')
@@ -48,7 +47,6 @@ async function loadClient(db: Db, id: string): Promise<ClientPeekData | null> {
     getEb3CasesForClient(id),
     soft('tasks', listTasksFor(db, { kind: 'client', id }), []),
     soft('notes', listNotes(db, { kind: 'client', id }), []),
-    isCurrentUserAdmin(),
     getIsFavorite('client', id),
   ])
   return {
@@ -71,13 +69,12 @@ async function loadClient(db: Db, id: string): Promise<ClientPeekData | null> {
   }
 }
 
-async function loadCase(db: Db, id: string): Promise<CasePeekData | null> {
+async function loadCase(db: Db, id: string, isAdmin: boolean): Promise<CasePeekData | null> {
   const c = await getCase(id).catch(() => null)
   if (!c) return null
-  const [tasks, notes, isAdmin, starred] = await Promise.all([
+  const [tasks, notes, starred] = await Promise.all([
     soft('tasks', listTasksFor(db, { kind: 'case', id }), []),
     soft('notes', listNotes(db, { kind: 'case', id }), []),
-    isCurrentUserAdmin(),
     getIsFavorite('case', id),
   ])
   const forms = ((c.case_forms ?? []) as { id: string; form_type: string; receipt_number: string | null }[]).map((f) => ({
@@ -146,12 +143,13 @@ async function loadLead(id: string): Promise<LeadPeekData | null> {
   }
 }
 
-export async function loadPeek(peek: Peek): Promise<PeekData | null> {
+/** `isAdmin` comes from the list page, which has already read it. */
+export async function loadPeek(peek: Peek, isAdmin: boolean): Promise<PeekData | null> {
   try {
     if (peek.kind === 'lead') return await loadLead(peek.id)
     const db = await createClient()
-    if (peek.kind === 'client') return await loadClient(db, peek.id)
-    if (peek.kind === 'case') return await loadCase(db, peek.id)
+    if (peek.kind === 'client') return await loadClient(db, peek.id, isAdmin)
+    if (peek.kind === 'case') return await loadCase(db, peek.id, isAdmin)
     return await loadEb3(db, peek.id)
   } catch (error) {
     console.error(`[peek] ${peek.kind} failed`, error)

@@ -70,11 +70,12 @@ export default async function CasesPage({
   const status = params.status as CaseStatus | undefined
 
   const peek = parsePeek(params.peek)
+  const adminCheck = isCurrentUserAdmin()
   const [cases, saved, isAdmin, peekData] = await Promise.all([
     getCases({ status }),
     getSavedViewState('cases', params),
-    isCurrentUserAdmin(),
-    peek ? loadPeek(peek) : Promise.resolve(null),
+    adminCheck,
+    peek ? adminCheck.then((admin) => loadPeek(peek, admin)) : Promise.resolve(null),
   ])
   const bulk: BulkConfig = {
     page: 'cases',

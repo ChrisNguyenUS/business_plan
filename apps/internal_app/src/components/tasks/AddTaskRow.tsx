@@ -6,13 +6,18 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { addTask } from '@/actions/tasks'
 import type { TaskLink } from '@/lib/tasks/types'
+import { FOCUS_NEW_TASK_EVENT } from '@/lib/tasks/focus'
 import { parseDueOn, parseTaskTitle } from '@/lib/tasks/validation'
 
 /** Title + optional date; Enter or Add saves. The new task appears when the page refreshes. */
 export function AddTaskRow({ link, autoFocus = false }: { link: TaskLink | null; autoFocus?: boolean }) {
   const titleRef = useRef<HTMLInputElement>(null)
   useEffect(() => {
-    if (autoFocus) titleRef.current?.focus()
+    if (!autoFocus) return
+    const focus = () => titleRef.current?.focus()
+    focus()
+    window.addEventListener(FOCUS_NEW_TASK_EVENT, focus)
+    return () => window.removeEventListener(FOCUS_NEW_TASK_EVENT, focus)
   }, [autoFocus])
   const [title, setTitle] = useState('')
   const [due, setDue] = useState('')

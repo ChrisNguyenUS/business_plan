@@ -4,6 +4,8 @@ import { HIT_LIMIT, type Hit } from './types'
 import { clientSearchFilter } from './term'
 
 type Db = Pick<SupabaseClient, 'from'>
+const LEAD_CANDIDATES = 20
+
 type Person = { first_name: string | null; last_name: string | null }
 
 // Every query runs as the signed-in user, so RLS decides what comes back.
@@ -71,15 +73,33 @@ export async function searchEb3(db: Db, term: string, clientIds: string[]): Prom
   return data.map((e) => ({ kind: 'eb3', id: e.id, label: personName(e.client), sub: e.employer_name }))
 }
 
+/**
+ * Leads an admin hid stay out of search, as they stay out of the Leads page.
+ * Reads a few extra matches and checks only those against hidden_leads, so
+ * both queries stay small however many leads are hidden.
+ */
 export async function searchLeads(db: Db, term: string): Promise<Hit[]> {
   const like = `%${term}%`
-  const data = rows<{ user_id: string; full_name: string | null; email: string | null }>(
+  const found = rows<{ user_id: string; full_name: string | null; email: string | null }>(
     await db
       .from('n400_leads_view')
       .select('user_id, full_name, email')
       .eq('role', 'client')
       .or(`full_name.ilike.${like},email.ilike.${like}`)
-      .limit(HIT_LIMIT)
+      .limit(LEAD_CANDIDATES)
   )
-  return data.map((l) => ({ kind: 'lead', id: l.user_id, label: l.full_name || l.email || 'Unnamed', sub: l.email }))
+  if (found.length === 0) return []
+  const hidden = new Set(
+    rows<{ user_id: string }>(
+      await db
+        .from('hidden_leads')
+        .select('user_id')
+        .in('user_id', found.map((l) => l.user_id))
+        .limit(LEAD_CANDIDATES)
+    ).map((h) => h.user_id)
+  )
+  return found
+    .filter((l) => !hidden.has(l.user_id))
+    .slice(0, HIT_LIMIT)
+    .map((l) => ({ kind: 'lead', id: l.user_id, label: l.full_name || l.email || 'Unnamed', sub: l.email }))
 }

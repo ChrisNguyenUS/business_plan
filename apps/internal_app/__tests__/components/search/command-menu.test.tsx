@@ -1,8 +1,9 @@
-import { act, fireEvent, render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { CommandMenu, openCommandMenu } from '@/components/search/CommandMenu'
 import { searchRecords } from '@/actions/search'
 import { EMPTY_HITS, type Hit } from '@/lib/search/types'
 import { RECENT_KEY } from '@/lib/search/recent'
+import { FOCUS_NEW_TASK_EVENT } from '@/lib/tasks/focus'
 
 const push = jest.fn()
 jest.mock('next/navigation', () => ({ useRouter: () => ({ push }) }))
@@ -142,4 +143,42 @@ it('hides the previous results while a new search is loading', async () => {
   await act(async () => void jest.advanceTimersByTime(250))
   expect(screen.queryByRole('option', { name: /Doe, John/ })).toBeNull()
   jest.useRealTimers()
+})
+
+it('says what kind each recent record is', () => {
+  window.localStorage.setItem(
+    RECENT_KEY,
+    JSON.stringify([
+      { kind: 'client', id: A, label: 'Doe, John' },
+      { kind: 'eb3', id: C, label: 'Doe, John' },
+    ])
+  )
+  menu()
+  act(() => openCommandMenu())
+  const recent = within(screen.getByRole('group', { name: 'Recent' }))
+  expect(recent.getByRole('option', { name: /Doe, John.*Client/ })).toBeInTheDocument()
+  expect(recent.getByRole('option', { name: /Doe, John.*EB-3/ })).toBeInTheDocument()
+})
+
+it('ignores Cmd+Enter when the highlighted record is no longer shown', () => {
+  window.localStorage.setItem(RECENT_KEY, JSON.stringify([{ kind: 'client', id: A, label: 'Doe, John' }]))
+  menu()
+  act(() => openCommandMenu())
+  fireEvent.pointerMove(screen.getByRole('option', { name: /Doe, John/ }))
+  const input = screen.getByRole('combobox')
+  fireEvent.change(input, { target: { value: 'x' } })
+  expect(screen.queryByRole('option', { name: /Doe, John/ })).toBeNull()
+  fireEvent.keyDown(input, { key: 'Enter', metaKey: true })
+  expect(push).not.toHaveBeenCalled()
+})
+
+it('asks the Dashboard to focus Add a task after New task', async () => {
+  const listener = jest.fn()
+  window.addEventListener(FOCUS_NEW_TASK_EVENT, listener)
+  menu()
+  act(() => openCommandMenu())
+  fireEvent.click(screen.getByRole('option', { name: 'New task' }))
+  expect(push).toHaveBeenCalledWith('/dashboard?add=task')
+  await waitFor(() => expect(listener).toHaveBeenCalledTimes(1))
+  window.removeEventListener(FOCUS_NEW_TASK_EVENT, listener)
 })

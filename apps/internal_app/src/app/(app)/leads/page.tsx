@@ -76,7 +76,7 @@ export default async function LeadsPage({
   const [{ leads, total, page, convertedClientIds }, saved, peekData] = await Promise.all([
     getLeads({ q: params.q, status: params.status, page: requestedPage, hidden: showHidden }),
     getSavedViewState('leads', params),
-    peek ? loadPeek(peek) : Promise.resolve(null),
+    peek ? loadPeek(peek, isAdmin) : Promise.resolve(null),
   ])
 
   const totalPages = Math.max(1, Math.ceil(total / LEADS_PAGE_SIZE))

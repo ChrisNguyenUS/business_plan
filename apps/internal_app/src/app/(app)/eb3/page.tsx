@@ -50,12 +50,13 @@ export default async function Eb3Page({
   const raw = await searchParams
   const params = parseListParams(raw)
   const peek = parsePeek(raw.peek)
+  const adminCheck = isCurrentUserAdmin()
   const [cases, bulletin, saved, isAdmin, peekData] = await Promise.all([
     getEb3Cases(),
     getLatestBulletin(),
     getSavedViewState('eb3', raw),
-    isCurrentUserAdmin(),
-    peek ? loadPeek(peek) : Promise.resolve(null),
+    adminCheck,
+    peek ? adminCheck.then((admin) => loadPeek(peek, admin)) : Promise.resolve(null),
   ])
   const isKanban = params.view === 'kanban'
   const shown = filterCases(cases, { q: params.q, stage: isKanban ? null : params.stage })
