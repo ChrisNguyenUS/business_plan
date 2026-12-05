@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useTransition } from 'react'
+import { useEffect, useRef, useState, useTransition } from 'react'
 import { unstable_rethrow } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -9,7 +9,11 @@ import type { TaskLink } from '@/lib/tasks/types'
 import { parseDueOn, parseTaskTitle } from '@/lib/tasks/validation'
 
 /** Title + optional date; Enter or Add saves. The new task appears when the page refreshes. */
-export function AddTaskRow({ link }: { link: TaskLink | null }) {
+export function AddTaskRow({ link, autoFocus = false }: { link: TaskLink | null; autoFocus?: boolean }) {
+  const titleRef = useRef<HTMLInputElement>(null)
+  useEffect(() => {
+    if (autoFocus) titleRef.current?.focus()
+  }, [autoFocus])
   const [title, setTitle] = useState('')
   const [due, setDue] = useState('')
   const [error, setError] = useState<string | null>(null)
@@ -39,6 +43,7 @@ export function AddTaskRow({ link }: { link: TaskLink | null }) {
     <form onSubmit={submit} className="space-y-1">
       <div className="flex items-center gap-1.5">
         <Input
+          ref={titleRef}
           aria-label="New task"
           placeholder="Add a task…"
           value={title}

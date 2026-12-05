@@ -15,7 +15,7 @@ const GROUPS = [
 ] as const
 
 /** Dashboard: every open task of mine, by when it is due. */
-export function MyTasks({ tasks, today }: { tasks: TaskRow[]; today: string }) {
+export function MyTasks({ tasks, today, focusAdd = false }: { tasks: TaskRow[]; today: string; focusAdd?: boolean }) {
   const groups = groupTasks(tasks, today)
   const empty = GROUPS.every(([key]) => groups[key].length === 0)
 
@@ -42,7 +42,7 @@ export function MyTasks({ tasks, today }: { tasks: TaskRow[]; today: string }) {
           )
         })}
         <div className="border-t border-line pt-2">
-          <AddTaskRow link={null} />
+          <AddTaskRow link={null} autoFocus={focusAdd} />
         </div>
       </div>
     </section>

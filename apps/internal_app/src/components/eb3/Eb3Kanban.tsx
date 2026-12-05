@@ -1,6 +1,6 @@
 'use client'
 
-import Link from 'next/link'
+import { PeekLink } from '@/components/peek/PeekLink'
 import { useState, useTransition } from 'react'
 import { cn } from 'cn'
 import { changeEb3Stage } from '@/actions/eb3'
@@ -112,13 +112,14 @@ export function Eb3Kanban({ cards, columns }: { cards: KanbanCard[]; columns: Eb
                     }}
                     className="cursor-grab rounded-md border border-line bg-background p-2 shadow-xs active:cursor-grabbing"
                   >
-                    <Link
+                    <PeekLink
                       href={`/eb3/${card.id}`}
+                      peek={{ kind: 'eb3', id: card.id }}
                       draggable={false}
                       className="block truncate text-sm font-medium text-fg hover:underline"
                     >
                       {card.name}
-                    </Link>
+                    </PeekLink>
                     <p className="truncate text-xs text-fg-tertiary">{card.employer ?? 'No employer yet'}</p>
                     <div className="mt-1.5 flex items-center justify-between">
                       <PdBadge result={card.pd} />

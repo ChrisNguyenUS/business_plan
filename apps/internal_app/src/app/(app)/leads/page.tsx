@@ -1,3 +1,6 @@
+import { parsePeek } from '@/lib/peek/param'
+import { loadPeek } from '@/lib/peek/load'
+import { PeekPanel } from '@/components/peek/PeekPanel'
 import Link from 'next/link'
 import { BadgeCheck, CalendarDays, Flame, Gauge, Milestone, TrendingUp, User, Activity } from 'lucide-react'
 import { getLeads } from '@/actions/leads'
@@ -62,16 +65,18 @@ function formatDate(value: string | null): string {
 export default async function LeadsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; status?: string; page?: string; hidden?: string }>
+  searchParams: Promise<{ q?: string; status?: string; page?: string; hidden?: string; peek?: string | string[] }>
 }) {
   const params = await searchParams
   const requestedPage = Number(params.page ?? '1') || 1
   // Only admins can hide leads, so only they get the Hidden view.
   const isAdmin = await isCurrentUserAdmin()
   const showHidden = isAdmin && params.hidden === '1'
-  const [{ leads, total, page, convertedClientIds }, saved] = await Promise.all([
+  const peek = parsePeek(params.peek)
+  const [{ leads, total, page, convertedClientIds }, saved, peekData] = await Promise.all([
     getLeads({ q: params.q, status: params.status, page: requestedPage, hidden: showHidden }),
     getSavedViewState('leads', params),
+    peek ? loadPeek(peek) : Promise.resolve(null),
   ])
 
   const totalPages = Math.max(1, Math.ceil(total / LEADS_PAGE_SIZE))
@@ -202,6 +207,7 @@ export default async function LeadsPage({
                   <span className="flex min-w-0 items-center gap-2">
                     <NameCell
                       href={`/leads/${lead.user_id}`}
+                      peek={{ kind: 'lead', id: lead.user_id }}
                       initials={initialsOf(lead.full_name, lead.email)}
                       name={lead.full_name || 'Unnamed'}
                       sub={lead.email ?? undefined}
@@ -232,6 +238,7 @@ export default async function LeadsPage({
           </BulkTable>
         )}
       </div>
+      {peek && <PeekPanel key={`${peek.kind}:${peek.id}`} data={peekData} />}
     </>
   )
 }

@@ -1,6 +1,7 @@
 'use server'
 
 import { revalidatePath } from 'next/cache'
+import { cleanSearchTerm } from '@/lib/search/term'
 import { createClient } from '@/lib/supabase/server'
 import { getCurrentAdminId } from '@/lib/auth/is-admin'
 import { hideLeadRow } from '@/lib/deletion/perform'
@@ -54,10 +55,8 @@ export async function getLeads(params: {
   if (params.hidden) query = query.in('user_id', hiddenIds)
   else if (hiddenIds.length > 0) query = query.not('user_id', 'in', `(${hiddenIds.join(',')})`)
   if (params.status) query = query.eq('effective_status', params.status)
-  if (params.q) {
-    const term = params.q.replace(/[%,()]/g, '')
-    if (term) query = query.or(`full_name.ilike.%${term}%,email.ilike.%${term}%`)
-  }
+  const term = cleanSearchTerm(params.q)
+  if (term) query = query.or(`full_name.ilike.%${term}%,email.ilike.%${term}%`)
 
   const from = (page - 1) * LEADS_PAGE_SIZE
   const { data, error, count } = await query.range(from, from + LEADS_PAGE_SIZE - 1)

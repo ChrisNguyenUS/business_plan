@@ -22,6 +22,7 @@ import { createClient } from '@/lib/supabase/server'
 import { TasksPanel } from '@/components/tasks/TasksPanel'
 import { listTasksFor } from '@/lib/tasks/tasks-db'
 import { todayInTexas } from '@/lib/tasks/dates'
+import { RecordVisit } from '@/components/search/RecordVisit'
 
 export const dynamic = 'force-dynamic'
 
@@ -50,6 +51,7 @@ export default async function Eb3CasePage({ params }: { params: Promise<{ id: st
 
   return (
     <>
+      <RecordVisit kind="eb3" id={eb3.id} label={clientName(eb3.client)} />
       <PageHeader
         icon={Plane}
         title={clientName(eb3.client)}

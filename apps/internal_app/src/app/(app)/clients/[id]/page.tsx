@@ -28,6 +28,7 @@ import { NotesPanel } from '@/components/notes/NotesPanel'
 import { listTasksFor } from '@/lib/tasks/tasks-db'
 import { listNotes } from '@/lib/notes/notes-db'
 import { todayInTexas } from '@/lib/tasks/dates'
+import { RecordVisit } from '@/components/search/RecordVisit'
 
 export const dynamic = 'force-dynamic'
 
@@ -102,6 +103,7 @@ export default async function ClientProfilePage({
 
   return (
     <>
+      <RecordVisit kind="client" id={id} label={`${client.last_name}, ${client.first_name}`} />
       <PageHeader
         icon={Users}
         title={`${client.first_name} ${client.last_name}`}

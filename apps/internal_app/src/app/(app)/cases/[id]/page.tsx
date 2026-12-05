@@ -21,6 +21,7 @@ import { NotesPanel } from '@/components/notes/NotesPanel'
 import { listTasksFor } from '@/lib/tasks/tasks-db'
 import { listNotes } from '@/lib/notes/notes-db'
 import { todayInTexas } from '@/lib/tasks/dates'
+import { RecordVisit } from '@/components/search/RecordVisit'
 
 export const dynamic = 'force-dynamic'
 
@@ -62,6 +63,7 @@ export default async function CaseDetailPage({
 
   return (
     <>
+      <RecordVisit kind="case" id={id} label={primaryClient ? `${primaryClient.last_name}, ${primaryClient.first_name}` : 'Case'} />
       <PageHeader
         icon={FolderOpen}
         title={primaryClient ? `${primaryClient.first_name} ${primaryClient.last_name}` : `MOS-${id.split('-')[0].toUpperCase()}`}

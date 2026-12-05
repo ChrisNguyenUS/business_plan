@@ -1,3 +1,6 @@
+import { parsePeek } from '@/lib/peek/param'
+import { loadPeek } from '@/lib/peek/load'
+import { PeekPanel } from '@/components/peek/PeekPanel'
 import Link from 'next/link'
 import { Banknote, Building2, CalendarClock, Clock, Flag, Plane, Plus, Route, User } from 'lucide-react'
 import { getEb3Cases, getLatestBulletin } from '@/actions/eb3'
@@ -46,11 +49,13 @@ export default async function Eb3Page({
 }) {
   const raw = await searchParams
   const params = parseListParams(raw)
-  const [cases, bulletin, saved, isAdmin] = await Promise.all([
+  const peek = parsePeek(raw.peek)
+  const [cases, bulletin, saved, isAdmin, peekData] = await Promise.all([
     getEb3Cases(),
     getLatestBulletin(),
     getSavedViewState('eb3', raw),
     isCurrentUserAdmin(),
+    peek ? loadPeek(peek) : Promise.resolve(null),
   ])
   const isKanban = params.view === 'kanban'
   const shown = filterCases(cases, { q: params.q, stage: isKanban ? null : params.stage })
@@ -180,6 +185,7 @@ export default async function Eb3Page({
                   <DataCell>
                     <NameCell
                       href={`/eb3/${row.id}`}
+                      peek={{ kind: 'eb3', id: row.id }}
                       initials={row.client ? getInitials(row.client.first_name, row.client.last_name) : '?'}
                       name={clientName(row.client)}
                     />
@@ -210,6 +216,7 @@ export default async function Eb3Page({
           </BulkTable>
         )}
       </div>
+      {peek && <PeekPanel key={`${peek.kind}:${peek.id}`} data={peekData} />}
     </>
   )
 }
