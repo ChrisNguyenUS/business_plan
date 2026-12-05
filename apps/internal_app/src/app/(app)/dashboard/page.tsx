@@ -11,7 +11,8 @@ import { MyTasks } from '@/components/tasks/MyTasks'
 import { listMyOpenTasks } from '@/lib/tasks/tasks-db'
 import { todayInTexas } from '@/lib/tasks/dates'
 
-export default async function DashboardPage() {
+export default async function DashboardPage({ searchParams }: { searchParams: Promise<{ add?: string }> }) {
+  const { add } = await searchParams
   const supabase = await createClient()
 
   const monthStart = new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString()
@@ -155,7 +156,7 @@ export default async function DashboardPage() {
         </Link>
       </div>
 
-      <MyTasks tasks={myTasks} today={today} />
+      <MyTasks tasks={myTasks} today={today} focusAdd={add === 'task'} />
 
       <div className="grid grid-cols-12 gap-8 items-start">
         {/* Recent Cases Column */}

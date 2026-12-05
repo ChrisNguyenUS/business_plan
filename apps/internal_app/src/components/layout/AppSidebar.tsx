@@ -26,7 +26,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import SearchBar from '@/components/layout/SearchBar'
+import { SearchButton } from '@/components/search/SearchButton'
 import { buildNav, isNavItemActive, withFavorites, type NavGroup } from '@/components/layout/nav-config'
 import type { FavoriteLink } from '@/lib/views/db'
 
@@ -60,7 +60,7 @@ export default function AppSidebar({ displayName, initials, isAdmin, pendingDele
           <SidebarTrigger className="ml-auto text-fg-tertiary group-data-[collapsible=icon]:hidden" />
         </div>
         <div className="group-data-[collapsible=icon]:hidden">
-          <SearchBar />
+          <SearchButton />
         </div>
         <SidebarTrigger className="hidden text-fg-tertiary group-data-[collapsible=icon]:flex" />
       </SidebarHeader>

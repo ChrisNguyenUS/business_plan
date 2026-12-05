@@ -2,6 +2,7 @@ import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import { cookies } from 'next/headers'
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar'
+import { CommandMenu } from '@/components/search/CommandMenu'
 import AppSidebar from '@/components/layout/AppSidebar'
 import { MobileNavBar } from '@/components/layout/MobileNavBar'
 import { getPendingDeletionCount } from '@/actions/deletion-requests'
@@ -84,6 +85,7 @@ export default async function AppLayout({
         <MobileNavBar />
         <div className="flex-1 overflow-auto p-6">{children}</div>
       </SidebarInset>
+      <CommandMenu isAdmin={isAdmin} favorites={favorites} />
     </SidebarProvider>
   )
 }

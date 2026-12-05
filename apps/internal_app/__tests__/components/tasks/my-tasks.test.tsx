@@ -36,3 +36,8 @@ it('lists a task due weeks from now under Later instead of hiding it', () => {
   expect(within(group).getByRole('checkbox', { name: 'Done: Task far' })).toBeInTheDocument()
   expect(screen.queryByText('No open tasks')).not.toBeInTheDocument()
 })
+
+it('puts the cursor in Add a task when opened from New task', () => {
+  render(<MyTasks today="2026-12-04" tasks={[]} focusAdd />)
+  expect(screen.getByRole('textbox', { name: 'New task' })).toHaveFocus()
+})
