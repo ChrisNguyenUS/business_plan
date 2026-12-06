@@ -86,7 +86,14 @@ export default async function Eb3CasePage({ params }: { params: Promise<{ id: st
 
         <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_20rem]">
           <div className="space-y-4">
-            <Eb3FieldCard caseId={eb3.id} group="dates" title="Dates and numbers" fields={DATES_FIELDS} values={eb3} />
+            <Eb3FieldCard
+              caseId={eb3.id}
+              group="dates"
+              title="Dates and numbers"
+              note="The client will be able to see this."
+              fields={DATES_FIELDS}
+              values={eb3}
+            />
             <Eb3FieldCard
               caseId={eb3.id}
               group="employer"
