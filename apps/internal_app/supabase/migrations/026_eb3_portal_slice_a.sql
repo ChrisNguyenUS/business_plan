@@ -80,6 +80,9 @@ CREATE TABLE public.eb3_milestones (
   internal_note  text CHECK (internal_note IS NULL OR char_length(internal_note) <= 2000),
   updated_by     uuid REFERENCES public.profiles(id) ON DELETE SET NULL,
   updated_at     timestamptz NOT NULL DEFAULT now(),
+  -- moves only when flag / completed_on / client_note change; the portal dates
+  -- milestones by this, so an internal-note edit never surfaces to the client
+  client_updated_at timestamptz NOT NULL DEFAULT now(),
   PRIMARY KEY (eb3_case_id, stage)
 );
 
@@ -93,6 +96,15 @@ AS $$
 BEGIN
   NEW.updated_at := now();
   NEW.updated_by := auth.uid();
+  IF TG_OP = 'INSERT' THEN
+    NEW.client_updated_at := now();
+  ELSIF NEW.flag IS DISTINCT FROM OLD.flag
+     OR NEW.completed_on IS DISTINCT FROM OLD.completed_on
+     OR NEW.client_note IS DISTINCT FROM OLD.client_note THEN
+    NEW.client_updated_at := now();
+  ELSE
+    NEW.client_updated_at := OLD.client_updated_at;
+  END IF;
   RETURN NEW;
 END;
 $$;
@@ -223,8 +235,8 @@ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $$
                'milestones', coalesce((
                  SELECT jsonb_agg(jsonb_build_object(
                           'stage', m.stage, 'flag', m.flag, 'completed_on', m.completed_on,
-                          'client_note', m.client_note, 'updated_at', m.updated_at)
-                        ORDER BY m.updated_at)
+                          'client_note', m.client_note, 'updated_at', m.client_updated_at)
+                        ORDER BY m.client_updated_at)
                    FROM public.eb3_milestones m
                   WHERE m.eb3_case_id = x.id
                     AND (m.flag IS NOT NULL OR m.completed_on IS NOT NULL OR m.client_note IS NOT NULL)), '[]'::jsonb),

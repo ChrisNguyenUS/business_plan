@@ -11,7 +11,7 @@ function quotedList(re: RegExp): string[] {
 }
 
 function fnBody(name: string): string {
-  const m = new RegExp(`CREATE OR REPLACE FUNCTION public\\.${name}\\([\\s\\S]*?\\$\\$([\\s\\S]*?)\\$\\$;`).exec(sql)
+  const m = new RegExp(`CREATE (?:OR REPLACE )?FUNCTION public\\.${name}\\([\\s\\S]*?\\$\\$([\\s\\S]*?)\\$\\$;`).exec(sql)
   if (!m) throw new Error(`function ${name} not found`)
   return m[1]
 }
@@ -65,6 +65,16 @@ describe('migration 026 eb3_milestones access', () => {
     }
   })
 
+  it('moves client_updated_at only when a field the client sees changes', () => {
+    expect(sql).toMatch(/client_updated_at\s+timestamptz NOT NULL DEFAULT now\(\)/)
+    const touch = fnBody('eb3_milestones_touch')
+    expect(touch).toMatch(/TG_OP = 'INSERT'/)
+    for (const col of ['flag', 'completed_on', 'client_note']) {
+      expect(touch).toContain(`NEW.${col} IS DISTINCT FROM OLD.${col}`)
+    }
+    expect(touch).not.toContain('internal_note')
+  })
+
   it('takes everything from anon and authenticated, then grants only what the policies use', () => {
     expect(sql).toContain('ALTER TABLE public.eb3_milestones ENABLE ROW LEVEL SECURITY;')
     expect(sql).toContain('REVOKE ALL ON TABLE public.eb3_milestones FROM anon, PUBLIC, authenticated;')
@@ -87,6 +97,11 @@ describe('migration 026 portal_my_services', () => {
   it('shows the client note and only client-visible events', () => {
     expect(body()).toMatch(/m\.client_note/)
     expect(body()).toMatch(/e\.client_visible/)
+  })
+
+  it('dates milestones by their client-visible change, so an internal-note edit stays invisible', () => {
+    expect(body()).toMatch(/'updated_at', m\.client_updated_at/)
+    expect(body()).not.toMatch(/m\.updated_at/)
   })
 
   it('stays callable by signed-in users only', () => {
