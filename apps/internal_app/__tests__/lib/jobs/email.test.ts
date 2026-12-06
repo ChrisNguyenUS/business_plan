@@ -96,3 +96,16 @@ describe('renderProgressEmail', () => {
     expect(subject).toContain('Get your EIN')
   })
 })
+
+describe('portal link', () => {
+  it('adds a View progress link to the portal when given one', () => {
+    const e = renderProgressEmail({ ...base, portalUrl: 'https://mannaos.com/vi/portal' })
+    expect(e.html).toContain('href="https://mannaos.com/vi/portal"')
+    expect(e.html).toContain('Xem tiến độ / View progress')
+    expect(e.text).toContain('Xem tiến độ / View progress: https://mannaos.com/vi/portal')
+  })
+
+  it('leaves the link out without a portal url', () => {
+    expect(renderProgressEmail(base).text).not.toContain('View progress')
+  })
+})

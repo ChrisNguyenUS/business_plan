@@ -22,6 +22,8 @@ export interface ProgressEmailInput {
   stepDescriptionVi: string | null
   /** The staff-written client note; one language, shown once. */
   note: string | null
+  /** Link to the client portal; the button is left out when absent. */
+  portalUrl?: string | null
 }
 
 export interface ProgressEmail {
@@ -89,6 +91,8 @@ export function renderProgressEmail(input: ProgressEmailInput): ProgressEmail {
       .join('\n')
 
   const note = input.note?.trim() ? input.note.trim() : null
+  const portalLabel = 'Xem tiến độ / View progress'
+  const portal = input.portalUrl?.trim() || null
   const html = [
     '<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;color:#1f2933;max-width:560px">',
     htmlSection(vi),
@@ -96,6 +100,9 @@ export function renderProgressEmail(input: ProgressEmailInput): ProgressEmail {
     htmlSection(en),
     note
       ? `<p style="margin-top:20px"><em>${escapeHtml(noteLabel)}:</em><br>${htmlWithBreaks(note)}</p>`
+      : '',
+    portal
+      ? `<p style="margin-top:20px"><a href="${escapeHtml(portal)}" style="display:inline-block;padding:10px 18px;border-radius:8px;background:#1e293b;color:#ffffff;text-decoration:none;font-weight:600">${escapeHtml(portalLabel)}</a></p>`
       : '',
     `<p style="color:#6b7785;font-size:13px;margin-top:24px">${escapeHtml(footer)}<br>${escapeHtml(sign)}</p>`,
     '</div>',
@@ -112,6 +119,7 @@ export function renderProgressEmail(input: ProgressEmailInput): ProgressEmail {
     '',
     textSection(en),
     ...(note ? ['', `${noteLabel}:`, note] : []),
+    ...(portal ? ['', `${portalLabel}: ${portal}`] : []),
     '',
     footer,
     sign,
