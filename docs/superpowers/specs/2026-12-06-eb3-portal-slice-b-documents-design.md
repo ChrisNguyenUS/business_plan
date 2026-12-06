@@ -32,11 +32,12 @@ Known gap: if the upload succeeds but the record RPC fails, the object stays orp
 | `name_en`, `name_vi` | text, 1–80 chars |
 | `position` | int, display order |
 | `archived` | bool default false (hidden from new requests; existing requests keep it) |
+| `system_key` | nullable, unique: `personal_identity` (checklist items) or `other` (client "Other" uploads); a system category cannot be archived |
 | `created_at` | timestamptz |
 
 Seed: Personal Identity / Nhân thân · Immigration / Di trú · Agreements & Forms / Thỏa thuận & biểu mẫu · Supporting Evidence / Bằng chứng bổ sung · Manna Correspondence / Thư từ Manna · Other / Khác. A category used by any request cannot be deleted (FK `ON DELETE RESTRICT`); admins archive it instead.
 
-RLS: staff + admin SELECT; admin INSERT/UPDATE/DELETE. Clients get category names only through the RPC.
+RLS: staff + admin SELECT; admin INSERT/UPDATE. No DELETE (archive instead). Clients get category names only through the RPC.
 
 ### 3.2 `eb3_document_requests` (one row per document)
 
@@ -48,7 +49,7 @@ RLS: staff + admin SELECT; admin INSERT/UPDATE/DELETE. Clients get category name
 | `category_id` | FK `document_categories` ON DELETE RESTRICT |
 | `direction` | `to_client` (client must submit) / `from_manna` (Manna provides) |
 | `source` | `staff` / `client` (client's "Other" upload) |
-| `template_key` | nullable text; set for checklist items so regeneration skips existing ones; UNIQUE `(eb3_case_id, dependent_id, template_key)` with NULLS NOT DISTINCT |
+| `template_key` | nullable text; set for checklist items so regeneration skips existing ones; partial unique index on `(eb3_case_id, coalesce(dependent_id, '00000000-0000-0000-0000-000000000000'), template_key) WHERE template_key IS NOT NULL` |
 | `title_en`, `title_vi` | text 1–200; `title_vi` nullable (falls back to `title_en`) |
 | `required` | bool default true |
 | `requested_on` | date default today |
@@ -99,7 +100,7 @@ Versions are never overwritten: every upload is a new row and a new object. The 
 All SECURITY DEFINER, `search_path = ''`, `REVOKE ALL … FROM PUBLIC, anon`, `GRANT EXECUTE … TO authenticated`, explicit `jsonb_build_object` keys (never `to_jsonb`, never `internal_note`).
 
 - `portal_my_documents()` → per EB-3 case of the caller: requests (id, person name + relation, category names, direction, source, titles, required, requested_on, due_on, instructions, status, review_note, client_updated_at) with their files (id, storage_path, file_name, mime_type, size_bytes, uploaded_by_staff, comment, created_at), plus the case's people (principal first name + dependents) for the "Other" picker.
-- `portal_record_document_file(request_id, storage_path, file_name, mime_type, size_bytes, comment)` → checks ownership and open status, that `storage_path` starts with `eb3/<case>/<request>/`, and that `storage.objects` has that object in bucket `documents` with `owner = auth.uid()`; inserts the file row, sets status `uploaded`, writes the audit event. Returns the new file id.
+- `portal_record_document_file(request_id, storage_path, file_name, mime_type, size_bytes, comment)` → checks ownership and open status, that `storage_path` starts with `eb3/<case>/<request>/`, and that `storage.objects` has that object in bucket `documents` with `owner = auth.uid()`; inserts the file row, sets status `uploaded`, writes the audit event. Returns the new file id. Mime type and size are taken from the Storage object's metadata when present (the browser's values are only a fallback), and the object must be owned by the caller (storage.objects.owner_id = auth.uid()).
 - `portal_add_other_document(eb3_case_id, dependent_id, title)` → creates a `to_client`, `source = 'client'`, `required = false` request in category "Other" for the caller's own case; returns its id. Title 1–200 chars.
 
 ### 3.7 Standard EB-3 checklist (template in code, `internal_app/src/lib/eb3/document-checklist.ts`)
