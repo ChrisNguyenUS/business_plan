@@ -114,7 +114,7 @@ All "Personal Identity", required, bilingual titles. "Generate" inserts only mis
 
 ## 4. Portal UI (website)
 
-Route `/[locale]/portal/documents` inside the existing `portal/(main)` group. Nav item "Documents / Giấy tờ" after Case Details, shown only with ≥ 1 EB-3 case (same rule as slice A). Documents load with their own fetch on this page (not part of `portal_my_services`), sharing the selected case from `PortalDataProvider`.
+Route `/[locale]/portal/documents` inside the existing `portal/(main)` group. Nav item "Documents / Giấy tờ" after Case Details, shown only with ≥ 1 EB-3 case (same rule as slice A). `PortalDataProvider` calls `portal_my_documents()` alongside `portal_my_services()` (once, for EB-3 clients only) because both Overview and the Documents page use it; a documents failure shows an error on the Documents page and simply omits document items on Overview. The provider exposes a `reloadDocuments()` used after an upload.
 
 - **Summary counts:** To submit, Received, Under review (`uploaded` + `under_review`), Approved, Action required (accented when > 0). `not_applicable` and `from_manna` rows are excluded from "To submit".
 - **Tab "To submit":** `to_client` requests not approved / not applicable, grouped by person (principal, spouse, children). Row: title, person, Required/Optional, requested date, due date (overdue in red), status badge (shared `StatusBadge`), Manna's instructions, the action-required reason, button **Upload** or **Upload new version**. Footer button **+ Upload another document**.
