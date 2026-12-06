@@ -20,6 +20,7 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
   const items = [
     { href: base, label: text.navOverview, active: pathname === base },
     { href: `${base}/case`, label: text.navCase, active: pathname.startsWith(`${base}/case`) },
+    { href: `${base}/documents`, label: copy.documents.nav, active: pathname.startsWith(`${base}/documents`) },
   ];
 
   return (

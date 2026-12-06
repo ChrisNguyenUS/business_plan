@@ -2,7 +2,8 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useAuth } from '@/components/providers/AuthProvider';
-import { fetchPortal, type PortalState } from '@/lib/portal/fetch';
+import { fetchDocuments, fetchPortal, type DocumentsState, type PortalState } from '@/lib/portal/fetch';
+import type { PortalCaseDocuments } from '@/lib/portal/documents';
 import type { PortalEb3 } from '@/lib/portal/types';
 
 export interface PortalContextValue {
@@ -11,16 +12,29 @@ export interface PortalContextValue {
   eb3List: PortalEb3[];
   selected: PortalEb3 | null;
   selectCase: (id: string) => void;
+  documents: DocumentsState;
+  selectedDocuments: PortalCaseDocuments | null;
+  reloadDocuments: () => void;
 }
 
 const PortalContext = createContext<PortalContextValue | null>(null);
 
-/** One read of the portal for every page under it; the picked EB-3 case lives here, not in the URL. */
-export function PortalDataProvider({ children, loader = fetchPortal }: { children: ReactNode; loader?: () => Promise<PortalState> }) {
+/** One read of the portal (and, for EB-3 clients, of their documents) for every page under it; the picked EB-3 case lives here, not in the URL. */
+export function PortalDataProvider({
+  children,
+  loader = fetchPortal,
+  documentsLoader = fetchDocuments,
+}: {
+  children: ReactNode;
+  loader?: () => Promise<PortalState>;
+  documentsLoader?: () => Promise<DocumentsState>;
+}) {
   const { user } = useAuth();
   const [state, setState] = useState<PortalState>({ status: 'loading' });
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
+  const [documents, setDocuments] = useState<DocumentsState>({ status: 'idle' });
+  const [docAttempt, setDocAttempt] = useState(0);
 
   useEffect(() => {
     if (!user) return;
@@ -33,16 +47,36 @@ export function PortalDataProvider({ children, loader = fetchPortal }: { childre
     };
   }, [user, loader, attempt]);
 
+  const eb3List = useMemo(() => (state.status === 'ready' ? state.data.eb3 : []), [state]);
+  const hasEb3 = eb3List.length > 0;
+
+  useEffect(() => {
+    if (!hasEb3) return;
+    let alive = true;
+    documentsLoader().then((next) => {
+      if (alive) setDocuments(next);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [hasEb3, documentsLoader, docAttempt]);
+
   const retry = useCallback(() => {
     setState({ status: 'loading' });
     setAttempt((n) => n + 1);
   }, []);
 
-  const eb3List = useMemo(() => (state.status === 'ready' ? state.data.eb3 : []), [state]);
+  const reloadDocuments = useCallback(() => {
+    setDocuments({ status: 'loading' });
+    setDocAttempt((n) => n + 1);
+  }, []);
+
   const selected = eb3List.find((e) => e.id === selectedId) ?? eb3List[0] ?? null;
+  const selectedDocuments =
+    documents.status === 'ready' && selected ? documents.cases.find((c) => c.eb3_case_id === selected.id) ?? null : null;
   const value = useMemo<PortalContextValue>(
-    () => ({ state, retry, eb3List, selected, selectCase: setSelectedId }),
-    [state, retry, eb3List, selected],
+    () => ({ state, retry, eb3List, selected, selectCase: setSelectedId, documents, selectedDocuments, reloadDocuments }),
+    [state, retry, eb3List, selected, documents, selectedDocuments, reloadDocuments],
   );
   return <PortalContext.Provider value={value}>{children}</PortalContext.Provider>;
 }

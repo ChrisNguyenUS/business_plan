@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { PortalDataProvider, usePortalData } from './PortalDataProvider';
-import type { PortalState } from '@/lib/portal/fetch';
+import type { DocumentsState, PortalState } from '@/lib/portal/fetch';
 import { eb3Case } from '@/lib/portal/test-fixtures';
 import { EMPTY_PORTAL } from '@/lib/portal/types';
 
@@ -14,19 +14,24 @@ afterEach(cleanup);
 const ready = (ids: string[]): PortalState => ({ status: 'ready', data: { ...EMPTY_PORTAL, eb3: ids.map((id) => eb3Case({ id })) }, notice: null });
 
 function Probe() {
-  const { state, selected, selectCase, retry, eb3List } = usePortalData();
+  const { state, selected, selectCase, retry, eb3List, documents, selectedDocuments, reloadDocuments } = usePortalData();
   return (
     <div>
       <p data-testid="status">{state.status}</p>
       <p data-testid="selected">{selected?.id ?? 'none'}</p>
       <p data-testid="count">{eb3List.length}</p>
+      <p data-testid="docs">{documents.status}</p>
+      <p data-testid="docs-case">{selectedDocuments?.eb3_case_id ?? 'none'}</p>
       <button onClick={() => selectCase('e2')}>pick</button>
       <button onClick={retry}>retry</button>
+      <button onClick={reloadDocuments}>reload docs</button>
     </div>
   );
 }
 
-const mount = (loader: () => Promise<PortalState>) => render(<PortalDataProvider loader={loader}><Probe /></PortalDataProvider>);
+const noDocs = async (): Promise<DocumentsState> => ({ status: 'ready', cases: [] });
+const mount = (loader: () => Promise<PortalState>, documentsLoader: () => Promise<DocumentsState> = noDocs) =>
+  render(<PortalDataProvider loader={loader} documentsLoader={documentsLoader}><Probe /></PortalDataProvider>);
 
 describe('PortalDataProvider', () => {
   it('loads once and picks the first (newest) case by default', async () => {
@@ -61,6 +66,38 @@ describe('PortalDataProvider', () => {
     fireEvent.click(screen.getByText('retry'));
     await waitFor(() => expect(screen.getByTestId('status').textContent).toBe('ready'));
     expect(loader).toHaveBeenCalledTimes(2);
+  });
+
+  it('loads documents once for EB-3 clients and matches them to the selected case', async () => {
+    const docs = vi.fn(async (): Promise<DocumentsState> => ({
+      status: 'ready',
+      cases: [{ eb3_case_id: 'e2', people: [], requests: [] }, { eb3_case_id: 'e1', people: [], requests: [] }],
+    }));
+    mount(async () => ready(['e1', 'e2']), docs);
+    await waitFor(() => expect(screen.getByTestId('docs').textContent).toBe('ready'));
+    expect(screen.getByTestId('docs-case').textContent).toBe('e1');
+    fireEvent.click(screen.getByText('pick'));
+    expect(screen.getByTestId('docs-case').textContent).toBe('e2');
+    expect(docs).toHaveBeenCalledTimes(1);
+  });
+
+  it('never asks for documents when the client has no EB-3 case', async () => {
+    const docs = vi.fn(noDocs);
+    mount(async () => ready([]), docs);
+    await waitFor(() => expect(screen.getByTestId('status').textContent).toBe('ready'));
+    expect(docs).not.toHaveBeenCalled();
+    expect(screen.getByTestId('docs').textContent).toBe('idle');
+  });
+
+  it('keeps the portal working when documents fail, and reloads them on request', async () => {
+    const docs = vi.fn(async (): Promise<DocumentsState> => ({ status: 'error' }));
+    mount(async () => ready(['e1']), docs);
+    await waitFor(() => expect(screen.getByTestId('docs').textContent).toBe('error'));
+    expect(screen.getByTestId('status').textContent).toBe('ready');
+    docs.mockResolvedValueOnce({ status: 'ready', cases: [] });
+    fireEvent.click(screen.getByText('reload docs'));
+    await waitFor(() => expect(screen.getByTestId('docs').textContent).toBe('ready'));
+    expect(docs).toHaveBeenCalledTimes(2);
   });
 
   it('refuses to be used outside its provider', () => {
