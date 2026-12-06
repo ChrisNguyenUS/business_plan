@@ -129,13 +129,7 @@ CREATE POLICY "eb3_document_requests staff insert" ON public.eb3_document_reques
 CREATE POLICY "eb3_document_requests staff update" ON public.eb3_document_requests
   FOR UPDATE TO authenticated
   USING ((SELECT public.is_staff_or_admin())) WITH CHECK ((SELECT public.is_staff_or_admin()));
--- Staff may delete a request that has no files yet; admins may delete any.
-CREATE POLICY "eb3_document_requests staff delete" ON public.eb3_document_requests
-  FOR DELETE TO authenticated USING (
-    (SELECT public.is_admin())
-    OR ((SELECT public.is_staff_or_admin())
-        AND NOT EXISTS (SELECT 1 FROM public.eb3_document_files f WHERE f.request_id = eb3_document_requests.id))
-  );
+-- The delete policy reads eb3_document_files, so it is created in section 3.
 
 -- ── 3. file versions ─────────────────────────────────────────────────────
 CREATE TABLE public.eb3_document_files (
@@ -188,6 +182,14 @@ CREATE POLICY "eb3_document_files staff insert" ON public.eb3_document_files
   FOR INSERT TO authenticated WITH CHECK ((SELECT public.is_staff_or_admin()));
 CREATE POLICY "eb3_document_files admin delete" ON public.eb3_document_files
   FOR DELETE TO authenticated USING ((SELECT public.is_admin()));
+
+-- Staff may delete a request that has no files yet; admins may delete any.
+CREATE POLICY "eb3_document_requests staff delete" ON public.eb3_document_requests
+  FOR DELETE TO authenticated USING (
+    (SELECT public.is_admin())
+    OR ((SELECT public.is_staff_or_admin())
+        AND NOT EXISTS (SELECT 1 FROM public.eb3_document_files f WHERE f.request_id = eb3_document_requests.id))
+  );
 
 -- ── 4. events ────────────────────────────────────────────────────────────
 ALTER TABLE public.eb3_events

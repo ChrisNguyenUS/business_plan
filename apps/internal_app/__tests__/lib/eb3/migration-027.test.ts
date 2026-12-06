@@ -11,6 +11,15 @@ function fnBody(name: string): string {
 const policiesOn = (table: string) => (sql.match(/CREATE POLICY[\s\S]*?;/g) ?? []).filter((p) => p.includes(` ON ${table}`))
 
 describe('migration 027 tables', () => {
+  it('creates every table before any statement that references it', () => {
+    // Postgres resolves a policy's subquery at CREATE POLICY time, so the
+    // request delete policy (which reads eb3_document_files) must come after it.
+    const filesTable = sql.indexOf('CREATE TABLE public.eb3_document_files')
+    expect(filesTable).toBeGreaterThan(-1)
+    const firstUse = sql.search(/FROM public\.eb3_document_files\b/)
+    expect(firstUse).toBeGreaterThan(filesTable)
+  })
+
   it('locks every new table down, then grants only what the policies use', () => {
     for (const [table, grant] of [
       ['public.document_categories', 'SELECT, INSERT, UPDATE'],
