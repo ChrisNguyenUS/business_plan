@@ -1,0 +1,73 @@
+// @vitest-environment jsdom
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { PortalShell } from './PortalShell';
+import type { PortalContextValue } from './PortalDataProvider';
+import { eb3Case } from '@/lib/portal/test-fixtures';
+import { EMPTY_PORTAL } from '@/lib/portal/types';
+
+let ctx: PortalContextValue;
+let path = '/en/portal';
+vi.mock('./PortalDataProvider', () => ({ usePortalData: () => ctx }));
+vi.mock('next/navigation', () => ({ useParams: () => ({ locale: 'en' }), usePathname: () => path }));
+
+afterEach(() => {
+  cleanup();
+  path = '/en/portal';
+});
+
+const context = (ids: string[], over: Partial<PortalContextValue> = {}): PortalContextValue => {
+  const eb3List = ids.map((id) => eb3Case({ id, employer_name: `Employer ${id}`, stage: 'contract' }));
+  return { state: { status: 'ready', data: { ...EMPTY_PORTAL, eb3: eb3List }, notice: null }, retry: () => {}, eb3List, selected: eb3List[0] ?? null, selectCase: () => {}, ...over };
+};
+
+describe('PortalShell', () => {
+  it('shows only the page for a client without an EB-3 case', () => {
+    ctx = context([]);
+    render(<PortalShell><p>old portal</p></PortalShell>);
+    expect(screen.getByText('old portal')).toBeTruthy();
+    expect(screen.queryByRole('navigation')).toBeNull();
+  });
+
+  it('shows only the page while loading or after an error', () => {
+    ctx = context(['e1'], { state: { status: 'loading' } });
+    render(<PortalShell><p>spinner page</p></PortalShell>);
+    expect(screen.getByText('spinner page')).toBeTruthy();
+    expect(screen.queryByRole('navigation')).toBeNull();
+    cleanup();
+    ctx = context(['e1'], { state: { status: 'error' }, eb3List: [] });
+    render(<PortalShell><p>error page</p></PortalShell>);
+    expect(screen.queryByRole('navigation')).toBeNull();
+  });
+
+  it('adds Overview and Case Details navigation for an EB-3 client and marks the current page', () => {
+    ctx = context(['e1']);
+    render(<PortalShell><p>page</p></PortalShell>);
+    const overview = screen.getByRole('link', { name: 'Overview' });
+    const caseDetails = screen.getByRole('link', { name: 'Case Details' });
+    expect(overview.getAttribute('href')).toBe('/en/portal');
+    expect(caseDetails.getAttribute('href')).toBe('/en/portal/case');
+    expect(overview.getAttribute('aria-current')).toBe('page');
+    expect(caseDetails.getAttribute('aria-current')).toBeNull();
+    expect(screen.queryByRole('combobox')).toBeNull();
+  });
+
+  it('marks Case Details as current on its page', () => {
+    path = '/en/portal/case';
+    ctx = context(['e1']);
+    render(<PortalShell><p>page</p></PortalShell>);
+    expect(screen.getByRole('link', { name: 'Case Details' }).getAttribute('aria-current')).toBe('page');
+    expect(screen.getByRole('link', { name: 'Overview' }).getAttribute('aria-current')).toBeNull();
+  });
+
+  it('lets a client with two cases pick one', () => {
+    const selectCase = vi.fn();
+    ctx = context(['e1', 'e2'], { selectCase });
+    render(<PortalShell><p>page</p></PortalShell>);
+    const picker = screen.getByRole('combobox', { name: 'Case' }) as HTMLSelectElement;
+    expect(picker.options).toHaveLength(2);
+    expect(picker.options[0].textContent).toContain('Employer e1');
+    fireEvent.change(picker, { target: { value: 'e2' } });
+    expect(selectCase).toHaveBeenCalledWith('e2');
+  });
+});
