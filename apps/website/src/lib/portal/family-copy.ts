@@ -29,6 +29,7 @@ export interface FamilyCopy {
   requestButton: string;
   requestsTitle: string;
   noRequests: string;
+  removedRequestsTitle: string;
   requestStatus: Record<'open' | 'resolved', string>;
   reply: string;
   sentOn: (date: string) => string;
@@ -70,6 +71,7 @@ const en: FamilyCopy = {
   footnote: 'Legal identity details can only be changed by Manna. Age is calculated from date of birth.',
   requestButton: 'Request a correction',
   requestsTitle: 'Your correction requests',
+  removedRequestsTitle: 'Requests about people no longer listed',
   noRequests: 'You have not sent any correction requests for this person.',
   requestStatus: { open: 'Waiting', resolved: 'Handled' },
   reply: 'Manna replied',
@@ -121,6 +123,7 @@ const vi: FamilyCopy = {
   footnote: 'Thông tin pháp lý chỉ Manna được sửa. Tuổi được tính từ ngày sinh.',
   requestButton: 'Yêu cầu sửa',
   requestsTitle: 'Yêu cầu sửa bạn đã gửi',
+  removedRequestsTitle: 'Yêu cầu về người không còn trong danh sách',
   noRequests: 'Bạn chưa gửi yêu cầu sửa nào cho người này.',
   requestStatus: { open: 'Đang chờ', resolved: 'Đã xử lý' },
   reply: 'Manna trả lời',

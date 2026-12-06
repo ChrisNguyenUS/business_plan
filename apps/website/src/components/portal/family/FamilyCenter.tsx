@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { PORTAL_COPY, type PortalLocale } from '@/lib/portal/copy';
 import {
-  ageOn, fullName, missingFields, todayInTexas, type FamilyPerson, type PortalCaseFamily,
+  ageOn, fullName, missingFields, todayInTexas, type FamilyPerson, type FamilyRequest, type PortalCaseFamily,
 } from '@/lib/portal/family';
 import { formatDay } from '@/lib/portal/model';
 import { CorrectionDialog } from './CorrectionDialog';
@@ -33,6 +33,21 @@ export function FamilyCenter({
   };
   const value = (v: string | null) => (v && v.trim() !== '' ? v : text.notProvided);
   const requestsFor = (p: FamilyPerson) => family.requests.filter((r) => r.dependent_id === p.id);
+  const renderRequest = (r: FamilyRequest, withLabel: boolean) => (
+    <li key={r.id} className="rounded-xl border border-border p-3 text-sm">
+      {withLabel && <p className="font-medium text-charcoal">{r.person_label}</p>}
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-xs text-muted-foreground">{text.sentOn(formatDay(r.created_at, locale) ?? text.noAge)}</span>
+        <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${r.status === 'open' ? 'bg-amber-50 text-amber-700' : 'bg-emerald-50 text-emerald-700'}`}>
+          {text.requestStatus[r.status]}
+        </span>
+      </div>
+      <p className="mt-1 whitespace-pre-wrap text-charcoal">{r.message}</p>
+      {r.staff_reply && <p className="mt-2 text-muted-foreground">{text.reply}: {r.staff_reply}</p>}
+    </li>
+  );
+  const knownIds = new Set(family.people.map((p) => p.id));
+  const orphanRequests = family.requests.filter((r) => r.dependent_id !== null && !knownIds.has(r.dependent_id));
   const dependents = family.people.filter((p) => p.relation !== 'principal');
 
   return (
@@ -126,24 +141,20 @@ export function FamilyCenter({
                 <p className="mt-1 text-sm text-muted-foreground">{text.noRequests}</p>
               ) : (
                 <ul className="mt-2 space-y-2">
-                  {requestsFor(selected).map((r) => (
-                    <li key={r.id} className="rounded-xl border border-border p-3 text-sm">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs text-muted-foreground">{text.sentOn(formatDay(r.created_at, locale) ?? text.noAge)}</span>
-                        <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${r.status === 'open' ? 'bg-amber-50 text-amber-700' : 'bg-emerald-50 text-emerald-700'}`}>
-                          {text.requestStatus[r.status]}
-                        </span>
-                      </div>
-                      <p className="mt-1 whitespace-pre-wrap text-charcoal">{r.message}</p>
-                      {r.staff_reply && <p className="mt-2 text-muted-foreground">{text.reply}: {r.staff_reply}</p>}
-                    </li>
-                  ))}
+                  {requestsFor(selected).map((r) => renderRequest(r, false))}
                 </ul>
               )}
             </div>
           </section>
         )}
       </div>
+
+      {orphanRequests.length > 0 && (
+        <section aria-label={text.removedRequestsTitle} className="space-y-2">
+          <h3 className="text-sm font-semibold text-charcoal">{text.removedRequestsTitle}</h3>
+          <ul className="space-y-2">{orphanRequests.map((r) => renderRequest(r, true))}</ul>
+        </section>
+      )}
 
       <p className="text-xs text-muted-foreground">{text.footnote}</p>
 

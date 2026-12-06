@@ -68,6 +68,11 @@ describe('FamilyCenter', () => {
     expect(within(details).getByText('Handled')).toBeTruthy();
     expect(within(details).getByText(/Fixed/)).toBeTruthy();
     expect(within(details).queryByText('Old Name')).toBeNull();
+    expect(within(details).queryByText('x')).toBeNull();
+    const removed = screen.getByRole('region', { name: 'Requests about people no longer listed' });
+    expect(within(removed).getByText('Old Name')).toBeTruthy();
+    expect(within(removed).getByText('x')).toBeTruthy();
+    expect(within(removed).queryByRole('button')).toBeNull();
   });
 
   it('opens the correction dialog for the selected person', () => {
