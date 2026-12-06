@@ -65,6 +65,7 @@ export function Overview({
         stageLabels={copy.eb3Stage}
         documentsReceived={documents ? documentCounts(documents.requests).received : undefined}
         documentsLabel={docText.stat}
+        familyHref={`/${locale}/portal/family`}
       />
       <NextActions
         items={pending}

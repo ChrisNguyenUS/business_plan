@@ -18,7 +18,7 @@ afterEach(() => {
 
 const context = (ids: string[], over: Partial<PortalContextValue> = {}): PortalContextValue => {
   const eb3List = ids.map((id) => eb3Case({ id, employer_name: `Employer ${id}`, stage: 'contract' }));
-  return { state: { status: 'ready', data: { ...EMPTY_PORTAL, eb3: eb3List }, notice: null }, retry: () => {}, eb3List, selected: eb3List[0] ?? null, selectCase: () => {}, documents: { status: 'idle' }, selectedDocuments: null, reloadDocuments: () => {}, ...over };
+  return { state: { status: 'ready', data: { ...EMPTY_PORTAL, eb3: eb3List }, notice: null }, retry: () => {}, eb3List, selected: eb3List[0] ?? null, selectCase: () => {}, documents: { status: 'idle' }, selectedDocuments: null, reloadDocuments: () => {}, family: { status: 'idle' }, selectedFamily: null, reloadFamily: () => {}, ...over };
 };
 
 describe('PortalShell', () => {
@@ -67,6 +67,14 @@ describe('PortalShell', () => {
     const link = screen.getByRole('link', { name: 'Documents' });
     expect(link.getAttribute('href')).toBe('/en/portal/documents');
     expect(link.getAttribute('aria-current')).toBe('page');
+  });
+
+  it('shows Family between Case Details and Documents', () => {
+    ctx = context(['e1']);
+    render(<PortalShell><p>page</p></PortalShell>);
+    const links = screen.getAllByRole('link').map((a) => a.textContent);
+    expect(links.slice(0, 4)).toEqual(['Overview', 'Case Details', 'Family', 'Documents']);
+    expect(screen.getByRole('link', { name: 'Family' }).getAttribute('href')).toBe('/en/portal/family');
   });
 
   it('lets a client with two cases pick one', () => {

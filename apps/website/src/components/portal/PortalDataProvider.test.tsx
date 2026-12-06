@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { PortalDataProvider, usePortalData } from './PortalDataProvider';
-import type { DocumentsState, PortalState } from '@/lib/portal/fetch';
+import type { DocumentsState, FamilyState, PortalState } from '@/lib/portal/fetch';
 import { eb3Case } from '@/lib/portal/test-fixtures';
 import { EMPTY_PORTAL } from '@/lib/portal/types';
 
@@ -14,7 +14,7 @@ afterEach(cleanup);
 const ready = (ids: string[]): PortalState => ({ status: 'ready', data: { ...EMPTY_PORTAL, eb3: ids.map((id) => eb3Case({ id })) }, notice: null });
 
 function Probe() {
-  const { state, selected, selectCase, retry, eb3List, documents, selectedDocuments, reloadDocuments } = usePortalData();
+  const { state, selected, selectCase, retry, eb3List, documents, selectedDocuments, reloadDocuments, family, selectedFamily, reloadFamily } = usePortalData();
   return (
     <div>
       <p data-testid="status">{state.status}</p>
@@ -22,6 +22,9 @@ function Probe() {
       <p data-testid="count">{eb3List.length}</p>
       <p data-testid="docs">{documents.status}</p>
       <p data-testid="docs-case">{selectedDocuments?.eb3_case_id ?? 'none'}</p>
+      <p data-testid="fam">{family.status}</p>
+      <p data-testid="fam-case">{selectedFamily?.eb3_case_id ?? 'none'}</p>
+      <button onClick={reloadFamily}>reload family</button>
       <button onClick={() => selectCase('e2')}>pick</button>
       <button onClick={retry}>retry</button>
       <button onClick={reloadDocuments}>reload docs</button>
@@ -30,8 +33,13 @@ function Probe() {
 }
 
 const noDocs = async (): Promise<DocumentsState> => ({ status: 'ready', cases: [] });
-const mount = (loader: () => Promise<PortalState>, documentsLoader: () => Promise<DocumentsState> = noDocs) =>
-  render(<PortalDataProvider loader={loader} documentsLoader={documentsLoader}><Probe /></PortalDataProvider>);
+const noFamily = async (): Promise<FamilyState> => ({ status: 'ready', cases: [] });
+const mount = (
+  loader: () => Promise<PortalState>,
+  documentsLoader: () => Promise<DocumentsState> = noDocs,
+  familyLoader: () => Promise<FamilyState> = noFamily,
+) =>
+  render(<PortalDataProvider loader={loader} documentsLoader={documentsLoader} familyLoader={familyLoader}><Probe /></PortalDataProvider>);
 
 describe('PortalDataProvider', () => {
   it('loads once and picks the first (newest) case by default', async () => {
@@ -125,6 +133,39 @@ describe('PortalDataProvider', () => {
     await new Promise((r) => setTimeout(r, 0));
     expect(screen.getByTestId('docs').textContent).toBe('ready');
     expect(screen.getByTestId('docs-case').textContent).toBe('e1');
+  });
+
+  it('loads the family for EB-3 clients and picks the selected case', async () => {
+    const familyLoader = vi.fn(async (): Promise<FamilyState> => ({
+      status: 'ready',
+      cases: [{ eb3_case_id: 'e2', stage: 'nvc', people: [], requests: [] }],
+    }));
+    mount(async () => ready(['e1', 'e2']), noDocs, familyLoader);
+    await waitFor(() => expect(screen.getByTestId('fam').textContent).toBe('ready'));
+    expect(screen.getByTestId('fam-case').textContent).toBe('none');
+    fireEvent.click(screen.getByText('pick'));
+    expect(screen.getByTestId('fam-case').textContent).toBe('e2');
+    expect(familyLoader).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps ready family data when a quiet reload fails', async () => {
+    const familyLoader = vi.fn<() => Promise<FamilyState>>()
+      .mockResolvedValueOnce({ status: 'ready', cases: [] })
+      .mockResolvedValueOnce({ status: 'error' });
+    mount(async () => ready(['e1']), noDocs, familyLoader);
+    await waitFor(() => expect(screen.getByTestId('fam').textContent).toBe('ready'));
+    fireEvent.click(screen.getByText('reload family'));
+    await waitFor(() => expect(familyLoader).toHaveBeenCalledTimes(2));
+    await new Promise((r) => setTimeout(r, 0));
+    expect(screen.getByTestId('fam').textContent).toBe('ready');
+  });
+
+  it('never loads the family for a client without EB-3', async () => {
+    const familyLoader = vi.fn(noFamily);
+    mount(async () => ready([]), noDocs, familyLoader);
+    await waitFor(() => expect(screen.getByTestId('status').textContent).toBe('ready'));
+    expect(familyLoader).not.toHaveBeenCalled();
+    expect(screen.getByTestId('fam').textContent).toBe('idle');
   });
 
   it('refuses to be used outside its provider', () => {
