@@ -223,6 +223,7 @@ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $$
          JOIN public.eb3_cases x ON x.id = r.eb3_case_id
          JOIN public.clients c ON c.id = x.client_id
         WHERE c.user_id = auth.uid()
+          AND x.stage <> 'cancelled'
           AND r.direction = 'to_client'
           AND r.status IN ('required', 'uploaded', 'under_review', 'action_required')
           AND x.id::text = split_part(object_name, '/', 2)
@@ -330,6 +331,7 @@ BEGIN
     JOIN public.clients c ON c.id = x.client_id
    WHERE r.id = p_request_id
      AND c.user_id = auth.uid()
+     AND x.stage <> 'cancelled'
      AND r.direction = 'to_client'
      AND r.status IN ('required', 'uploaded', 'under_review', 'action_required')
      FOR UPDATE OF r;
@@ -381,7 +383,7 @@ DECLARE
 BEGIN
   IF NOT EXISTS (
     SELECT 1 FROM public.eb3_cases x JOIN public.clients c ON c.id = x.client_id
-     WHERE x.id = p_eb3_case_id AND c.user_id = auth.uid()
+     WHERE x.id = p_eb3_case_id AND c.user_id = auth.uid() AND x.stage <> 'cancelled'
   ) THEN
     RAISE EXCEPTION 'Unknown case.' USING ERRCODE = '42501';
   END IF;

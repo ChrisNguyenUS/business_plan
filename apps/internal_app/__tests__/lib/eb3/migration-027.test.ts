@@ -88,6 +88,14 @@ describe('migration 027 dependents', () => {
   })
 })
 
+describe('migration 027 cancelled cases', () => {
+  it('lets clients add or upload nothing on a cancelled case', () => {
+    for (const name of ['portal_can_upload_document', 'portal_record_document_file', 'portal_add_other_document']) {
+      expect(fnBody(name)).toMatch(/x\.stage <> 'cancelled'/)
+    }
+  })
+})
+
 describe('migration 027 client RPCs', () => {
   const rpcs = ['portal_my_documents', 'portal_record_document_file', 'portal_add_other_document', 'portal_can_upload_document', 'portal_can_read_document']
 
