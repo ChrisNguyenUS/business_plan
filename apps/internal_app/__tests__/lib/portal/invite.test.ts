@@ -7,13 +7,13 @@ const client = { id: 'c1', first_name: 'John', last_name: 'Doe', email: ' John@G
 function deps(over: Partial<InviteDeps> = {}) {
   const calls: string[] = []
   const d: InviteDeps = {
-    findUser: jest.fn(async (email) => { calls.push(`find ${email}`); return { ok: true, value: null } }),
-    createUser: jest.fn(async (email) => { calls.push(`create ${email}`); return { ok: true, value: 'u-new' } }),
-    recoveryHash: jest.fn(async () => ({ ok: true, value: 'hashed' })),
-    linkClient: jest.fn(async (c, u) => { calls.push(`link ${c} ${u}`); return { ok: true, value: null } }),
-    closeOpenInvites: jest.fn(async () => ({ ok: true, value: null })),
-    recordInvite: jest.fn(async () => ({ ok: true, value: null })),
-    send: jest.fn(async () => ({ ok: true, value: { id: 'm1' } })),
+    findUser: jest.fn(async (email) => { calls.push(`find ${email}`); return { ok: true as const, value: null } }),
+    createUser: jest.fn(async (email) => { calls.push(`create ${email}`); return { ok: true as const, value: 'u-new' } }),
+    recoveryHash: jest.fn(async () => ({ ok: true as const, value: 'hashed' })),
+    linkClient: jest.fn(async (c, u) => { calls.push(`link ${c} ${u}`); return { ok: true as const, value: null } }),
+    closeOpenInvites: jest.fn(async () => ({ ok: true as const, value: null })),
+    recordInvite: jest.fn(async () => ({ ok: true as const, value: null })),
+    send: jest.fn(async () => ({ ok: true as const, value: { id: 'm1' } })),
     newToken: () => 'T'.repeat(43),
     now: () => NOW,
     origin: 'https://mannaos.com',
@@ -34,7 +34,7 @@ it('trims and lower-cases the email everywhere', async () => {
 
 it('creates, links and emails a set-password link for a new email', async () => {
   const { d } = deps()
-  expect(await inviteClientToPortal(client, d)).toEqual({ ok: true, value: 'set_password_sent' })
+  expect(await inviteClientToPortal(client, d)).toEqual({ ok: true as const, value: 'set_password_sent' })
   expect(d.recordInvite).toHaveBeenCalledWith({
     client_id: 'c1', kind: 'set_password', email: 'john@gmail.com', token_hash: null,
     expires_at: '2026-12-06T12:00:00.000Z', created_by: 'staff-1',
@@ -45,8 +45,8 @@ it('creates, links and emails a set-password link for a new email', async () => 
 })
 
 it('never touches an existing signed-in account: sends a 7-day claim link instead', async () => {
-  const { d } = deps({ findUser: jest.fn(async () => ({ ok: true, value: { user_id: 'u1', is_staff: false, signed_in: true } })) })
-  expect(await inviteClientToPortal(client, d)).toEqual({ ok: true, value: 'claim_sent' })
+  const { d } = deps({ findUser: jest.fn(async () => ({ ok: true as const, value: { user_id: 'u1', is_staff: false, signed_in: true } })) })
+  expect(await inviteClientToPortal(client, d)).toEqual({ ok: true as const, value: 'claim_sent' })
   expect(d.createUser).not.toHaveBeenCalled()
   expect(d.linkClient).not.toHaveBeenCalled()
   expect(d.recoveryHash).not.toHaveBeenCalled()
@@ -58,18 +58,18 @@ it('never touches an existing signed-in account: sends a 7-day claim link instea
 })
 
 it('resends the set-password link while the linked account was never used', async () => {
-  const { d } = deps({ findUser: jest.fn(async () => ({ ok: true, value: { user_id: 'u1', is_staff: false, signed_in: false } })) })
-  expect(await inviteClientToPortal({ ...client, user_id: 'u1' }, d)).toEqual({ ok: true, value: 'set_password_sent' })
+  const { d } = deps({ findUser: jest.fn(async () => ({ ok: true as const, value: { user_id: 'u1', is_staff: false, signed_in: false } })) })
+  expect(await inviteClientToPortal({ ...client, user_id: 'u1' }, d)).toEqual({ ok: true as const, value: 'set_password_sent' })
   expect(d.createUser).not.toHaveBeenCalled()
   expect(d.linkClient).not.toHaveBeenCalled()
 })
 
 it('refuses staff emails, missing emails, a connected client and another account', async () => {
-  const staff = deps({ findUser: jest.fn(async () => ({ ok: true, value: { user_id: 'u1', is_staff: true, signed_in: true } })) })
+  const staff = deps({ findUser: jest.fn(async () => ({ ok: true as const, value: { user_id: 'u1', is_staff: true, signed_in: true } })) })
   expect(await inviteClientToPortal(client, staff.d)).toEqual({ ok: false, error: INVITE_MESSAGES.staff })
   expect(await inviteClientToPortal({ ...client, email: null }, deps().d)).toEqual({ ok: false, error: INVITE_MESSAGES.noEmail })
 
-  const used = deps({ findUser: jest.fn(async () => ({ ok: true, value: { user_id: 'u1', is_staff: false, signed_in: true } })) })
+  const used = deps({ findUser: jest.fn(async () => ({ ok: true as const, value: { user_id: 'u1', is_staff: false, signed_in: true } })) })
   expect(await inviteClientToPortal({ ...client, user_id: 'u1' }, used.d)).toEqual({ ok: false, error: INVITE_MESSAGES.connected })
   expect(await inviteClientToPortal({ ...client, user_id: 'u-other' }, used.d)).toEqual({ ok: false, error: INVITE_MESSAGES.otherAccount })
   expect(used.d.send).not.toHaveBeenCalled()
