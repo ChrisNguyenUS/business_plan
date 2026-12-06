@@ -124,3 +124,31 @@ describe('phase accordion', () => {
     expect(phases[2].hasAttribute('open')).toBe(false);
   });
 });
+
+describe('phase accordion with an action required', () => {
+  it('opens a later phase that holds an action_required milestone so a hash link can reveal it', () => {
+    view(eb3Case({
+      stage: 'contract',
+      milestones: [{ stage: 'i140_filed', flag: 'action_required', completed_on: null, client_note: 'Please sign', updated_at: '2026-12-04T00:00:00Z' }],
+    }));
+    const phases = document.querySelectorAll('details');
+    expect(phases[0].hasAttribute('open')).toBe(true);
+    expect(phases[1].hasAttribute('open')).toBe(true);
+    expect(phases[2].hasAttribute('open')).toBe(false);
+  });
+});
+
+describe('tabs', () => {
+  it('points aria-controls only at the rendered panel', () => {
+    view(full);
+    const tabs = screen.getAllByRole('tab');
+    const panel = screen.getByRole('tabpanel');
+    for (const t of tabs) {
+      if (t.getAttribute('aria-selected') === 'true') expect(t.getAttribute('aria-controls')).toBe(panel.id);
+      else expect(t.hasAttribute('aria-controls')).toBe(false);
+    }
+    fireEvent.click(screen.getByRole('tab', { name: 'Employment' }));
+    expect(screen.getByRole('tab', { name: 'Employment' }).getAttribute('aria-controls')).toBe(screen.getByRole('tabpanel').id);
+    expect(screen.getByRole('tab', { name: 'Progress Tracker' }).hasAttribute('aria-controls')).toBe(false);
+  });
+});

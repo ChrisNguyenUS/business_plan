@@ -29,7 +29,7 @@ export function CaseDetails({ eb3, locale }: { eb3: PortalEb3; locale: PortalLoc
             role="tab"
             id={`case-tab-${key}`}
             aria-selected={tab === key}
-            aria-controls={`case-panel-${key}`}
+            aria-controls={tab === key ? `case-panel-${key}` : undefined}
             onClick={() => setTab(key)}
             className={`whitespace-nowrap border-b-2 px-3 py-2 text-sm font-medium ${tab === key ? 'border-primary text-primary' : 'border-transparent text-muted-foreground hover:text-charcoal'}`}
           >

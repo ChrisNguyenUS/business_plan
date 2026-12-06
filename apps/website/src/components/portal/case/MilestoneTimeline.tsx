@@ -15,7 +15,7 @@ export function MilestoneTimeline({ milestones, text, stageLabels, locale }: { m
   return (
     <div className="space-y-3">
       {phaseSummaries(milestones).map((phase) => (
-        <details key={phase.key} open={phase.index === openPhase} className="rounded-2xl border border-border bg-white">
+        <details key={phase.key} open={phase.index === openPhase || phase.milestones.some((m) => m.status === 'action_required')} className="rounded-2xl border border-border bg-white">
           <summary className="flex cursor-pointer flex-wrap items-center justify-between gap-2 p-4">
             <span className="font-semibold text-charcoal">{text.phase[phase.key]}</span>
             <span className="flex items-center gap-2 text-xs text-muted-foreground">
