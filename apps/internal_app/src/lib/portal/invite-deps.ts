@@ -18,6 +18,13 @@ export async function findPortalUser(admin: SupabaseClient, email: string): Prom
   return { ok: true, value: row ?? null }
 }
 
+export async function findPortalUserById(admin: SupabaseClient, userId: string): Promise<Result<PortalAuthUser | null>> {
+  const { data, error } = await admin.rpc('portal_auth_user_by_id', { p_user_id: userId })
+  if (error) return fail('find user by id', error)
+  const row = Array.isArray(data) ? (data[0] as PortalAuthUser | undefined) : undefined
+  return { ok: true, value: row ?? null }
+}
+
 export async function latestInvite(admin: SupabaseClient, clientId: string): Promise<Result<LatestInvite | null>> {
   const { data, error } = await admin
     .from('client_portal_invites')
@@ -47,6 +54,7 @@ export async function closeInvites(admin: SupabaseClient, clientId: string, now:
 export function buildInviteDeps(db: SupabaseClient, admin: SupabaseClient, actorId: string | null): InviteDeps {
   return {
     findUser: (email) => findPortalUser(admin, email),
+    findUserById: (userId) => findPortalUserById(admin, userId),
     async createUser(email) {
       const { data, error } = await admin.auth.admin.createUser({ email, email_confirm: true })
       if (error || !data.user) return fail('create user', error)
@@ -59,8 +67,18 @@ export function buildInviteDeps(db: SupabaseClient, admin: SupabaseClient, actor
       return { ok: true, value: hash }
     },
     async linkClient(clientId, userId) {
-      const { data, error } = await db.from('clients').update({ user_id: userId }).eq('id', clientId).select('id')
+      // An invite overrides an earlier admin Disconnect.
+      const { data, error } = await db
+        .from('clients')
+        .update({ user_id: userId, portal_disconnected_at: null })
+        .eq('id', clientId)
+        .select('id')
       if (error || !data?.length) return fail('link client', error)
+      return { ok: true, value: null }
+    },
+    async unlinkClient(clientId) {
+      const { data, error } = await db.from('clients').update({ user_id: null }).eq('id', clientId).select('id')
+      if (error || !data?.length) return fail('unlink client', error)
       return { ok: true, value: null }
     },
     closeOpenInvites: (clientId) => closeInvites(admin, clientId, new Date()),

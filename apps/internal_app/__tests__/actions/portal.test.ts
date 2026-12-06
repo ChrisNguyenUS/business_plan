@@ -4,7 +4,7 @@ import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { getCurrentAdminId } from '@/lib/auth/is-admin'
 import { inviteClientToPortal } from '@/lib/portal/invite'
-import { closeInvites, findPortalUser, latestInvite } from '@/lib/portal/invite-deps'
+import { closeInvites, findPortalUser, findPortalUserById, latestInvite } from '@/lib/portal/invite-deps'
 import { revalidatePath } from 'next/cache'
 import { fakeSupabase } from '../lib/deletion/fake-supabase'
 
@@ -14,7 +14,7 @@ jest.mock('@/lib/auth/is-admin', () => ({ getCurrentAdminId: jest.fn() }))
 jest.mock('next/cache', () => ({ revalidatePath: jest.fn() }))
 jest.mock('@/lib/portal/invite', () => ({ ...jest.requireActual<typeof import('@/lib/portal/invite')>('@/lib/portal/invite'), inviteClientToPortal: jest.fn() }))
 jest.mock('@/lib/portal/invite-deps', () => ({
-  buildInviteDeps: jest.fn(() => ({})), findPortalUser: jest.fn(), latestInvite: jest.fn(), closeInvites: jest.fn(),
+  buildInviteDeps: jest.fn(() => ({})), findPortalUser: jest.fn(), findPortalUserById: jest.fn(), latestInvite: jest.fn(), closeInvites: jest.fn(),
 }))
 
 const C = '11111111-1111-4111-8111-111111111111'
@@ -49,9 +49,10 @@ it('invites the client it can read and refreshes the page', async () => {
   expect(await inviteToPortal('nope')).toEqual({ ok: false, error: 'Unknown client.' })
 })
 
-it('builds the status from the account and the newest invite', async () => {
+it('builds the status from the linked account itself, whatever the client email is now', async () => {
   useDb({ 'clients:select': { ...clientRow, user_id: 'u1' } })
-  ;(findPortalUser as jest.Mock).mockResolvedValue({ ok: true, value: { user_id: 'u1', is_staff: false, signed_in: true } })
+  ;(findPortalUser as jest.Mock).mockResolvedValue({ ok: true, value: null })
+  ;(findPortalUserById as jest.Mock).mockResolvedValue({ ok: true, value: { user_id: 'u1', is_staff: false, signed_in: true, has_password: false, email: 'old@d.co' } })
   ;(latestInvite as jest.Mock).mockResolvedValue({ ok: true, value: null })
   expect(await getPortalAccess(C)).toEqual({ ok: true, value: { state: 'connected' } })
 })
@@ -64,6 +65,6 @@ it('lets only an admin disconnect, and closes open invites', async () => {
   ;(closeInvites as jest.Mock).mockResolvedValue({ ok: true, value: null })
   const fake = useDb({ 'clients:update': [{ id: C }] })
   expect(await disconnectPortal(C)).toEqual({ ok: true, value: null })
-  expect(fake.ops[0]).toMatchObject({ table: 'clients', action: 'update', payload: { user_id: null } })
+  expect(fake.ops[0]).toMatchObject({ table: 'clients', action: 'update', payload: { user_id: null, portal_disconnected_at: expect.any(String) } })
   expect(closeInvites).toHaveBeenCalledWith({}, C, expect.any(Date))
 })

@@ -4,7 +4,8 @@ import { renderInviteEmail, type InviteKind } from './invite-email'
 import { claimLink, setPasswordLink } from './links'
 import { hashInviteToken } from './tokens'
 
-export interface PortalAuthUser { user_id: string; is_staff: boolean; signed_in: boolean }
+/** has_password: someone set a password on it (only accounts we create have none). */
+export interface PortalAuthUser { user_id: string; is_staff: boolean; signed_in: boolean; has_password: boolean; email: string }
 export interface InviteClient { id: string; first_name: string; last_name: string; email: string | null; user_id: string | null }
 export interface InviteRecord {
   client_id: string
@@ -17,9 +18,11 @@ export interface InviteRecord {
 
 export interface InviteDeps {
   findUser(email: string): Promise<Result<PortalAuthUser | null>>
+  findUserById(userId: string): Promise<Result<PortalAuthUser | null>>
   createUser(email: string): Promise<Result<string>>
   recoveryHash(email: string): Promise<Result<string>>
   linkClient(clientId: string, userId: string): Promise<Result<null>>
+  unlinkClient(clientId: string): Promise<Result<null>>
   closeOpenInvites(clientId: string): Promise<Result<null>>
   recordInvite(row: InviteRecord): Promise<Result<null>>
   send: SendEmail
@@ -61,7 +64,8 @@ const fail = (error: string): Result<never> => ({ ok: false, error })
  * one-time set-password link. Existing, used account → never touch it; email
  * a claim link that only that inbox's owner can use.
  */
-export async function inviteClientToPortal(client: InviteClient, deps: InviteDeps): Promise<Result<InviteOutcome>> {
+export async function inviteClientToPortal(given: InviteClient, deps: InviteDeps): Promise<Result<InviteOutcome>> {
+  let client = given
   const email = normalizeEmail(client.email)
   if (!email) return fail(INVITE_MESSAGES.noEmail)
 
@@ -69,7 +73,18 @@ export async function inviteClientToPortal(client: InviteClient, deps: InviteDep
   if (!found.ok) return fail(INVITE_MESSAGES.failed)
   let user = found.value
   if (user?.is_staff) return fail(INVITE_MESSAGES.staff)
-  if (client.user_id && client.user_id !== user?.user_id) return fail(INVITE_MESSAGES.otherAccount)
+
+  if (client.user_id && client.user_id !== user?.user_id) {
+    // Linked to another account, e.g. one made for a mistyped email. Nobody has
+    // used it yet → drop that link and invite the corrected email. Used → an
+    // admin decides (Disconnect).
+    const linked = await deps.findUserById(client.user_id)
+    if (!linked.ok) return fail(INVITE_MESSAGES.failed)
+    if (linked.value?.signed_in) return fail(INVITE_MESSAGES.otherAccount)
+    const unlinked = await deps.unlinkClient(client.id)
+    if (!unlinked.ok) return fail(INVITE_MESSAGES.failed)
+    client = { ...client, user_id: null }
+  }
   if (user && client.user_id === user.user_id && user.signed_in) return fail(INVITE_MESSAGES.connected)
 
   const name = `${client.first_name} ${client.last_name}`.trim()
@@ -78,12 +93,13 @@ export async function inviteClientToPortal(client: InviteClient, deps: InviteDep
   if (!user) {
     const created = await deps.createUser(email)
     if (!created.ok) return fail(INVITE_MESSAGES.failed)
-    user = { user_id: created.value, is_staff: false, signed_in: false }
+    user = { user_id: created.value, is_staff: false, signed_in: false, has_password: false, email }
   }
 
-  if (!user.signed_in) {
-    // Nobody has ever signed in to this account, so only the inbox owner can
-    // take it over through the recovery link: linking first is safe.
+  if (!user.signed_in && !user.has_password) {
+    // Nobody has ever signed in and no password was ever set, so only the inbox
+    // owner can take this account over through the recovery link: linking
+    // first is safe. An account with a password may belong to someone else.
     if (client.user_id !== user.user_id) {
       const linked = await deps.linkClient(client.id, user.user_id)
       if (!linked.ok) return fail(INVITE_MESSAGES.failed)

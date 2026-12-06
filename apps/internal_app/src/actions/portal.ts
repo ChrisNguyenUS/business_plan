@@ -7,7 +7,7 @@ import { getCurrentAdminId } from '@/lib/auth/is-admin'
 import { isUuid } from '@/lib/jobs/validation'
 import type { Result } from '@/lib/jobs/types'
 import { inviteClientToPortal, INVITE_MESSAGES, normalizeEmail, NOT_SET_UP, type InviteClient, type InviteOutcome } from '@/lib/portal/invite'
-import { buildInviteDeps, closeInvites, findPortalUser, latestInvite } from '@/lib/portal/invite-deps'
+import { buildInviteDeps, closeInvites, findPortalUser, findPortalUserById, latestInvite } from '@/lib/portal/invite-deps'
 import { portalStatus, type PortalStatus } from '@/lib/portal/status'
 
 // Client portal access (tracker slice 3). Reads and the link itself go through
@@ -33,9 +33,15 @@ export async function getPortalAccess(clientId: string): Promise<Result<PortalSt
   const client = await readClient(clientId)
   if (!client) return { ok: false, error: UNKNOWN }
 
+  // A linked client: judge the account it is linked to, not whoever owns the
+  // client's current email (staff may have fixed a typo since).
   const email = normalizeEmail(client.email)
   const [user, latest] = await Promise.all([
-    email ? findPortalUser(admin, email) : Promise.resolve({ ok: true as const, value: null }),
+    client.user_id
+      ? findPortalUserById(admin, client.user_id)
+      : email
+        ? findPortalUser(admin, email)
+        : Promise.resolve({ ok: true as const, value: null }),
     latestInvite(admin, clientId),
   ])
   if (!user.ok || !latest.ok) return { ok: false, error: INVITE_MESSAGES.failed }
@@ -63,7 +69,12 @@ export async function disconnectPortal(clientId: unknown): Promise<Result<null>>
   if (!admin) return { ok: false, error: NOT_SET_UP }
 
   const supabase = await createClient()
-  const { data, error } = await supabase.from('clients').update({ user_id: null }).eq('id', clientId).select('id')
+  // portal_disconnected_at stops Google auto-link from linking it straight back.
+  const { data, error } = await supabase
+    .from('clients')
+    .update({ user_id: null, portal_disconnected_at: new Date().toISOString() })
+    .eq('id', clientId)
+    .select('id')
   if (error || !data?.length) return { ok: false, error: "Couldn't disconnect. Try again." }
   const closed = await closeInvites(admin, clientId, new Date())
   if (!closed.ok) return { ok: false, error: "Disconnected, but old invite links couldn't be closed. Try again." }

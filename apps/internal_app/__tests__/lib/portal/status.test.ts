@@ -4,8 +4,8 @@ const NOW = new Date('2026-12-05T12:00:00Z')
 const invite = (o = {}) => ({ kind: 'claim' as const, created_at: '2026-12-04T00:00:00Z', used_at: null, expires_at: '2026-12-11T00:00:00Z', ...o })
 
 it('is connected only when the linked account has signed in', () => {
-  expect(portalStatus('u1', { user_id: 'u1', is_staff: false, signed_in: true }, null, NOW)).toEqual({ state: 'connected' })
-  expect(portalStatus('u1', { user_id: 'u1', is_staff: false, signed_in: false }, invite({ kind: 'set_password' }), NOW))
+  expect(portalStatus('u1', { user_id: 'u1', is_staff: false, signed_in: true, has_password: false, email: 'a@b.co' }, null, NOW)).toEqual({ state: 'connected' })
+  expect(portalStatus('u1', { user_id: 'u1', is_staff: false, signed_in: false, has_password: false, email: 'a@b.co' }, invite({ kind: 'set_password' }), NOW))
     .toEqual({ state: 'invited', since: '2026-12-04T00:00:00Z' })
 })
 

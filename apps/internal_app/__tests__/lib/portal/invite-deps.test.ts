@@ -1,5 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { buildInviteDeps, findPortalUser, latestInvite } from '@/lib/portal/invite-deps'
+import { buildInviteDeps, findPortalUser, findPortalUserById, latestInvite } from '@/lib/portal/invite-deps'
 import { fakeSupabase, has } from '../deletion/fake-supabase'
 
 jest.mock('@/lib/jobs/mailer', () => ({ sendWithResend: jest.fn() }))
@@ -45,4 +45,21 @@ it('reads the newest invite of a client', async () => {
   expect(await latestInvite(client, 'c1')).toEqual({ ok: true, value: row })
   expect(has(ops[0], 'order', 'created_at', { ascending: false })).toBe(true)
   expect(has(ops[0], 'limit', 1)).toBe(true)
+})
+
+it('looks up the linked account by id', async () => {
+  const row = { user_id: 'u1', is_staff: false, signed_in: false, has_password: false, email: 'a@b.co' }
+  const rpc = jest.fn().mockResolvedValue({ data: [row], error: null })
+  const { client } = adminWith({ rpc })
+  expect(await findPortalUserById(client, 'u1')).toEqual({ ok: true, value: row })
+  expect(rpc).toHaveBeenCalledWith('portal_auth_user_by_id', { p_user_id: 'u1' })
+})
+
+it('clears an earlier disconnect when linking, and unlinks without marking one', async () => {
+  const db = fakeSupabase(() => ({ data: [{ id: 'c1' }] }))
+  const deps = buildInviteDeps(db.client, adminWith({}).client, null)
+  expect(await deps.linkClient('c1', 'u1')).toEqual({ ok: true, value: null })
+  expect(db.ops[0].payload).toEqual({ user_id: 'u1', portal_disconnected_at: null })
+  expect(await deps.unlinkClient('c1')).toEqual({ ok: true, value: null })
+  expect(db.ops[1].payload).toEqual({ user_id: null })
 })

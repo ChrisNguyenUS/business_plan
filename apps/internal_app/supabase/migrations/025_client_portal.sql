@@ -29,18 +29,35 @@ CREATE INDEX client_portal_invites_used_by_idx    ON public.client_portal_invite
 CREATE INDEX client_portal_invites_created_by_idx ON public.client_portal_invites (created_by);
 CREATE INDEX clients_lower_email_idx              ON public.clients (lower(email));
 
+-- An admin's Disconnect: Google auto-link must not undo it. Any invite clears it.
+ALTER TABLE public.clients ADD COLUMN portal_disconnected_at timestamptz;
+
+-- Linking a client used to switch on the 009 self-read branches, which hand a
+-- client their raw clients / cases rows (SSN, staff notes, package). The portal
+-- reads only through portal_my_services(), so these reads become staff-only.
+DROP POLICY "clients read" ON public.clients;
+CREATE POLICY "clients read" ON public.clients
+  FOR SELECT TO authenticated
+  USING ((select public.is_staff_or_admin()));
+DROP POLICY "cases read" ON public.cases;
+CREATE POLICY "cases read" ON public.cases
+  FOR SELECT TO authenticated
+  USING ((select public.is_staff_or_admin()));
+
 ALTER TABLE public.client_portal_invites ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON public.client_portal_invites FROM PUBLIC, anon, authenticated;
 GRANT ALL ON public.client_portal_invites TO service_role;
 
 -- Internal app invite: is there an account for this email, is it staff,
--- has anyone ever signed in to it?
+-- has anyone ever signed in to it, does it have a password someone chose?
 CREATE FUNCTION public.portal_auth_user_for_email(p_email text)
-RETURNS TABLE (user_id uuid, is_staff boolean, signed_in boolean)
+RETURNS TABLE (user_id uuid, is_staff boolean, signed_in boolean, has_password boolean, email text)
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $$
   SELECT u.id,
          coalesce(p.role IN ('admin', 'staff'), false),
-         u.last_sign_in_at IS NOT NULL
+         u.last_sign_in_at IS NOT NULL,
+         coalesce(u.encrypted_password, '') <> '',
+         u.email::text
   FROM auth.users u
   LEFT JOIN public.profiles p ON p.id = u.id
   WHERE lower(u.email) = lower(btrim(p_email))
@@ -48,6 +65,23 @@ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $$
 $$;
 REVOKE ALL ON FUNCTION public.portal_auth_user_for_email(text) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.portal_auth_user_for_email(text) TO service_role;
+
+-- Same facts for the account a client is already linked to (its email may differ
+-- from the client's current one after staff fixed a typo).
+CREATE FUNCTION public.portal_auth_user_by_id(p_user_id uuid)
+RETURNS TABLE (user_id uuid, is_staff boolean, signed_in boolean, has_password boolean, email text)
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $$
+  SELECT u.id,
+         coalesce(p.role IN ('admin', 'staff'), false),
+         u.last_sign_in_at IS NOT NULL,
+         coalesce(u.encrypted_password, '') <> '',
+         u.email::text
+  FROM auth.users u
+  LEFT JOIN public.profiles p ON p.id = u.id
+  WHERE u.id = p_user_id;
+$$;
+REVOKE ALL ON FUNCTION public.portal_auth_user_by_id(uuid) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.portal_auth_user_by_id(uuid) TO service_role;
 
 -- Website claim page: link the signed-in user to the invited client.
 CREATE FUNCTION public.claim_portal_invite(p_token text)
@@ -79,7 +113,7 @@ BEGIN
   IF lower(btrim(coalesce(v_client_email, ''))) <> lower(v_inv.email) THEN RETURN 'expired'; END IF;
   IF v_owner IS NOT NULL AND v_owner <> v_uid THEN RETURN 'already_linked'; END IF;
 
-  UPDATE public.clients SET user_id = v_uid WHERE id = v_inv.client_id;
+  UPDATE public.clients SET user_id = v_uid, portal_disconnected_at = NULL WHERE id = v_inv.client_id;
   UPDATE public.client_portal_invites SET used_at = now(), used_by = v_uid WHERE id = v_inv.id;
   RETURN 'ok';
 END;
@@ -104,17 +138,24 @@ BEGIN
   SELECT u.email INTO v_email
     FROM auth.users u
    WHERE u.id = v_uid
+     -- Google-only: an account that also has a password (or another sign-in)
+     -- may have been registered by someone else before Google got linked to it.
+     AND coalesce(u.encrypted_password, '') = ''
      AND EXISTS (
        SELECT 1 FROM auth.identities i
         WHERE i.user_id = u.id
           AND i.provider = 'google'
           AND lower(i.identity_data ->> 'email') = lower(u.email)
+     )
+     AND NOT EXISTS (
+       SELECT 1 FROM auth.identities o
+        WHERE o.user_id = u.id AND o.provider <> 'google'
      );
   IF v_email IS NULL THEN RETURN 'skipped'; END IF;
 
   SELECT array_agg(id) INTO v_ids
     FROM public.clients
-   WHERE lower(btrim(email)) = lower(v_email) AND user_id IS NULL;
+   WHERE lower(btrim(email)) = lower(v_email) AND user_id IS NULL AND portal_disconnected_at IS NULL;
   IF v_ids IS NULL THEN RETURN 'none'; END IF;
   IF array_length(v_ids, 1) > 1 THEN RETURN 'ambiguous'; END IF;
 
