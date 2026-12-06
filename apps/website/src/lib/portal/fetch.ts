@@ -1,6 +1,7 @@
 import { supabase } from '@/lib/supabase';
 import { parsePortalData, type PortalData } from './types';
 import { parsePortalDocuments, type PortalCaseDocuments } from './documents';
+import { parsePortalFamily, type PortalCaseFamily } from './family';
 
 export type PortalState =
   | { status: 'loading' }
@@ -35,6 +36,27 @@ export async function fetchDocuments(): Promise<DocumentsState> {
     return { status: 'ready', cases: parsePortalDocuments(res.data) };
   } catch (error) {
     console.error('portal_my_documents failed', error);
+    return { status: 'error' };
+  }
+}
+
+export type FamilyState =
+  | { status: 'idle' }
+  | { status: 'loading' }
+  | { status: 'ready'; cases: PortalCaseFamily[] }
+  | { status: 'error' };
+
+/** The client's EB-3 family. Never throws: a failure only affects the Family page. */
+export async function fetchFamily(): Promise<FamilyState> {
+  try {
+    const res = await supabase.rpc('portal_my_family');
+    if (res.error) {
+      console.error('portal_my_family failed', res.error);
+      return { status: 'error' };
+    }
+    return { status: 'ready', cases: parsePortalFamily(res.data) };
+  } catch (error) {
+    console.error('portal_my_family failed', error);
     return { status: 'error' };
   }
 }
