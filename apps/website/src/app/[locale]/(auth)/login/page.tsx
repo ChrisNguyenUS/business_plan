@@ -7,6 +7,7 @@ import { useParams, useSearchParams } from "next/navigation";
 import { Mail, Lock } from "lucide-react";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { OAuthButtons } from "@/components/auth/OAuthButtons";
+import { loginDestination } from "@/lib/auth/login-destination";
 import { ForgotPasswordModal } from "@/components/auth/ForgotPasswordModal";
 import { supabase } from "@/lib/supabase";
 
@@ -81,7 +82,7 @@ function LoginContent() {
     }
 
     // Force full page reload to ensure middleware sees the new cookie and clears Next.js cache
-    window.location.href = role === 'admin' ? `/${locale}/admin` : `/${locale}/portal`;
+    window.location.href = loginDestination(role, locale, searchParams.get("next"));
   }
 
   return (
