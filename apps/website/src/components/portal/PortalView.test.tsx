@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { PortalView } from './PortalView';
 import { EMPTY_PORTAL, type PortalData } from '@/lib/portal/types';
+import { eb3Case } from '@/lib/portal/test-fixtures';
 
 afterEach(cleanup);
 
@@ -76,7 +77,7 @@ describe('PortalView', () => {
   });
 
   it('shows an on-hold EB-3 case with its stage and no current step', () => {
-    view({ data: { ...EMPTY_PORTAL, clients: data.clients, eb3: [{ id: 'e1', stage: 'on_hold', path: 'vn_consular', priority_date: '2026-03-01', employer_name: 'Acme Farms', job_title: 'Packer', events: [] }] } });
+    view({ data: { ...EMPTY_PORTAL, clients: data.clients, eb3: [eb3Case({ id: 'e1', stage: 'on_hold', priority_date: '2026-03-01', employer_name: 'Acme Farms', job_title: 'Packer' })] } });
     expect(screen.getByText('On hold')).toBeTruthy();
     expect(screen.getByText('Mar 1, 2026')).toBeTruthy();
     expect(document.querySelector('[aria-current="step"]')).toBeNull();
