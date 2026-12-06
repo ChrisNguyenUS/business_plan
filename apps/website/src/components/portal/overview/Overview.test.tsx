@@ -4,6 +4,7 @@ import { cleanup, render, screen, within } from '@testing-library/react';
 import { Overview } from './Overview';
 import { eb3Case } from '@/lib/portal/test-fixtures';
 import { EMPTY_PORTAL, type PortalData, type PortalEb3 } from '@/lib/portal/types';
+import type { PortalCaseDocuments, PortalDocRequest } from '@/lib/portal/documents';
 
 afterEach(cleanup);
 
@@ -116,5 +117,46 @@ describe('Overview states', () => {
     view(full, dataFor(full, 'An'), 'vi');
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Chào mừng trở lại, An');
     expect(screen.getByText('Chặng 1/3')).toBeTruthy();
+  });
+});
+
+const docReq = (over: Partial<PortalDocRequest>): PortalDocRequest => ({
+  id: 'r1', dependent_id: null, category_en: 'Personal Identity', category_vi: 'Nhân thân', direction: 'to_client', source: 'staff',
+  title_en: 'Passport', title_vi: 'Hộ chiếu', required: true, requested_on: '2026-12-01', due_on: null, instructions: null,
+  status: 'required', review_note: null, client_updated_at: '2026-12-01T00:00:00Z', files: [], ...over,
+});
+const docsFor = (requests: PortalDocRequest[]): PortalCaseDocuments => ({
+  eb3_case_id: 'e1', people: [{ id: null, name: 'John Smith', relation: 'principal' }], requests,
+});
+
+describe('Overview with documents', () => {
+  const caseOnly = eb3Case({ stage: 'nvc', updated_at: '2026-11-01T00:00:00Z' });
+  const renderWith = (documents: PortalCaseDocuments | null) =>
+    render(<Overview eb3={caseOnly} data={dataFor(caseOnly)} locale="en" calendlyUrl="https://cal.example/x" documents={documents} />);
+
+  it('counts received documents and adds owed ones to pending actions', () => {
+    renderWith(docsFor([
+      docReq({ id: 'a', due_on: '2027-01-10' }),
+      docReq({ id: 'b', title_en: 'Birth certificate', status: 'approved', files: [{ id: 'f', storage_path: 'p', file_name: 'b.pdf', mime_type: 'application/pdf', size_bytes: 1, uploaded_by_staff: false, comment: null, created_at: '2026-12-02T00:00:00Z' }] }),
+    ]));
+    const stats = screen.getByRole('region', { name: 'Key statistics' });
+    expect(within(stats).getByText('Documents Received').nextElementSibling?.textContent).toBe('1');
+    expect(within(stats).getByText('Pending Actions').nextElementSibling?.textContent).toBe('1');
+    const next = screen.getByRole('region', { name: 'Action Required' });
+    expect(next.textContent).toContain('Passport');
+    expect(next.textContent).toContain('Due Jan 10, 2027');
+    expect(within(next).getByRole('link', { name: 'Upload' }).getAttribute('href')).toBe('/en/portal/documents');
+  });
+
+  it('shows document changes in recent activity, newest first', () => {
+    renderWith(docsFor([docReq({ status: 'approved', client_updated_at: '2026-12-03T00:00:00Z' })]));
+    const activity = screen.getByRole('region', { name: 'Recent Activity' });
+    expect(activity.textContent).toContain('Passport (John Smith) approved');
+  });
+
+  it('renders without document parts when documents did not load', () => {
+    renderWith(null);
+    expect(screen.queryByText('Documents Received')).toBeNull();
+    expect(screen.queryByRole('region', { name: 'Action Required' })).toBeNull();
   });
 });
