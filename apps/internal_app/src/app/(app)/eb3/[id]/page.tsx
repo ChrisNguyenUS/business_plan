@@ -12,6 +12,8 @@ import { Eb3StageMenu } from '@/components/eb3/Eb3StageMenu'
 import { Eb3Timeline } from '@/components/eb3/Eb3Timeline'
 import { PdBadge } from '@/components/eb3/PdBadge'
 import { Eb3Dependents } from '@/components/eb3/Eb3Dependents'
+import { Eb3FamilyRequests } from '@/components/eb3/Eb3FamilyRequests'
+import { getEb3Family } from '@/actions/eb3-family'
 import { getEb3Documents } from '@/actions/eb3-documents'
 import { Eb3Documents } from '@/components/eb3/Eb3Documents'
 import { Eb3Milestones } from '@/components/eb3/Eb3Milestones'
@@ -49,6 +51,10 @@ export default async function Eb3CasePage({ params }: { params: Promise<{ id: st
     return []
   })
   const today = todayInTexas(new Date())
+  const family = await getEb3Family(eb3.id, eb3.client_id).catch((error: unknown) => {
+    console.error('[eb3] family failed', error)
+    return { principal: null, requests: [] }
+  })
 
   const pd = checkPriorityDate({
     priorityDate: eb3.priority_date,
@@ -129,7 +135,8 @@ export default async function Eb3CasePage({ params }: { params: Promise<{ id: st
               categories={documents.categories}
               isAdmin={isAdmin}
             />
-            <Eb3Dependents caseId={eb3.id} dependents={eb3.dependents} />
+            <Eb3Dependents caseId={eb3.id} dependents={eb3.dependents} principal={family.principal} today={today} />
+            <Eb3FamilyRequests caseId={eb3.id} requests={family.requests} isAdmin={isAdmin} />
             <Eb3Payments caseId={eb3.id} feeTotal={eb3.fee_total} payments={eb3.payments} isAdmin={isAdmin} />
           </div>
           <div className="space-y-4">
