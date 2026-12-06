@@ -1,0 +1,35 @@
+// @vitest-environment jsdom
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, render, screen } from '@testing-library/react';
+import PortalPage from './page';
+import type { PortalContextValue } from '@/components/portal/PortalDataProvider';
+import { eb3Case } from '@/lib/portal/test-fixtures';
+import { EMPTY_PORTAL } from '@/lib/portal/types';
+
+let ctx: PortalContextValue;
+vi.mock('@/components/portal/PortalDataProvider', () => ({ usePortalData: () => ctx }));
+vi.mock('next/navigation', () => ({ useParams: () => ({ locale: 'en' }) }));
+vi.mock('@/components/portal/overview/Overview', () => ({ Overview: () => <p>overview</p> }));
+
+afterEach(cleanup);
+
+const eb3Context = (notice: 'ambiguous' | null): PortalContextValue => {
+  const eb3 = eb3Case({ id: 'e1' });
+  return { state: { status: 'ready', data: { ...EMPTY_PORTAL, eb3: [eb3] }, notice }, retry: () => {}, eb3List: [eb3], selected: eb3, selectCase: () => {} };
+};
+
+describe('PortalPage for an EB-3 client', () => {
+  it('shows the ambiguous-link notice above the Overview', () => {
+    ctx = eb3Context('ambiguous');
+    render(<PortalPage />);
+    expect(screen.getByText('Contact Manna to connect your file.')).toBeTruthy();
+    expect(screen.getByText('overview')).toBeTruthy();
+  });
+
+  it('shows no notice when the link is unambiguous', () => {
+    ctx = eb3Context(null);
+    render(<PortalPage />);
+    expect(screen.getByText('overview')).toBeTruthy();
+    expect(screen.queryByText('Contact Manna to connect your file.')).toBeNull();
+  });
+});

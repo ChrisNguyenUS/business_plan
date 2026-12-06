@@ -135,6 +135,13 @@ describe('recentActivity', () => {
     expect(recentActivity(e, text, labels, 2)).toHaveLength(2);
   });
 
+  it('ignores milestone notes for stages outside the current path after a path switch', () => {
+    const nvcNote = [{ stage: 'nvc' as const, flag: null, completed_on: null, client_note: 'Invoice paid', updated_at: '2026-12-02T00:00:00Z' }];
+    const nvcLabels = { nvc: 'NVC' } as never;
+    expect(recentActivity(eb3Case({ path: 'us_aos', milestones: nvcNote }), text, nvcLabels)).toEqual([]);
+    expect(recentActivity(eb3Case({ path: 'vn_consular', milestones: nvcNote }), text, nvcLabels).map((a) => a.description)).toEqual(['Invoice paid']);
+  });
+
   it('is empty when nothing visible happened', () => {
     expect(recentActivity(eb3Case(), text, labels)).toEqual([]);
   });

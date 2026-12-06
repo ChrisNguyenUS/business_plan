@@ -121,8 +121,10 @@ export function recentActivity(eb3: PortalEb3, copy: ActivityCopy, stageLabels: 
     if (e.kind === 'stage_change' && e.to_stage) items.push({ key: `e-${i}`, at: e.created_at, title: copy.stage(stageLabels[e.to_stage]), description: null });
     else if (e.kind === 'note' && e.body) items.push({ key: `e-${i}`, at: e.created_at, title: copy.note, description: e.body });
   });
+  // Overlays are validated against the path only when staff save them, so a path switch can leave stale ones behind.
+  const stages = milestoneStages(eb3.path);
   for (const m of eb3.milestones) {
-    if (m.client_note) items.push({ key: `m-${m.stage}`, at: m.updated_at, title: copy.milestone(stageLabels[m.stage]), description: m.client_note });
+    if (m.client_note && stages.includes(m.stage)) items.push({ key: `m-${m.stage}`, at: m.updated_at, title: copy.milestone(stageLabels[m.stage]), description: m.client_note });
   }
   return items.sort((a, b) => b.at.localeCompare(a.at)).slice(0, limit);
 }

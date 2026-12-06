@@ -91,7 +91,7 @@ const vi: Omit<PortalCopy, 'eb3Portal'> = {
     i140_approved: 'I-140 được duyệt', waiting_pd: 'Chờ đến priority date', nvc: 'NVC đã tạo hồ sơ',
     ds260_submitted: 'Đã nộp DS-260', dq: 'Hồ sơ đủ điều kiện (DQ)', interview_scheduled: 'Đã có lịch phỏng vấn',
     consular_interview: 'Đã phỏng vấn lãnh sự', visa_issued: 'Đã cấp visa', entered_us: 'Đã nhập cảnh Mỹ',
-    i485_filed: 'Đã nộp I-485', biometrics_interview: 'Lấy dấu vân tay / phỏng vấn', green_card: 'Có thẻ xanh',
+    i485_filed: 'Đã nộp I-485', biometrics_interview: 'Lấy dấu vân tay / phỏng vấn (nếu có yêu cầu)', green_card: 'Có thẻ xanh',
     on_hold: 'Tạm dừng', cancelled: 'Đã hủy',
   },
   service: {
@@ -152,7 +152,7 @@ const en: Omit<PortalCopy, 'eb3Portal'> = {
     i140_approved: 'I-140 approved', waiting_pd: 'Waiting for priority date', nvc: 'NVC case created',
     ds260_submitted: 'DS-260 submitted', dq: 'Documentarily qualified (DQ)', interview_scheduled: 'Interview scheduled',
     consular_interview: 'Interview completed', visa_issued: 'Visa issued', entered_us: 'Entered the US',
-    i485_filed: 'I-485 filed', biometrics_interview: 'Biometrics / interview', green_card: 'Green card',
+    i485_filed: 'I-485 filed', biometrics_interview: 'Biometrics & interview (if required)', green_card: 'Green card',
     on_hold: 'On hold', cancelled: 'Cancelled',
   },
   service: {

@@ -5,7 +5,7 @@ import { Overview } from "@/components/portal/overview/Overview";
 import { PortalView } from "@/components/portal/PortalView";
 import { usePortalData } from "@/components/portal/PortalDataProvider";
 import { PortalSpinner } from "@/components/portal/PortalSpinner";
-import { toPortalLocale } from "@/lib/portal/copy";
+import { PORTAL_COPY, toPortalLocale } from "@/lib/portal/copy";
 import { EMPTY_PORTAL } from "@/lib/portal/types";
 
 const CALENDLY_FALLBACK = "https://calendly.com/mannaonesolution";
@@ -20,7 +20,14 @@ export default function PortalPage() {
 
   // EB-3 clients get the new Overview; everyone else keeps today's page until slice F.
   if (state.status === "ready" && selected) {
-    return <Overview key={selected.id} eb3={selected} data={state.data} locale={locale} calendlyUrl={calendlyUrl} />;
+    return (
+      <div className="space-y-6">
+        {state.notice === "ambiguous" && (
+          <p className="rounded-xl bg-amber-50 p-4 text-sm text-amber-800">{PORTAL_COPY[locale].ambiguous}</p>
+        )}
+        <Overview key={selected.id} eb3={selected} data={state.data} locale={locale} calendlyUrl={calendlyUrl} />
+      </div>
+    );
   }
 
   return (
