@@ -1,5 +1,5 @@
 import { PORTAL_COPY, type PortalLocale } from '@/lib/portal/copy';
-import { recentActivity } from '@/lib/portal/case-info';
+import { lastUpdated, recentActivity } from '@/lib/portal/case-info';
 import { buildMilestones, pendingActions, progressCount } from '@/lib/portal/milestones';
 import { formatDay } from '@/lib/portal/model';
 import type { MilestoneStatus, PortalData, PortalEb3 } from '@/lib/portal/types';
@@ -19,7 +19,7 @@ export function Overview({ eb3, data, locale, calendlyUrl }: { eb3: PortalEb3; d
   // A closed case asks nothing of the client, so a leftover action flag must not nag.
   const pending = eb3.stage === 'cancelled' ? [] : pendingActions(milestones);
   const name = data.clients[0]?.first_name;
-  const updated = formatDay(eb3.updated_at ?? eb3.stage_changed_at, locale);
+  const updated = formatDay(lastUpdated(eb3), locale);
   const badge: { status: MilestoneStatus; label: string } =
     eb3.stage === 'cancelled' ? { status: 'not_applicable', label: text.badge.cancelled }
     : eb3.stage === 'on_hold' ? { status: 'on_hold', label: text.badge.hold }

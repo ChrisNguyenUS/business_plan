@@ -128,3 +128,10 @@ export function recentActivity(eb3: PortalEb3, copy: ActivityCopy, stageLabels: 
   }
   return items.sort((a, b) => b.at.localeCompare(a.at)).slice(0, limit);
 }
+
+/** Newest client-visible change: the case row, a visible event or a milestone (dated by its client-visible change). */
+export function lastUpdated(eb3: PortalEb3): string | null {
+  const times = [eb3.updated_at ?? eb3.stage_changed_at, ...eb3.events.map((e) => e.created_at), ...eb3.milestones.map((m) => m.updated_at)]
+    .filter((t): t is string => !!t);
+  return times.length ? times.reduce((a, b) => (b.localeCompare(a) > 0 ? b : a)) : null;
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { employmentRows, formatWage, infoSections, priorityDate, recentActivity } from './case-info';
+import { employmentRows, formatWage, infoSections, lastUpdated, priorityDate, recentActivity } from './case-info';
 import { eb3Case } from './test-fixtures';
 import type { PortalEb3 } from './types';
 
@@ -144,5 +144,23 @@ describe('recentActivity', () => {
 
   it('is empty when nothing visible happened', () => {
     expect(recentActivity(eb3Case(), text, labels)).toEqual([]);
+  });
+});
+
+describe('lastUpdated', () => {
+  const ms = (stage: PortalEb3['stage'], updated_at: string) => ({ stage, flag: null, completed_on: null, client_note: 'x', updated_at });
+
+  it('takes the newest of the case row, a visible event and a milestone change', () => {
+    const eb3 = eb3Case({
+      updated_at: '2026-11-01T00:00:00+00:00',
+      events: [{ kind: 'note', from_stage: null, to_stage: null, body: 'hi', created_at: '2026-11-10T00:00:00+00:00' }],
+      milestones: [ms('screening', '2026-11-20T00:00:00+00:00'), ms('contract', '2026-11-05T00:00:00+00:00')],
+    });
+    expect(lastUpdated(eb3)).toBe('2026-11-20T00:00:00+00:00');
+  });
+
+  it('falls back to the stage change time, then to nothing', () => {
+    expect(lastUpdated(eb3Case({ updated_at: null, stage_changed_at: '2026-10-01T00:00:00+00:00', events: [], milestones: [] }))).toBe('2026-10-01T00:00:00+00:00');
+    expect(lastUpdated(eb3Case({ updated_at: null, stage_changed_at: null, events: [], milestones: [] }))).toBeNull();
   });
 });
