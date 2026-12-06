@@ -28,6 +28,9 @@ UPDATE public.eb3_cases SET stage = 'interview_scheduled' WHERE stage = 'consula
 ALTER TABLE public.eb3_cases ENABLE TRIGGER eb3_cases_touch;
 ALTER TABLE public.eb3_cases ENABLE TRIGGER eb3_cases_log_stage;
 UPDATE public.eb3_events SET to_stage = 'interview_scheduled' WHERE to_stage = 'consular_interview';
+-- Events that LEFT the old consular_interview carry it in from_stage; relabel them
+-- too so each event's from_stage keeps matching the previous event's to_stage.
+UPDATE public.eb3_events SET from_stage = 'interview_scheduled' WHERE from_stage = 'consular_interview';
 
 ALTER TABLE public.eb3_cases
   ADD CONSTRAINT eb3_cases_stage_known CHECK (stage IN ('screening', 'contract', 'employer_match', 'perm_filed', 'perm_approved', 'i140_filed', 'i140_approved', 'waiting_pd', 'nvc', 'ds260_submitted', 'dq', 'interview_scheduled', 'consular_interview', 'visa_issued', 'entered_us', 'i485_filed', 'biometrics_interview', 'green_card', 'on_hold', 'cancelled')),

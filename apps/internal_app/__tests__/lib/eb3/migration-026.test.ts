@@ -44,6 +44,10 @@ describe('migration 026 events', () => {
     expect(sql).toMatch(/kind = 'milestone_update'[\s\S]*?NOT client_visible/)
   })
 
+  it('relabels from_stage of old events that left consular_interview, so history stays continuous', () => {
+    expect(sql).toMatch(/UPDATE\s+public\.eb3_events\s+SET\s+from_stage\s*=\s*'interview_scheduled'\s+WHERE\s+from_stage\s*=\s*'consular_interview'\s*;/)
+  })
+
   it('makes stage changes visible to the client, old rows included', () => {
     expect(sql).toMatch(/UPDATE public\.eb3_events SET client_visible = true WHERE kind = 'stage_change';/)
     expect(fnBody('eb3_cases_log_stage')).toMatch(/client_visible\)\s*VALUES \(NEW\.id, 'stage_change', CASE WHEN TG_OP = 'UPDATE' THEN OLD\.stage END, NEW\.stage, true\)/)
@@ -73,6 +77,11 @@ describe('migration 026 portal_my_services', () => {
 
   it('never selects money, notes meant for staff, or internal notes', () => {
     expect(body()).not.toMatch(/\b(fee|fee_total|notes|internal_note)\b/)
+  })
+
+  it('never leaks a whole row (no row-to-json or star expansion)', () => {
+    expect(body()).not.toMatch(/to_jsonb\(|row_to_json\(|to_json\(/)
+    expect(body()).not.toMatch(/select\s+\*|\b\w+\.\*/i)
   })
 
   it('shows the client note and only client-visible events', () => {
