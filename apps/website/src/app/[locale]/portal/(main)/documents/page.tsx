@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { usePortalData } from "@/components/portal/PortalDataProvider";
+import { DocumentCenter } from "@/components/portal/documents/DocumentCenter";
 import { PortalSpinner } from "@/components/portal/PortalSpinner";
 import { PORTAL_COPY, toPortalLocale } from "@/lib/portal/copy";
 
@@ -40,6 +41,5 @@ export default function DocumentsPage() {
     );
   }
   const doc = selectedDocuments ?? { eb3_case_id: selected.id, people: [], requests: [] };
-  void doc;
-  return <h1 className="text-2xl font-bold text-charcoal">{copy.documents.title}</h1>;
+  return <DocumentCenter key={selected.id} doc={doc} locale={locale} onChanged={reloadDocuments} />;
 }
