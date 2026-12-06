@@ -44,10 +44,39 @@ describe('EB-3 portal copy', () => {
     expect(en.phase.nvc_consular).toBe('NVC & Consular Processing');
   });
 
-  it('never talks about a percentage or an estimated time', () => {
+  it('never talks about a percentage, a time estimate or a guarantee', () => {
+    const forbidden = /%|estimat|expected|approximately|within \d|weeks?|months?|guarantee|ước tính|dự kiến|khoảng|đảm bảo|tuần|tháng/i;
     for (const locale of ['vi', 'en'] as const) {
-      const all = strings(EB3_PORTAL_COPY[locale]).join(' ').toLowerCase();
-      expect(all).not.toMatch(/%|estimated|ước tính|dự kiến/);
+      const c = EB3_PORTAL_COPY[locale];
+      // The weekly unit is a work-schedule fact, not a time estimate, so it is the one thing taken out of the sample.
+      const hours = c.employment.hours(40).replace(/\/(week|tuần)$/, '');
+      const samples = [
+        c.welcome('A'), c.phaseOf(1, 3), c.milestonesDone(1, 2), c.lastUpdated('x'), c.completedOn('x'),
+        hours, c.activity.stage('x'), c.activity.milestone('x'),
+      ];
+      for (const s of [...strings(c), ...samples]) expect(s, `${locale}: ${s}`).not.toMatch(forbidden);
     }
+  });
+
+  it('uses the stage label as the cancelled badge', () => {
+    for (const locale of ['vi', 'en'] as const) expect(EB3_PORTAL_COPY[locale].badge.cancelled).toBe(PORTAL_COPY[locale].eb3Stage.cancelled);
+  });
+
+  it('does not promise an interview or a fit', () => {
+    expect(EB3_PORTAL_COPY.en.stageText.biometrics_interview).toBe('Biometrics appointment, and an interview if USCIS requires one.');
+    expect(EB3_PORTAL_COPY.vi.stageText.biometrics_interview).toBe('Lịch lấy sinh trắc học, và phỏng vấn nếu USCIS yêu cầu.');
+    expect(EB3_PORTAL_COPY.en.stageText.screening).toMatch(/check whether the EB-3 path fits/);
+    expect(EB3_PORTAL_COPY.vi.stageText.screening).toMatch(/xem diện EB-3 có phù hợp không/);
+  });
+
+  it('uses Vietnamese wording for phases and the matched-employer row', () => {
+    expect(EB3_PORTAL_COPY.vi.phaseOf(1, 3)).toBe('Chặng 1/3');
+    expect(EB3_PORTAL_COPY.vi.employment.rows.matched).toBe('Đã có chủ lao động');
+    expect(EB3_PORTAL_COPY.en.employment.rows.matched).toBe('Employer Matched');
+  });
+
+  it('has a loading label', () => {
+    expect(EB3_PORTAL_COPY.en.loading).toBe('Loading');
+    expect(EB3_PORTAL_COPY.vi.loading).toBe('Đang tải');
   });
 });

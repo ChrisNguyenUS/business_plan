@@ -115,6 +115,6 @@ describe('Overview states', () => {
   it('speaks Vietnamese', () => {
     view(full, dataFor(full, 'An'), 'vi');
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Chào mừng trở lại, An');
-    expect(screen.getByText('Phase 1/3')).toBeTruthy();
+    expect(screen.getByText('Chặng 1/3')).toBeTruthy();
   });
 });

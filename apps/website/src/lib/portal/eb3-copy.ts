@@ -31,6 +31,7 @@ export interface Eb3PortalCopy {
   info: { title: string; sections: Record<InfoSectionKey, string>; rows: Record<InfoRowId, string>; basisPerm: string };
   notFound: string;
   back: string;
+  loading: string;
 }
 
 const en: Eb3PortalCopy = {
@@ -40,7 +41,7 @@ const en: Eb3PortalCopy = {
   casePicker: 'Case',
   welcome: (name) => `Welcome back, ${name}`,
   intro: "Here's an overview of your EB-3 application.",
-  badge: { active: 'Active Case', hold: 'On Hold', cancelled: 'Closed', completed: 'Completed' },
+  badge: { active: 'Active Case', hold: 'On Hold', cancelled: 'Cancelled', completed: 'Completed' },
   lastUpdated: (date) => `Last updated: ${date}`,
   eb3Application: 'EB-3 Application',
   currentStage: 'Current Stage',
@@ -68,7 +69,7 @@ const en: Eb3PortalCopy = {
     action_required: 'Action Required', on_hold: 'On Hold', not_applicable: 'Not Applicable',
   },
   stageText: {
-    screening: 'We review your information and confirm the EB-3 path fits your situation.',
+    screening: 'We review your information and check whether the EB-3 path fits.',
     contract: 'Your service agreement with Manna is signed.',
     employer_match: 'A sponsoring employer has been matched to your case.',
     perm_filed: 'The PERM labor certification application has been submitted to the Department of Labor.',
@@ -84,7 +85,7 @@ const en: Eb3PortalCopy = {
     visa_issued: 'Your immigrant visa has been issued.',
     entered_us: 'You have entered the United States.',
     i485_filed: 'Form I-485 has been filed with USCIS.',
-    biometrics_interview: 'Biometrics appointment and interview with USCIS.',
+    biometrics_interview: 'Biometrics appointment, and an interview if USCIS requires one.',
     green_card: 'Your green card has been issued.',
     on_hold: 'Your case is on hold. Manna will contact you with next steps.',
     cancelled: 'This case has been closed.',
@@ -119,6 +120,7 @@ const en: Eb3PortalCopy = {
   },
   notFound: 'We could not find an EB-3 case for this account.',
   back: 'Back to overview',
+  loading: 'Loading',
 };
 
 const vi: Eb3PortalCopy = {
@@ -128,11 +130,11 @@ const vi: Eb3PortalCopy = {
   casePicker: 'Hồ sơ',
   welcome: (name) => `Chào mừng trở lại, ${name}`,
   intro: 'Đây là tổng quan hồ sơ EB-3 của bạn.',
-  badge: { active: 'Đang xử lý', hold: 'Tạm dừng', cancelled: 'Đã đóng', completed: 'Hoàn tất' },
+  badge: { active: 'Đang xử lý', hold: 'Tạm dừng', cancelled: 'Đã hủy', completed: 'Hoàn tất' },
   lastUpdated: (date) => `Cập nhật lần cuối: ${date}`,
   eb3Application: 'Hồ sơ EB-3',
   currentStage: 'Giai đoạn hiện tại',
-  phaseOf: (n, total) => `Phase ${n}/${total}`,
+  phaseOf: (n, total) => `Chặng ${n}/${total}`,
   milestonesDone: (done, total) => `Đã xong ${done}/${total} mốc`,
   phase: { employer_perm: 'Chủ lao động & PERM', uscis: 'USCIS / I-140', nvc_consular: 'NVC & Phỏng vấn lãnh sự', adjustment: 'Điều chỉnh tình trạng' },
   banner: {
@@ -156,7 +158,7 @@ const vi: Eb3PortalCopy = {
     action_required: 'Cần hành động', on_hold: 'Tạm dừng', not_applicable: 'Không áp dụng',
   },
   stageText: {
-    screening: 'Chúng tôi xem lại thông tin của bạn và xác nhận diện EB-3 phù hợp.',
+    screening: 'Chúng tôi xem lại thông tin của bạn và xem diện EB-3 có phù hợp không.',
     contract: 'Hợp đồng dịch vụ với Manna đã được ký.',
     employer_match: 'Đã tìm được chủ lao động bảo lãnh cho hồ sơ của bạn.',
     perm_filed: 'Hồ sơ xin chứng nhận lao động PERM đã được nộp cho Bộ Lao động (DOL).',
@@ -172,7 +174,7 @@ const vi: Eb3PortalCopy = {
     visa_issued: 'Visa định cư của bạn đã được cấp.',
     entered_us: 'Bạn đã nhập cảnh Hoa Kỳ.',
     i485_filed: 'Đơn I-485 đã được nộp cho USCIS.',
-    biometrics_interview: 'Lấy dấu vân tay và phỏng vấn với USCIS.',
+    biometrics_interview: 'Lịch lấy sinh trắc học, và phỏng vấn nếu USCIS yêu cầu.',
     green_card: 'Thẻ xanh của bạn đã được cấp.',
     on_hold: 'Hồ sơ của bạn đang tạm dừng. Manna sẽ liên hệ để báo bước tiếp theo.',
     cancelled: 'Hồ sơ này đã đóng.',
@@ -186,7 +188,7 @@ const vi: Eb3PortalCopy = {
     empty: 'Thông tin chủ lao động và công việc chưa có.',
     rows: {
       jobTitle: 'Chức danh', employer: 'Chủ lao động', address: 'Địa chỉ chủ lao động', workLocation: 'Nơi làm việc', wage: 'Mức lương',
-      schedule: 'Lịch làm việc', soc: 'Mã SOC', matched: 'Ngày ghép chủ lao động', description: 'Mô tả công việc',
+      schedule: 'Lịch làm việc', soc: 'Mã SOC', matched: 'Đã có chủ lao động', description: 'Mô tả công việc',
     },
     unit: { hour: 'giờ', year: 'năm' },
     hours: (hours) => `${hours} giờ/tuần`,
@@ -207,6 +209,7 @@ const vi: Eb3PortalCopy = {
   },
   notFound: 'Không tìm thấy hồ sơ EB-3 nào cho tài khoản này.',
   back: 'Về trang tổng quan',
+  loading: 'Đang tải',
 };
 
 export const EB3_PORTAL_COPY: Record<PortalLocale, Eb3PortalCopy> = { vi, en };
