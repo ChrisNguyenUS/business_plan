@@ -44,9 +44,13 @@ it('sends only the cleaned term to the filters', async () => {
   await searchRecords('doe,(x)')
   const like = '%doe x%'
   const people = fake.ops.find((op) => op.table === 'clients' && has(op, 'select', 'id, first_name, last_name, a_number'))
-  expect(has(people, 'or', `last_name.ilike.${like},first_name.ilike.${like},a_number.ilike.${like},phone.ilike.${like},email.ilike.${like}`)).toBe(true)
+  expect(people?.calls.find(([name]) => name === 'or')?.[1]).toMatch(
+    new RegExp(`^last_name\\.ilike\\.${like.replace(/%/g, '%')},first_name\\.ilike\\.${like},a_number\\.ilike\\.${like},phone\\.ilike\\.${like},email\\.ilike\\.${like}(,and\\(|$)`)
+  )
   expect(has(fake.ops.find((op) => op.table === 'case_forms'), 'ilike', 'receipt_number', like)).toBe(true)
-  expect(has(fake.ops.find((op) => op.table === 'n400_leads_view'), 'or', `full_name.ilike.${like},email.ilike.${like}`)).toBe(true)
+  expect(fake.ops.find((op) => op.table === 'n400_leads_view')?.calls.find(([name]) => name === 'or')?.[1]).toMatch(
+    new RegExp(`^full_name\\.ilike\\.${like},email\\.ilike\\.${like}(,and\\(|$)`)
+  )
 })
 
 it('returns up to five hits per group with readable labels', async () => {
@@ -97,5 +101,20 @@ it('cleans the Leads list search too', async () => {
   const fake = useDb(() => ({ data: [], count: 0 }))
   await getLeads({ q: 'doe,(x)' })
   const list = fake.ops.find((op) => op.table === 'n400_leads_view')
-  expect(list?.calls.find(([name]) => name === 'or')?.[1]).toBe('full_name.ilike.%doe x%,email.ilike.%doe x%')
+  expect(list?.calls.find(([name]) => name === 'or')?.[1]).toMatch(/^full_name\.ilike\.%doe x%,email\.ilike\.%doe x%(,and\(|$)/)
+})
+
+it('finds a full name in any order, for clients, their cases and EB-3, and leads', async () => {
+  const fake = useDb(rows)
+  await searchRecords('john doe')
+  const orOf = (op: Op | undefined) => op?.calls.find(([name]) => name === 'or')?.[1] as string
+  const clientOps = fake.ops.filter((op) => op.table === 'clients')
+  expect(clientOps).toHaveLength(2)
+  for (const op of clientOps) expect(orOf(op)).toContain('and(or(last_name.ilike.%john%')
+  expect(orOf(fake.ops.find((op) => op.table === 'n400_leads_view'))).toContain(
+    'and(full_name.ilike.%john%,full_name.ilike.%doe%)'
+  )
+  const list = useDb(() => ({ data: [], count: 0 }))
+  await getLeads({ q: 'john doe' })
+  expect(orOf(list.ops.find((op) => op.table === 'n400_leads_view'))).toContain('and(full_name.ilike.%john%')
 })
