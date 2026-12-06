@@ -80,6 +80,11 @@ describe('Eb3Dependents', () => {
     expect(within(row).getByText(/Child · 11 years old · Included/)).toBeInTheDocument()
   })
 
+  it('says "1 year old" in the singular', () => {
+    render(<Eb3Dependents caseId="c1" dependents={[{ ...child, date_of_birth: '2025-06-01' }]} principal={null} today={TODAY} />)
+    expect(within(screen.getByRole('listitem', { name: 'Bao Tran' })).getByText(/Child · 1 year old · Included/)).toBeInTheDocument()
+  })
+
   it('posts every field when adding a person', async () => {
     render(<Eb3Dependents caseId="c1" dependents={[]} principal={null} today={TODAY} />)
     fireEvent.click(screen.getByRole('button', { name: 'Add person' }))

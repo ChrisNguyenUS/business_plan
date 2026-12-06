@@ -9,6 +9,8 @@ describe('FAMILY_COPY', () => {
   });
 
   it('formats ages, masked passports and dates', () => {
+    expect(FAMILY_COPY.en.age(1)).toBe('1 year old');
+    expect(FAMILY_COPY.en.age(2)).toBe('2 years old');
     expect(FAMILY_COPY.en.age(38)).toBe('38 years old');
     expect(FAMILY_COPY.vi.age(38)).toBe('38 tuổi');
     expect(FAMILY_COPY.en.passportMasked('4567')).toBe('••••4567');

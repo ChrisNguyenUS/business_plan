@@ -52,7 +52,7 @@ const en: FamilyCopy = {
   incomplete: 'Incomplete',
   passportExpiring: 'Passport expiring',
   passportExpired: 'Passport expired',
-  age: (n) => `${n} years old`,
+  age: (n) => `${n} ${n === 1 ? 'year' : 'years'} old`,
   noAge: '—',
   fields: {
     firstName: 'First name', middleName: 'Middle name', lastName: 'Last name', dateOfBirth: 'Date of birth', age: 'Age',

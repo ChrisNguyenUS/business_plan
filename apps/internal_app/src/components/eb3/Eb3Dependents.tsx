@@ -35,7 +35,7 @@ function Badges({ facts, today }: { facts: FamilyFacts; today: string }) {
 
 const ageText = (dob: string | null, today: string) => {
   const age = ageOn(dob, today)
-  return age === null ? '—' : `${age} years old`
+  return age === null ? '—' : `${age} ${age === 1 ? 'year' : 'years'} old`
 }
 
 export function Eb3Dependents({
