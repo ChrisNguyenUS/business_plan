@@ -1,6 +1,7 @@
 import type { CaseStatus, Eb3Stage, JobStatus, ServiceKey, StepStatus } from './types';
 import { EB3_PORTAL_COPY, type Eb3PortalCopy } from './eb3-copy';
 import { DOCUMENTS_COPY, type DocumentsCopy } from './documents-copy';
+import { FAMILY_COPY, type FamilyCopy } from './family-copy';
 
 export type PortalLocale = 'vi' | 'en';
 
@@ -43,9 +44,10 @@ export interface PortalCopy {
   service: Record<ServiceKey, { name: string; line: string }>;
   eb3Portal: Eb3PortalCopy;
   documents: DocumentsCopy;
+  family: FamilyCopy;
 }
 
-const vi: Omit<PortalCopy, 'eb3Portal' | 'documents'> = {
+const vi: Omit<PortalCopy, 'eb3Portal' | 'documents' | 'family'> = {
   title: 'Hồ sơ của tôi',
   hello: (name) => `Xin chào ${name}`,
   todos: 'Việc của bạn',
@@ -106,7 +108,7 @@ const vi: Omit<PortalCopy, 'eb3Portal' | 'documents'> = {
   },
 };
 
-const en: Omit<PortalCopy, 'eb3Portal' | 'documents'> = {
+const en: Omit<PortalCopy, 'eb3Portal' | 'documents' | 'family'> = {
   title: 'My portal',
   hello: (name) => `Hello ${name}`,
   todos: 'Your to-dos',
@@ -168,6 +170,6 @@ const en: Omit<PortalCopy, 'eb3Portal' | 'documents'> = {
 };
 
 export const PORTAL_COPY: Record<PortalLocale, PortalCopy> = {
-  vi: { ...vi, eb3Portal: EB3_PORTAL_COPY.vi, documents: DOCUMENTS_COPY.vi },
-  en: { ...en, eb3Portal: EB3_PORTAL_COPY.en, documents: DOCUMENTS_COPY.en },
+  vi: { ...vi, eb3Portal: EB3_PORTAL_COPY.vi, documents: DOCUMENTS_COPY.vi, family: FAMILY_COPY.vi },
+  en: { ...en, eb3Portal: EB3_PORTAL_COPY.en, documents: DOCUMENTS_COPY.en, family: FAMILY_COPY.en },
 };
