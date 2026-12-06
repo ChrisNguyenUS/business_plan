@@ -53,10 +53,35 @@ export function stageIndex(eb3: Pick<PortalEb3, 'stage' | 'events' | 'path'>): n
   return list.indexOf(stage === 'waiting_pd' ? 'i140_approved' : stage);
 }
 
-/** When the case last moved past this milestone, from the client-visible history. */
-function movedPastDate(events: PortalEb3Event[], stage: Eb3Stage): string | null {
-  const moves = events.filter((e) => e.kind === 'stage_change' && e.from_stage === stage).map((e) => e.created_at).sort();
-  return moves.length ? moves[moves.length - 1] : null;
+interface ForwardMove { from: Eb3Stage; to: Eb3Stage; at: string }
+
+/**
+ * Client-visible stage changes with the real stage the case left, oldest first.
+ * A move out of on_hold / cancelled leaves from the stage the case was frozen at,
+ * so pausing and resuming does not hide or move the date of a milestone.
+ * Moves into on_hold / cancelled are dropped: pausing is not progress.
+ */
+function realMoves(events: PortalEb3Event[]): ForwardMove[] {
+  const moves: ForwardMove[] = [];
+  let frozenAt: Eb3Stage | null = null;
+  for (const e of [...events].sort((a, b) => a.created_at.localeCompare(b.created_at))) {
+    if (e.kind !== 'stage_change') continue;
+    if (e.from_stage && !SIDE.includes(e.from_stage)) frozenAt = e.from_stage;
+    if (!e.to_stage) continue;
+    if (SIDE.includes(e.to_stage)) continue;
+    const from = e.from_stage && !SIDE.includes(e.from_stage) ? e.from_stage : frozenAt;
+    if (from) moves.push({ from, to: e.to_stage, at: e.created_at });
+    frozenAt = e.to_stage;
+  }
+  return moves;
+}
+
+/** When the case last moved forward past this milestone; waiting_pd sits at I-140 approved, as in stageIndex. */
+function movedPastDate(moves: ForwardMove[], list: Eb3Stage[], stage: Eb3Stage): string | null {
+  const i = list.indexOf(stage);
+  const at = (s: Eb3Stage) => list.indexOf(s === 'waiting_pd' ? 'i140_approved' : s);
+  const forward = moves.filter((m) => m.from === stage && at(m.to) >= 0 && (at(m.to) > i || (m.to === 'waiting_pd' && at(m.to) >= i)));
+  return forward.length ? forward[forward.length - 1].at : null;
 }
 
 export function buildMilestones(eb3: PortalEb3): Milestone[] {
@@ -66,6 +91,7 @@ export function buildMilestones(eb3: PortalEb3): Milestone[] {
   const cancelled = eb3.stage === 'cancelled';
   const held = eb3.stage === 'on_hold';
   const last = list.length - 1;
+  const moves = realMoves(eb3.events);
   const overlays = new Map(eb3.milestones.map((m) => [m.stage, m]));
 
   return phasesFor(eb3.path).flatMap(({ key, stages }) =>
@@ -86,7 +112,7 @@ export function buildMilestones(eb3: PortalEb3): Milestone[] {
       }
       const real = stage in REAL_DATE ? eb3[REAL_DATE[stage as keyof typeof REAL_DATE]] : null;
       const completedOn = state === 'completed' && status !== 'not_applicable'
-        ? (overlay?.completed_on ?? real ?? movedPastDate(eb3.events, stage))
+        ? (overlay?.completed_on ?? real ?? movedPastDate(moves, list, stage))
         : null;
       return { stage, phase: key, state, flag, status, completedOn, clientNote: overlay?.client_note ?? null, applicable: status !== 'not_applicable' };
     })

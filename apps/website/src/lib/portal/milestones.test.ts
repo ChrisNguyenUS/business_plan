@@ -119,6 +119,46 @@ describe('completion dates', () => {
     expect(ms.find((m) => m.stage === 'perm_filed')?.state).toBe('current');
   });
 
+  it('dates a milestone by the move that resumed the case, not by the day it was paused', () => {
+    const events = [
+      move('employer_match', 'perm_filed', '2026-11-25T00:00:00Z'),
+      move('on_hold', 'employer_match', '2026-11-20T00:00:00Z'),
+      move('contract', 'on_hold', '2026-11-01T00:00:00Z'),
+      move('screening', 'contract', '2026-10-01T00:00:00Z'),
+    ];
+    const by = Object.fromEntries(states({ stage: 'perm_filed', events }).map((m) => [m.stage, m.completedOn]));
+    expect(by.contract).toBe('2026-11-20T00:00:00Z');
+    expect(by.screening).toBe('2026-10-01T00:00:00Z');
+    expect(by.employer_match).toBe('2026-11-25T00:00:00Z');
+  });
+
+  it('does not date the milestone a paused case left, because it is not completed', () => {
+    const events = [move('contract', 'on_hold', '2026-11-01T00:00:00Z'), move('screening', 'contract', '2026-10-01T00:00:00Z')];
+    const ms = states({ stage: 'on_hold', events });
+    const contract = ms.find((m) => m.stage === 'contract');
+    expect(contract).toMatchObject({ state: 'current', status: 'on_hold', completedOn: null });
+    expect(ms.find((m) => m.stage === 'screening')?.completedOn).toBe('2026-10-01T00:00:00Z');
+  });
+
+  it('ignores a move back to an earlier milestone when dating the one it left', () => {
+    const events = [move('perm_filed', 'contract', '2026-11-10T00:00:00Z')];
+    expect(states({ stage: 'contract', events }).find((m) => m.stage === 'perm_filed')?.completedOn).toBeNull();
+  });
+
+  it('dates I-140 approved by the move to waiting for the priority date', () => {
+    const events = [move('i140_approved', 'waiting_pd', '2026-12-01T00:00:00Z')];
+    expect(states({ stage: 'waiting_pd', events }).find((m) => m.stage === 'i140_approved')?.completedOn).toBe('2026-12-01T00:00:00Z');
+  });
+
+  it('gives the same answers when events arrive oldest first', () => {
+    const newestFirst = [move('perm_filed', 'on_hold', '2026-11-20T15:00:00Z'), move('contract', 'perm_filed', '2026-11-10T15:00:00Z'), move('screening', 'contract', '2026-11-02T15:00:00Z')];
+    const oldestFirst = [...newestFirst].reverse();
+    expect(effectiveStage(eb3Case({ stage: 'on_hold', events: oldestFirst }))).toBe('perm_filed');
+    expect(states({ stage: 'on_hold', events: oldestFirst })).toEqual(states({ stage: 'on_hold', events: newestFirst }));
+    const resumed = [move('screening', 'contract', '2026-11-02T15:00:00Z'), move('contract', 'on_hold', '2026-11-05T15:00:00Z'), move('on_hold', 'employer_match', '2026-11-08T15:00:00Z')];
+    expect(states({ stage: 'employer_match', events: resumed }).find((m) => m.stage === 'contract')?.completedOn).toBe('2026-11-08T15:00:00Z');
+  });
+
   it('never gives a date to a milestone that is not completed', () => {
     expect(states({ stage: 'screening', perm_filed_on: '2026-11-02' }).find((m) => m.stage === 'perm_filed')?.completedOn).toBeNull();
   });
