@@ -284,7 +284,10 @@ export async function updateDependent(db: Db, dependentId: string, d: DependentI
 
 export async function deleteDependent(db: Db, dependentId: string): Promise<Result<null>> {
   const { data, error } = await db.from('eb3_dependents').delete().eq('id', dependentId).select('id')
-  if (error) return fail(error.message)
+  if (error) {
+    if (error.code === '23503') return fail('This person has documents. Remove their documents first, then remove the person.')
+    return fail(error.message)
+  }
   if (((data ?? []) as unknown[]).length === 0) return fail('Person not found.')
   return { ok: true, value: null }
 }

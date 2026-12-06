@@ -51,7 +51,7 @@ CREATE POLICY "document_categories admin update" ON public.document_categories
 CREATE TABLE public.eb3_document_requests (
   id                 uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   eb3_case_id        uuid NOT NULL REFERENCES public.eb3_cases(id) ON DELETE CASCADE,
-  dependent_id       uuid REFERENCES public.eb3_dependents(id) ON DELETE CASCADE,
+  dependent_id       uuid REFERENCES public.eb3_dependents(id) ON DELETE NO ACTION,
   category_id        uuid NOT NULL REFERENCES public.document_categories(id) ON DELETE RESTRICT,
   direction          text NOT NULL CHECK (direction IN ('to_client', 'from_manna')),
   source             text NOT NULL DEFAULT 'staff' CHECK (source IN ('staff', 'client')),

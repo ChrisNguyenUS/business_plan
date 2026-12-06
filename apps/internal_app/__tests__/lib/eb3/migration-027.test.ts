@@ -81,6 +81,13 @@ describe('migration 027 storage', () => {
   })
 })
 
+describe('migration 027 dependents', () => {
+  it('blocks deleting a dependent that has document requests', () => {
+    expect(sql).toMatch(/dependent_id\s+uuid REFERENCES public\.eb3_dependents\(id\) ON DELETE NO ACTION/)
+    expect(sql).not.toMatch(/eb3_dependents\(id\) ON DELETE CASCADE/)
+  })
+})
+
 describe('migration 027 client RPCs', () => {
   const rpcs = ['portal_my_documents', 'portal_record_document_file', 'portal_add_other_document', 'portal_can_upload_document', 'portal_can_read_document']
 

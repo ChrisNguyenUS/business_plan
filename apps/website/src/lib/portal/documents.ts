@@ -113,7 +113,7 @@ export function parsePortalDocuments(raw: unknown): PortalCaseDocuments[] {
 export const docTitle = (r: PortalDocRequest, locale: PortalLocale) => (locale === 'vi' ? r.title_vi ?? r.title_en : r.title_en);
 export const categoryName = (r: PortalDocRequest, locale: PortalLocale) => (locale === 'vi' ? r.category_vi : r.category_en);
 
-/** A removed person's documents stay visible under the principal. */
+/** If the person is missing from `people`, show the document under the principal rather than dropping it. */
 export function personFor(r: PortalDocRequest, people: PortalPerson[]): PortalPerson {
   return people.find((p) => p.id !== null && p.id === r.dependent_id) ?? people.find((p) => p.relation === 'principal') ?? PRINCIPAL;
 }

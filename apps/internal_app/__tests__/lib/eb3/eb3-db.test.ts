@@ -1,4 +1,5 @@
 import {
+  deleteDependent,
   deleteEb3Case,
   findEb3Case,
   insertPayment,
@@ -169,5 +170,20 @@ describe('deleteEb3Case', () => {
   it('returns the client id for revalidation', async () => {
     const { client } = fakeSupabase(() => ({ data: [{ client_id: 'c1' }] }))
     expect(await deleteEb3Case(client, ID)).toEqual({ ok: true, value: { clientId: 'c1' } })
+  })
+})
+
+describe('deleteDependent', () => {
+  it('explains a foreign-key block caused by the dependent\'s documents', async () => {
+    const { client } = fakeSupabase(() => ({ error: { message: 'violates foreign key', code: '23503' } }))
+    expect(await deleteDependent(client, ID)).toEqual({
+      ok: false,
+      error: 'This person has documents. Remove their documents first, then remove the person.',
+    })
+  })
+
+  it('passes other errors through', async () => {
+    const { client } = fakeSupabase(() => ({ error: { message: 'boom' } }))
+    expect(await deleteDependent(client, ID)).toEqual({ ok: false, error: 'boom' })
   })
 })
