@@ -1,4 +1,5 @@
 import type { CaseStatus, Eb3Stage, JobStatus, ServiceKey, StepStatus } from './types';
+import { EB3_PORTAL_COPY, type Eb3PortalCopy } from './eb3-copy';
 
 export type PortalLocale = 'vi' | 'en';
 
@@ -39,9 +40,10 @@ export interface PortalCopy {
   caseStatus: Record<CaseStatus, string>;
   eb3Stage: Record<Eb3Stage, string>;
   service: Record<ServiceKey, { name: string; line: string }>;
+  eb3Portal: Eb3PortalCopy;
 }
 
-const vi: PortalCopy = {
+const vi: Omit<PortalCopy, 'eb3Portal'> = {
   title: 'Hồ sơ của tôi',
   hello: (name) => `Xin chào ${name}`,
   todos: 'Việc của bạn',
@@ -86,9 +88,9 @@ const vi: PortalCopy = {
   eb3Stage: {
     screening: 'Sàng lọc hồ sơ', contract: 'Đã ký hợp đồng', employer_match: 'Đã có chủ lao động',
     perm_filed: 'Đã nộp PERM', perm_approved: 'PERM được duyệt', i140_filed: 'Đã nộp I-140',
-    i140_approved: 'I-140 được duyệt', waiting_pd: 'Chờ đến priority date', nvc: 'NVC',
+    i140_approved: 'I-140 được duyệt', waiting_pd: 'Chờ đến priority date', nvc: 'NVC đã tạo hồ sơ',
     ds260_submitted: 'Đã nộp DS-260', dq: 'Hồ sơ đủ điều kiện (DQ)', interview_scheduled: 'Đã có lịch phỏng vấn',
-    consular_interview: 'Phỏng vấn lãnh sự', visa_issued: 'Đã cấp visa', entered_us: 'Đã nhập cảnh Mỹ',
+    consular_interview: 'Đã phỏng vấn lãnh sự', visa_issued: 'Đã cấp visa', entered_us: 'Đã nhập cảnh Mỹ',
     i485_filed: 'Đã nộp I-485', biometrics_interview: 'Lấy dấu vân tay / phỏng vấn', green_card: 'Có thẻ xanh',
     on_hold: 'Tạm dừng', cancelled: 'Đã hủy',
   },
@@ -102,7 +104,7 @@ const vi: PortalCopy = {
   },
 };
 
-const en: PortalCopy = {
+const en: Omit<PortalCopy, 'eb3Portal'> = {
   title: 'My portal',
   hello: (name) => `Hello ${name}`,
   todos: 'Your to-dos',
@@ -147,9 +149,9 @@ const en: PortalCopy = {
   eb3Stage: {
     screening: 'Screening', contract: 'Contract signed', employer_match: 'Employer matched',
     perm_filed: 'PERM filed', perm_approved: 'PERM approved', i140_filed: 'I-140 filed',
-    i140_approved: 'I-140 approved', waiting_pd: 'Waiting for priority date', nvc: 'NVC',
+    i140_approved: 'I-140 approved', waiting_pd: 'Waiting for priority date', nvc: 'NVC case created',
     ds260_submitted: 'DS-260 submitted', dq: 'Documentarily qualified (DQ)', interview_scheduled: 'Interview scheduled',
-    consular_interview: 'Consular interview', visa_issued: 'Visa issued', entered_us: 'Entered the US',
+    consular_interview: 'Interview completed', visa_issued: 'Visa issued', entered_us: 'Entered the US',
     i485_filed: 'I-485 filed', biometrics_interview: 'Biometrics / interview', green_card: 'Green card',
     on_hold: 'On hold', cancelled: 'Cancelled',
   },
@@ -163,4 +165,7 @@ const en: PortalCopy = {
   },
 };
 
-export const PORTAL_COPY: Record<PortalLocale, PortalCopy> = { vi, en };
+export const PORTAL_COPY: Record<PortalLocale, PortalCopy> = {
+  vi: { ...vi, eb3Portal: EB3_PORTAL_COPY.vi },
+  en: { ...en, eb3Portal: EB3_PORTAL_COPY.en },
+};
