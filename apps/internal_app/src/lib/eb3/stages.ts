@@ -3,10 +3,13 @@ import type { ChipTone } from '@/lib/ui/chip-tones'
 // Owner 2026-12-03: unskilled EB-3 starts once an employer is ready, so there
 // is no PWD / recruitment stage. migration 021 repeats these keys in CHECKs;
 // __tests__/lib/eb3/migration.test.ts keeps the two lists equal.
+// 2026-12-06: ds260_submitted, dq, interview_scheduled added (migration 026); consular_interview now means "interview completed".
 export const SHARED_STAGES = [
   'screening', 'contract', 'employer_match', 'perm_filed', 'perm_approved', 'i140_filed', 'i140_approved', 'waiting_pd',
 ] as const
-export const VN_STAGES = ['nvc', 'consular_interview', 'visa_issued', 'entered_us'] as const
+export const VN_STAGES = [
+  'nvc', 'ds260_submitted', 'dq', 'interview_scheduled', 'consular_interview', 'visa_issued', 'entered_us',
+] as const
 export const US_STAGES = ['i485_filed', 'biometrics_interview', 'green_card'] as const
 export const SIDE_STAGES = ['on_hold', 'cancelled'] as const
 export const EB3_STAGES = [...SHARED_STAGES, ...VN_STAGES, ...US_STAGES, ...SIDE_STAGES] as const
@@ -28,8 +31,11 @@ export const STAGE_LABELS: Record<Eb3Stage, string> = {
   i140_filed: 'I-140 filed',
   i140_approved: 'I-140 approved',
   waiting_pd: 'Waiting for priority date',
-  nvc: 'NVC',
-  consular_interview: 'Consular interview',
+  nvc: 'NVC case created',
+  ds260_submitted: 'DS-260 submitted',
+  dq: 'Documentarily qualified',
+  interview_scheduled: 'Interview scheduled',
+  consular_interview: 'Interview completed',
   visa_issued: 'Visa issued',
   entered_us: 'Entered the US',
   i485_filed: 'I-485 filed',

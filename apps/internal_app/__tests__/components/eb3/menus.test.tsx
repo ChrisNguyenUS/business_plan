@@ -24,16 +24,16 @@ const items = () => screen.getAllByRole('menuitem').map((item) => item.textConte
 it('offers only the stages of the case path', () => {
   render(<Eb3StageMenu caseId="c1" path="vn_consular" stage="waiting_pd" />)
   open(/change stage/i)
-  expect(items()).toContain('NVC')
+  expect(items()).toContain('NVC case created')
   expect(items()).not.toContain('I-485 filed')
-  expect(items()).toHaveLength(14)
+  expect(items()).toHaveLength(17)
 })
 
 it('saves the picked stage', async () => {
   ;(changeEb3Stage as jest.Mock).mockResolvedValue({ ok: true, value: null })
   render(<Eb3StageMenu caseId="c1" path="vn_consular" stage="waiting_pd" />)
   open(/change stage/i)
-  fireEvent.click(screen.getByRole('menuitem', { name: 'NVC' }))
+  fireEvent.click(screen.getByRole('menuitem', { name: 'NVC case created' }))
   expect(changeEb3Stage).toHaveBeenCalledWith('c1', 'nvc')
   await act(async () => {})
 })

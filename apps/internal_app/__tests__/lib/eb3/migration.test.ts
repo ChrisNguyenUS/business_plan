@@ -10,13 +10,16 @@ function quotedList(re: RegExp): string[] {
   return match[1].split(',').map((s) => s.trim().replace(/^'|'$/g, ''))
 }
 
-describe('migration 021 matches stages.ts', () => {
-  it('knows exactly the stages of stages.ts, in order', () => {
-    expect(quotedList(/eb3_cases_stage_known CHECK \(stage IN \(([^)]*)\)\)/)).toEqual([...EB3_STAGES])
+const ADDED_IN_026 = ['ds260_submitted', 'dq', 'interview_scheduled']
+const known021 = (list: readonly string[]) => list.filter((s) => !ADDED_IN_026.includes(s))
+
+describe('migration 021 matches stages.ts (minus the stages 026 added)', () => {
+  it('knows exactly the stages of stages.ts known in 021, in order', () => {
+    expect(quotedList(/eb3_cases_stage_known CHECK \(stage IN \(([^)]*)\)\)/)).toEqual(known021(EB3_STAGES))
   })
 
   it('ties the consular stages to the consular path', () => {
-    expect(quotedList(/\(stage NOT IN \(([^)]*)\) OR path = 'vn_consular'\)/)).toEqual([...VN_STAGES])
+    expect(quotedList(/\(stage NOT IN \(([^)]*)\) OR path = 'vn_consular'\)/)).toEqual(known021(VN_STAGES))
   })
 
   it('ties the adjustment stages to the adjustment path', () => {

@@ -12,10 +12,10 @@ import {
 } from '@/lib/eb3/stages'
 
 describe('stagesForPath', () => {
-  it('gives the consular path the shared stages, its own four, then the side stages', () => {
+  it('gives the consular path the shared stages, its own seven, then the side stages', () => {
     expect(stagesForPath('vn_consular')).toEqual([
       'screening', 'contract', 'employer_match', 'perm_filed', 'perm_approved', 'i140_filed', 'i140_approved', 'waiting_pd',
-      'nvc', 'consular_interview', 'visa_issued', 'entered_us',
+      'nvc', 'ds260_submitted', 'dq', 'interview_scheduled', 'consular_interview', 'visa_issued', 'entered_us',
       'on_hold', 'cancelled',
     ])
   })
@@ -35,6 +35,8 @@ describe('isStageAllowed', () => {
     ['us_aos', 'screening', true],
     ['us_aos', 'cancelled', true],
     ['vn_consular', 'entered_us', true],
+    ['us_aos', 'dq', false],
+    ['vn_consular', 'dq', true],
   ] as const)('%s → %s is %s', (path, stage, allowed) => {
     expect(isStageAllowed(path, stage)).toBe(allowed)
   })
