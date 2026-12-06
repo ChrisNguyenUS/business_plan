@@ -16,7 +16,7 @@ export interface Eb3PortalCopy {
   milestonesDone: (done: number, total: number) => string;
   phase: Record<PhaseKey, string>;
   banner: { onHold: string; cancelled: string; waitingPd: string };
-  stats: { stage: string; family: string; pending: string };
+  stats: { label: string; stage: string; family: string; pending: string };
   next: { title: string; view: string };
   activity: { title: string; empty: string; stage: (label: string) => string; note: string; milestone: (label: string) => string };
   explore: string;
@@ -52,7 +52,7 @@ const en: Eb3PortalCopy = {
     cancelled: 'This case has been closed.',
     waitingPd: 'Your I-140 is approved. We are waiting for your Priority Date to become current before the next step.',
   },
-  stats: { stage: 'Current Stage', family: 'Family Members', pending: 'Pending Actions' },
+  stats: { label: 'Key statistics', stage: 'Current Stage', family: 'Family Members', pending: 'Pending Actions' },
   next: { title: 'Action Required', view: 'View details' },
   activity: {
     title: 'Recent Activity',
@@ -140,7 +140,7 @@ const vi: Eb3PortalCopy = {
     cancelled: 'Hồ sơ này đã đóng.',
     waitingPd: 'I-140 của bạn đã được duyệt. Chúng tôi đang chờ đến lượt Priority Date trước khi sang bước tiếp theo.',
   },
-  stats: { stage: 'Giai đoạn hiện tại', family: 'Thành viên gia đình', pending: 'Việc cần làm' },
+  stats: { label: 'Số liệu chính', stage: 'Giai đoạn hiện tại', family: 'Thành viên gia đình', pending: 'Việc cần làm' },
   next: { title: 'Cần bạn hành động', view: 'Xem chi tiết' },
   activity: {
     title: 'Hoạt động gần đây',

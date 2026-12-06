@@ -6,6 +6,7 @@ import type { MilestoneStatus, PortalData, PortalEb3 } from '@/lib/portal/types'
 import { StatusBadge } from '@/components/portal/StatusBadge';
 import { ExploreServices } from './ExploreServices';
 import { NextActions } from './NextActions';
+import { OtherServices } from './OtherServices';
 import { ProgressCard } from './ProgressCard';
 import { RecentActivity } from './RecentActivity';
 import { StatCards } from './StatCards';
@@ -39,6 +40,7 @@ export function Overview({ eb3, data, locale, calendlyUrl }: { eb3: PortalEb3; d
       <StatCards eb3={eb3} pending={pending.length} text={text} stageLabels={copy.eb3Stage} />
       <NextActions items={pending} text={text} stageLabels={copy.eb3Stage} caseHref={`/${locale}/portal/case`} />
       <RecentActivity items={recentActivity(eb3, text.activity, copy.eb3Stage)} text={text} locale={locale} />
+      <OtherServices data={data} copy={copy} locale={locale} />
       <ExploreServices data={data} copy={copy} text={text} locale={locale} calendlyUrl={calendlyUrl} />
     </div>
   );

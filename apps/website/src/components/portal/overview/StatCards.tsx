@@ -10,7 +10,7 @@ export function StatCards({ eb3, pending, text, stageLabels }: { eb3: PortalEb3;
     { label: text.stats.pending, value: String(pending), warn: pending > 0 },
   ];
   return (
-    <section aria-label="Key statistics">
+    <section aria-label={text.stats.label}>
       <dl className="grid gap-3 sm:grid-cols-3">
         {stats.map((s) => (
           <div key={s.label} className={`rounded-2xl border p-4 ${s.warn ? 'border-amber-200 bg-amber-50/60' : 'border-border bg-white'}`}>
