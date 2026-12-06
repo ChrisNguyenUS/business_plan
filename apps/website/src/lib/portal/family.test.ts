@@ -82,8 +82,9 @@ describe('parsePortalFamily', () => {
           { id: 'd1', relation: 'child', first_name: 'Bao', middle_name: null, last_name: 'Tran', applicant_status: 'weird' },
         ],
         requests: [
-          { id: 'r1', dependent_id: 'gone', person_label: 'Old Name', message: 'm', status: 'open', staff_reply: null, created_at: '2026-12-01T00:00:00Z', resolved_at: null },
+          { id: 'r1', dependent_id: null, for_principal: true, person_label: 'Old Name', message: 'm', status: 'open', staff_reply: null, created_at: '2026-12-01T00:00:00Z', resolved_at: null },
           { id: 'r2', status: 'open' },
+          { id: 'r3', dependent_id: null, person_label: 'No Flag', message: 'm', status: 'open', staff_reply: null, created_at: '2026-12-01T00:00:00Z', resolved_at: null },
         ],
       },
       'garbage',
@@ -93,7 +94,9 @@ describe('parsePortalFamily', () => {
     expect(JSON.stringify(parsed)).not.toContain('secret');
     expect(JSON.stringify(parsed)).not.toContain('C1234567');
     expect(parsed[0].people[1].applicant_status).toBe('other');
-    expect(parsed[0].requests.map((r) => r.person_label)).toEqual(['Old Name']);
+    expect(parsed[0].requests.map((r) => r.person_label)).toEqual(['Old Name', 'No Flag']);
+    expect(parsed[0].requests[1].for_principal).toBe(false);
+    expect(parsed[0].requests[0].for_principal).toBe(true);
   });
   it('returns [] for non-arrays', () => {
     expect(parsePortalFamily(null)).toEqual([]);

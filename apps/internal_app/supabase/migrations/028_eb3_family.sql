@@ -89,6 +89,8 @@ CREATE TABLE public.eb3_family_change_requests (
   id            uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   eb3_case_id   uuid NOT NULL REFERENCES public.eb3_cases(id) ON DELETE CASCADE,
   dependent_id  uuid REFERENCES public.eb3_dependents(id) ON DELETE SET NULL,
+  -- NULL dependent_id alone is ambiguous (principal vs removed dependent), so principal requests are flagged.
+  for_principal boolean NOT NULL DEFAULT false,
   person_label  text NOT NULL CHECK (char_length(btrim(person_label)) BETWEEN 1 AND 200),
   message       text NOT NULL CHECK (char_length(btrim(message)) BETWEEN 1 AND 1000),
   status        text NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'resolved')),
@@ -96,7 +98,8 @@ CREATE TABLE public.eb3_family_change_requests (
   created_by    uuid REFERENCES public.profiles(id) ON DELETE SET NULL,
   created_at    timestamptz NOT NULL DEFAULT now(),
   resolved_at   timestamptz,
-  resolved_by   uuid REFERENCES public.profiles(id) ON DELETE SET NULL
+  resolved_by   uuid REFERENCES public.profiles(id) ON DELETE SET NULL,
+  CONSTRAINT eb3_family_change_requests_principal_chk CHECK (NOT for_principal OR dependent_id IS NULL)
 );
 
 CREATE INDEX eb3_family_change_requests_case_idx ON public.eb3_family_change_requests (eb3_case_id, created_at DESC);
@@ -203,6 +206,7 @@ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $$
              SELECT jsonb_agg(jsonb_build_object(
                       'id', q.id,
                       'dependent_id', q.dependent_id,
+                      'for_principal', q.for_principal,
                       'person_label', q.person_label,
                       'message', q.message,
                       'status', q.status,
@@ -210,7 +214,7 @@ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $$
                       'created_at', q.created_at,
                       'resolved_at', q.resolved_at)
                     ORDER BY q.created_at DESC)
-               FROM (SELECT r.id, r.dependent_id, r.person_label, r.message, r.status, r.staff_reply, r.created_at, r.resolved_at
+               FROM (SELECT r.id, r.dependent_id, r.for_principal, r.person_label, r.message, r.status, r.staff_reply, r.created_at, r.resolved_at
                        FROM public.eb3_family_change_requests r
                       WHERE r.eb3_case_id = x.id
                       ORDER BY r.created_at DESC
@@ -253,8 +257,8 @@ BEGIN
     RAISE EXCEPTION 'Too many open requests on this case.' USING ERRCODE = '22023';
   END IF;
 
-  INSERT INTO public.eb3_family_change_requests (eb3_case_id, dependent_id, person_label, message, created_by)
-  VALUES (p_eb3_case_id, p_dependent_id, coalesce(nullif(btrim(v_label), ''), 'Client'), v_message, auth.uid())
+  INSERT INTO public.eb3_family_change_requests (eb3_case_id, dependent_id, for_principal, person_label, message, created_by)
+  VALUES (p_eb3_case_id, p_dependent_id, (p_dependent_id IS NULL), left(coalesce(nullif(btrim(v_label), ''), 'Client'), 200), v_message, auth.uid())
   RETURNING id INTO v_id;
 
   INSERT INTO public.eb3_events (eb3_case_id, kind, body, client_visible)

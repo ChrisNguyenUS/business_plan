@@ -72,4 +72,14 @@ describe('migration 028 family', () => {
   it('validates passport numbers in both tables', () => {
     expect(sql.match(/passport_number ~ '\^\[A-Z0-9\]\{5,20\}\$'/g)).toHaveLength(2)
   })
+
+  it('marks principal requests with for_principal, caps the label and returns the flag', () => {
+    expect(sql).toMatch(/for_principal\s+boolean NOT NULL DEFAULT false/)
+    expect(sql).toMatch(/CHECK \(NOT for_principal OR dependent_id IS NULL\)/)
+    const req = fnBody('portal_request_family_change')
+    expect(req).toContain('for_principal')
+    expect(req).toContain('(p_dependent_id IS NULL)')
+    expect(req).toMatch(/left\(coalesce\(nullif\(btrim\(v_label\), ''\), 'Client'\), 200\)/)
+    expect(fnBody('portal_my_family')).toContain("'for_principal', q.for_principal")
+  })
 })

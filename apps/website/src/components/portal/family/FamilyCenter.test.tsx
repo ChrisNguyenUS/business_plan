@@ -54,8 +54,8 @@ describe('FamilyCenter', () => {
       <FamilyCenter
         family={family({
           requests: [
-            { id: 'r1', dependent_id: null, person_label: 'Lan Nguyen', message: 'Middle name is Thi', status: 'resolved', staff_reply: 'Fixed', created_at: '2026-12-02T00:00:00Z', resolved_at: '2026-12-03T00:00:00Z' },
-            { id: 'r2', dependent_id: 'gone', person_label: 'Old Name', message: 'x', status: 'open', staff_reply: null, created_at: '2026-12-01T00:00:00Z', resolved_at: null },
+            { id: 'r1', dependent_id: null, for_principal: true, person_label: 'Lan Nguyen', message: 'Middle name is Thi', status: 'resolved', staff_reply: 'Fixed', created_at: '2026-12-02T00:00:00Z', resolved_at: '2026-12-03T00:00:00Z' },
+            { id: 'r2', dependent_id: null, for_principal: false, person_label: 'Old Name', message: 'x', status: 'open', staff_reply: null, created_at: '2026-12-01T00:00:00Z', resolved_at: null },
           ],
         })}
         locale="en"
@@ -73,6 +73,24 @@ describe('FamilyCenter', () => {
     expect(within(removed).getByText('Old Name')).toBeTruthy();
     expect(within(removed).getByText('x')).toBeTruthy();
     expect(within(removed).queryByRole('button')).toBeNull();
+  });
+
+  it('keeps a principal request in the principal panel and out of the removed-people block', () => {
+    render(
+      <FamilyCenter
+        family={family({
+          requests: [
+            { id: 'r1', dependent_id: null, for_principal: true, person_label: 'Lan Nguyen', message: 'Fix my DOB', status: 'open', staff_reply: null, created_at: '2026-12-02T00:00:00Z', resolved_at: null },
+          ],
+        })}
+        locale="en"
+        onChanged={vi.fn()}
+        today={TODAY}
+      />,
+    );
+    const details = screen.getByRole('region', { name: 'Lan Nguyen' });
+    expect(within(details).getByText('Fix my DOB')).toBeTruthy();
+    expect(screen.queryByRole('region', { name: 'Requests about people no longer listed' })).toBeNull();
   });
 
   it('opens the correction dialog for the selected person', () => {

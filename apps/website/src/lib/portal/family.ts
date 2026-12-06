@@ -24,6 +24,7 @@ export interface FamilyPerson {
 export interface FamilyRequest {
   id: string;
   dependent_id: string | null;
+  for_principal: boolean;
   person_label: string;
   message: string;
   status: 'open' | 'resolved';
@@ -79,6 +80,7 @@ function parseRequest(v: unknown): FamilyRequest[] {
   return [{
     id,
     dependent_id: str(v.dependent_id),
+    for_principal: v.for_principal === true,
     person_label: label,
     message,
     status: v.status,

@@ -32,7 +32,7 @@ export function FamilyCenter({
     return age === null ? text.noAge : text.age(age);
   };
   const value = (v: string | null) => (v && v.trim() !== '' ? v : text.notProvided);
-  const requestsFor = (p: FamilyPerson) => family.requests.filter((r) => r.dependent_id === p.id);
+  const requestsFor = (p: FamilyPerson) => family.requests.filter((r) => (p.relation === 'principal' ? r.for_principal : r.dependent_id === p.id));
   const renderRequest = (r: FamilyRequest, withLabel: boolean) => (
     <li key={r.id} className="rounded-xl border border-border p-3 text-sm">
       {withLabel && <p className="font-medium text-charcoal">{r.person_label}</p>}
@@ -47,7 +47,7 @@ export function FamilyCenter({
     </li>
   );
   const knownIds = new Set(family.people.map((p) => p.id));
-  const orphanRequests = family.requests.filter((r) => r.dependent_id !== null && !knownIds.has(r.dependent_id));
+  const orphanRequests = family.requests.filter((r) => !r.for_principal && (r.dependent_id === null || !knownIds.has(r.dependent_id)));
   const dependents = family.people.filter((p) => p.relation !== 'principal');
 
   return (
