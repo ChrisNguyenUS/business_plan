@@ -33,6 +33,12 @@ export function UploadDialog({
   const [createdId, setCreatedId] = useState<string | null>(null);
   const title = request ? t.title(docTitle(request, locale)) : t.otherTitle;
 
+  function close() {
+    if (busy) return;
+    if (createdId && !done) onUploaded();
+    onClose();
+  }
+
   useEffect(() => {
     dialogRef.current?.focus();
   }, []);
@@ -87,7 +93,7 @@ export function UploadDialog({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-charcoal/40 p-4 sm:items-center" onClick={onClose}>
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-charcoal/40 p-4 sm:items-center" onClick={close}>
       <div
         ref={dialogRef}
         role="dialog"
@@ -95,8 +101,8 @@ export function UploadDialog({
         aria-labelledby={`${ids}-title`}
         tabIndex={-1}
         onClick={(e) => e.stopPropagation()}
-        onKeyDown={(e) => e.key === 'Escape' && onClose()}
-        className="w-full max-w-md rounded-2xl bg-white p-5 shadow-xl outline-none"
+        onKeyDown={(e) => e.key === 'Escape' && close()}
+        className="w-full max-h-[calc(100dvh-2rem)] max-w-md overflow-y-auto rounded-2xl bg-white p-5 shadow-xl outline-none"
       >
         <h2 id={`${ids}-title`} className="text-lg font-semibold text-charcoal">{title}</h2>
         <form onSubmit={submit} className="mt-4 space-y-4">
@@ -139,7 +145,7 @@ export function UploadDialog({
           {error && <p role="alert" className="rounded-lg bg-red-50 p-2 text-sm text-red-700">{error}</p>}
           {done && <p role="status" className="rounded-lg bg-green-50 p-2 text-sm text-green-700">{t.success}</p>}
           <div className="flex justify-end gap-2">
-            <button type="button" onClick={onClose} className="rounded-lg px-3 py-2 text-sm font-medium text-charcoal hover:bg-muted">{t.cancel}</button>
+            <button type="button" onClick={close} disabled={busy} className="rounded-lg px-3 py-2 text-sm font-medium text-charcoal hover:bg-muted">{t.cancel}</button>
             <button type="submit" disabled={busy} className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-60">
               {busy ? t.uploading : t.submit}
             </button>

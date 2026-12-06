@@ -57,8 +57,7 @@ describe('DocumentCenter', () => {
     expect(screen.getByRole('button', { name: 'Upload another document' })).toBeTruthy();
   });
 
-  it('lists received files with type, size and status, and opens them through a signed link', async () => {
-    const open = vi.spyOn(window, 'open').mockImplementation(() => null);
+  it('lists received files with type, size and status', () => {
     view([
       req({ status: 'under_review', files: [file(), file({ id: 'old', created_at: '2026-12-01T00:00:00Z' })] }),
       req({ id: 'm', direction: 'from_manna', status: 'approved', title_en: 'Service agreement', files: [file({ id: 'm1', file_name: 'agreement.pdf', uploaded_by_staff: true, created_at: '2026-12-06T00:00:00Z', storage_path: 'eb3/c1/m/m1.pdf' })] }),
@@ -70,9 +69,28 @@ describe('DocumentCenter', () => {
     expect(rows[1].textContent).toContain('PDF · 2.4 MB');
     expect(rows[1].textContent).toContain('Under review');
     expect(rows[1].textContent).toContain('1 earlier version');
-    fireEvent.click(within(rows[0]).getByRole('button', { name: 'Download: Service agreement' }));
-    await waitFor(() => expect(open).toHaveBeenCalledWith('https://s/signed', '_blank', 'noopener'));
+  });
+
+  it('downloads through a signed link in the same tab', async () => {
+    const assign = vi.fn();
+    vi.stubGlobal('location', { ...window.location, assign });
+    view([req({ direction: 'from_manna', status: 'approved', title_en: 'Service agreement', files: [file({ id: 'm1', file_name: 'agreement.pdf', storage_path: 'eb3/c1/m/m1.pdf' })] })]);
+    fireEvent.click(screen.getByRole('tab', { name: 'Documents Received' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Download: Service agreement' }));
+    await waitFor(() => expect(assign).toHaveBeenCalledWith('https://s/signed'));
     expect(signed).toHaveBeenCalledWith({}, 'eb3/c1/m/m1.pdf', 'agreement.pdf');
+    vi.unstubAllGlobals();
+  });
+
+  it('opens a window synchronously on View, then points it at the signed link', async () => {
+    const fake = { opener: 'x' as unknown, location: { href: '' }, close: vi.fn() };
+    const open = vi.spyOn(window, 'open').mockImplementation(() => fake as unknown as Window);
+    view([req({ status: 'under_review', files: [file()] })]);
+    fireEvent.click(screen.getByRole('tab', { name: 'Documents Received' }));
+    fireEvent.click(screen.getByRole('button', { name: /^View:/ }));
+    expect(open).toHaveBeenCalledWith('', '_blank');
+    await waitFor(() => expect(fake.location.href).toBe('https://s/signed'));
+    expect(fake.opener).toBeNull();
     open.mockRestore();
   });
 
@@ -80,8 +98,12 @@ describe('DocumentCenter', () => {
     signed.mockRejectedValueOnce(new Error('network'));
     view([req({ status: 'under_review', files: [file()] })]);
     fireEvent.click(screen.getByRole('tab', { name: 'Documents Received' }));
+    const fake = { opener: 'x' as unknown, location: { href: '' }, close: vi.fn() };
+    const open = vi.spyOn(window, 'open').mockImplementation(() => fake as unknown as Window);
     fireEvent.click(screen.getByRole('button', { name: /^View:/ }));
     expect((await screen.findByRole('alert')).textContent).toBe(PORTAL_COPY.en.documents.openError);
+    expect(fake.close).toHaveBeenCalled();
+    open.mockRestore();
   });
 
   it('never offers a new version for an approved document', () => {

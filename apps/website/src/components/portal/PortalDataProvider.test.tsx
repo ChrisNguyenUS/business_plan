@@ -100,6 +100,33 @@ describe('PortalDataProvider', () => {
     expect(docs).toHaveBeenCalledTimes(2);
   });
 
+  it('reloads quietly from ready: never shows loading, ends with the new data', async () => {
+    const docs = vi.fn(async (): Promise<DocumentsState> => ({ status: 'ready', cases: [] }));
+    mount(async () => ready(['e1']), docs);
+    await waitFor(() => expect(screen.getByTestId('docs').textContent).toBe('ready'));
+    const seen: string[] = [];
+    const watch = new MutationObserver(() => seen.push(screen.getByTestId('docs').textContent ?? ''));
+    watch.observe(screen.getByTestId('docs'), { childList: true, characterData: true, subtree: true });
+    docs.mockResolvedValueOnce({ status: 'ready', cases: [{ eb3_case_id: 'e1', people: [], requests: [] }] });
+    fireEvent.click(screen.getByText('reload docs'));
+    await waitFor(() => expect(screen.getByTestId('docs-case').textContent).toBe('e1'));
+    watch.disconnect();
+    expect(seen).not.toContain('loading');
+    expect(docs).toHaveBeenCalledTimes(2);
+  });
+
+  it('keeps the old documents when a reload from ready fails', async () => {
+    const docs = vi.fn(async (): Promise<DocumentsState> => ({ status: 'ready', cases: [{ eb3_case_id: 'e1', people: [], requests: [] }] }));
+    mount(async () => ready(['e1']), docs);
+    await waitFor(() => expect(screen.getByTestId('docs-case').textContent).toBe('e1'));
+    docs.mockResolvedValueOnce({ status: 'error' });
+    fireEvent.click(screen.getByText('reload docs'));
+    await waitFor(() => expect(docs).toHaveBeenCalledTimes(2));
+    await new Promise((r) => setTimeout(r, 0));
+    expect(screen.getByTestId('docs').textContent).toBe('ready');
+    expect(screen.getByTestId('docs-case').textContent).toBe('e1');
+  });
+
   it('refuses to be used outside its provider', () => {
     const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
     expect(() => render(<Probe />)).toThrow('usePortalData must be used inside PortalDataProvider');

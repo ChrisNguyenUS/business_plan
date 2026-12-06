@@ -10,10 +10,25 @@ import { supabase } from '@/lib/supabase';
 import { DocStatusBadge } from './DocStatusBadge';
 
 function FileActions({ file, title, text, onError }: { file: PortalDocFile; title: string; text: DocumentsCopy; onError: () => void }) {
-  async function open(download: boolean) {
+  async function view() {
+    // Opened synchronously inside the click so iOS Safari does not block it as a popup.
+    const w = window.open('', '_blank');
     try {
-      const url = await signedDocumentUrl(supabase, file.storage_path, download ? file.file_name : null);
-      if (url) window.open(url, '_blank', 'noopener');
+      const url = await signedDocumentUrl(supabase, file.storage_path, null);
+      if (!url) throw new Error('no url');
+      if (w) {
+        w.opener = null;
+        w.location.href = url;
+      } else window.location.assign(url);
+    } catch {
+      w?.close();
+      onError();
+    }
+  }
+  async function download() {
+    try {
+      const url = await signedDocumentUrl(supabase, file.storage_path, file.file_name);
+      if (url) window.location.assign(url);
       else onError();
     } catch {
       onError();
@@ -22,8 +37,8 @@ function FileActions({ file, title, text, onError }: { file: PortalDocFile; titl
   const btn = 'rounded-lg border border-border px-2.5 py-1 text-xs font-medium text-charcoal hover:bg-muted';
   return (
     <span className="flex gap-2">
-      <button type="button" className={btn} onClick={() => open(false)} aria-label={`${text.view}: ${title}`}>{text.view}</button>
-      <button type="button" className={btn} onClick={() => open(true)} aria-label={`${text.download}: ${title}`}>{text.download}</button>
+      <button type="button" className={btn} onClick={view} aria-label={`${text.view}: ${title}`}>{text.view}</button>
+      <button type="button" className={btn} onClick={download} aria-label={`${text.download}: ${title}`}>{text.download}</button>
     </span>
   );
 }

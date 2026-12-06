@@ -101,6 +101,47 @@ describe('UploadDialog', () => {
     expect(uploadDocument).not.toHaveBeenCalled();
   });
 
+  it('retries an "Other" upload without creating the document twice', async () => {
+    vi.mocked(addOtherDocument).mockResolvedValue('r9');
+    vi.mocked(uploadDocument).mockResolvedValueOnce({ ok: false, reason: 'upload' }).mockResolvedValueOnce({ ok: true });
+    open(null);
+    fireEvent.change(screen.getByLabelText('Choose a file'), { target: { files: [pdf] } });
+    fireEvent.change(screen.getByLabelText('Document name'), { target: { value: 'Bank letter' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Upload' }));
+    await screen.findByRole('alert');
+    fireEvent.change(screen.getByLabelText('Choose a file'), { target: { files: [pdf] } });
+    fireEvent.click(screen.getByRole('button', { name: 'Upload' }));
+    await waitFor(() => expect(uploadDocument).toHaveBeenCalledTimes(2));
+    expect(addOtherDocument).toHaveBeenCalledTimes(1);
+    expect(vi.mocked(uploadDocument).mock.calls[1][1]).toMatchObject({ requestId: 'r9' });
+  });
+
+  it('refreshes the list when an "Other" request was created but the dialog closes without an upload', async () => {
+    vi.mocked(addOtherDocument).mockResolvedValue('r9');
+    vi.mocked(uploadDocument).mockResolvedValue({ ok: false, reason: 'upload' });
+    const { onUploaded, onClose } = open(null);
+    fireEvent.change(screen.getByLabelText('Choose a file'), { target: { files: [pdf] } });
+    fireEvent.change(screen.getByLabelText('Document name'), { target: { value: 'Bank letter' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Upload' }));
+    await screen.findByRole('alert');
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(onUploaded).toHaveBeenCalledTimes(1);
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('ignores Cancel and Escape while an upload is running', async () => {
+    let finish: (v: { ok: true }) => void = () => undefined;
+    vi.mocked(uploadDocument).mockReturnValue(new Promise((r) => { finish = r; }));
+    const { onClose } = open(request);
+    fireEvent.change(screen.getByLabelText('Choose a file'), { target: { files: [pdf] } });
+    fireEvent.click(screen.getByRole('button', { name: 'Upload' }));
+    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(onClose).not.toHaveBeenCalled();
+    finish({ ok: true });
+    await screen.findByRole('status');
+  });
+
   it('closes on Cancel and on Escape', () => {
     const { onClose } = open(request);
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));

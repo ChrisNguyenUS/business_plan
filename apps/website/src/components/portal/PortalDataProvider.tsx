@@ -54,7 +54,7 @@ export function PortalDataProvider({
     if (!hasEb3) return;
     let alive = true;
     documentsLoader().then((next) => {
-      if (alive) setDocuments(next);
+      if (alive) setDocuments((prev) => (next.status === 'error' && prev.status === 'ready' ? prev : next));
     });
     return () => {
       alive = false;
@@ -67,7 +67,7 @@ export function PortalDataProvider({
   }, []);
 
   const reloadDocuments = useCallback(() => {
-    setDocuments({ status: 'loading' });
+    setDocuments((prev) => (prev.status === 'ready' ? prev : { status: 'loading' }));
     setDocAttempt((n) => n + 1);
   }, []);
 
