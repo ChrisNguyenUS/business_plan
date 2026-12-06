@@ -27,6 +27,11 @@ describe('Eb3FamilyRequests', () => {
     expect(screen.queryByRole('button', { name: /Delete/ })).toBeNull()
   })
 
+  it('shows the Texas day for a request made on a Texas evening', () => {
+    render(<Eb3FamilyRequests caseId="c1" requests={[{ ...open, created_at: '2026-12-07T03:00:00Z' }]} isAdmin={false} />)
+    expect(within(screen.getByRole('listitem', { name: 'Bao Tran' })).getByText(/12\/06\/2026 · Open/)).toBeInTheDocument()
+  })
+
   it('sends the reply when marking handled', async () => {
     render(<Eb3FamilyRequests caseId="c1" requests={[open]} isAdmin={false} />)
     fireEvent.change(screen.getByLabelText('Reply to client for Bao Tran'), { target: { value: 'Updated the date' } })

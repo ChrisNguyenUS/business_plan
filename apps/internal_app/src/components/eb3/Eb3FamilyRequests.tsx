@@ -6,6 +6,9 @@ import { removeFamilyRequest, reopenFamilyRequest, resolveFamilyRequest } from '
 import type { FamilyChangeRequest } from '@/lib/eb3/family-db'
 import { formatDate } from '@/lib/utils'
 
+const texasDay = (iso: string) =>
+  new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(iso))
+
 const AREA =
   'min-h-14 w-full rounded-lg border border-input bg-transparent px-2 py-1.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50'
 
@@ -55,7 +58,7 @@ export function Eb3FamilyRequests({ caseId, requests, isAdmin }: { caseId: strin
                 <div>
                   <p className="font-medium text-fg">{r.person_label}</p>
                   <p className="text-xs text-fg-tertiary">
-                    {formatDate(r.created_at.slice(0, 10))} · {r.status === 'open' ? 'Open' : 'Handled'}
+                    {formatDate(texasDay(r.created_at))} · {r.status === 'open' ? 'Open' : 'Handled'}
                   </p>
                 </div>
                 {isAdmin && (
