@@ -179,6 +179,11 @@ export async function insertRequest(
 }
 
 export async function updateRequest(db: Db, requestId: string, input: RequestInput): Promise<Result<null>> {
+  const current = await db.from('eb3_document_requests').select('direction').eq('id', requestId).maybeSingle()
+  if (current.error) return fail(current.error.message)
+  if (!current.data) return fail('Unknown document.')
+  // A document sent by Manna is never something the client owes, so it can't be required or due.
+  const fromManna = (current.data as { direction: string }).direction === 'from_manna'
   const { data, error } = await db
     .from('eb3_document_requests')
     .update({
@@ -186,8 +191,8 @@ export async function updateRequest(db: Db, requestId: string, input: RequestInp
       category_id: input.categoryId,
       title_en: input.titleEn,
       title_vi: input.titleVi,
-      required: input.required,
-      due_on: input.dueOn,
+      required: fromManna ? false : input.required,
+      due_on: fromManna ? null : input.dueOn,
       instructions: input.instructions,
     })
     .eq('id', requestId)

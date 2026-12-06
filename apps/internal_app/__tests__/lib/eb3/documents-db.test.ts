@@ -7,6 +7,7 @@ import {
   recordStaffFile,
   reviewRequest,
   setCategoryArchived,
+  updateRequest,
   signedFileUrl,
 } from '@/lib/eb3/documents-db'
 import type { RequestInput } from '@/lib/eb3/documents'
@@ -105,6 +106,26 @@ describe('insertRequest', () => {
     await insertRequest(client, CASE, input, 'from_manna')
     expect(ops[0].payload).toMatchObject({ direction: 'from_manna', status: 'approved', required: false, due_on: null })
     expect((eventOf(ops)?.payload as { body: string }).body).toBe('Sent to client: Agreement')
+  })
+})
+
+describe('updateRequest', () => {
+  const input: RequestInput = { dependentId: null, categoryId: CAT, titleEn: 'Agreement', titleVi: null, required: true, dueOn: '2027-01-01', instructions: null }
+  const run = async (direction: string) => {
+    const { client, ops } = fakeSupabase((op) => {
+      if (op.table !== 'eb3_document_requests') return {}
+      return op.action === 'update' ? { data: { eb3_case_id: CASE } } : { data: { direction } }
+    })
+    expect(await updateRequest(client, REQ, input)).toEqual({ ok: true, value: null })
+    return ops.find((o) => o.action === 'update')?.payload
+  }
+
+  it('forces required=false and no due date on a from_manna document', async () => {
+    expect(await run('from_manna')).toMatchObject({ required: false, due_on: null })
+  })
+
+  it('keeps required and due date on a to_client request', async () => {
+    expect(await run('to_client')).toMatchObject({ required: true, due_on: '2027-01-01' })
   })
 })
 
