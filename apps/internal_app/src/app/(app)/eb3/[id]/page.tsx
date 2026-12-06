@@ -12,6 +12,8 @@ import { Eb3StageMenu } from '@/components/eb3/Eb3StageMenu'
 import { Eb3Timeline } from '@/components/eb3/Eb3Timeline'
 import { PdBadge } from '@/components/eb3/PdBadge'
 import { Eb3Dependents } from '@/components/eb3/Eb3Dependents'
+import { getEb3Documents } from '@/actions/eb3-documents'
+import { Eb3Documents } from '@/components/eb3/Eb3Documents'
 import { Eb3Milestones } from '@/components/eb3/Eb3Milestones'
 import { Eb3FieldCard } from '@/components/eb3/Eb3FieldCard'
 import { Eb3Payments } from '@/components/eb3/Eb3Payments'
@@ -30,11 +32,15 @@ export const dynamic = 'force-dynamic'
 
 export default async function Eb3CasePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
-  const [eb3, bulletin, isAdmin, starred] = await Promise.all([
+  const [eb3, bulletin, isAdmin, starred, documents] = await Promise.all([
     getEb3Case(id),
     getLatestBulletin(),
     isCurrentUserAdmin(),
     getIsFavorite('eb3', id),
+    getEb3Documents(id).catch((error: unknown) => {
+      console.error('[eb3] documents failed', error)
+      return { requests: [], categories: [] }
+    }),
   ])
   // A malformed id, a missing row and an RLS-hidden row are the same thing here.
   if (!eb3) notFound()
@@ -115,6 +121,14 @@ export default async function Eb3CasePage({ params }: { params: Promise<{ id: st
             <Eb3FieldCard caseId={eb3.id} group="nvc" title="NVC" note="The client will be able to see this." fields={NVC_FIELDS} values={eb3} />
             <Eb3FieldCard caseId={eb3.id} group="consular" title="Consular processing" note="The client will be able to see this." fields={CONSULAR_FIELDS} values={eb3} />
             <Eb3Milestones caseId={eb3.id} path={eb3.path} stage={eb3.stage} milestones={eb3.milestones} />
+            <Eb3Documents
+              caseId={eb3.id}
+              principalName={clientName(eb3.client)}
+              dependents={eb3.dependents}
+              requests={documents.requests}
+              categories={documents.categories}
+              isAdmin={isAdmin}
+            />
             <Eb3Dependents caseId={eb3.id} dependents={eb3.dependents} />
             <Eb3Payments caseId={eb3.id} feeTotal={eb3.fee_total} payments={eb3.payments} isAdmin={isAdmin} />
           </div>
