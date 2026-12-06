@@ -21,6 +21,7 @@ function Field({
   required,
   placeholder,
   hint,
+  pattern,
 }: {
   label: string
   name: string
@@ -29,15 +30,18 @@ function Field({
   required?: boolean
   placeholder?: string
   hint?: string
+  pattern?: string
 }) {
   return (
     <div>
-      <label className="block text-xs font-medium text-fg-secondary mb-1.5">
+      <label htmlFor={name} className="block text-xs font-medium text-fg-secondary mb-1.5">
         {label} {required && <span className="text-red-400">*</span>}
       </label>
       <input
+        id={name}
         name={name}
         type={type}
+        pattern={pattern}
         defaultValue={defaultValue ?? ''}
         required={required}
         placeholder={placeholder}
@@ -146,6 +150,17 @@ export function ClientForm({ defaultValues, clientId, sourceLeadId }: Props) {
             name="country_of_birth"
             defaultValue={d.country_of_birth}
           />
+        </div>
+        <div className="grid grid-cols-3 gap-4 mb-4">
+          <Field label="Citizenship" name="citizenship_country" defaultValue={d.citizenship_country} />
+          <Field
+            label="Passport Number"
+            name="passport_number"
+            defaultValue={d.passport_number}
+            pattern="[A-Za-z0-9 \-]{5,30}"
+            hint="EB-3 clients see only the last 4 characters and the expiry date."
+          />
+          <Field label="Passport Expiry" name="passport_expires_on" type="date" defaultValue={d.passport_expires_on} />
         </div>
         <div className="grid grid-cols-2 gap-4 mb-4">
           <Field

@@ -9,6 +9,7 @@ import { deleteClientRow } from '@/lib/deletion/perform'
 import { closePendingFor, deletionDeps } from '@/lib/deletion/flow'
 import type { Result } from '@/lib/jobs/types'
 import { cleanSearchTerm, clientSearchFilter } from '@/lib/search/term'
+import { readClientIdentity } from '@/lib/eb3/client-identity'
 
 export async function getClients(query?: string) {
   const supabase = await createClient()
@@ -67,6 +68,7 @@ export async function createClient_(
     last_name: formData.get('last_name') as string,
     date_of_birth: formData.get('date_of_birth') as string,
     country_of_birth: (formData.get('country_of_birth') as string) || null,
+    ...readClientIdentity(formData),
     a_number: (formData.get('a_number') as string) || null,
     ssn: (formData.get('ssn') as string) || null,
     phone: (formData.get('phone') as string) || null,
@@ -122,6 +124,7 @@ export async function updateClient(id: string, formData: FormData) {
     last_name: formData.get('last_name') as string,
     date_of_birth: formData.get('date_of_birth') as string,
     country_of_birth: (formData.get('country_of_birth') as string) || null,
+    ...readClientIdentity(formData),
     a_number: (formData.get('a_number') as string) || null,
     ssn: (formData.get('ssn') as string) || null,
     phone: (formData.get('phone') as string) || null,
