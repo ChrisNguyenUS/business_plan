@@ -12,7 +12,9 @@ export default function PortalLayout({ children }: { children: React.ReactNode }
 
   useEffect(() => {
     if (!loading && !user) {
-      router.push(`/${locale}/login`);
+      // Come back here after sign-in (e.g. the claim link from an invite email).
+      const here = `${window.location.pathname}${window.location.search}`;
+      router.push(`/${locale}/login?next=${encodeURIComponent(here)}`);
     }
   }, [user, loading, locale, router]);
 

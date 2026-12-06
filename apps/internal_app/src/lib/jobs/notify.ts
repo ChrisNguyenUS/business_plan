@@ -3,6 +3,7 @@ import { emailKindFor, renderProgressEmail } from './email'
 import type { SendEmail } from './mailer'
 import { deriveProgress, formatProgressLabel } from './progress'
 import type { Result } from './types'
+import { portalLink, websiteOrigin } from '@/lib/portal/links'
 
 // A deliberately loose check: it only has to catch a typo before a send,
 // the provider is the real judge.
@@ -47,6 +48,7 @@ export async function sendStepEmail(
     stepDescriptionEn: step.description_en,
     stepDescriptionVi: step.description_vi,
     note: step.client_note,
+    portalUrl: portalLink(websiteOrigin()),
   })
 
   const sent = await send({ to, ...email })

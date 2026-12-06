@@ -30,6 +30,8 @@ import { listNotes } from '@/lib/notes/notes-db'
 import { todayInTexas } from '@/lib/tasks/dates'
 import { RecordVisit } from '@/components/search/RecordVisit'
 import { personName } from '@/lib/search/format'
+import { PortalAccess } from '@/components/clients/PortalAccess'
+import { getPortalAccess } from '@/actions/portal'
 
 export const dynamic = 'force-dynamic'
 
@@ -75,11 +77,12 @@ export default async function ClientProfilePage({
     .limit(5)
 
   // Jobs are admin-only in v1 (2026-04-16 roles plan): staff never see this section.
-  const [isAdmin, pendingRequest, eb3Cases, starred] = await Promise.all([
+  const [isAdmin, pendingRequest, eb3Cases, starred, portal] = await Promise.all([
     isCurrentUserAdmin(),
     getPendingRequestFor('client', id),
     getEb3CasesForClient(id),
     getIsFavorite('client', id),
+    client.email ? getPortalAccess(id) : Promise.resolve(null),
   ])
   const jobs = isAdmin ? await getJobsForClient(id) : []
   const [tasks, notes] = await Promise.all([
@@ -146,6 +149,7 @@ export default async function ClientProfilePage({
           </ul>
         </div>
       )}
+      {portal && <PortalAccess clientId={id} status={portal} isAdmin={isAdmin} />}
       {/* Header */}
       <div className="flex items-start justify-between">
         <div className="flex items-center gap-5">
