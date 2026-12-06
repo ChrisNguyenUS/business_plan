@@ -6,6 +6,7 @@ import { createClient } from '@/lib/supabase/server'
 import { isUuid } from '@/lib/jobs/validation'
 import type { Result } from '@/lib/jobs/types'
 import * as db from '@/lib/eb3/eb3-db'
+import { parseMilestone } from '@/lib/eb3/milestones'
 import { isEb3Path, isEb3Stage } from '@/lib/eb3/stages'
 import {
   isFieldGroup,
@@ -85,6 +86,13 @@ export async function addEb3Note(id: string, formData: FormData): Promise<Result
   const parsed = parseNote(formData)
   if (!parsed.ok) return parsed
   return after(id, await db.insertNote(await createClient(), id, parsed.value))
+}
+
+export async function saveEb3Milestone(id: string, formData: FormData): Promise<Result<null>> {
+  if (!isUuid(id)) return UNKNOWN
+  const parsed = parseMilestone(formData)
+  if (!parsed.ok) return parsed
+  return after(id, await db.saveMilestone(await createClient(), id, parsed.value))
 }
 
 /** A posted dependent_id means edit, none means add. */

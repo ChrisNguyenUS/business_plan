@@ -3,7 +3,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 /** One `supabase.from(table)…` chain, as recorded by the fake. */
 export interface Op {
   table: string
-  action: 'select' | 'insert' | 'update' | 'delete'
+  action: 'select' | 'insert' | 'update' | 'delete' | 'upsert'
   payload?: unknown
   calls: [string, ...unknown[]][]
 }
@@ -32,7 +32,7 @@ export function fakeSupabase(reply: (op: Op) => Reply = () => ({})) {
       for (const m of ['select', 'eq', 'or', 'in', 'is', 'not', 'lte', 'ilike', 'order', 'limit', 'range', 'maybeSingle', 'single']) {
         chain[m] = record(m)
       }
-      for (const a of ['insert', 'update', 'delete'] as const) {
+      for (const a of ['insert', 'update', 'delete', 'upsert'] as const) {
         chain[a] = (payload?: unknown) => {
           op.action = a
           op.payload = payload

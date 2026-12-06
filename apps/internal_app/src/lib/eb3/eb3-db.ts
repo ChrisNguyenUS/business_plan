@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { ClientBrief, Result } from '@/lib/jobs/types'
 import { totalPaid } from './balance'
+import { describeMilestoneChange, milestoneStages, type Eb3Milestone, type MilestoneFlag, type MilestoneInput } from './milestones'
 import { EB3_COUNTRY, FALLBACK_COUNTRY, type BulletinSnapshot, type Chart, type Cutoff } from './priority-date'
 import { STAGE_LABELS, canChangePath, isStageAllowed, type Eb3Path, type Eb3Stage } from './stages'
 import type { DependentInput, FieldPatch, NewEb3CaseInput, NoteInput, PaymentInput } from './validation'
@@ -84,7 +85,8 @@ export async function findEb3Case(db: Db, id: string): Promise<Eb3Detail | null>
     .from('eb3_cases')
     .select(
       `${CASE_COLUMNS}, ${PORTAL_COLUMNS}, ${CLIENT_EMBED}, ` +
-        'events:eb3_events(id, kind, from_stage, to_stage, body, client_visible, created_at, author:profiles!eb3_events_author_id_fkey(full_name)), ' +
+        'events:eb3_events(id, kind, from_stage, to_stage, milestone_stage, body, client_visible, created_at, author:profiles!eb3_events_author_id_fkey(full_name)), ' +
+        'milestones:eb3_milestones(stage, flag, completed_on, client_note, internal_note, updated_at), ' +
         'dependents:eb3_dependents(id, full_name, relation, date_of_birth, client_id), ' +
         'payments:payments!payments_eb3_case_id_fkey(id, amount, payment_date, method, milestone_label)'
     )
@@ -100,6 +102,7 @@ export async function findEb3Case(db: Db, id: string): Promise<Eb3Detail | null>
       kind: e.kind as Eb3Event['kind'],
       from_stage: (e.from_stage as Eb3Stage | null) ?? null,
       to_stage: (e.to_stage as Eb3Stage | null) ?? null,
+      milestone_stage: (e.milestone_stage as Eb3Stage | null) ?? null,
       body: (e.body as string | null) ?? null,
       client_visible: Boolean(e.client_visible),
       created_at: e.created_at as string,
@@ -130,6 +133,7 @@ export async function findEb3Case(db: Db, id: string): Promise<Eb3Detail | null>
     events,
     dependents,
     payments,
+    milestones: ((raw.milestones as Raw[] | null) ?? []).map(toMilestone),
   }
 }
 
@@ -199,6 +203,58 @@ export async function setPath(db: Db, id: string, path: Eb3Path): Promise<Result
     return fail('Move the case back to a shared stage (before NVC or I-485) to change its path.')
   }
   return updateFields(db, id, { path })
+}
+
+const MILESTONE_COLUMNS = 'stage, flag, completed_on, client_note, internal_note, updated_at'
+
+function toMilestone(raw: Raw): Eb3Milestone {
+  return {
+    stage: raw.stage as Eb3Stage,
+    flag: (raw.flag as MilestoneFlag | null) ?? null,
+    completed_on: (raw.completed_on as string | null) ?? null,
+    client_note: (raw.client_note as string | null) ?? null,
+    internal_note: (raw.internal_note as string | null) ?? null,
+    updated_at: (raw.updated_at as string | undefined) ?? '',
+  }
+}
+
+/** The path is read from the database. Saves nothing when nothing changed; one staff-only audit line otherwise. */
+export async function saveMilestone(db: Db, caseId: string, input: MilestoneInput): Promise<Result<null>> {
+  const current = await readPathAndStage(db, caseId)
+  if (!current.ok) return current
+  if (!milestoneStages(current.value.path).includes(input.stage)) {
+    return fail(`${STAGE_LABELS[input.stage]} is not a milestone on this case's path.`)
+  }
+  const { data, error: readError } = await db
+    .from('eb3_milestones')
+    .select(MILESTONE_COLUMNS)
+    .eq('eb3_case_id', caseId)
+    .eq('stage', input.stage)
+    .maybeSingle()
+  if (readError) return fail(readError.message)
+  const summary = describeMilestoneChange(data ? toMilestone(data as unknown as Raw) : null, input)
+  if (summary === '') return { ok: true, value: null }
+
+  const { error } = await db.from('eb3_milestones').upsert(
+    {
+      eb3_case_id: caseId,
+      stage: input.stage,
+      flag: input.flag,
+      completed_on: input.completedOn,
+      client_note: input.clientNote,
+      internal_note: input.internalNote,
+    },
+    { onConflict: 'eb3_case_id,stage' }
+  )
+  if (error) return fail(error.message)
+  const { error: eventError } = await db.from('eb3_events').insert({
+    eb3_case_id: caseId,
+    kind: 'milestone_update',
+    milestone_stage: input.stage,
+    body: `${STAGE_LABELS[input.stage]}: ${summary}`,
+    client_visible: false,
+  })
+  return eventError ? fail(`Saved, but the history line failed: ${eventError.message}`) : { ok: true, value: null }
 }
 
 export async function insertNote(db: Db, caseId: string, note: NoteInput): Promise<Result<null>> {
