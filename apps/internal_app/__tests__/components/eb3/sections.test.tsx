@@ -49,7 +49,7 @@ describe('Eb3FieldCard', () => {
 })
 
 describe('Eb3Dependents', () => {
-  const people = [{ id: 'd1', full_name: 'Mai', relation: 'spouse' as const, date_of_birth: '1990-01-02', client_id: null }]
+  const people = [{ id: 'd1', full_name: 'Mai', first_name: 'Mai', middle_name: null, last_name: 'Mai', country_of_birth: null, citizenship_country: null, passport_number: null, passport_expires_on: null, applicant_status: 'included' as const, client_note: null, internal_note: null, client_updated_at: '2026-12-01T00:00:00Z', relation: 'spouse' as const, date_of_birth: '1990-01-02', client_id: null }]
 
   it('adds a person', async () => {
     ;(saveEb3Dependent as jest.Mock).mockResolvedValue({ ok: true, value: null })

@@ -2,12 +2,15 @@ import {
   deleteDependent,
   deleteEb3Case,
   findEb3Case,
+  insertDependent,
   insertPayment,
   latestBulletin,
   listEb3Cases,
   setPath,
   setStage,
+  updateDependent,
 } from '@/lib/eb3/eb3-db'
+import type { DependentInput } from '@/lib/eb3/validation'
 import { fakeSupabase, has } from '../deletion/fake-supabase'
 
 const ID = '11111111-1111-4111-8111-111111111111'
@@ -185,5 +188,30 @@ describe('deleteDependent', () => {
   it('passes other errors through', async () => {
     const { client } = fakeSupabase(() => ({ error: { message: 'boom' } }))
     expect(await deleteDependent(client, ID)).toEqual({ ok: false, error: 'boom' })
+  })
+})
+
+describe('insertDependent / updateDependent', () => {
+  const input: DependentInput = {
+    firstName: 'Bao', middleName: null, lastName: 'Tran', relation: 'child', dateOfBirth: '2015-06-01',
+    countryOfBirth: 'Vietnam', citizenshipCountry: 'Vietnam', passportNumber: 'C1234567',
+    passportExpiresOn: '2030-01-01', applicantStatus: 'included', clientNote: null, internalNote: 'x',
+  }
+  const row = {
+    first_name: 'Bao', middle_name: null, last_name: 'Tran', relation: 'child', date_of_birth: '2015-06-01',
+    country_of_birth: 'Vietnam', citizenship_country: 'Vietnam', passport_number: 'C1234567',
+    passport_expires_on: '2030-01-01', applicant_status: 'included', client_note: null, internal_note: 'x',
+  }
+
+  it('writes every field and never full_name (the trigger derives it)', async () => {
+    const { client, ops } = fakeSupabase()
+    expect(await insertDependent(client, ID, input)).toEqual({ ok: true, value: null })
+    expect(ops[0].payload).toEqual({ eb3_case_id: ID, ...row })
+  })
+
+  it('updates the same fields', async () => {
+    const { client, ops } = fakeSupabase(() => ({ data: [{ id: ID }] }))
+    expect(await updateDependent(client, ID, input)).toEqual({ ok: true, value: null })
+    expect(ops[0].payload).toEqual(row)
   })
 })

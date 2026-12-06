@@ -1,4 +1,5 @@
 import type { ClientBrief } from '@/lib/jobs/types'
+import type { ApplicantStatus } from './family'
 import type { Eb3Milestone } from './milestones'
 import type { Eb3Category, Eb3Path, Eb3Stage } from './stages'
 import type { PaymentMethod } from './validation'
@@ -48,9 +49,20 @@ export interface Eb3Event {
 export interface Eb3Dependent {
   id: string
   full_name: string
+  first_name: string
+  middle_name: string | null
+  last_name: string
   relation: 'spouse' | 'child'
   date_of_birth: string | null
   client_id: string | null
+  country_of_birth: string | null
+  citizenship_country: string | null
+  passport_number: string | null
+  passport_expires_on: string | null
+  applicant_status: ApplicantStatus
+  client_note: string | null
+  internal_note: string | null
+  client_updated_at: string
 }
 
 export interface Eb3Payment {

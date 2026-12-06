@@ -95,13 +95,42 @@ describe('parseNote', () => {
 })
 
 describe('parseDependent', () => {
-  it('needs a name and a known relation', () => {
-    expect(parseDependent(form({ full_name: '', relation: 'child' }))).toEqual({ ok: false, error: 'Enter a name.' })
-    expect(parseDependent(form({ full_name: 'Bao', relation: 'cousin' }))).toEqual({ ok: false, error: 'Choose spouse or child.' })
-    expect(parseDependent(form({ full_name: ' Bao ', relation: 'child', date_of_birth: '2015-06-01' }))).toEqual({
+  const good = {
+    first_name: ' Bao ', middle_name: '', last_name: 'Tran', relation: 'child', date_of_birth: '2015-06-01',
+    country_of_birth: 'Vietnam', citizenship_country: 'Vietnam', passport_number: 'c 123-4567',
+    passport_expires_on: '2030-01-01', applicant_status: 'included', client_note: '', internal_note: ' check DOB ',
+  }
+
+  it('parses a full person and normalises the passport number', () => {
+    expect(parseDependent(form(good))).toEqual({
       ok: true,
-      value: { fullName: 'Bao', relation: 'child', dateOfBirth: '2015-06-01' },
+      value: {
+        firstName: 'Bao', middleName: null, lastName: 'Tran', relation: 'child', dateOfBirth: '2015-06-01',
+        countryOfBirth: 'Vietnam', citizenshipCountry: 'Vietnam', passportNumber: 'C1234567',
+        passportExpiresOn: '2030-01-01', applicantStatus: 'included', clientNote: null, internalNote: 'check DOB',
+      },
     })
+  })
+
+  it('needs first and last name and a known relation and status', () => {
+    expect(parseDependent(form({ ...good, first_name: ' ' }))).toEqual({ ok: false, error: 'Enter a first name.' })
+    expect(parseDependent(form({ ...good, last_name: '' }))).toEqual({ ok: false, error: 'Enter a last name.' })
+    expect(parseDependent(form({ ...good, relation: 'cousin' }))).toEqual({ ok: false, error: 'Choose spouse or child.' })
+    expect(parseDependent(form({ ...good, applicant_status: 'maybe' }))).toEqual({ ok: false, error: 'Choose an applicant status.' })
+  })
+
+  it('defaults a missing applicant status to included', () => {
+    const rest: Record<string, string> = { ...good }
+    delete rest.applicant_status
+    const result = parseDependent(form(rest))
+    expect(result.ok && result.value.applicantStatus).toBe('included')
+  })
+
+  it('refuses long names, bad passports and bad dates with readable messages', () => {
+    expect(parseDependent(form({ ...good, first_name: 'x'.repeat(61) }))).toEqual({ ok: false, error: 'First name is too long (at most 60 characters).' })
+    expect(parseDependent(form({ ...good, passport_number: 'C12' }))).toEqual({ ok: false, error: 'Passport number must be 5 to 20 letters or digits.' })
+    expect(parseDependent(form({ ...good, passport_expires_on: '2030-02-31' }))).toEqual({ ok: false, error: 'Passport expiry must be a real date.' })
+    expect(parseDependent(form({ ...good, client_note: 'x'.repeat(1001) }))).toEqual({ ok: false, error: 'Note to client is too long (at most 1000 characters).' })
   })
 })
 

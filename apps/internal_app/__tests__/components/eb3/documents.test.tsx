@@ -34,7 +34,7 @@ const request = (over: Partial<DocumentRequest>): DocumentRequest => ({
   template_key: null, title_en: 'Passport', title_vi: 'Hộ chiếu', required: true, requested_on: '2026-12-06', due_on: '2027-01-10',
   instructions: null, status: 'required', review_note: null, internal_note: null, created_at: '2026-12-06T00:00:00Z', files: [], ...over,
 })
-const dependents = [{ id: DEP, full_name: 'Mary Smith', relation: 'spouse' as const, date_of_birth: null, client_id: null }]
+const dependents = [{ id: DEP, full_name: 'Mary Smith', first_name: 'Mary', middle_name: null, last_name: 'Smith', country_of_birth: null, citizenship_country: null, passport_number: null, passport_expires_on: null, applicant_status: 'included' as const, client_note: null, internal_note: null, client_updated_at: '2026-12-01T00:00:00Z', relation: 'spouse' as const, date_of_birth: null, client_id: null }]
 const view = (requests: DocumentRequest[], isAdmin = false) =>
   render(<Eb3Documents caseId={CASE} principalName="John Smith" dependents={dependents} requests={requests} categories={categories} isAdmin={isAdmin} />)
 

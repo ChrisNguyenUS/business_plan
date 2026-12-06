@@ -1,6 +1,7 @@
 import { isValidReceiptNumber } from '@/lib/utils'
 import { isUuid, parseDeadline, parseFee, type FieldReader } from '@/lib/jobs/validation'
 import type { Result } from '@/lib/jobs/types'
+import { APPLICANT_STATUSES, normalizePassportNumber, PASSPORT_RE, type ApplicantStatus } from './family'
 import { isEb3Category, isEb3Path, type Eb3Category, type Eb3Path } from './stages'
 
 export const MAX_NOTE_LENGTH = 5000
@@ -21,9 +22,18 @@ export interface NoteInput {
   clientVisible: boolean
 }
 export interface DependentInput {
-  fullName: string
+  firstName: string
+  middleName: string | null
+  lastName: string
   relation: 'spouse' | 'child'
   dateOfBirth: string | null
+  countryOfBirth: string | null
+  citizenshipCountry: string | null
+  passportNumber: string | null
+  passportExpiresOn: string | null
+  applicantStatus: ApplicantStatus
+  clientNote: string | null
+  internalNote: string | null
 }
 export interface PaymentInput {
   amount: number
@@ -184,15 +194,62 @@ export function parseNote(form: FieldReader): Result<NoteInput> {
   return { ok: true, value: { body, clientVisible: text(form, 'client_visible') === 'on' } }
 }
 
+function parseName(raw: string, label: string, required: boolean): Result<string | null> {
+  const value = raw.trim()
+  if (value === '') return required ? fail(`Enter a ${label.toLowerCase()}.`) : { ok: true, value: null }
+  if (value.length > 60) return fail(`${label} is too long (at most 60 characters).`)
+  return { ok: true, value }
+}
+
+export function parsePassportNumber(raw: string): Result<string | null> {
+  const value = normalizePassportNumber(raw)
+  if (value === '') return { ok: true, value: null }
+  if (!PASSPORT_RE.test(value)) return fail('Passport number must be 5 to 20 letters or digits.')
+  return { ok: true, value }
+}
+
 export function parseDependent(form: FieldReader): Result<DependentInput> {
-  const fullName = text(form, 'full_name').trim()
-  if (fullName === '') return fail('Enter a name.')
-  if (fullName.length > 200) return fail('The name is too long (at most 200 characters).')
+  const firstName = parseName(text(form, 'first_name'), 'First name', true)
+  if (!firstName.ok) return firstName
+  const middleName = parseName(text(form, 'middle_name'), 'Middle name', false)
+  if (!middleName.ok) return middleName
+  const lastName = parseName(text(form, 'last_name'), 'Last name', true)
+  if (!lastName.ok) return lastName
   const relation = text(form, 'relation')
   if (relation !== 'spouse' && relation !== 'child') return fail('Choose spouse or child.')
   const dateOfBirth = parseDate(text(form, 'date_of_birth'), 'Date of birth')
   if (!dateOfBirth.ok) return dateOfBirth
-  return { ok: true, value: { fullName, relation, dateOfBirth: dateOfBirth.value } }
+  const countryOfBirth = parseText(text(form, 'country_of_birth'), 'Country of birth', 80)
+  if (!countryOfBirth.ok) return countryOfBirth
+  const citizenshipCountry = parseText(text(form, 'citizenship_country'), 'Citizenship', 80)
+  if (!citizenshipCountry.ok) return citizenshipCountry
+  const passportNumber = parsePassportNumber(text(form, 'passport_number'))
+  if (!passportNumber.ok) return passportNumber
+  const passportExpiresOn = parseDate(text(form, 'passport_expires_on'), 'Passport expiry')
+  if (!passportExpiresOn.ok) return passportExpiresOn
+  const status = text(form, 'applicant_status') || 'included'
+  if (!(APPLICANT_STATUSES as readonly string[]).includes(status)) return fail('Choose an applicant status.')
+  const clientNote = parseText(text(form, 'client_note'), 'Note to client', 1000)
+  if (!clientNote.ok) return clientNote
+  const internalNote = parseText(text(form, 'internal_note'), 'Internal note', 2000)
+  if (!internalNote.ok) return internalNote
+  return {
+    ok: true,
+    value: {
+      firstName: firstName.value as string,
+      middleName: middleName.value,
+      lastName: lastName.value as string,
+      relation,
+      dateOfBirth: dateOfBirth.value,
+      countryOfBirth: countryOfBirth.value,
+      citizenshipCountry: citizenshipCountry.value,
+      passportNumber: passportNumber.value,
+      passportExpiresOn: passportExpiresOn.value,
+      applicantStatus: status as ApplicantStatus,
+      clientNote: clientNote.value,
+      internalNote: internalNote.value,
+    },
+  }
 }
 
 export function parsePayment(form: FieldReader): Result<PaymentInput> {

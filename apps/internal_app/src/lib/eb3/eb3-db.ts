@@ -87,7 +87,7 @@ export async function findEb3Case(db: Db, id: string): Promise<Eb3Detail | null>
       `${CASE_COLUMNS}, ${PORTAL_COLUMNS}, ${CLIENT_EMBED}, ` +
         'events:eb3_events(id, kind, from_stage, to_stage, milestone_stage, body, client_visible, created_at, author:profiles!eb3_events_author_id_fkey(full_name)), ' +
         'milestones:eb3_milestones(stage, flag, completed_on, client_note, internal_note, updated_at), ' +
-        'dependents:eb3_dependents(id, full_name, relation, date_of_birth, client_id), ' +
+        'dependents:eb3_dependents(id, full_name, first_name, middle_name, last_name, relation, date_of_birth, client_id, country_of_birth, citizenship_country, passport_number, passport_expires_on, applicant_status, client_note, internal_note, client_updated_at), ' +
         'payments:payments!payments_eb3_case_id_fkey(id, amount, payment_date, method, milestone_label)'
     )
     .eq('id', id)
@@ -111,7 +111,19 @@ export async function findEb3Case(db: Db, id: string): Promise<Eb3Detail | null>
     .sort(newestFirst)
 
   const dependents = (((raw.dependents as Eb3Dependent[] | null) ?? []) as Eb3Dependent[])
-    .map((d) => ({ ...d, date_of_birth: d.date_of_birth ?? null, client_id: d.client_id ?? null }))
+    .map((d) => ({
+      ...d,
+      middle_name: d.middle_name ?? null,
+      date_of_birth: d.date_of_birth ?? null,
+      client_id: d.client_id ?? null,
+      country_of_birth: d.country_of_birth ?? null,
+      citizenship_country: d.citizenship_country ?? null,
+      passport_number: d.passport_number ?? null,
+      passport_expires_on: d.passport_expires_on ?? null,
+      applicant_status: d.applicant_status ?? 'included',
+      client_note: d.client_note ?? null,
+      internal_note: d.internal_note ?? null,
+    }))
     .sort((a, b) =>
       a.relation === b.relation ? a.full_name.localeCompare(b.full_name) : a.relation === 'spouse' ? -1 : 1
     )
@@ -265,9 +277,18 @@ export async function insertNote(db: Db, caseId: string, note: NoteInput): Promi
 }
 
 const dependentRow = (d: DependentInput) => ({
-  full_name: d.fullName,
+  first_name: d.firstName,
+  middle_name: d.middleName,
+  last_name: d.lastName,
   relation: d.relation,
   date_of_birth: d.dateOfBirth,
+  country_of_birth: d.countryOfBirth,
+  citizenship_country: d.citizenshipCountry,
+  passport_number: d.passportNumber,
+  passport_expires_on: d.passportExpiresOn,
+  applicant_status: d.applicantStatus,
+  client_note: d.clientNote,
+  internal_note: d.internalNote,
 })
 
 export async function insertDependent(db: Db, caseId: string, d: DependentInput): Promise<Result<null>> {
