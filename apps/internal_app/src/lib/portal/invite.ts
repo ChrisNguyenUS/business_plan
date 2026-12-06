@@ -31,6 +31,9 @@ export interface InviteDeps {
 
 export type InviteOutcome = 'set_password_sent' | 'claim_sent'
 
+/** No service-role key: invites cannot run. Lives here because a 'use server' file may only export async functions. */
+export const NOT_SET_UP = "Portal invites aren't set up yet."
+
 export const INVITE_MESSAGES = {
   noEmail: 'Add a valid email to this client first.',
   staff: 'This email belongs to a staff account.',
