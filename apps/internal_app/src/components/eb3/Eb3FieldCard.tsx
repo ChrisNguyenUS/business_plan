@@ -5,7 +5,8 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { updateEb3Fields } from '@/actions/eb3'
 import type { Eb3FieldName, FieldDef } from '@/lib/eb3/fields'
-import type { Eb3CaseRow } from '@/lib/eb3/types'
+import type { Eb3CaseRow, Eb3PortalFields } from '@/lib/eb3/types'
+import type { FieldGroup } from '@/lib/eb3/validation'
 import { formatCurrency, formatDate } from '@/lib/utils'
 
 const SELECT =
@@ -16,6 +17,7 @@ function show(def: FieldDef, value: string | number | null): React.ReactNode {
   if (def.kind === 'date') return formatDate(String(value))
   if (def.kind === 'money') return formatCurrency(Number(value))
   if (def.kind === 'wage_unit') return value === 'hour' ? 'per hour' : 'per year'
+  if (def.kind === 'textarea') return <span className="whitespace-pre-wrap">{String(value)}</span>
   return String(value)
 }
 
@@ -29,11 +31,11 @@ export function Eb3FieldCard({
   values,
 }: {
   caseId: string
-  group: 'dates' | 'employer'
+  group: Exclude<FieldGroup, 'fees'>
   title: string
   note?: string
   fields: FieldDef[]
-  values: Pick<Eb3CaseRow, Eb3FieldName>
+  values: Partial<Pick<Eb3CaseRow & Eb3PortalFields, Eb3FieldName>>
 }) {
   const [editing, setEditing] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -72,7 +74,7 @@ export function Eb3FieldCard({
           <div className="grid gap-3 sm:grid-cols-2">
             {fields.map((def) => {
               const id = `${group}-${def.name}`
-              const value = values[def.name]
+              const value = values[def.name] ?? null
               return (
                 <div key={def.name} className="space-y-1">
                   <label htmlFor={id} className="text-xs text-fg-secondary">{def.label}</label>
@@ -82,12 +84,20 @@ export function Eb3FieldCard({
                       <option value="hour">per hour</option>
                       <option value="year">per year</option>
                     </select>
+                  ) : def.kind === 'textarea' ? (
+                    <textarea
+                      id={id}
+                      name={def.name}
+                      rows={4}
+                      defaultValue={value === null ? '' : String(value)}
+                      className="w-full rounded-lg border border-input bg-transparent px-2 py-1.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+                    />
                   ) : (
                     <Input
                       id={id}
                       name={def.name}
                       type={def.kind === 'date' ? 'date' : 'text'}
-                      inputMode={def.kind === 'money' ? 'decimal' : undefined}
+                      inputMode={def.kind === 'money' || def.kind === 'number' ? 'decimal' : undefined}
                       defaultValue={value === null ? '' : String(value)}
                     />
                   )}
@@ -108,9 +118,9 @@ export function Eb3FieldCard({
       ) : (
         <dl className="grid gap-x-6 gap-y-2 p-4 text-sm sm:grid-cols-2">
           {fields.map((def) => (
-            <div key={def.name} className="flex justify-between gap-3 sm:block">
+            <div key={def.name} className={`flex justify-between gap-3 sm:block ${def.kind === 'textarea' ? 'sm:col-span-2' : ''}`}>
               <dt className="text-xs text-fg-tertiary">{def.label}</dt>
-              <dd className="text-fg">{show(def, values[def.name])}</dd>
+              <dd className="text-fg">{show(def, values[def.name] ?? null)}</dd>
             </div>
           ))}
         </dl>

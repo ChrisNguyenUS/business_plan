@@ -59,7 +59,43 @@ export interface Eb3Payment {
   milestone_label: string | null
 }
 
-export interface Eb3Detail extends Eb3CaseRow {
+export interface Eb3PortalFields {
+  employer_address: string | null
+  employer_city: string | null
+  employer_zip: string | null
+  work_location: string | null
+  work_schedule: string | null
+  hours_per_week: number | null
+  soc_code: string | null
+  job_description: string | null
+  employer_matched_on: string | null
+  perm_case_number: string | null
+  eta9089_filed_on: string | null
+  perm_expires_on: string | null
+  perm_status: string | null
+  uscis_status: string | null
+  i140_notice_on: string | null
+  nvc_created_on: string | null
+  nvc_invoice_id: string | null
+  ds260_status: string | null
+  dq_on: string | null
+  embassy: string | null
+  interview_on: string | null
+  interview_status: string | null
+  visa_issued_on: string | null
+}
+
+/** For fixtures and defaults: every portal field blank. */
+export const EMPTY_PORTAL_FIELDS: Eb3PortalFields = {
+  employer_address: null, employer_city: null, employer_zip: null, work_location: null, work_schedule: null,
+  hours_per_week: null, soc_code: null, job_description: null, employer_matched_on: null,
+  perm_case_number: null, eta9089_filed_on: null, perm_expires_on: null, perm_status: null,
+  uscis_status: null, i140_notice_on: null,
+  nvc_created_on: null, nvc_invoice_id: null, ds260_status: null, dq_on: null,
+  embassy: null, interview_on: null, interview_status: null, visa_issued_on: null,
+}
+
+export interface Eb3Detail extends Eb3CaseRow, Eb3PortalFields {
   client: ClientBrief | null
   events: Eb3Event[]
   dependents: Eb3Dependent[]

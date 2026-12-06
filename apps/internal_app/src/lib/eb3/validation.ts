@@ -7,7 +7,7 @@ export const MAX_NOTE_LENGTH = 5000
 export const PAYMENT_METHODS = ['cash', 'check', 'card', 'zelle'] as const
 export type PaymentMethod = (typeof PAYMENT_METHODS)[number]
 
-export const FIELD_GROUPS = ['dates', 'employer', 'fees'] as const
+export const FIELD_GROUPS = ['dates', 'employer', 'fees', 'job', 'perm', 'uscis', 'nvc', 'consular'] as const
 export type FieldGroup = (typeof FIELD_GROUPS)[number]
 export type FieldPatch = Record<string, string | number | null>
 
@@ -76,6 +76,15 @@ function parseWageUnit(raw: string): Result<string | null> {
   return fail('Wage unit must be per hour or per year.')
 }
 
+function parseHours(raw: string): Result<number | null> {
+  const value = raw.trim()
+  if (value === '') return { ok: true, value: null }
+  if (!/^\d{1,3}(\.\d{1,2})?$/.test(value)) return fail('Hours per week must be a number like 40 or 37.5.')
+  const hours = Number(value)
+  if (hours <= 0 || hours > 168) return fail('Hours per week must be more than 0 and at most 168.')
+  return { ok: true, value: hours }
+}
+
 function collect(entries: Array<[string, Result<string | number | null>]>): Result<FieldPatch> {
   const patch: FieldPatch = {}
   for (const [key, result] of entries) {
@@ -111,6 +120,49 @@ export function parseFieldGroup(group: FieldGroup, form: FieldReader): Result<Fi
       return fail('Choose per hour or per year for the wage.')
     }
     return result
+  }
+  if (group === 'job') {
+    return collect([
+      ['employer_address', parseText(text(form, 'employer_address'), 'Address', 200)],
+      ['employer_city', parseText(text(form, 'employer_city'), 'City', 100)],
+      ['employer_zip', parseText(text(form, 'employer_zip'), 'ZIP', 20)],
+      ['work_location', parseText(text(form, 'work_location'), 'Work location', 200)],
+      ['work_schedule', parseText(text(form, 'work_schedule'), 'Work schedule', 100)],
+      ['hours_per_week', parseHours(text(form, 'hours_per_week'))],
+      ['soc_code', parseText(text(form, 'soc_code'), 'SOC code', 20)],
+      ['job_description', parseText(text(form, 'job_description'), 'Job description', 5000)],
+      ['employer_matched_on', parseDate(text(form, 'employer_matched_on'), 'Employer matched')],
+    ])
+  }
+  if (group === 'perm') {
+    return collect([
+      ['perm_case_number', parseText(text(form, 'perm_case_number'), 'PERM case number', 40)],
+      ['eta9089_filed_on', parseDate(text(form, 'eta9089_filed_on'), 'ETA-9089 filed')],
+      ['perm_expires_on', parseDate(text(form, 'perm_expires_on'), 'PERM expires')],
+      ['perm_status', parseText(text(form, 'perm_status'), 'PERM status', 200)],
+    ])
+  }
+  if (group === 'uscis') {
+    return collect([
+      ['uscis_status', parseText(text(form, 'uscis_status'), 'USCIS status', 200)],
+      ['i140_notice_on', parseDate(text(form, 'i140_notice_on'), 'Notice date')],
+    ])
+  }
+  if (group === 'nvc') {
+    return collect([
+      ['nvc_created_on', parseDate(text(form, 'nvc_created_on'), 'NVC case created')],
+      ['nvc_invoice_id', parseText(text(form, 'nvc_invoice_id'), 'Invoice ID', 40)],
+      ['ds260_status', parseText(text(form, 'ds260_status'), 'DS-260 status', 200)],
+      ['dq_on', parseDate(text(form, 'dq_on'), 'Documentarily qualified')],
+    ])
+  }
+  if (group === 'consular') {
+    return collect([
+      ['embassy', parseText(text(form, 'embassy'), 'Embassy / consulate', 120)],
+      ['interview_on', parseDate(text(form, 'interview_on'), 'Interview date')],
+      ['interview_status', parseText(text(form, 'interview_status'), 'Interview status', 200)],
+      ['visa_issued_on', parseDate(text(form, 'visa_issued_on'), 'Visa issued')],
+    ])
   }
   return collect([['fee_total', parseMoney(text(form, 'fee_total'), 'Total fee')]])
 }

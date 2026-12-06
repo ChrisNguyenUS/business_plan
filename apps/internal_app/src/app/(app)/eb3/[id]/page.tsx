@@ -14,7 +14,7 @@ import { PdBadge } from '@/components/eb3/PdBadge'
 import { Eb3Dependents } from '@/components/eb3/Eb3Dependents'
 import { Eb3FieldCard } from '@/components/eb3/Eb3FieldCard'
 import { Eb3Payments } from '@/components/eb3/Eb3Payments'
-import { DATES_FIELDS, EMPLOYER_FIELDS } from '@/lib/eb3/fields'
+import { CONSULAR_FIELDS, DATES_FIELDS, EMPLOYER_FIELDS, JOB_FIELDS, NVC_FIELDS, PERM_FIELDS, USCIS_FIELDS } from '@/lib/eb3/fields'
 import { clientName } from '@/lib/eb3/list'
 import { checkPriorityDate, describePd } from '@/lib/eb3/priority-date'
 import { CATEGORY_LABELS, PATH_LABELS } from '@/lib/eb3/stages'
@@ -94,6 +94,18 @@ export default async function Eb3CasePage({ params }: { params: Promise<{ id: st
               fields={EMPLOYER_FIELDS}
               values={eb3}
             />
+            <Eb3FieldCard
+              caseId={eb3.id}
+              group="job"
+              title="Job details"
+              note="The client will be able to see this."
+              fields={JOB_FIELDS}
+              values={eb3}
+            />
+            <Eb3FieldCard caseId={eb3.id} group="perm" title="PERM (DOL)" note="The client will be able to see this." fields={PERM_FIELDS} values={eb3} />
+            <Eb3FieldCard caseId={eb3.id} group="uscis" title="USCIS" note="The client will be able to see this." fields={USCIS_FIELDS} values={eb3} />
+            <Eb3FieldCard caseId={eb3.id} group="nvc" title="NVC" note="The client will be able to see this." fields={NVC_FIELDS} values={eb3} />
+            <Eb3FieldCard caseId={eb3.id} group="consular" title="Consular processing" note="The client will be able to see this." fields={CONSULAR_FIELDS} values={eb3} />
             <Eb3Dependents caseId={eb3.id} dependents={eb3.dependents} />
             <Eb3Payments caseId={eb3.id} feeTotal={eb3.fee_total} payments={eb3.payments} isAdmin={isAdmin} />
           </div>

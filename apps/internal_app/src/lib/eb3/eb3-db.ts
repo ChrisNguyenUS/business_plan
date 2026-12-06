@@ -12,6 +12,7 @@ import type {
   Eb3Event,
   Eb3ListRow,
   Eb3Payment,
+  Eb3PortalFields,
 } from './types'
 
 // All EB-3 reads and writes. Access is decided by RLS (migration 021):
@@ -28,6 +29,13 @@ const CASE_KEYS = [
   'employer_state', 'job_title', 'wage_amount', 'wage_unit', 'fee_total', 'stage_changed_at', 'created_at', 'updated_at',
 ] as const
 const CASE_COLUMNS = CASE_KEYS.join(', ')
+const PORTAL_KEYS = [
+  'employer_address', 'employer_city', 'employer_zip', 'work_location', 'work_schedule', 'hours_per_week',
+  'soc_code', 'job_description', 'employer_matched_on', 'perm_case_number', 'eta9089_filed_on', 'perm_expires_on',
+  'perm_status', 'uscis_status', 'i140_notice_on', 'nvc_created_on', 'nvc_invoice_id', 'ds260_status', 'dq_on',
+  'embassy', 'interview_on', 'interview_status', 'visa_issued_on',
+] as const
+const PORTAL_COLUMNS = PORTAL_KEYS.join(', ')
 // FK hints: eb3_dependents also points at clients, so name the edge.
 const CLIENT_EMBED = 'client:clients!eb3_cases_client_id_fkey(id, first_name, last_name)'
 
@@ -38,6 +46,11 @@ const newestFirst = (a: { created_at: string }, b: { created_at: string }) => b.
 function toCaseRow(raw: Raw): Eb3CaseRow {
   const row = Object.fromEntries(CASE_KEYS.map((key) => [key, raw[key] ?? null])) as unknown as Eb3CaseRow
   return { ...row, wage_amount: num(raw.wage_amount), fee_total: num(raw.fee_total) }
+}
+
+function toPortalFields(raw: Raw): Eb3PortalFields {
+  const fields = Object.fromEntries(PORTAL_KEYS.map((key) => [key, raw[key] ?? null])) as unknown as Eb3PortalFields
+  return { ...fields, hours_per_week: num(raw.hours_per_week) }
 }
 
 /** Most recently touched first. Throws: an RLS-empty list and an error must not look alike. */
@@ -70,7 +83,7 @@ export async function findEb3Case(db: Db, id: string): Promise<Eb3Detail | null>
   const { data, error } = await db
     .from('eb3_cases')
     .select(
-      `${CASE_COLUMNS}, ${CLIENT_EMBED}, ` +
+      `${CASE_COLUMNS}, ${PORTAL_COLUMNS}, ${CLIENT_EMBED}, ` +
         'events:eb3_events(id, kind, from_stage, to_stage, body, client_visible, created_at, author:profiles!eb3_events_author_id_fkey(full_name)), ' +
         'dependents:eb3_dependents(id, full_name, relation, date_of_birth, client_id), ' +
         'payments:payments!payments_eb3_case_id_fkey(id, amount, payment_date, method, milestone_label)'
@@ -110,7 +123,14 @@ export async function findEb3Case(db: Db, id: string): Promise<Eb3Detail | null>
     }))
     .sort((a, b) => b.payment_date.localeCompare(a.payment_date))
 
-  return { ...toCaseRow(raw), client: (raw.client as ClientBrief | null) ?? null, events, dependents, payments }
+  return {
+    ...toCaseRow(raw),
+    ...toPortalFields(raw),
+    client: (raw.client as ClientBrief | null) ?? null,
+    events,
+    dependents,
+    payments,
+  }
 }
 
 /** Newest published bulletin, EB-3 cells for Vietnam and All Chargeability only. null on any problem (spec §5). */
