@@ -1,5 +1,6 @@
 import { supabase } from '@/lib/supabase';
 import { parsePortalData, type PortalData } from './types';
+import { parsePortalDocuments, type PortalCaseDocuments } from './documents';
 
 export type PortalState =
   | { status: 'loading' }
@@ -15,4 +16,25 @@ export async function fetchPortal(): Promise<PortalState> {
     return { status: 'error' };
   }
   return { status: 'ready', data: parsePortalData(res.data), notice: link.data === 'ambiguous' ? 'ambiguous' : null };
+}
+
+export type DocumentsState =
+  | { status: 'idle' }
+  | { status: 'loading' }
+  | { status: 'ready'; cases: PortalCaseDocuments[] }
+  | { status: 'error' };
+
+/** The client's EB-3 documents. Never throws: a failure only affects the document parts of the portal. */
+export async function fetchDocuments(): Promise<DocumentsState> {
+  try {
+    const res = await supabase.rpc('portal_my_documents');
+    if (res.error) {
+      console.error('portal_my_documents failed', res.error);
+      return { status: 'error' };
+    }
+    return { status: 'ready', cases: parsePortalDocuments(res.data) };
+  } catch (error) {
+    console.error('portal_my_documents failed', error);
+    return { status: 'error' };
+  }
 }
