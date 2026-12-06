@@ -40,9 +40,9 @@ The principal's applicant category is always "Principal"; the principal has no c
 
 | Column | Type | Rule |
 |---|---|---|
-| `first_name` | text NOT NULL | 1–100 chars after trim |
-| `middle_name` | text | NULL or 1–100 chars |
-| `last_name` | text NOT NULL | 1–100 chars after trim |
+| `first_name` | text NOT NULL | 1–60 chars after trim (so the derived `full_name` fits its 200-char check) |
+| `middle_name` | text | NULL or 1–60 chars |
+| `last_name` | text NOT NULL | 1–60 chars after trim |
 | `country_of_birth` | text | NULL or 1–80 chars |
 | `citizenship_country` | text | NULL or 1–80 chars |
 | `passport_number` | text | NULL or `^[A-Z0-9]{5,20}$` |
@@ -86,7 +86,7 @@ The principal's applicant category is always "Principal"; the principal has no c
 **`portal_my_family() → jsonb`** — one entry per EB-3 case of the caller (`clients.user_id = auth.uid()`), newest first:
 
 ```
-{ eb3_case_id,
+{ eb3_case_id, stage,
   people: [ { id (null = principal), relation ('principal'|'spouse'|'child'),
               first_name, middle_name, last_name, date_of_birth,
               country_of_birth, citizenship_country,
@@ -122,7 +122,7 @@ The principal's applicant category is always "Principal"; the principal has no c
   - **Member list** (compact rows, not big cards): role label (Principal applicant / Spouse / Child), full legal name, age, applicant category badge, status badge (**Complete** green / **Incomplete** amber) and, when relevant, **Passport expiring** amber / **Passport expired** red.
   - Selecting a member shows **details** (side panel on desktop, stacked below on mobile): first / middle / last name, date of birth + age, country of birth, citizenship, passport `••••1234`, passport expiry, applicant category, note from Manna (`client_note`), "Last updated <client_updated_at>" for dependents. Missing items listed in plain words under an Incomplete badge ("Manna still needs: passport number, citizenship").
   - **Request a correction** button in the details → dialog: "What should we correct?" textarea (1–1000 chars), Send; success message "Sent. Manna will update your details and reply here." Busy/close/retry handling as in slice B's upload dialog (try/catch, ignore close while busy).
-  - **Your correction requests** list under the details for that person (and an "All requests" count in the header): message, sent date, status badge (Waiting / Handled), Manna's reply.
+  - **Your correction requests** list under the details for that person: message, sent date, status badge (Waiting / Handled), Manna's reply.
   - Footnote: "Legal identity details can only be changed by Manna. Age is calculated from date of birth." No CSPA wording.
   - Empty dependents → only the principal row plus "No family members are listed on your case. If someone is missing, request a correction."
   - Cancelled case → page read-only, no request button (unlike slice B, controls are hidden up front).
