@@ -61,7 +61,7 @@ A milestone is **completed** when it is before the current stage on the case's p
 - A row exists only when staff set something. No row = plain status from the stage.
 - `not_applicable` (e.g. DQ) removes the milestone from the progress count.
 - Default completion date, in order: `completed_on` → the real filing/approval date where one exists (`perm_filed_on`, `perm_approved_on`, `i140_filed_on`, `i140_approved_on`) → the time of the `stage_change` event that moved the case past it.
-- Every change writes an `eb3_events` row (new kind `milestone_update`; `client_visible` true only when it carries a client note) so history is preserved. The `eb3_events_shape` CHECK is extended accordingly.
+- Every save writes one staff-only `eb3_events` row (new kind `milestone_update`, new column `milestone_stage`, `client_visible` always false; the body says what changed but never contains note text) so history is preserved. Clients get milestone client notes straight from `eb3_milestones` through the RPC, not through events. The `eb3_events_kind_check` and `eb3_events_shape` CHECKs are extended accordingly.
 - RLS like 021: staff + admin SELECT/INSERT/UPDATE, admin DELETE; `REVOKE ALL … FROM anon, PUBLIC`; clients never read the table directly.
 
 ### 2.3 New columns on `eb3_cases`
@@ -93,7 +93,7 @@ Today `eb3_events.client_visible` defaults to false and only staff-ticked notes 
 Routes under `/[locale]/portal`: `/` (Overview), `/case` (Case Details). `portal/claim` unchanged.
 
 - **Shell:** shown only when the data has ≥ 1 EB-3 case. Left sidebar on desktop, horizontally scrollable tabs on mobile, under the unchanged site header. Nav lists only built pages (Overview, Case Details); later slices add theirs. Clients without EB-3 render today's `PortalView`.
-- Several EB-3 cases: a case picker at the top of both pages (`?case=<id>`), newest active first.
+- Several EB-3 cases: a case picker above the page content; the selection lives in the portal provider state (not the URL, which would force a Suspense boundary), defaulting to the newest case.
 - **Overview** (order): welcome + status badge + last updated · progress card (3-phase indicator, current stage, "Phase x of 3", "n of m milestones", one-sentence stage explanation; hold / waiting-PD banners) · stat cards: Current Stage, Family Members, Pending Actions (= milestones flagged `action_required`); Documents Received is added in slice B, no fake zero · Next Action (only when any exist; links to the milestone) · Recent Activity (latest 5 visible events + milestone client notes) · compact "Explore Other Manna Services" (existing suggestions + Calendly).
 - **Case Details**, three tabs:
   - *Progress Tracker:* phases as accordion (current phase open); per milestone icon, status, completed date, description, Manna's note; Case Summary card on the right.
