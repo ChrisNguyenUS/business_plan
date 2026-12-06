@@ -32,6 +32,7 @@ describe('buildNav', () => {
       '/pdf-generator',
       '/tracker',
       '/deletion-requests',
+      '/document-categories',
     ])
   })
 
@@ -80,4 +81,11 @@ describe('withFavorites', () => {
       { href: '/leads?status=hot', label: 'Hot leads', icon: Rows3 },
     ])
   })
+})
+
+it('shows Document categories to admins only', () => {
+  const admin = buildNav({ isAdmin: true, pendingDeletions: 0 }).flatMap((g) => g.items.map((i) => i.href))
+  const staff = buildNav({ isAdmin: false, pendingDeletions: 0 }).flatMap((g) => g.items.map((i) => i.href))
+  expect(admin).toContain('/document-categories')
+  expect(staff).not.toContain('/document-categories')
 })

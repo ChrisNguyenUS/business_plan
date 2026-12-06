@@ -11,6 +11,7 @@ import {
   Plane,
   Rows3,
   ScanSearch,
+  Tags,
   Trash2,
   TrendingUp,
   Users,
@@ -75,7 +76,10 @@ const NAV: NavGroupDef[] = [
   {
     label: 'Admin',
     adminOnly: true,
-    items: [{ href: '/deletion-requests', label: 'Deletion requests', icon: Trash2 }],
+    items: [
+      { href: '/deletion-requests', label: 'Deletion requests', icon: Trash2 },
+      { href: '/document-categories', label: 'Document categories', icon: Tags },
+    ],
   },
 ]
 
