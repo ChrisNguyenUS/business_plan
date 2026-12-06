@@ -32,4 +32,15 @@ describe('ClientForm passport fields', () => {
     expect((screen.getByLabelText('Passport Expiry') as HTMLInputElement).value).toBe('2030-01-01')
     expect(screen.getByText('EB-3 clients see only the last 4 characters and the expiry date.')).toBeInTheDocument()
   })
+
+  it('uses a pattern that counts only letters and digits, 5 to 20, and compiles under the v flag', () => {
+    render(<ClientForm defaultValues={{}} clientId="c1" />)
+    const input = screen.getByLabelText('Passport Number') as HTMLInputElement
+    expect(input.getAttribute('title')).toBe('5 to 20 letters or digits')
+    const re = new RegExp(`^(?:${input.getAttribute('pattern')})$`, 'v')
+    expect(re.test('c 123 4567')).toBe(true)
+    expect(re.test('C-1234567')).toBe(true)
+    expect(re.test('AB-12')).toBe(false)
+    expect(re.test('1'.repeat(21))).toBe(false)
+  })
 })

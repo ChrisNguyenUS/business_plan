@@ -22,6 +22,7 @@ function Field({
   placeholder,
   hint,
   pattern,
+  title,
 }: {
   label: string
   name: string
@@ -31,6 +32,7 @@ function Field({
   placeholder?: string
   hint?: string
   pattern?: string
+  title?: string
 }) {
   return (
     <div>
@@ -42,6 +44,7 @@ function Field({
         name={name}
         type={type}
         pattern={pattern}
+        title={title}
         defaultValue={defaultValue ?? ''}
         required={required}
         placeholder={placeholder}
@@ -157,7 +160,8 @@ export function ClientForm({ defaultValues, clientId, sourceLeadId }: Props) {
             label="Passport Number"
             name="passport_number"
             defaultValue={d.passport_number}
-            pattern="[A-Za-z0-9 \-]{5,30}"
+            pattern="\s*(?:[A-Za-z0-9][\s\-]*){5,20}"
+            title="5 to 20 letters or digits"
             hint="EB-3 clients see only the last 4 characters and the expiry date."
           />
           <Field label="Passport Expiry" name="passport_expires_on" type="date" defaultValue={d.passport_expires_on} />
