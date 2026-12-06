@@ -35,7 +35,7 @@ export interface Eb3ListRow extends Eb3CaseRow {
 
 export interface Eb3Event {
   id: string
-  kind: 'stage_change' | 'note' | 'milestone_update'
+  kind: 'stage_change' | 'note' | 'milestone_update' | 'document_update'
   from_stage: Eb3Stage | null
   to_stage: Eb3Stage | null
   milestone_stage?: Eb3Stage | null
