@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache'
 import { createClient } from '@/lib/supabase/server'
+import { getStaffSession } from '@/lib/auth/session'
 import { isUuid } from '@/lib/jobs/validation'
 import type { Result } from '@/lib/jobs/types'
 import * as db from '@/lib/views/db'
@@ -34,17 +35,14 @@ function after<T>(result: Result<T>): Result<T> {
 export async function getSavedViewState(page: ViewPage, search: RawSearch): Promise<SavedViewState | null> {
   try {
     const supabase = await createClient()
-    const {
-      data: { user },
-    } = await supabase.auth.getUser()
-    if (!user) return null
-    const [rows, profile, favorites] = await Promise.all([
+    const [session, rows, favorites] = await Promise.all([
+      getStaffSession(),
       db.listViews(supabase, page),
-      supabase.from('profiles').select('role').eq('id', user.id).single(),
       db.listFavorites(supabase),
     ])
+    if (!session) return null
     const favoriteViewIds = favorites.flatMap((fav) => (fav.kind === 'view' && fav.view_id ? [fav.view_id] : []))
-    return savedViewState(page, search, rows, { id: user.id, isAdmin: profile.data?.role === 'admin' }, favoriteViewIds)
+    return savedViewState(page, search, rows, { id: session.id, isAdmin: session.role === 'admin' }, favoriteViewIds)
   } catch (error) {
     console.error('[views] saved view state failed', error)
     return null

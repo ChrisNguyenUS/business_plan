@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server'
+import { getStaffSession } from '@/lib/auth/session'
 import { redirect } from 'next/navigation'
 import { cookies } from 'next/headers'
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar'
@@ -17,25 +18,16 @@ export default async function AppLayout({
 }: {
   children: React.ReactNode
 }) {
-  const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
-
-  if (!user) redirect('/login')
-
-  // Fetch user profile to determine role
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('full_name, role')
-    .eq('id', user.id)
-    .single()
+  // Shared with the page below (cache()): one auth + profile read per request.
+  const session = await getStaffSession()
+  if (!session) redirect('/login')
 
   // Defense-in-depth: block client accounts that slipped past the proxy (src/proxy.ts)
-  if (!profile || profile.role === 'client') redirect('/login')
+  if (!session.role || session.role === 'client') redirect('/login')
 
-  const isAdmin = profile.role === 'admin'
-  const displayName = profile.full_name || user.email?.split('@')[0] || 'Staff'
+  const supabase = await createClient()
+  const isAdmin = session.role === 'admin'
+  const displayName = session.fullName || session.email?.split('@')[0] || 'Staff'
   const initials = displayName
     .split(' ')
     .filter(Boolean)
