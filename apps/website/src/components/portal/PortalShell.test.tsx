@@ -18,7 +18,7 @@ afterEach(() => {
 
 const context = (ids: string[], over: Partial<PortalContextValue> = {}): PortalContextValue => {
   const eb3List = ids.map((id) => eb3Case({ id, employer_name: `Employer ${id}`, stage: 'contract' }));
-  return { state: { status: 'ready', data: { ...EMPTY_PORTAL, eb3: eb3List }, notice: null }, retry: () => {}, eb3List, selected: eb3List[0] ?? null, selectCase: () => {}, documents: { status: 'idle' }, selectedDocuments: null, reloadDocuments: () => {}, family: { status: 'idle' }, selectedFamily: null, reloadFamily: () => {}, ...over };
+  return { state: { status: 'ready', data: { ...EMPTY_PORTAL, eb3: eb3List }, notice: null }, retry: () => {}, eb3List, selected: eb3List[0] ?? null, selectCase: () => {}, documents: { status: 'idle' }, selectedDocuments: null, reloadDocuments: () => {}, family: { status: 'idle' }, selectedFamily: null, reloadFamily: () => {}, unread: {}, reloadUnread: () => {}, ...over };
 };
 
 describe('PortalShell', () => {
@@ -86,5 +86,24 @@ describe('PortalShell', () => {
     expect(picker.options[0].textContent).toContain('Employer e1');
     fireEvent.change(picker, { target: { value: 'e2' } });
     expect(selectCase).toHaveBeenCalledWith('e2');
+  });
+
+  it('adds Messages after Documents with the total unread count', () => {
+    path = '/en/portal/messages';
+    ctx = context(['e1', 'e2'], { unread: { e1: 2, e2: 1 } });
+    render(<PortalShell><p>page</p></PortalShell>);
+    const links = screen.getAllByRole('link');
+    const names = links.map((l) => l.getAttribute('href'));
+    expect(names.indexOf('/en/portal/messages')).toBe(names.indexOf('/en/portal/documents') + 1);
+    const messages = screen.getByRole('link', { name: /Messages/ });
+    expect(messages.getAttribute('aria-current')).toBe('page');
+    expect(messages.textContent).toContain('3');
+    expect(screen.getByLabelText('3 unread')).toBeTruthy();
+  });
+
+  it('shows no badge when nothing is unread', () => {
+    ctx = context(['e1']);
+    render(<PortalShell><p>page</p></PortalShell>);
+    expect(screen.queryByLabelText(/unread/)).toBeNull();
   });
 });

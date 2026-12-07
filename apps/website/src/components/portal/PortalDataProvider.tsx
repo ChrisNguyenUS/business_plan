@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useAuth } from '@/components/providers/AuthProvider';
 import { fetchDocuments, fetchFamily, fetchPortal, type DocumentsState, type FamilyState, type PortalState } from '@/lib/portal/fetch';
+import { loadUnread } from '@/lib/portal/messages';
 import type { PortalCaseDocuments } from '@/lib/portal/documents';
 import type { PortalCaseFamily } from '@/lib/portal/family';
 import type { PortalEb3 } from '@/lib/portal/types';
@@ -19,6 +20,8 @@ export interface PortalContextValue {
   family: FamilyState;
   selectedFamily: PortalCaseFamily | null;
   reloadFamily: () => void;
+  unread: Record<string, number>;
+  reloadUnread: () => void;
 }
 
 const PortalContext = createContext<PortalContextValue | null>(null);
@@ -29,11 +32,13 @@ export function PortalDataProvider({
   loader = fetchPortal,
   documentsLoader = fetchDocuments,
   familyLoader = fetchFamily,
+  unreadLoader = loadUnread,
 }: {
   children: ReactNode;
   loader?: () => Promise<PortalState>;
   documentsLoader?: () => Promise<DocumentsState>;
   familyLoader?: () => Promise<FamilyState>;
+  unreadLoader?: () => Promise<Record<string, number> | null>;
 }) {
   const { user } = useAuth();
   const [state, setState] = useState<PortalState>({ status: 'loading' });
@@ -43,6 +48,8 @@ export function PortalDataProvider({
   const [docAttempt, setDocAttempt] = useState(0);
   const [family, setFamily] = useState<FamilyState>({ status: 'idle' });
   const [familyAttempt, setFamilyAttempt] = useState(0);
+  const [unread, setUnread] = useState<Record<string, number>>({});
+  const [unreadAttempt, setUnreadAttempt] = useState(0);
 
   useEffect(() => {
     if (!user) return;
@@ -80,6 +87,19 @@ export function PortalDataProvider({
     };
   }, [hasEb3, familyLoader, familyAttempt]);
 
+  useEffect(() => {
+    if (!hasEb3) return;
+    let alive = true;
+    unreadLoader().then((next) => {
+      if (alive && next) setUnread(next);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [hasEb3, unreadLoader, unreadAttempt]);
+
+  const reloadUnread = useCallback(() => setUnreadAttempt((n) => n + 1), []);
+
   const retry = useCallback(() => {
     setState({ status: 'loading' });
     setAttempt((n) => n + 1);
@@ -101,8 +121,8 @@ export function PortalDataProvider({
   const selectedFamily =
     family.status === 'ready' && selected ? family.cases.find((c) => c.eb3_case_id === selected.id) ?? null : null;
   const value = useMemo<PortalContextValue>(
-    () => ({ state, retry, eb3List, selected, selectCase: setSelectedId, documents, selectedDocuments, reloadDocuments, family, selectedFamily, reloadFamily }),
-    [state, retry, eb3List, selected, documents, selectedDocuments, reloadDocuments, family, selectedFamily, reloadFamily],
+    () => ({ state, retry, eb3List, selected, selectCase: setSelectedId, documents, selectedDocuments, reloadDocuments, family, selectedFamily, reloadFamily, unread, reloadUnread }),
+    [state, retry, eb3List, selected, documents, selectedDocuments, reloadDocuments, family, selectedFamily, reloadFamily, unread, reloadUnread],
   );
   return <PortalContext.Provider value={value}>{children}</PortalContext.Provider>;
 }

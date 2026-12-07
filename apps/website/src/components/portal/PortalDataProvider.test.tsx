@@ -14,7 +14,7 @@ afterEach(cleanup);
 const ready = (ids: string[]): PortalState => ({ status: 'ready', data: { ...EMPTY_PORTAL, eb3: ids.map((id) => eb3Case({ id })) }, notice: null });
 
 function Probe() {
-  const { state, selected, selectCase, retry, eb3List, documents, selectedDocuments, reloadDocuments, family, selectedFamily, reloadFamily } = usePortalData();
+  const { state, selected, selectCase, retry, eb3List, documents, selectedDocuments, reloadDocuments, family, selectedFamily, reloadFamily, unread, reloadUnread } = usePortalData();
   return (
     <div>
       <p data-testid="status">{state.status}</p>
@@ -24,6 +24,8 @@ function Probe() {
       <p data-testid="docs-case">{selectedDocuments?.eb3_case_id ?? 'none'}</p>
       <p data-testid="fam">{family.status}</p>
       <p data-testid="fam-case">{selectedFamily?.eb3_case_id ?? 'none'}</p>
+      <p data-testid="unread">{JSON.stringify(unread)}</p>
+      <button onClick={reloadUnread}>reload unread</button>
       <button onClick={reloadFamily}>reload family</button>
       <button onClick={() => selectCase('e2')}>pick</button>
       <button onClick={retry}>retry</button>
@@ -34,12 +36,14 @@ function Probe() {
 
 const noDocs = async (): Promise<DocumentsState> => ({ status: 'ready', cases: [] });
 const noFamily = async (): Promise<FamilyState> => ({ status: 'ready', cases: [] });
+const noUnread = async (): Promise<Record<string, number> | null> => ({});
 const mount = (
   loader: () => Promise<PortalState>,
   documentsLoader: () => Promise<DocumentsState> = noDocs,
   familyLoader: () => Promise<FamilyState> = noFamily,
+  unreadLoader: () => Promise<Record<string, number> | null> = noUnread,
 ) =>
-  render(<PortalDataProvider loader={loader} documentsLoader={documentsLoader} familyLoader={familyLoader}><Probe /></PortalDataProvider>);
+  render(<PortalDataProvider loader={loader} documentsLoader={documentsLoader} familyLoader={familyLoader} unreadLoader={unreadLoader}><Probe /></PortalDataProvider>);
 
 describe('PortalDataProvider', () => {
   it('loads once and picks the first (newest) case by default', async () => {
@@ -172,5 +176,23 @@ describe('PortalDataProvider', () => {
     const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
     expect(() => render(<Probe />)).toThrow('usePortalData must be used inside PortalDataProvider');
     spy.mockRestore();
+  });
+
+  it('loads unread counts for EB-3 clients, reloads on demand and keeps counts when a reload fails', async () => {
+    const unreadLoader = vi.fn<() => Promise<Record<string, number> | null>>()
+      .mockResolvedValueOnce({ e1: 2 })
+      .mockResolvedValueOnce(null);
+    mount(async () => ready(['e1']), noDocs, noFamily, unreadLoader);
+    await waitFor(() => expect(screen.getByTestId('unread').textContent).toBe('{"e1":2}'));
+    fireEvent.click(screen.getByText('reload unread'));
+    await waitFor(() => expect(unreadLoader).toHaveBeenCalledTimes(2));
+    expect(screen.getByTestId('unread').textContent).toBe('{"e1":2}');
+  });
+
+  it('does not ask for unread counts without an EB-3 case', async () => {
+    const unreadLoader = vi.fn(async () => ({}));
+    mount(async () => ready([]), noDocs, noFamily, unreadLoader);
+    await waitFor(() => expect(screen.getByTestId('status').textContent).toBe('ready'));
+    expect(unreadLoader).not.toHaveBeenCalled();
   });
 });

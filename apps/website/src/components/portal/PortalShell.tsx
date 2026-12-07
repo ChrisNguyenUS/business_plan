@@ -7,7 +7,7 @@ import { usePortalData } from './PortalDataProvider';
 
 /** Sidebar (desktop) / scrolling tabs (mobile) around the EB-3 pages. Anyone without an EB-3 case gets the bare page. */
 export function PortalShell({ children }: { children: React.ReactNode }) {
-  const { state, eb3List, selected, selectCase } = usePortalData();
+  const { state, eb3List, selected, selectCase, unread } = usePortalData();
   const params = useParams<{ locale: string }>();
   const pathname = usePathname();
   const locale = toPortalLocale(params.locale);
@@ -17,11 +17,13 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
   if (state.status !== 'ready' || eb3List.length === 0) return <>{children}</>;
 
   const base = `/${locale}/portal`;
-  const items = [
+  const unreadTotal = Object.values(unread).reduce((a, b) => a + b, 0);
+  const items: { href: string; label: string; active: boolean; badge?: number }[] = [
     { href: base, label: text.navOverview, active: pathname === base },
     { href: `${base}/case`, label: text.navCase, active: pathname.startsWith(`${base}/case`) },
     { href: `${base}/family`, label: copy.family.nav, active: pathname.startsWith(`${base}/family`) },
     { href: `${base}/documents`, label: copy.documents.nav, active: pathname.startsWith(`${base}/documents`) },
+    { href: `${base}/messages`, label: copy.messages.nav, active: pathname.startsWith(`${base}/messages`), badge: unreadTotal },
   ];
 
   return (
@@ -36,6 +38,14 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
               className={`whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium ${item.active ? 'bg-teal-light text-primary' : 'text-charcoal hover:bg-muted'}`}
             >
               {item.label}
+              {item.badge ? (
+                <span
+                  aria-label={copy.messages.unreadLabel(item.badge)}
+                  className="ml-2 inline-flex min-w-5 justify-center rounded-full bg-red-600 px-1.5 text-xs font-semibold text-white"
+                >
+                  {item.badge > 99 ? '99+' : item.badge}
+                </span>
+              ) : null}
             </Link>
           ))}
         </nav>
