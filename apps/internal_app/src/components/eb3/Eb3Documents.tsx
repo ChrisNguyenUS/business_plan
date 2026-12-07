@@ -1,6 +1,8 @@
 'use client'
 
 import { useState, useTransition } from 'react'
+import { DocumentReminder } from '@/components/documents/DocumentReminder'
+import type { ReminderPanel } from '@/lib/documents/reminder-db'
 import { Button } from '@/components/ui/button'
 import {
   generateEb3Checklist,
@@ -73,6 +75,7 @@ export function Eb3Documents({
   requests,
   categories,
   isAdmin,
+  reminder,
 }: {
   caseId: string
   principalName: string
@@ -80,6 +83,7 @@ export function Eb3Documents({
   requests: DocumentRequest[]
   categories: DocumentCategory[]
   isAdmin: boolean
+  reminder?: ReminderPanel | null
 }) {
   const [panel, setPanel] = useState<Panel>(null)
   const [message, setMessage] = useState<string | null>(null)
@@ -118,10 +122,13 @@ export function Eb3Documents({
           <h2 className="text-sm font-medium text-fg">Documents</h2>
           <p className="text-xs text-fg-tertiary">The client will be able to see this. Internal notes stay here.</p>
         </div>
-        <div className="flex flex-wrap gap-1">
-          <Button variant="ghost" size="sm" onClick={generate} disabled={pending}>Generate standard checklist</Button>
-          <Button variant="ghost" size="sm" onClick={() => setPanel({ kind: 'add' })}>Add document</Button>
-          <Button variant="ghost" size="sm" onClick={() => setPanel({ kind: 'send' })}>Send document to client</Button>
+        <div className="flex flex-col items-end gap-1">
+          <div className="flex flex-wrap gap-1">
+            <Button variant="ghost" size="sm" onClick={generate} disabled={pending}>Generate standard checklist</Button>
+            <Button variant="ghost" size="sm" onClick={() => setPanel({ kind: 'add' })}>Add document</Button>
+            <Button variant="ghost" size="sm" onClick={() => setPanel({ kind: 'send' })}>Send document to client</Button>
+          </div>
+          {reminder && <DocumentReminder kind="eb3" id={caseId} panel={reminder} />}
         </div>
       </div>
       {message && <p className="px-4 pt-2 text-sm text-fg-secondary" role="status">{message}</p>}

@@ -14,6 +14,7 @@ jest.mock('@/actions/job-documents', () => ({
 }))
 // JobDocuments imports ACCEPT/FIELD from the EB-3 form modules, which pull in the EB-3 server actions (next/cache).
 jest.mock('@/actions/eb3-documents', () => ({}))
+jest.mock('@/actions/document-reminders', () => ({ getReminderDraft: jest.fn(), sendReminder: jest.fn() }))
 const upload = jest.fn(async () => ({ error: null }))
 jest.mock('@/lib/supabase/client', () => ({ createClient: () => ({ storage: { from: () => ({ upload }) } }) }))
 
@@ -95,5 +96,12 @@ describe('JobDocuments', () => {
     await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Open lease.pdf' })))
     expect(openJobDocumentFile).toHaveBeenCalledWith(JOB, file.storage_path, false)
     expect(open).toHaveBeenCalledWith('https://s', '_blank', 'noopener')
+  })
+
+  it('shows the reminder button when a reminder panel is given, and nothing extra without one', () => {
+    const { rerender } = render(<JobDocuments jobId={JOB} requests={[req({})]} />)
+    expect(screen.queryByRole('button', { name: 'Email client about documents' })).toBeNull()
+    rerender(<JobDocuments jobId={JOB} requests={[req({})]} reminder={{ outstanding: 1, problem: null, reminders: [] }} />)
+    expect(screen.getByRole('button', { name: 'Email client about documents' })).toBeTruthy()
   })
 })

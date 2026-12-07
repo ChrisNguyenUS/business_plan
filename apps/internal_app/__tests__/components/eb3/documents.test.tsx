@@ -19,6 +19,7 @@ jest.mock('@/actions/eb3-documents', () => ({
   removeEb3Document: jest.fn(),
   reviewEb3Document: jest.fn(),
 }))
+jest.mock('@/actions/document-reminders', () => ({ getReminderDraft: jest.fn(), sendReminder: jest.fn() }))
 const upload = jest.fn(async () => ({ error: null }))
 jest.mock('@/lib/supabase/client', () => ({ createClient: () => ({ storage: { from: () => ({ upload }) } }) }))
 
@@ -128,4 +129,21 @@ it('offers Delete on a document with files only to admins', () => {
   view([withFile], true)
   expect(screen.getByRole('button', { name: 'Delete Passport' })).toBeTruthy()
   expect(removeEb3Document).not.toHaveBeenCalled()
+})
+
+it('shows the reminder button when a reminder panel is given', () => {
+  render(
+    <Eb3Documents
+      caseId={CASE}
+      principalName="An Tran"
+      dependents={[]}
+      requests={[]}
+      categories={[]}
+      isAdmin={false}
+      reminder={{ outstanding: 0, problem: 'Nothing is outstanding.', reminders: [] }}
+    />
+  )
+  const button = screen.getByRole('button', { name: 'Email client about documents' }) as HTMLButtonElement
+  expect(button.disabled).toBe(true)
+  expect(screen.getByText('Nothing is outstanding.')).toBeTruthy()
 })
