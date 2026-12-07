@@ -19,9 +19,13 @@ export function RecentActivity({
 
   useEffect(() => {
     let alive = true;
-    loadActivity(caseId).then((res) => {
-      if (alive) setState(res.ok ? { status: 'ready', items: res.value } : { status: 'error' });
-    });
+    loadActivity(caseId)
+      .then((res) => {
+        if (alive) setState(res.ok ? { status: 'ready', items: res.value } : { status: 'error' });
+      })
+      .catch(() => {
+        if (alive) setState({ status: 'error' });
+      });
     return () => {
       alive = false;
     };

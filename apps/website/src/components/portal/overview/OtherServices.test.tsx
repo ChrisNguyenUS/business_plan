@@ -1,9 +1,17 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen, within } from '@testing-library/react';
 import { Overview } from './Overview';
 import { eb3Case } from '@/lib/portal/test-fixtures';
 import { EMPTY_PORTAL, type PortalData, type PortalJob } from '@/lib/portal/types';
+
+const loadActivity = vi.fn();
+vi.mock('@/lib/supabase', () => ({ supabase: {} }));
+vi.mock('@/lib/portal/messages', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/portal/messages')>()),
+  loadActivity: (...a: unknown[]) => loadActivity(...a),
+}));
+beforeEach(() => loadActivity.mockReset().mockResolvedValue({ ok: true, value: [] }));
 
 afterEach(cleanup);
 
