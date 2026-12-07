@@ -53,6 +53,12 @@ describe('ServiceDetail', () => {
     expect(within(items()[2]).queryByText('Your step')).toBeNull();
   });
 
+  it('does not repeat the waiting status next to the Your step tag', () => {
+    render(<ServiceDetail job={job()} copy={PORTAL_COPY.en} locale="en" />);
+    expect(within(items()[1]).queryByText('Waiting on you')).toBeNull();
+    expect(within(items()[0]).getByText('Done')).toBeTruthy();
+  });
+
   it('has no callout once the service is complete', () => {
     render(<ServiceDetail job={job({ status: 'complete' })} copy={PORTAL_COPY.en} locale="en" />);
     expect(screen.queryByText(/Waiting on you:/)).toBeNull();

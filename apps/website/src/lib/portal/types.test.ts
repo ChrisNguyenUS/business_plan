@@ -91,4 +91,9 @@ describe('parsePortalData job steps', () => {
     const noSteps = parsePortalData({ jobs: [{ id: 'j2', status: 'open' }] }).jobs[0];
     expect(noSteps.steps).toEqual([]);
   });
+
+  it('skips jobs without a string id', () => {
+    const jobs = parsePortalData({ jobs: [null, { status: 'open' }, { id: 'j2', status: 'open' }] }).jobs;
+    expect(jobs.map((j) => j.id)).toEqual(['j2']);
+  });
 });

@@ -24,7 +24,7 @@ export function JobCard({ record, copy, locale }: { record: PortalJob; copy: Por
           <li key={s.id} className="text-sm">
             <span className="text-charcoal">{locale === 'vi' ? s.title_vi : s.title_en}</span>
             <span className="ml-2 text-xs text-muted-foreground">{copy.stepStatus[s.status]}</span>
-            {s.client_note && <p className="whitespace-pre-line text-xs text-muted-foreground">{s.client_note}</p>}
+            {s.client_note && <p className="whitespace-pre-line break-words text-xs text-muted-foreground">{s.client_note}</p>}
           </li>
         ))}
       </ol>

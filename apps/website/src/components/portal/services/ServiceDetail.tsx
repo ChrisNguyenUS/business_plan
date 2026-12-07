@@ -48,15 +48,15 @@ export function ServiceDetail({ job, copy, locale }: { job: PortalJob; copy: Por
                   <div className="min-w-0 space-y-1">
                     <p className="flex flex-wrap items-center gap-2">
                       <span className="font-medium text-charcoal">{title(s)}</span>
-                      <span className="text-xs text-muted-foreground">{copy.stepStatus[s.status]}</span>
+                      {!yours && <span className="text-xs text-muted-foreground">{copy.stepStatus[s.status]}</span>}
                       {yours && <span className="rounded-full bg-amber-200 px-2 py-0.5 text-xs font-semibold text-amber-900">{text.yourStep}</span>}
                     </p>
-                    {description && <p className="text-sm text-muted-foreground">{description}</p>}
+                    {description && <p className="break-words text-sm text-muted-foreground">{description}</p>}
                     {doneOn && <p className="text-xs text-muted-foreground">{text.doneOn(doneOn)}</p>}
                     {s.client_note && (
                       <div className="rounded-lg bg-teal-light p-3 text-sm text-charcoal">
                         <p className="text-xs font-semibold text-primary">{text.noteFromManna}</p>
-                        <p className="whitespace-pre-line">{s.client_note}</p>
+                        <p className="whitespace-pre-line break-words">{s.client_note}</p>
                       </div>
                     )}
                   </div>

@@ -23,7 +23,7 @@ export function PortalView({ data, locale, calendlyUrl, notice, error, onRetry, 
   const name = data.clients[0]?.first_name;
 
   return (
-    <div className={hasMenu ? '' : 'mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16'}>
+    <div className={hasMenu ? undefined : 'mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16'}>
       <h1 className="text-3xl font-bold text-charcoal">{copy.title}</h1>
       {name && <p className="mt-1 text-muted-foreground">{copy.hello(name)}</p>}
       {!hasMenu && <Link href={`/${locale}/portal/profile`} className="mt-2 inline-block text-sm font-semibold text-primary">{copy.profile.nav}</Link>}

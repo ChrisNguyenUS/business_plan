@@ -59,7 +59,7 @@ describe('PortalShell', () => {
     expect(screen.getByRole('link', { name: 'Overview' }).getAttribute('aria-current')).toBeNull();
   });
 
-  it('shows only the page for a client without an EB-3 case', () => {
+  it('shows only the page for a client with no EB-3 case and no jobs', () => {
     ctx = context([]);
     render(<PortalShell><p>old portal</p></PortalShell>);
     expect(screen.getByText('old portal')).toBeTruthy();

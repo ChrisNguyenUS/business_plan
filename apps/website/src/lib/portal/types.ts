@@ -145,9 +145,10 @@ export function normalizeEb3(raw: unknown): PortalEb3 | null {
 }
 
 /** A job from the RPC: step keys added in 031 are null when the payload predates it. */
-function normalizeJob(raw: unknown): PortalJob {
+function normalizeJob(raw: unknown): PortalJob[] {
   const r = record(raw);
-  return {
+  if (typeof r.id !== 'string') return [];
+  return [{
     ...(r as unknown as PortalJob),
     steps: list<unknown>(r.steps).map((s) => {
       const x = record(s);
@@ -158,7 +159,7 @@ function normalizeJob(raw: unknown): PortalJob {
         completed_at: text(x.completed_at),
       };
     }),
-  };
+  }];
 }
 
 /** The function's jsonb, trusted for field shapes, never for being present. */
@@ -166,7 +167,7 @@ export function parsePortalData(raw: unknown): PortalData {
   const r = record(raw);
   return {
     clients: list(r.clients),
-    jobs: list<unknown>(r.jobs).map(normalizeJob),
+    jobs: list<unknown>(r.jobs).flatMap(normalizeJob),
     eb3: list<unknown>(r.eb3).flatMap((e) => normalizeEb3(e) ?? []),
     cases: list(r.cases),
   };
