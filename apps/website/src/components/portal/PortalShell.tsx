@@ -39,12 +39,15 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
             >
               {item.label}
               {item.badge ? (
-                <span
-                  aria-label={copy.messages.unreadLabel(item.badge)}
-                  className="ml-2 inline-flex min-w-5 justify-center rounded-full bg-red-600 px-1.5 text-xs font-semibold text-white"
-                >
-                  {item.badge > 99 ? '99+' : item.badge}
-                </span>
+                <>
+                  <span
+                    aria-hidden="true"
+                    className="ml-2 inline-flex min-w-5 justify-center rounded-full bg-red-600 px-1.5 text-xs font-semibold text-white"
+                  >
+                    {item.badge > 99 ? '99+' : item.badge}
+                  </span>
+                  <span className="sr-only"> {copy.messages.unreadLabel(item.badge)}</span>
+                </>
               ) : null}
             </Link>
           ))}

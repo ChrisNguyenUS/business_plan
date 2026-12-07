@@ -98,12 +98,21 @@ describe('PortalShell', () => {
     const messages = screen.getByRole('link', { name: /Messages/ });
     expect(messages.getAttribute('aria-current')).toBe('page');
     expect(messages.textContent).toContain('3');
-    expect(screen.getByLabelText('3 unread')).toBeTruthy();
+    expect(screen.getByRole('link', { name: /3 unread/ })).toBe(messages);
   });
 
   it('shows no badge when nothing is unread', () => {
     ctx = context(['e1']);
     render(<PortalShell><p>page</p></PortalShell>);
-    expect(screen.queryByLabelText(/unread/)).toBeNull();
+    expect(screen.getByRole('link', { name: 'Messages' }).textContent).toBe('Messages');
+    expect(screen.queryByText(/unread/)).toBeNull();
+  });
+
+  it('caps the visible count at 99+ but reads the real number', () => {
+    ctx = context(['e1'], { unread: { e1: 150 } });
+    render(<PortalShell><p>page</p></PortalShell>);
+    const messages = screen.getByRole('link', { name: /150 unread/ });
+    expect(messages.textContent).toContain('99+');
+    expect(messages.querySelector('[aria-hidden="true"]')?.textContent).toBe('99+');
   });
 });

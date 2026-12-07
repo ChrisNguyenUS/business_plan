@@ -43,7 +43,7 @@ const en: MessagesCopy = {
   nav: 'Messages',
   title: 'Messages',
   intro: 'Write to the Manna team about your case. Replies appear here.',
-  tabsLabel: 'Messages sections',
+  tabsLabel: 'Messages tabs',
   tabConversation: 'Conversation',
   tabActivity: 'Activity',
   unreadLabel: (n) => `${n} unread`,
@@ -140,12 +140,12 @@ const vi: MessagesCopy = {
     note: 'Cập nhật từ Manna',
     milestone: (label) => `${label}: cập nhật từ Manna`,
     documentRequested: (title) => `Manna cần bạn gửi: ${title}`,
-    documentShared: (title) => `Manna đã gửi bạn: ${title}`,
+    documentShared: (title) => `Manna đã gửi cho bạn: ${title}`,
     documentUploaded: (title) => `Bạn đã tải lên: ${title}`,
     documentApproved: (title) => `${title} đã được duyệt`,
     documentActionRequired: (title) => `${title} cần sửa`,
     familyResolved: (name) => `Manna đã cập nhật thông tin của ${name}`,
-    message: 'Manna đã gửi bạn một tin nhắn',
+    message: 'Manna đã gửi cho bạn một tin nhắn',
   },
 };
 
