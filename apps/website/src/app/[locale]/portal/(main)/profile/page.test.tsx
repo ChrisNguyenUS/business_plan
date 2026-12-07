@@ -19,7 +19,7 @@ afterEach(cleanup);
 
 const context = (profile: ProfileState, over: Partial<PortalContextValue> = {}): PortalContextValue => {
   const eb3List = [eb3Case({ id: 'e1', stage: 'contract' })];
-  return { state: { status: 'ready', data: { ...EMPTY_PORTAL, eb3: eb3List }, notice: null }, retry: () => {}, eb3List, selected: eb3List[0], selectCase: () => {}, documents: { status: 'idle' }, selectedDocuments: null, reloadDocuments: () => {}, family: { status: 'idle' }, selectedFamily: null, reloadFamily: () => {}, unread: {}, reloadUnread: () => {}, profile, reloadProfile: () => {}, ...over };
+  return { state: { status: 'ready', data: { ...EMPTY_PORTAL, eb3: eb3List }, notice: null }, retry: () => {}, eb3List, selected: eb3List[0], selectCase: () => {}, documents: { status: 'idle' }, selectedDocuments: null, reloadDocuments: () => {}, family: { status: 'idle' }, selectedFamily: null, reloadFamily: () => {}, unread: {}, jobUnread: {}, reloadUnread: () => {}, profile, reloadProfile: () => {}, ...over };
 };
 const row = { first_name: 'Bao', middle_name: null, last_name: 'Tran', email: 'b@x.com', phone: null, preferred_language: 'en' as const };
 

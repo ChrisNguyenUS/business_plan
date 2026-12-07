@@ -5,8 +5,8 @@ const rpc = vi.fn();
 vi.mock('@/lib/supabase', () => ({ supabase: { rpc: (...args: unknown[]) => rpc(...args) } }));
 
 import {
-  activityHref, activityLine, formatMessageTime, groupByDay, lastClientMessage, loadActivity, loadConversation, loadUnread,
-  markMessagesRead, mergeActivity, mergeMessages, parseActivity, parseConversation, parseUnread, sendMessage, visibleActivity,
+  activityHref, activityLine, formatMessageTime, groupByDay, lastClientMessage, loadActivity, loadConversation, loadJobConversation, loadJobUnread, loadUnread,
+  markJobMessagesRead, markMessagesRead, mergeActivity, mergeMessages, parseActivity, parseConversation, parseUnread, sendJobMessage, sendMessage, visibleActivity,
   type ActivityLineCopy, type PortalActivity, type PortalMessage,
 } from './messages';
 
@@ -33,7 +33,7 @@ describe('parseConversation', () => {
       ],
     }, 'c1');
     expect(c).toEqual({
-      eb3_case_id: 'c1', unread: 2,
+      id: 'c1', unread: 2,
       messages: [
         { id: 'a', sender: 'client', author_name: null, body: 'Hi', created_at: '2026-12-06T10:00:00Z', read: true },
         { id: 'b', sender: 'staff', author_name: 'Manna', body: 'Hello', created_at: '2026-12-06T11:00:00Z', read: false },
@@ -42,7 +42,7 @@ describe('parseConversation', () => {
   });
 
   it('tolerates junk', () => {
-    expect(parseConversation(null, 'c9')).toEqual({ eb3_case_id: 'c9', unread: 0, messages: [] });
+    expect(parseConversation(null, 'c9')).toEqual({ id: 'c9', unread: 0, messages: [] });
     expect(parseConversation({ unread: -3, messages: 'x' }, 'c9').unread).toBe(0);
   });
 });
@@ -74,7 +74,7 @@ describe('parseActivity', () => {
 describe('loaders', () => {
   it('loadConversation passes the cursor and parses', async () => {
     rpc.mockResolvedValue({ data: { eb3_case_id: 'c1', unread: 0, messages: [] }, error: null });
-    expect(await loadConversation('c1', '2026-12-06T10:00:00Z')).toEqual({ ok: true, value: { eb3_case_id: 'c1', unread: 0, messages: [] } });
+    expect(await loadConversation('c1', '2026-12-06T10:00:00Z')).toEqual({ ok: true, value: { id: 'c1', unread: 0, messages: [] } });
     expect(rpc).toHaveBeenCalledWith('portal_my_messages', { p_eb3_case_id: 'c1', p_before: '2026-12-06T10:00:00Z' });
   });
 
@@ -203,5 +203,47 @@ describe('helpers', () => {
     expect(activityLine(item({ kind: 'document_reviewed', title_en: 'Passport', status: 'approved', detail: 'ignored' }), copy, labels, 'en')).toEqual({ title: 'Approved Passport', detail: null });
     expect(activityLine(item({ kind: 'family_resolved', title_en: 'Bao Tran', detail: 'Done' }), copy, labels, 'en')).toEqual({ title: 'Fixed Bao Tran', detail: 'Done' });
     expect(activityLine(item({ kind: 'message' }), copy, labels, 'en')).toEqual({ title: 'Msg', detail: null });
+  });
+});
+
+describe('job threads', () => {
+  it('parses a job conversation and job unread counts', () => {
+    expect(parseConversation({ job_id: 'j1', unread: 1, messages: [] }, 'x')).toEqual({ id: 'j1', unread: 1, messages: [] });
+    expect(parseUnread([{ job_id: 'j1', unread: 2 }, { eb3_case_id: 'e1', unread: 5 }, { job_id: 'j2', unread: 0 }], 'job_id')).toEqual({ j1: 2, j2: 0 });
+  });
+
+  it('calls the job functions', async () => {
+    rpc.mockResolvedValue({ data: { job_id: 'j1', unread: 0, messages: [] }, error: null });
+    expect(await loadJobConversation('j1', null)).toEqual({ ok: true, value: { id: 'j1', unread: 0, messages: [] } });
+    expect(rpc).toHaveBeenCalledWith('portal_my_job_messages', { p_job_id: 'j1', p_before: null });
+
+    rpc.mockResolvedValue({ data: 'm1', error: null });
+    expect(await sendJobMessage('j1', '  Hi  ')).toEqual({ ok: true, id: 'm1' });
+    expect(rpc).toHaveBeenCalledWith('portal_send_job_message', { p_job_id: 'j1', p_body: 'Hi' });
+
+    rpc.mockResolvedValue({ data: 3, error: null });
+    expect(await markJobMessagesRead('j1')).toBe(true);
+    expect(rpc).toHaveBeenCalledWith('portal_mark_job_messages_read', { p_job_id: 'j1' });
+
+    rpc.mockResolvedValue({ data: [{ job_id: 'j1', unread: 4 }], error: null });
+    expect(await loadJobUnread()).toEqual({ j1: 4 });
+    expect(rpc).toHaveBeenCalledWith('portal_unread_job_messages');
+  });
+
+  it('maps job send errors: unknown service is a plain failure, never "closed"', async () => {
+    rpc.mockResolvedValue({ data: null, error: { code: '42501', message: 'Unknown service.' } });
+    expect(await sendJobMessage('j1', 'Hi')).toEqual({ ok: false, reason: 'failed' });
+    rpc.mockResolvedValue({ data: null, error: { code: '22023', message: 'Too many messages. Please wait a little.' } });
+    expect(await sendJobMessage('j1', 'Hi')).toEqual({ ok: false, reason: 'rate' });
+    expect(await sendJobMessage('j1', '   ')).toEqual({ ok: false, reason: 'empty' });
+  });
+
+  it('never throws and returns null/false on errors', async () => {
+    rpc.mockResolvedValue({ data: null, error: { message: 'down' } });
+    expect(await loadJobConversation('j1')).toEqual({ ok: false });
+    expect(await markJobMessagesRead('j1')).toBe(false);
+    expect(await loadJobUnread()).toBeNull();
+    rpc.mockRejectedValue(new Error('offline'));
+    expect(await loadJobUnread()).toBeNull();
   });
 });

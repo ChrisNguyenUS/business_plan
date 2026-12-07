@@ -15,7 +15,7 @@ afterEach(cleanup);
 
 const eb3Context = (notice: 'ambiguous' | null): PortalContextValue => {
   const eb3 = eb3Case({ id: 'e1' });
-  return { state: { status: 'ready', data: { ...EMPTY_PORTAL, eb3: [eb3] }, notice }, retry: () => {}, eb3List: [eb3], selected: eb3, selectCase: () => {}, documents: { status: 'idle' }, selectedDocuments: null, reloadDocuments: () => {}, family: { status: 'idle' }, selectedFamily: null, reloadFamily: () => {}, unread: {}, reloadUnread: () => {}, profile: { status: 'loading' }, reloadProfile: () => {} };
+  return { state: { status: 'ready', data: { ...EMPTY_PORTAL, eb3: [eb3] }, notice }, retry: () => {}, eb3List: [eb3], selected: eb3, selectCase: () => {}, documents: { status: 'idle' }, selectedDocuments: null, reloadDocuments: () => {}, family: { status: 'idle' }, selectedFamily: null, reloadFamily: () => {}, unread: {}, jobUnread: {}, reloadUnread: () => {}, profile: { status: 'loading' }, reloadProfile: () => {} };
 };
 
 describe('PortalPage for an EB-3 client', () => {

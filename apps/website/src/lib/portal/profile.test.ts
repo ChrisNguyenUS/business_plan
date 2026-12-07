@@ -7,7 +7,7 @@ const resetPasswordForEmail = vi.fn();
 vi.mock('@/lib/supabase', () => ({ supabase: { rpc: (...a: unknown[]) => rpc(...a), auth: { resetPasswordForEmail: (...a: unknown[]) => resetPasswordForEmail(...a) } } }));
 
 import {
-  checkPhone, fullName, loadProfile, parseProfile, profileRequestCase, saveLanguage, savePhone, sendPasswordReset, signInMethods, swapLocale,
+  checkPhone, fullName, loadProfile, parseProfile, profileRequestCase, profileRequestTarget, saveLanguage, savePhone, sendPasswordReset, signInMethods, swapLocale,
 } from './profile';
 
 beforeEach(() => {
@@ -122,5 +122,24 @@ describe('swapLocale', () => {
   it('replaces only the first segment', () => {
     expect(swapLocale('/vi/portal/messages', 'en')).toBe('/en/portal/messages');
     expect(swapLocale('/en/portal', 'vi')).toBe('/vi/portal');
+  });
+});
+
+describe('profileRequestTarget', () => {
+  const job = (id: string, status: 'open' | 'in_progress' | 'complete') => ({ id, status });
+
+  it('prefers the open EB-3 case', () => {
+    expect(profileRequestTarget(eb3Case({ id: 'e1', stage: 'contract' }), [eb3Case({ id: 'e1', stage: 'contract' })], [job('j1', 'open')])).toEqual({ kind: 'eb3', id: 'e1' });
+  });
+
+  it('falls back to the newest unfinished service, then the newest service', () => {
+    expect(profileRequestTarget(null, [], [job('j9', 'complete'), job('j2', 'in_progress'), job('j1', 'open')])).toEqual({ kind: 'job', id: 'j2' });
+    expect(profileRequestTarget(null, [], [job('j9', 'complete'), job('j8', 'complete')])).toEqual({ kind: 'job', id: 'j9' });
+    const cancelled = eb3Case({ id: 'e1', stage: 'cancelled' });
+    expect(profileRequestTarget(cancelled, [cancelled], [job('j1', 'complete')])).toEqual({ kind: 'job', id: 'j1' });
+  });
+
+  it('is null with nothing to write to', () => {
+    expect(profileRequestTarget(null, [], [])).toBeNull();
   });
 });
