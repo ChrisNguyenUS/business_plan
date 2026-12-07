@@ -12,7 +12,7 @@ export function Eb3MessageInbox({ rows }: { rows: InboxRow[] }) {
     <ul aria-label="Unread client messages" className="divide-y divide-line-light rounded-lg border border-line bg-background">
       {rows.map((r) => (
         <li key={r.caseId}>
-          <Link href={`/eb3/${r.caseId}`} className="block space-y-0.5 px-4 py-3 hover:bg-canvas">
+          <Link href={`/eb3/${r.caseId}`} prefetch={false} className="block space-y-0.5 px-4 py-3 hover:bg-canvas">
             <div className="flex items-baseline justify-between gap-2">
               <span className="font-medium text-fg">{r.clientName}</span>
               <span className="shrink-0 text-xs text-fg-tertiary">{texasTime(r.lastAt)}</span>

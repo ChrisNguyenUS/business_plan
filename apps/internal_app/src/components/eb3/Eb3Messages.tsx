@@ -4,7 +4,7 @@
 import { useRef, useState, useTransition } from 'react'
 import { Button } from '@/components/ui/button'
 import { sendStaffMessage } from '@/actions/eb3-messages'
-import { MESSAGE_MAX, SKIP_NO_EMAIL, type Eb3Message } from '@/lib/eb3/messages-db'
+import { MESSAGE_MAX, SKIP_NO_EMAIL, SKIP_UNREAD, type Eb3Message } from '@/lib/eb3/messages-db'
 
 const AREA =
   'min-h-20 w-full rounded-lg border border-input bg-transparent px-2 py-1.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50'
@@ -17,7 +17,11 @@ export function emailLabel(m: Pick<Eb3Message, 'sender' | 'email_status' | 'emai
   if (m.sender !== 'staff') return null
   if (m.email_status === 'sent') return 'Email sent'
   if (m.email_status === 'failed') return `Email failed: ${m.email_error ?? 'unknown error'}`
-  if (m.email_status === 'skipped') return m.email_error === SKIP_NO_EMAIL ? 'No email on file' : 'No email (client had unread messages)'
+  if (m.email_status === 'skipped') {
+    if (m.email_error === SKIP_NO_EMAIL) return 'No email on file'
+    if (m.email_error === SKIP_UNREAD) return 'No email (client had unread messages)'
+    return `No email: ${m.email_error ?? 'skipped'}`
+  }
   return 'Email pending'
 }
 

@@ -17,6 +17,7 @@ describe('emailLabel', () => {
     expect(emailLabel(msg({ sender: 'staff', email_status: 'sent' }))).toBe('Email sent')
     expect(emailLabel(msg({ sender: 'staff', email_status: 'skipped', email_error: 'Client had unread messages' }))).toBe('No email (client had unread messages)')
     expect(emailLabel(msg({ sender: 'staff', email_status: 'skipped', email_error: 'No email on file' }))).toBe('No email on file')
+    expect(emailLabel(msg({ sender: 'staff', email_status: 'skipped', email_error: 'Some new reason' }))).toBe('No email: Some new reason')
     expect(emailLabel(msg({ sender: 'staff', email_status: 'failed', email_error: 'Resend down' }))).toBe('Email failed: Resend down')
     expect(emailLabel(msg({ sender: 'staff', email_status: null }))).toBe('Email pending')
   })

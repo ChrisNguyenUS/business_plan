@@ -115,6 +115,8 @@ export function buildNav({
 
 /** "/cases/123" lights up Cases; "/casesX" does not. */
 export function isNavItemActive(pathname: string, href: string): boolean {
+  // "Client messages" lives under /eb3 but is its own item, so EB-3 must not light up there.
+  if (href === '/eb3' && (pathname === '/eb3/messages' || pathname.startsWith('/eb3/messages/'))) return false
   return pathname === href || pathname.startsWith(`${href}/`)
 }
 

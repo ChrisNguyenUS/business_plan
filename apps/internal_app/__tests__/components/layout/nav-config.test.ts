@@ -68,6 +68,9 @@ describe('isNavItemActive', () => {
     ['/casesX', '/cases', false],
     ['/clients', '/cases', false],
     ['/', '/dashboard', false],
+    ['/eb3/messages', '/eb3', false],
+    ['/eb3/messages', '/eb3/messages', true],
+    ['/eb3/abc', '/eb3', true],
   ])('%s against %s → %s', (pathname, href, expected) => {
     expect(isNavItemActive(pathname, href)).toBe(expected)
   })

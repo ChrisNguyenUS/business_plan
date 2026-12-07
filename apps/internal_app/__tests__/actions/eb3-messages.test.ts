@@ -4,7 +4,7 @@ import { createClient } from '@/lib/supabase/server'
 import { notifyClientOfMessage } from '@/lib/eb3/message-notify'
 import { after } from 'next/server'
 import { revalidatePath } from 'next/cache'
-import { fakeSupabase, type Op, type Reply } from '../lib/deletion/fake-supabase'
+import { fakeSupabase, has, type Op, type Reply } from '../lib/deletion/fake-supabase'
 
 jest.mock('@/lib/supabase/server', () => ({ createClient: jest.fn() }))
 jest.mock('@/lib/eb3/message-notify', () => ({ notifyClientOfMessage: jest.fn().mockResolvedValue(undefined) }))
@@ -57,11 +57,15 @@ describe('sendStaffMessage', () => {
 describe('getEb3Messages', () => {
   const row = (over: object) => ({ id: 'a', sender: 'client', body: 'Hi', created_at: '2026-12-06T10:00:00Z', client_read_at: null, staff_read_at: null, email_status: null, email_error: null, author: null, ...over })
 
-  it('marks unread client messages read but returns them as they were', async () => {
+  it('marks only unread client messages of the case read but returns them as they were', async () => {
     const fake = useDb((op) => (op.action === 'update' ? { data: [{ id: 'a' }] } : { data: [row({})] }))
     const list = await getEb3Messages(CASE)
     expect(list[0].staff_read_at).toBeNull()
-    expect(fake.ops.some((o) => o.action === 'update')).toBe(true)
+    const update = fake.ops.find((o) => o.action === 'update')
+    expect(update).toBeDefined()
+    expect(has(update, 'eq', 'eb3_case_id', CASE)).toBe(true)
+    expect(has(update, 'eq', 'sender', 'client')).toBe(true)
+    expect(has(update, 'is', 'staff_read_at', null)).toBe(true)
   })
 
   it('does not write when nothing is unread, and returns [] for a bad id', async () => {

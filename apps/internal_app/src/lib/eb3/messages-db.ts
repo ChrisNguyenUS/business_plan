@@ -50,7 +50,8 @@ function staffFirstName(author: Author): string {
 export function checkBody(raw: unknown): Result<string> {
   const body = typeof raw === 'string' ? raw.trim() : ''
   if (body.length === 0) return fail('Write a message first.')
-  if (body.length > MESSAGE_MAX) return fail(`The message is too long (at most ${MESSAGE_MAX} characters).`)
+  // Code points, like Postgres char_length (an emoji counts once).
+  if ([...body].length > MESSAGE_MAX) return fail(`The message is too long (at most ${MESSAGE_MAX} characters).`)
   return { ok: true, value: body }
 }
 
@@ -95,7 +96,7 @@ export async function markClientMessagesRead(db: Db, caseId: string): Promise<Re
 export async function setEmailStatus(db: Db, messageId: string, status: EmailStatus, error: string | null): Promise<Result<null>> {
   const { data, error: dbError } = await db
     .from('eb3_messages')
-    .update({ email_status: status, email_error: error === null ? null : error.slice(0, 500) })
+    .update({ email_status: status, email_error: error === null ? null : Array.from(error).slice(0, 500).join('') })
     .eq('id', messageId)
     .select('id')
   if (dbError) return fail(dbError.message)

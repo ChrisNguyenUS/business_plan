@@ -18,6 +18,7 @@ export async function getEb3Messages(caseId: string): Promise<messages.Eb3Messag
   if (!isUuid(caseId)) return []
   const db = await createClient()
   const list = await messages.listMessages(db, caseId)
+  // The page marks messages read on render, so links to /eb3/[id] must not prefetch.
   if (list.some((m) => m.sender === 'client' && m.staff_read_at === null)) {
     const marked = await messages.markClientMessagesRead(db, caseId)
     if (!marked.ok) console.error('[eb3] marking messages read failed', marked.error)

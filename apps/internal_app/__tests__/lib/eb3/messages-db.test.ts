@@ -14,6 +14,11 @@ describe('checkBody', () => {
     expect(checkBody('x'.repeat(4000))).toEqual({ ok: true, value: 'x'.repeat(4000) })
   })
 
+  it('counts characters the way Postgres does (emoji are one)', () => {
+    expect(checkBody('😀'.repeat(4000)).ok).toBe(true)
+    expect(checkBody('😀'.repeat(4001))).toEqual({ ok: false, error: 'The message is too long (at most 4000 characters).' })
+  })
+
   it('refuses empty, whitespace-only, too long and non-text input with a readable message', () => {
     for (const bad of ['', '   \n\t ', null, 42]) expect(checkBody(bad)).toEqual({ ok: false, error: 'Write a message first.' })
     expect(checkBody('x'.repeat(4001))).toEqual({ ok: false, error: 'The message is too long (at most 4000 characters).' })
@@ -85,6 +90,12 @@ describe('setEmailStatus', () => {
     expect(await setEmailStatus(client, MSG, 'failed', 'e'.repeat(600))).toEqual({ ok: true, value: null })
     expect(ops[0].payload).toEqual({ email_status: 'failed', email_error: 'e'.repeat(500) })
     expect(has(ops[0], 'eq', 'id', MSG)).toBe(true)
+  })
+
+  it('does not cut an emoji in half at 500 characters', async () => {
+    const { client, ops } = fakeSupabase(() => ({ data: [{ id: MSG }] }))
+    await setEmailStatus(client, MSG, 'failed', '😀'.repeat(600))
+    expect(ops[0].payload).toEqual({ email_status: 'failed', email_error: '😀'.repeat(500) })
   })
 
   it('reports a missing row', async () => {
