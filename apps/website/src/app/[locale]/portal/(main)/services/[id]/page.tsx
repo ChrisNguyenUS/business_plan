@@ -36,5 +36,5 @@ export default function ServiceDetailPage() {
       </div>
     );
   }
-  return <div className="mx-auto max-w-4xl px-4 py-8"><ServiceDetail job={job} copy={copy} locale={locale} onRead={reloadUnread} /></div>;
+  return <div className="mx-auto max-w-4xl px-4 py-8"><ServiceDetail job={job} copy={copy} locale={locale} onRead={reloadUnread} onDocsChanged={() => {}} /></div>;
 }

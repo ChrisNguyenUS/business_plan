@@ -3,10 +3,11 @@ import type { PortalCopy, PortalLocale } from '@/lib/portal/copy';
 import { clientTodos, formatDay, jobProgress } from '@/lib/portal/model';
 import type { PortalJob, PortalStep } from '@/lib/portal/types';
 import { jobTitle } from '../PortalTodos';
+import { JobDocuments } from './JobDocuments';
 import { Conversation } from '../messages/Conversation';
 
 /** One service: progress, what waits on the client, and every visible step with Manna's explanation. */
-export function ServiceDetail({ job, copy, locale, onRead }: { job: PortalJob; copy: PortalCopy; locale: PortalLocale; onRead: () => void }) {
+export function ServiceDetail({ job, copy, locale, onRead, onDocsChanged }: { job: PortalJob; copy: PortalCopy; locale: PortalLocale; onRead: () => void; onDocsChanged: () => void }) {
   const text = copy.servicesPage;
   const steps = [...job.steps].sort((a, b) => a.position - b.position);
   const { done, total } = jobProgress(steps);
@@ -66,6 +67,12 @@ export function ServiceDetail({ job, copy, locale, onRead }: { job: PortalJob; c
             })}
           </ol>
         )}
+      </section>
+      <section aria-label={text.documentsHeading} className="rounded-2xl border border-border bg-white p-5">
+        <h2 className="text-lg font-semibold text-charcoal">{text.documentsHeading}</h2>
+        <div className="mt-4">
+          <JobDocuments key={job.id} jobId={job.id} locale={locale} copy={copy} onChanged={onDocsChanged} />
+        </div>
       </section>
       <section aria-label={text.messagesHeading} className="rounded-2xl border border-border bg-white p-5">
         <h2 className="text-lg font-semibold text-charcoal">{text.messagesHeading}</h2>
