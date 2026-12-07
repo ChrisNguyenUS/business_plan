@@ -153,7 +153,7 @@ export async function recordJobStaffFile(db: Db, jobId: string, requestId: strin
     : OPEN_FOR_STAFF_UPLOAD.has(request.status) ? 'uploaded'
     : null
   if (next) {
-    const { error: statusError } = await db.from('job_document_requests').update({ status: next }).eq('id', requestId)
+    const { error: statusError } = await db.from('job_document_requests').update({ status: next }).eq('id', requestId).eq('job_id', jobId)
     if (statusError) return fail(statusError.message)
   }
   return done

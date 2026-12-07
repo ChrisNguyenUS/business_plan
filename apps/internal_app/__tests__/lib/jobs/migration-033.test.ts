@@ -70,7 +70,9 @@ describe('migration 033 job documents', () => {
       expect(sql).toContain(`DROP POLICY "${name}" ON storage.objects;`)
       const policy = new RegExp(`CREATE POLICY "${name}" ON storage\\.objects[\\s\\S]*?;`).exec(sql)?.[0] ?? ''
       expect(policy).toContain('(SELECT public.is_staff_or_admin())')
-      expect(policy).toContain("(name NOT LIKE 'jobs/%' OR (SELECT public.is_admin()))")
+      const gate = "(name NOT LIKE 'jobs/%' OR (SELECT public.is_admin()))"
+      expect(policy).toContain(gate)
+      if (name.endsWith('update')) expect(policy.split(gate).length).toBe(3)
     }
     expect(sql).not.toContain('documents bucket admin remove')
     expect(sql).not.toMatch(/DROP POLICY "documents bucket client (upload|read)"/)
@@ -114,6 +116,7 @@ describe('migration 033 job documents', () => {
   it('caps client-added documents at 50 per service', () => {
     const body = fnBody('portal_add_other_job_document')
     expect(body).toContain('>= 50')
+    expect(body).toContain('FOR UPDATE OF j')
     expect(body).toContain("RAISE EXCEPTION 'Too many added documents on this service.' USING ERRCODE = '22023';")
     expect(body).toContain("'to_client', 'client'")
   })

@@ -36,6 +36,7 @@ describe('listJobDocuments', () => {
     expect(doc.files.map((f) => f.id)).toEqual(['f2', 'f1'])
     expect(doc.files[1].uploader_name).toBe('Minh')
     expect(doc.source).toBe('client')
+    expect(has(ops[0], 'order', 'created_at', { ascending: true })).toBe(true)
   })
 
   it('throws on a read error', async () => {
@@ -70,6 +71,12 @@ describe('updateJobDocument and reviewJobDocument', () => {
     expect(has(update!, 'eq', 'id', REQ) && has(update!, 'eq', 'job_id', JOB)).toBe(true)
   })
 
+  it('keeps the due date of a document asked of the client', async () => {
+    const { client, ops } = db((op) => (op.action === 'select' && op.table === 'job_document_requests' && !op.payload ? { data: { direction: 'to_client' } } : { data: { id: REQ } }))
+    await updateJobDocument(client, JOB, REQ, input)
+    expect(write(ops, 'update')?.payload).toMatchObject({ due_on: '2026-12-20' })
+  })
+
   it('reports an unknown document', async () => {
     const { client } = db(() => ({ data: null }))
     expect(await updateJobDocument(client, JOB, REQ, input)).toEqual({ ok: false, error: 'Unknown document.' })
@@ -92,6 +99,11 @@ describe('deleteJobDocument', () => {
     expect(has(write(ops, 'delete')!, 'eq', 'job_id', JOB)).toBe(true)
   })
 
+  it('reports a document that is already gone', async () => {
+    const { client } = db((op) => (op.action === 'delete' ? { data: [] } : { data: { id: REQ, files: [] } }))
+    expect(await deleteJobDocument(client, JOB, REQ)).toEqual({ ok: false, error: 'Unknown document.' })
+  })
+
   it('refuses a document that has files', async () => {
     const { client, ops } = db(() => ({ data: { id: REQ, files: [{ id: 'f1' }] } }))
     expect(await deleteJobDocument(client, JOB, REQ)).toEqual({ ok: false, error: 'A document with files cannot be deleted.' })
@@ -109,6 +121,13 @@ describe('recordJobStaffFile', () => {
       request_id: REQ, storage_path: `jobs/${JOB}/${REQ}/${FILE}.pdf`, file_name: 'Cert.pdf', mime_type: 'application/pdf', size_bytes: 99, uploaded_by_staff: true,
     })
     expect(write(ops, 'update')?.payload).toEqual({ status: 'approved' })
+    expect(has(write(ops, 'update')!, 'eq', 'job_id', JOB)).toBe(true)
+  })
+
+  it('does not update a Manna document that is already approved', async () => {
+    const { client, ops } = db((op) => (op.action === 'select' ? { data: { job_id: JOB, direction: 'from_manna', status: 'approved' } } : {}))
+    await recordJobStaffFile(client as unknown as SupabaseClient, JOB, REQ, file)
+    expect(write(ops, 'update')).toBeUndefined()
   })
 
   it('a staff upload on an open client request moves it to uploaded; a reviewed one keeps its status', async () => {

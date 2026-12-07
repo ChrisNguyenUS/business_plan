@@ -64,8 +64,11 @@ export async function recordJobDocumentFile(
   return after(jobId, await docs.recordJobStaffFile(await createClient(), jobId, requestId, { ...file, mimeType: checked.value }))
 }
 
+const JOB_FILE = /^jobs\/([0-9a-f-]{36})\/[0-9a-f-]{36}\/[0-9a-f-]{36}\.(pdf|jpg|png)$/
+
 /** A 5-minute link to one stored file of this job. */
 export async function openJobDocumentFile(jobId: string, path: string, download: boolean): Promise<Result<string>> {
-  if (!isUuid(jobId) || typeof path !== 'string' || !path.startsWith(`jobs/${jobId}/`)) return UNKNOWN
+  const m = typeof path === 'string' ? JOB_FILE.exec(path) : null
+  if (!isUuid(jobId) || !m || m[1] !== jobId) return UNKNOWN
   return signedFileUrl(await createClient(), path, download)
 }

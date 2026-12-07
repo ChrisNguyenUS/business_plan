@@ -327,10 +327,10 @@ DECLARE
   v_title text := btrim(coalesce(p_title, ''));
   v_id    uuid;
 BEGIN
-  IF NOT EXISTS (
-    SELECT 1 FROM public.jobs j JOIN public.clients c ON c.id = j.client_id
-     WHERE j.id = p_job_id AND c.user_id = auth.uid()
-  ) THEN
+  PERFORM 1 FROM public.jobs j JOIN public.clients c ON c.id = j.client_id
+   WHERE j.id = p_job_id AND c.user_id = auth.uid()
+     FOR UPDATE OF j;
+  IF NOT FOUND THEN
     RAISE EXCEPTION 'Unknown service.' USING ERRCODE = '42501';
   END IF;
   IF char_length(v_title) NOT BETWEEN 1 AND 200 THEN

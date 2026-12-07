@@ -64,6 +64,8 @@ it('checks the file before recording it', async () => {
 it('opens only a file of this job', async () => {
   expect(await openJobDocumentFile(JOB, `eb3/${JOB}/x.pdf`, false)).toEqual({ ok: false, error: 'Unknown document.' })
   expect(await openJobDocumentFile(JOB, `jobs/${REQ}/x.pdf`, false)).toEqual({ ok: false, error: 'Unknown document.' })
+  expect(await openJobDocumentFile(JOB, `jobs/${JOB}/../eb3/x.pdf`, false)).toEqual({ ok: false, error: 'Unknown document.' })
+  expect(await openJobDocumentFile(JOB, `jobs/${REQ}/${REQ}/${FILE}.pdf`, false)).toEqual({ ok: false, error: 'Unknown document.' })
   expect(await openJobDocumentFile(JOB, `jobs/${JOB}/${REQ}/${FILE}.pdf`, true)).toEqual({ ok: true, value: 'https://s' })
   expect(signedFileUrl).toHaveBeenCalledWith({}, `jobs/${JOB}/${REQ}/${FILE}.pdf`, true)
 })
