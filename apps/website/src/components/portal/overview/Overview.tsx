@@ -18,7 +18,7 @@ export function Overview({
   locale,
   calendlyUrl,
   documents = null,
-  jobUnread,
+  jobUnread = {},
 }: {
   eb3: PortalEb3;
   data: PortalData;

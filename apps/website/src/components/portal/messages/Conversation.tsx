@@ -69,8 +69,9 @@ export function Conversation({
   useEffect(() => {
     if (status !== 'ready' || scrolledToEnd.current) return;
     scrolledToEnd.current = true;
-    endRef.current?.scrollIntoView?.({ block: 'end' });
-  }, [status]);
+    // Only the chat-only Messages page jumps to the end; a service page keeps its title and steps in view.
+    if (kind === 'eb3') endRef.current?.scrollIntoView?.({ block: 'end' });
+  }, [status, kind]);
 
   // After older messages were added on top, put the reader back where they were.
   useLayoutEffect(() => {

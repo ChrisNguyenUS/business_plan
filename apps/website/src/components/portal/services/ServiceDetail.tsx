@@ -70,7 +70,7 @@ export function ServiceDetail({ job, copy, locale, onRead }: { job: PortalJob; c
       <section aria-label={text.messagesHeading} className="rounded-2xl border border-border bg-white p-5">
         <h2 className="text-lg font-semibold text-charcoal">{text.messagesHeading}</h2>
         <div className="mt-4">
-          <Conversation threadId={job.id} kind="job" closed={false} locale={locale} text={copy.messages} onRead={onRead} />
+          <Conversation key={job.id} threadId={job.id} kind="job" closed={false} locale={locale} text={copy.messages} onRead={onRead} />
         </div>
       </section>
     </div>

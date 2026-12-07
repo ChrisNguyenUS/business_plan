@@ -228,4 +228,24 @@ describe('Conversation', () => {
     await waitFor(() => expect(sendJobMessage).toHaveBeenCalledWith('j1', 'Hi'));
     expect(sendMessage).not.toHaveBeenCalled();
   });
+
+  it('scrolls to the end on first load for an EB-3 thread but not for a job thread', async () => {
+    const original = Element.prototype.scrollIntoView;
+    const spy = vi.fn();
+    Element.prototype.scrollIntoView = spy as unknown as typeof original;
+    try {
+      loadConversation.mockResolvedValue(ok([msg({})]));
+      view();
+      await screen.findByText('Hi');
+      await waitFor(() => expect(spy).toHaveBeenCalled());
+      cleanup();
+      spy.mockClear();
+      loadJobConversation.mockResolvedValue({ ok: true, value: { id: 'j1', unread: 0, messages: [msg({})] } });
+      render(<Conversation threadId="j1" kind="job" closed={false} locale="en" text={text} onRead={() => {}} />);
+      await screen.findByText('Hi');
+      expect(spy).not.toHaveBeenCalled();
+    } finally {
+      Element.prototype.scrollIntoView = original;
+    }
+  });
 });
