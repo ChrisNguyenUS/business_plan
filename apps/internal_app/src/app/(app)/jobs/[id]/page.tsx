@@ -7,6 +7,8 @@ import { notFound } from 'next/navigation'
 import { getJob, getJobNotifications } from '@/actions/jobs'
 import { Eb3Messages } from '@/components/eb3/Eb3Messages'
 import { getJobMessages } from '@/actions/eb3-messages'
+import { getJobDocuments } from '@/actions/job-documents'
+import { JobDocuments } from '@/components/jobs/JobDocuments'
 import JobEmailHistory from '@/components/jobs/JobEmailHistory'
 import JobProgressBar from '@/components/jobs/JobProgressBar'
 import JobStatusBadge from '@/components/jobs/JobStatusBadge'
@@ -23,12 +25,16 @@ export default async function JobDetailPage({
 }) {
   const { id } = await params
 
-  const [job, notifications, starred, messages] = await Promise.all([
+  const [job, notifications, starred, messages, documents] = await Promise.all([
     getJob(id),
     getJobNotifications(id),
     getIsFavorite('job', id),
     getJobMessages(id).catch((error: unknown) => {
       console.error('[jobs] messages failed', error)
+      return null
+    }),
+    getJobDocuments(id).catch((error: unknown) => {
+      console.error('[jobs] documents failed', error)
       return null
     }),
   ])
@@ -88,6 +94,11 @@ export default async function JobDetailPage({
         )}
       </div>
 
+      {documents === null ? (
+        <p role="alert" className="text-sm text-red-600">Could not load documents. Reload the page.</p>
+      ) : (
+        <JobDocuments jobId={id} requests={documents} />
+      )}
       {messages === null ? (
         <p role="alert" className="text-sm text-red-600">Could not load messages. Reload the page.</p>
       ) : (

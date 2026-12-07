@@ -7,6 +7,7 @@ import {
   openEb3DocumentFile,
   recordEb3DocumentFile,
   removeEb3Document,
+  reviewEb3Document,
 } from '@/actions/eb3-documents'
 import { DOCUMENT_STATUS_LABELS, formatBytes, type DocumentCategory, type DocumentFile, type DocumentRequest } from '@/lib/eb3/documents'
 import { uploadStaffFile } from '@/lib/eb3/document-upload'
@@ -180,7 +181,9 @@ export function Eb3Documents({
                           ))}
                         </ul>
                       )}
-                      {panel?.kind === 'review' && panel.id === r.id && <Eb3DocumentReview caseId={caseId} request={r} onDone={() => setPanel(null)} />}
+                      {panel?.kind === 'review' && panel.id === r.id && (
+                        <Eb3DocumentReview request={r} save={(data) => reviewEb3Document(caseId, r.id, data)} onDone={() => setPanel(null)} />
+                      )}
                       {panel?.kind === 'edit' && panel.id === r.id && <div className="mt-3">{form('edit', r)}</div>}
                     </li>
                   )

@@ -2,12 +2,17 @@ import { render, screen } from '@testing-library/react'
 import JobDetailPage from '@/app/(app)/jobs/[id]/page'
 import { getJob } from '@/actions/jobs'
 import { getJobMessages } from '@/actions/eb3-messages'
+import { getJobDocuments } from '@/actions/job-documents'
 
 jest.mock('next/link', () => ({ __esModule: true, default: ({ children }: { children: React.ReactNode }) => <a>{children}</a> }))
 jest.mock('@/components/layout/PageHeader', () => ({ PageHeader: () => null }))
 jest.mock('@/actions/jobs', () => ({ getJob: jest.fn(), getJobNotifications: jest.fn(async () => []) }))
 jest.mock('@/actions/views', () => ({ getIsFavorite: jest.fn(async () => false) }))
 jest.mock('@/actions/eb3-messages', () => ({ getJobMessages: jest.fn(async () => []) }))
+jest.mock('@/actions/job-documents', () => ({ getJobDocuments: jest.fn(async () => []) }))
+jest.mock('@/components/jobs/JobDocuments', () => ({
+  JobDocuments: (p: { jobId: string; requests: unknown[] }) => <p>documents {p.jobId} {p.requests.length}</p>,
+}))
 jest.mock('@/components/eb3/Eb3Messages', () => ({
   Eb3Messages: (p: { threadId: string; kind: string; clientName: string }) => <p>messages {p.kind} {p.threadId} {p.clientName}</p>,
 }))
@@ -34,6 +39,18 @@ describe('job page messages', () => {
     const spy = jest.spyOn(console, 'error').mockImplementation(() => {})
     render(await JobDetailPage({ params: Promise.resolve({ id: JOB }) }))
     expect(screen.getByRole('alert').textContent).toContain('Could not load messages')
+    spy.mockRestore()
+  })
+
+  it('shows the documents card, and says so when documents cannot be loaded', async () => {
+    ;(getJob as jest.Mock).mockResolvedValue(job)
+    render(await JobDetailPage({ params: Promise.resolve({ id: JOB }) }))
+    expect(screen.getByText(`documents ${JOB} 0`)).toBeTruthy()
+    expect(getJobDocuments).toHaveBeenCalledWith(JOB)
+    ;(getJobDocuments as jest.Mock).mockRejectedValueOnce(new Error('db down'))
+    const spy = jest.spyOn(console, 'error').mockImplementation(() => {})
+    render(await JobDetailPage({ params: Promise.resolve({ id: JOB }) }))
+    expect(screen.getByText('Could not load documents. Reload the page.')).toBeTruthy()
     spy.mockRestore()
   })
 })

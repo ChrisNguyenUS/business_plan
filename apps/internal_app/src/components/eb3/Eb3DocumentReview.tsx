@@ -2,13 +2,21 @@
 
 import { useState, useTransition } from 'react'
 import { Button } from '@/components/ui/button'
-import { reviewEb3Document } from '@/actions/eb3-documents'
+import type { Result } from '@/lib/jobs/types'
 import { DOCUMENT_STATUSES, DOCUMENT_STATUS_LABELS, type DocumentRequest } from '@/lib/eb3/documents'
 
 export const FIELD =
   'w-full rounded-lg border border-input bg-transparent px-2 py-1.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50'
 
-export function Eb3DocumentReview({ caseId, request, onDone }: { caseId: string; request: DocumentRequest; onDone: () => void }) {
+export function Eb3DocumentReview({
+  request,
+  save,
+  onDone,
+}: {
+  request: Pick<DocumentRequest, 'id' | 'status' | 'review_note' | 'internal_note'>
+  save: (formData: FormData) => Promise<Result<null>>
+  onDone: () => void
+}) {
   const [error, setError] = useState<string | null>(null)
   const [pending, startTransition] = useTransition()
   const key = request.id
@@ -19,7 +27,7 @@ export function Eb3DocumentReview({ caseId, request, onDone }: { caseId: string;
     setError(null)
     startTransition(async () => {
       try {
-        const result = await reviewEb3Document(caseId, request.id, data)
+        const result = await save(data)
         if (result.ok) onDone()
         else setError(result.error)
       } catch {
