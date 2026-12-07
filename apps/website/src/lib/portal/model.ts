@@ -1,5 +1,10 @@
 import type { PortalLocale } from './copy';
-import { EB3_SHARED, EB3_US, EB3_VN, type Eb3Path, type Eb3Stage, type PortalCase, type PortalEb3, type PortalJob, type PortalStep } from './types';
+import { EB3_SHARED, EB3_US, EB3_VN, type Eb3Path, type Eb3Stage, type PortalCase, type PortalData, type PortalEb3, type PortalJob, type PortalStep } from './types';
+
+/** The portal menu shows for EB-3 clients and for clients with at least one other service. */
+export function hasPortalMenu(data: Pick<PortalData, 'eb3' | 'jobs'>): boolean {
+  return data.eb3.length > 0 || data.jobs.length > 0;
+}
 
 const OPEN_FOR_CLIENT = new Set(['todo', 'in_progress', 'waiting_client']);
 

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { clientTodos, eb3Track, formatDay, isCaseDone, isEb3Done, isJobDone, jobProgress } from './model';
+import { clientTodos, eb3Track, formatDay, isCaseDone, isEb3Done, isJobDone, jobProgress, hasPortalMenu } from './model';
 import { parsePortalData, type PortalJob, type PortalStep } from './types';
+import { eb3Case } from './test-fixtures';
 
 const step = (o: Partial<PortalStep>): PortalStep => ({
   id: 's', position: 1, title_en: 'Send passport', title_vi: 'Gửi passport', owner: 'client', status: 'todo', client_note: null, description_en: null, description_vi: null, completed_at: null, ...o,
@@ -58,5 +59,13 @@ describe('formatDay', () => {
     expect(formatDay('2026-03-01', 'en')).toBe('Mar 1, 2026');
     expect(formatDay('2026-03-01', 'vi')).toBe('01/03/2026');
     expect(formatDay(null, 'en')).toBeNull();
+  });
+});
+
+describe('hasPortalMenu', () => {
+  it('is true for an EB-3 case or any job, false otherwise', () => {
+    expect(hasPortalMenu({ eb3: [], jobs: [] })).toBe(false);
+    expect(hasPortalMenu({ eb3: [], jobs: [job({})] })).toBe(true);
+    expect(hasPortalMenu({ eb3: [eb3Case()], jobs: [] })).toBe(true);
   });
 });

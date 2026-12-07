@@ -4,7 +4,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { PortalShell } from './PortalShell';
 import type { PortalContextValue } from './PortalDataProvider';
 import { eb3Case } from '@/lib/portal/test-fixtures';
-import { EMPTY_PORTAL } from '@/lib/portal/types';
+import { EMPTY_PORTAL, type PortalJob } from '@/lib/portal/types';
 
 let ctx: PortalContextValue;
 let path = '/en/portal';
@@ -22,6 +22,43 @@ const context = (ids: string[], over: Partial<PortalContextValue> = {}): PortalC
 };
 
 describe('PortalShell', () => {
+  const job = (id: string): PortalJob => ({ id, service_type: 'business', template_key: 'tx_llc', title_en: 'LLC formation', title_vi: 'Thành lập LLC', status: 'in_progress', updated_at: '2026-12-01T00:00:00Z', steps: [] });
+  const withJobs = (ids: string[], jobIds: string[]): PortalContextValue => {
+    const c = context(ids);
+    if (c.state.status !== 'ready') throw new Error('ready expected');
+    return { ...c, state: { ...c.state, data: { ...c.state.data, jobs: jobIds.map(job) } } };
+  };
+
+  it('gives a client with jobs and no EB-3 case Overview, Services and My profile only', () => {
+    ctx = withJobs([], ['j1']);
+    render(<PortalShell><p>page</p></PortalShell>);
+    expect(screen.getAllByRole('link').map((a) => a.textContent)).toEqual(['Overview', 'Services', 'My profile']);
+    expect(screen.getByRole('link', { name: 'Services' }).getAttribute('href')).toBe('/en/portal/services');
+    expect(screen.queryByRole('combobox')).toBeNull();
+  });
+
+  it('puts Services between Messages and My profile for an EB-3 client with jobs', () => {
+    ctx = withJobs(['e1'], ['j1']);
+    render(<PortalShell><p>page</p></PortalShell>);
+    const links = screen.getAllByRole('link').map((a) => a.textContent ?? '');
+    expect(links.indexOf('Services')).toBe(links.findIndex((t) => t.startsWith('Messages')) + 1);
+    expect(links[links.length - 1]).toBe('My profile');
+  });
+
+  it('has no Services item for an EB-3 client without jobs', () => {
+    ctx = context(['e1']);
+    render(<PortalShell><p>page</p></PortalShell>);
+    expect(screen.queryByRole('link', { name: 'Services' })).toBeNull();
+  });
+
+  it('marks Services current on a service detail page', () => {
+    path = '/en/portal/services/j1';
+    ctx = withJobs([], ['j1']);
+    render(<PortalShell><p>page</p></PortalShell>);
+    expect(screen.getByRole('link', { name: 'Services' }).getAttribute('aria-current')).toBe('page');
+    expect(screen.getByRole('link', { name: 'Overview' }).getAttribute('aria-current')).toBeNull();
+  });
+
   it('shows only the page for a client without an EB-3 case', () => {
     ctx = context([]);
     render(<PortalShell><p>old portal</p></PortalShell>);
