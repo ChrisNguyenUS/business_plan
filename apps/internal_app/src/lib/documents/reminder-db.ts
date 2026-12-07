@@ -63,6 +63,7 @@ const column = (kind: ReminderKind) => (kind === 'eb3' ? 'eb3_case_id' : 'job_id
 function emailProblem(email: string | null): string | null {
   const to = email?.trim() ?? ''
   if (!to) return 'This client has no email address on file.'
+  if (to.length > 320) return 'The client email address looks invalid.'
   if (!EMAIL_RE.test(to)) return 'The client email address looks invalid.'
   return null
 }

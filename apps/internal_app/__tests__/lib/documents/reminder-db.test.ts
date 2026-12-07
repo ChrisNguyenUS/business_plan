@@ -123,6 +123,21 @@ describe('sendDocumentReminder', () => {
     })
   })
 
+  it('refuses a client email longer than 320 characters without sending', async () => {
+    const long = `${'a'.repeat(315)}@x.com`
+    expect(long).toHaveLength(321)
+    const mk = () =>
+      db({
+        'jobs:select': { data: { id: JOB, description: 'Texas LLC', client: { ...client, email: long }, template: null } },
+        'job_document_requests:select': { data: [docRow({})] },
+      }).client
+    expect(await buildReminderDraft(mk(), 'job', JOB, 'en')).toEqual({ ok: false, error: 'The client email address looks invalid.' })
+    const send = jest.fn(async () => ({ ok: true as const, value: { id: 'e1' } }))
+    const r = await sendDocumentReminder(mk(), send, 'job', JOB, input, 'https://mannaos.com')
+    expect(r).toEqual({ ok: false, error: 'The client email address looks invalid.' })
+    expect(send).not.toHaveBeenCalled()
+  })
+
   it('logs a failed send with a trimmed error', async () => {
     const { client: d, ops } = jobDb()
     const send = jest.fn(async () => ({ ok: false as const, error: 'x'.repeat(900) }))
