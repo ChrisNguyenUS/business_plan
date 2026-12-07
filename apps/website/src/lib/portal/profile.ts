@@ -1,5 +1,5 @@
 import { supabase } from '@/lib/supabase';
-import type { PortalEb3 } from './types';
+import type { PortalEb3, PortalJob } from './types';
 
 export type PortalLanguage = 'vi' | 'en';
 
@@ -90,7 +90,7 @@ export async function saveLanguage(lang: PortalLanguage): Promise<boolean> {
   }
 }
 
-/** Where a name/email change request goes: the picked case unless cancelled, else the newest open one. */
+/** Where a name/email change request goes: the picked case unless cancelled, else the most recently updated open one. */
 export function profileRequestCase(selected: PortalEb3 | null, list: PortalEb3[]): PortalEb3 | null {
   if (selected && selected.stage !== 'cancelled') return selected;
   return list.find((c) => c.stage !== 'cancelled') ?? null;
@@ -117,4 +117,14 @@ export async function sendPasswordReset(email: string, locale: string): Promise<
 
 export function swapLocale(pathname: string, locale: PortalLanguage): string {
   return pathname.replace(/^\/[^/]+/, `/${locale}`);
+}
+
+export type RequestTarget = { kind: 'eb3' | 'job'; id: string };
+
+/** Where a name/email change request goes: the open EB-3 case, else the most recently updated unfinished service, else the most recently updated service. */
+export function profileRequestTarget(selected: PortalEb3 | null, eb3List: PortalEb3[], jobs: Pick<PortalJob, 'id' | 'status'>[]): RequestTarget | null {
+  const eb3 = profileRequestCase(selected, eb3List);
+  if (eb3) return { kind: 'eb3', id: eb3.id };
+  const job = jobs.find((j) => j.status !== 'complete') ?? jobs[0];
+  return job ? { kind: 'job', id: job.id } : null;
 }

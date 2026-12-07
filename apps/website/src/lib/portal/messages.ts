@@ -20,7 +20,9 @@ export interface PortalMessage {
   read: boolean;
 }
 
-export interface PortalConversation { eb3_case_id: string; unread: number; messages: PortalMessage[] }
+export type ThreadKind = 'eb3' | 'job';
+
+export interface PortalConversation { id: string; unread: number; messages: PortalMessage[] }
 
 export const ACTIVITY_KINDS = [
   'stage', 'note', 'milestone', 'document_requested', 'document_shared', 'document_uploaded', 'document_reviewed', 'family_resolved', 'message',
@@ -66,18 +68,18 @@ function parseMessage(raw: unknown): PortalMessage | null {
   };
 }
 
-export function parseConversation(raw: unknown, caseId: string): PortalConversation {
+export function parseConversation(raw: unknown, id: string): PortalConversation {
   const o = obj(raw) ?? {};
   const messages = Array.isArray(o.messages) ? o.messages.map(parseMessage).filter((m): m is PortalMessage => m !== null) : [];
-  return { eb3_case_id: str(o.eb3_case_id) ?? caseId, unread: count(o.unread), messages };
+  return { id: str(o.eb3_case_id) ?? str(o.job_id) ?? id, unread: count(o.unread), messages };
 }
 
-export function parseUnread(raw: unknown): Record<string, number> {
+export function parseUnread(raw: unknown, key: 'eb3_case_id' | 'job_id' = 'eb3_case_id'): Record<string, number> {
   const out: Record<string, number> = {};
   if (!Array.isArray(raw)) return out;
   for (const row of raw) {
     const o = obj(row);
-    const id = o ? str(o.eb3_case_id) : null;
+    const id = o ? str(o[key]) : null;
     if (o && id) out[id] = count(o.unread);
   }
   return out;
@@ -108,69 +110,83 @@ export function parseActivity(raw: unknown): PortalActivity[] {
 }
 
 // ── server calls (never throw) ──────────────────────────────────────────
-export async function loadConversation(caseId: string, before: string | null = null): Promise<Loaded<PortalConversation>> {
+async function loadThread(fn: string, args: Record<string, unknown>, id: string): Promise<Loaded<PortalConversation>> {
   try {
-    const res = await supabase.rpc('portal_my_messages', { p_eb3_case_id: caseId, p_before: before });
+    const res = await supabase.rpc(fn, args);
     if (res.error) {
-      console.error('portal_my_messages failed', res.error);
+      console.error(`${fn} failed`, res.error);
       return { ok: false };
     }
-    return { ok: true, value: parseConversation(res.data, caseId) };
+    return { ok: true, value: parseConversation(res.data, id) };
   } catch (error) {
-    console.error('portal_my_messages failed', error);
+    console.error(`${fn} failed`, error);
     return { ok: false };
   }
 }
 
-export async function loadUnread(): Promise<Record<string, number> | null> {
+async function loadCounts(fn: string, key: 'eb3_case_id' | 'job_id'): Promise<Record<string, number> | null> {
   try {
-    const res = await supabase.rpc('portal_unread_messages');
+    const res = await supabase.rpc(fn);
     if (res.error) {
-      console.error('portal_unread_messages failed', res.error);
+      console.error(`${fn} failed`, res.error);
       return null;
     }
-    return parseUnread(res.data);
+    return parseUnread(res.data, key);
   } catch (error) {
-    console.error('portal_unread_messages failed', error);
+    console.error(`${fn} failed`, error);
     return null;
   }
 }
 
-export async function sendMessage(caseId: string, body: string): Promise<{ ok: true; id: string } | { ok: false; reason: SendFailure | 'empty' | 'tooLong' }> {
+type SendResult = { ok: true; id: string } | { ok: false; reason: SendFailure | 'empty' | 'tooLong' };
+
+/** `closedOnDenied`: an EB-3 case refuses new messages once cancelled (42501); a job never closes, so 42501 there is a plain failure. */
+async function sendTo(fn: string, args: Record<string, unknown>, body: string, closedOnDenied: boolean): Promise<SendResult> {
   const text = body.trim();
   if (text === '') return { ok: false, reason: 'empty' };
   if ([...text].length > MESSAGE_MAX) return { ok: false, reason: 'tooLong' };
   try {
-    const res = await supabase.rpc('portal_send_message', { p_eb3_case_id: caseId, p_body: text });
+    const res = await supabase.rpc(fn, { ...args, p_body: text });
     if (res.error || typeof res.data !== 'string') {
-      if (res.error) console.error('portal_send_message failed', res.error);
+      if (res.error) console.error(`${fn} failed`, res.error);
       const code = res.error?.code;
       const message = res.error?.message ?? '';
-      if (code === '42501') return { ok: false, reason: 'closed' };
-      // 029 portal_send_message raises exactly 'Too many messages. Please wait a little.' for the rate limit.
+      if (code === '42501') return { ok: false, reason: closedOnDenied ? 'closed' : 'failed' };
+      // 029/032 raise exactly 'Too many messages. Please wait a little.' for the rate limit.
       if (code === '22023') return { ok: false, reason: message.startsWith('Too many messages') ? 'rate' : 'invalid' };
       return { ok: false, reason: 'failed' };
     }
     return { ok: true, id: res.data };
   } catch (error) {
-    console.error('portal_send_message failed', error);
+    console.error(`${fn} failed`, error);
     return { ok: false, reason: 'failed' };
   }
 }
 
-export async function markMessagesRead(caseId: string): Promise<boolean> {
+async function markRead(fn: string, args: Record<string, unknown>): Promise<boolean> {
   try {
-    const res = await supabase.rpc('portal_mark_messages_read', { p_eb3_case_id: caseId });
+    const res = await supabase.rpc(fn, args);
     if (res.error) {
-      console.error('portal_mark_messages_read failed', res.error);
+      console.error(`${fn} failed`, res.error);
       return false;
     }
     return true;
   } catch (error) {
-    console.error('portal_mark_messages_read failed', error);
+    console.error(`${fn} failed`, error);
     return false;
   }
 }
+
+export const loadConversation = (caseId: string, before: string | null = null) =>
+  loadThread('portal_my_messages', { p_eb3_case_id: caseId, p_before: before }, caseId);
+export const loadJobConversation = (jobId: string, before: string | null = null) =>
+  loadThread('portal_my_job_messages', { p_job_id: jobId, p_before: before }, jobId);
+export const loadUnread = () => loadCounts('portal_unread_messages', 'eb3_case_id');
+export const loadJobUnread = () => loadCounts('portal_unread_job_messages', 'job_id');
+export const sendMessage = (caseId: string, body: string) => sendTo('portal_send_message', { p_eb3_case_id: caseId }, body, true);
+export const sendJobMessage = (jobId: string, body: string) => sendTo('portal_send_job_message', { p_job_id: jobId }, body, false);
+export const markMessagesRead = (caseId: string) => markRead('portal_mark_messages_read', { p_eb3_case_id: caseId });
+export const markJobMessagesRead = (jobId: string) => markRead('portal_mark_job_messages_read', { p_job_id: jobId });
 
 export async function loadActivity(caseId: string, before: string | null = null): Promise<Loaded<PortalActivity[]>> {
   try {

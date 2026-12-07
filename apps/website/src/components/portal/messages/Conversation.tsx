@@ -7,15 +7,22 @@ import type { PortalLocale } from '@/lib/portal/copy';
 import type { MessagesCopy } from '@/lib/portal/messages-copy';
 import {
   MESSAGE_MAX, MESSAGES_PAGE, formatMessageTime, lastClientMessage, loadConversation, markMessagesRead, mergeMessages, sendMessage,
-  type PortalMessage,
+  loadJobConversation, markJobMessagesRead, sendJobMessage,
+  type PortalMessage, type ThreadKind,
 } from '@/lib/portal/messages';
 
 type Status = 'loading' | 'ready' | 'error';
 
-/** One conversation per case. Reloads on window focus and after sending; no live push. */
+/** The server calls for one kind of conversation (imported functions, so tests can replace them). */
+const callsFor = (kind: ThreadKind) =>
+  kind === 'job'
+    ? { load: loadJobConversation, send: sendJobMessage, markRead: markJobMessagesRead }
+    : { load: loadConversation, send: sendMessage, markRead: markMessagesRead };
+
+/** One conversation per case or per service. Reloads on window focus and after sending; no live push. */
 export function Conversation({
-  caseId, closed, locale, text, onRead,
-}: { caseId: string; closed: boolean; locale: PortalLocale; text: MessagesCopy; onRead: () => void }) {
+  threadId, kind, closed, locale, text, onRead,
+}: { threadId: string; kind: ThreadKind; closed: boolean; locale: PortalLocale; text: MessagesCopy; onRead: () => void }) {
   const [messages, setMessages] = useState<PortalMessage[]>([]);
   const [status, setStatus] = useState<Status>('loading');
   const [hasOlder, setHasOlder] = useState(false);
@@ -37,7 +44,8 @@ export function Conversation({
 
   useEffect(() => {
     let alive = true;
-    loadConversation(caseId).then((res) => {
+    const calls = callsFor(kind);
+    calls.load(threadId).then((res) => {
       if (!alive) return;
       if (!res.ok) {
         setStatus((prev) => (prev === 'ready' ? prev : 'error'));
@@ -47,7 +55,7 @@ export function Conversation({
       setHasOlder((prev) => !exhausted.current && (prev || res.value.messages.length >= MESSAGES_PAGE));
       setStatus('ready');
       if (res.value.unread > 0) {
-        markMessagesRead(caseId).then((ok) => {
+        calls.markRead(threadId).then((ok) => {
           // reloadUnread is provider-level, so it is safe even if this view was left meanwhile.
           if (ok) onReadRef.current();
         });
@@ -56,13 +64,14 @@ export function Conversation({
     return () => {
       alive = false;
     };
-  }, [caseId, tick]);
+  }, [threadId, kind, tick]);
 
   useEffect(() => {
     if (status !== 'ready' || scrolledToEnd.current) return;
     scrolledToEnd.current = true;
-    endRef.current?.scrollIntoView?.({ block: 'end' });
-  }, [status]);
+    // Only the chat-only Messages page jumps to the end; a service page keeps its title and steps in view.
+    if (kind === 'eb3') endRef.current?.scrollIntoView?.({ block: 'end' });
+  }, [status, kind]);
 
   // After older messages were added on top, put the reader back where they were.
   useLayoutEffect(() => {
@@ -82,7 +91,7 @@ export function Conversation({
   async function loadOlder() {
     if (olderBusy || messages.length === 0) return;
     setOlderBusy(true);
-    const res = await loadConversation(caseId, messages[0].created_at);
+    const res = await callsFor(kind).load(threadId, messages[0].created_at);
     setOlderBusy(false);
     if (!res.ok) {
       setError(text.loadError);
@@ -111,7 +120,7 @@ export function Conversation({
     sending.current = true;
     setBusy(true);
     setError(null);
-    const res = await sendMessage(caseId, body);
+    const res = await callsFor(kind).send(threadId, body);
     sending.current = false;
     setBusy(false);
     if (!res.ok) {
@@ -193,11 +202,13 @@ export function Conversation({
             className="w-full resize-y rounded-lg border border-border px-3 py-2 text-sm text-charcoal"
           />
           {draft.length > MESSAGE_MAX - 200 && <p className="text-xs text-muted-foreground">{text.charsLeft(MESSAGE_MAX - draft.length)}</p>}
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="text-xs text-muted-foreground">
-              {text.docsHint}{' '}
-              <Link href={`/${locale}/portal/documents`} className="font-semibold text-primary">{text.docsLink}</Link>
-            </p>
+          <div className={`flex flex-wrap items-center gap-2 ${kind === 'eb3' ? 'justify-between' : 'justify-end'}`}>
+            {kind === 'eb3' && (
+              <p className="text-xs text-muted-foreground">
+                {text.docsHint}{' '}
+                <Link href={`/${locale}/portal/documents`} className="font-semibold text-primary">{text.docsLink}</Link>
+              </p>
+            )}
             <button
               type="submit"
               disabled={busy || draft.trim() === ''}

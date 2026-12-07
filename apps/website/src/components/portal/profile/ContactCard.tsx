@@ -5,29 +5,28 @@ import Link from 'next/link';
 import { useRef, useState } from 'react';
 import type { ProfileCopy } from '@/lib/portal/profile-copy';
 import type { MessagesCopy } from '@/lib/portal/messages-copy';
-import { sendMessage } from '@/lib/portal/messages';
-import { REQUEST_MAX, checkPhone, fullName, savePhone, type PortalProfile } from '@/lib/portal/profile';
-import type { PortalEb3 } from '@/lib/portal/types';
+import { sendJobMessage, sendMessage } from '@/lib/portal/messages';
+import { REQUEST_MAX, checkPhone, fullName, savePhone, type PortalProfile, type RequestTarget } from '@/lib/portal/profile';
 
 const BUTTON = 'w-full rounded-lg px-4 py-2 text-sm font-semibold sm:w-auto disabled:opacity-50';
 
 function RequestChange({ kind, target, locale, text, sendErrors }: {
-  kind: 'name' | 'email'; target: PortalEb3 | null; locale: 'vi' | 'en'; text: ProfileCopy; sendErrors: MessagesCopy['errors'];
+  kind: 'name' | 'email'; target: RequestTarget | null; locale: 'vi' | 'en'; text: ProfileCopy; sendErrors: MessagesCopy['errors'];
 }) {
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [sent, setSent] = useState(false);
+  const [sentTo, setSentTo] = useState<RequestTarget | null>(null);
   const sending = useRef(false);
   const inputId = `profile-request-${kind}`;
 
   if (!target) return <p className="mt-1 text-xs text-muted-foreground">{text.contactManna}</p>;
-  if (sent) {
+  if (sentTo) {
     return (
       <p role="status" className="mt-2 text-sm text-emerald-700">
         {text.requestSent}{' '}
-        <Link href={`/${locale}/portal/messages`} className="font-semibold text-primary underline">{text.openMessages}</Link>
+        <Link href={sentTo.kind === 'job' ? `/${locale}/portal/services/${sentTo.id}` : `/${locale}/portal/messages`} className="font-semibold text-primary underline">{text.openMessages}</Link>
       </p>
     );
   }
@@ -48,11 +47,12 @@ function RequestChange({ kind, target, locale, text, sendErrors }: {
     sending.current = true;
     setBusy(true);
     setError(null);
-    const res = await sendMessage(target.id, text.requestBody(kind, value));
+    const body = text.requestBody(kind, value);
+    const res = target.kind === 'job' ? await sendJobMessage(target.id, body) : await sendMessage(target.id, body);
     sending.current = false;
     setBusy(false);
     if (!res.ok) return setError(sendErrors[res.reason]);
-    setSent(true);
+    setSentTo(target);
   }
 
   return (
@@ -74,7 +74,7 @@ function RequestChange({ kind, target, locale, text, sendErrors }: {
 }
 
 export function ContactCard({ profile, target, locale, text, sendErrors, onSaved }: {
-  profile: PortalProfile; target: PortalEb3 | null; locale: 'vi' | 'en'; text: ProfileCopy; sendErrors: MessagesCopy['errors']; onSaved: () => void;
+  profile: PortalProfile; target: RequestTarget | null; locale: 'vi' | 'en'; text: ProfileCopy; sendErrors: MessagesCopy['errors']; onSaved: () => void;
 }) {
   const [phone, setPhone] = useState(profile.phone);
   const [editing, setEditing] = useState(false);

@@ -18,7 +18,7 @@ afterEach(() => {
 
 const context = (ids: string[], over: Partial<PortalContextValue> = {}): PortalContextValue => {
   const eb3List = ids.map((id) => eb3Case({ id, employer_name: `Employer ${id}`, stage: 'contract' }));
-  return { state: { status: 'ready', data: { ...EMPTY_PORTAL, eb3: eb3List }, notice: null }, retry: () => {}, eb3List, selected: eb3List[0] ?? null, selectCase: () => {}, documents: { status: 'idle' }, selectedDocuments: null, reloadDocuments: () => {}, family: { status: 'idle' }, selectedFamily: null, reloadFamily: () => {}, unread: {}, reloadUnread: () => {}, profile: { status: 'loading' }, reloadProfile: () => {}, ...over };
+  return { state: { status: 'ready', data: { ...EMPTY_PORTAL, eb3: eb3List }, notice: null }, retry: () => {}, eb3List, selected: eb3List[0] ?? null, selectCase: () => {}, documents: { status: 'idle' }, selectedDocuments: null, reloadDocuments: () => {}, family: { status: 'idle' }, selectedFamily: null, reloadFamily: () => {}, unread: {}, jobUnread: {}, reloadUnread: () => {}, profile: { status: 'loading' }, reloadProfile: () => {}, ...over };
 };
 
 describe('PortalShell', () => {
@@ -28,6 +28,20 @@ describe('PortalShell', () => {
     if (c.state.status !== 'ready') throw new Error('ready expected');
     return { ...c, state: { ...c.state, data: { ...c.state.data, jobs: jobIds.map(job) } } };
   };
+
+  it('shows the total of unread service messages on Services', () => {
+    ctx = { ...withJobs([], ['j1', 'j2']), jobUnread: { j1: 2, j2: 1 } };
+    render(<PortalShell><p>page</p></PortalShell>);
+    const link = screen.getByRole('link', { name: /^Services/ });
+    expect(link.textContent).toContain('3');
+    expect(link.textContent).toContain('3 unread');
+  });
+
+  it('shows no Services badge when nothing is unread', () => {
+    ctx = { ...withJobs([], ['j1']), jobUnread: { j1: 0 } };
+    render(<PortalShell><p>page</p></PortalShell>);
+    expect(screen.getByRole('link', { name: 'Services' }).textContent).toBe('Services');
+  });
 
   it('gives a client with jobs and no EB-3 case Overview, Services and My profile only', () => {
     ctx = withJobs([], ['j1']);

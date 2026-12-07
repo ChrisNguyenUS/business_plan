@@ -222,3 +222,42 @@ describe('PortalDataProvider', () => {
     expect(unreadLoader).not.toHaveBeenCalled();
   });
 });
+
+describe('job unread counts', () => {
+  function JobProbe() {
+    const { jobUnread, reloadUnread } = usePortalData();
+    return (
+      <div>
+        <p data-testid="job-unread">{JSON.stringify(jobUnread)}</p>
+        <button onClick={reloadUnread}>reload unread</button>
+      </div>
+    );
+  }
+  const withJobs: PortalState = {
+    status: 'ready',
+    notice: null,
+    data: { ...EMPTY_PORTAL, jobs: [{ id: 'j1', service_type: 'business', template_key: null, title_en: null, title_vi: null, status: 'open', updated_at: '2026-12-01T00:00:00Z', steps: [] }] },
+  };
+
+  it('loads job unread counts for clients with jobs and reloads them with the EB-3 counts', async () => {
+    const jobUnreadLoader = vi.fn<() => Promise<Record<string, number> | null>>().mockResolvedValueOnce({ j1: 2 }).mockResolvedValueOnce({ j1: 0 });
+    render(<PortalDataProvider loader={async () => withJobs} documentsLoader={noDocs} familyLoader={noFamily} unreadLoader={noUnread} jobUnreadLoader={jobUnreadLoader} profileLoader={noProfile}><JobProbe /></PortalDataProvider>);
+    await waitFor(() => expect(screen.getByTestId('job-unread').textContent).toBe('{"j1":2}'));
+    fireEvent.click(screen.getByText('reload unread'));
+    await waitFor(() => expect(screen.getByTestId('job-unread').textContent).toBe('{"j1":0}'));
+  });
+
+  it('does not ask for job counts when the client has no jobs, and keeps counts when a reload fails', async () => {
+    const none = vi.fn(async () => ({}));
+    render(<PortalDataProvider loader={async () => ready([])} documentsLoader={noDocs} familyLoader={noFamily} unreadLoader={noUnread} jobUnreadLoader={none} profileLoader={noProfile}><JobProbe /></PortalDataProvider>);
+    await waitFor(() => expect(screen.getByTestId('job-unread').textContent).toBe('{}'));
+    expect(none).not.toHaveBeenCalled();
+    cleanup();
+    const flaky = vi.fn<() => Promise<Record<string, number> | null>>().mockResolvedValueOnce({ j1: 1 }).mockResolvedValueOnce(null);
+    render(<PortalDataProvider loader={async () => withJobs} documentsLoader={noDocs} familyLoader={noFamily} unreadLoader={noUnread} jobUnreadLoader={flaky} profileLoader={noProfile}><JobProbe /></PortalDataProvider>);
+    await waitFor(() => expect(screen.getByTestId('job-unread').textContent).toBe('{"j1":1}'));
+    fireEvent.click(screen.getByText('reload unread'));
+    await waitFor(() => expect(flaky).toHaveBeenCalledTimes(2));
+    expect(screen.getByTestId('job-unread').textContent).toBe('{"j1":1}');
+  });
+});

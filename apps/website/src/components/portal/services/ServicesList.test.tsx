@@ -32,4 +32,9 @@ describe('ServicesList', () => {
     render(<ServicesList jobs={[]} copy={PORTAL_COPY.vi} locale="vi" />);
     expect(screen.getByText('Bạn chưa có dịch vụ nào khác với Manna.')).toBeTruthy();
   });
+
+  it('passes each service its unread count', () => {
+    render(<ServicesList jobs={[job({ id: 'a1' }), job({ id: 'b1', title_en: 'Bank account' })]} copy={PORTAL_COPY.en} locale="en" unread={{ b1: 1 }} />);
+    expect(screen.getAllByText('1 new message')).toHaveLength(1);
+  });
 });

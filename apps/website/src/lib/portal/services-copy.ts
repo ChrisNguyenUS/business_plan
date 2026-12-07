@@ -11,6 +11,8 @@ export interface ServicesPageCopy {
   noteFromManna: string;
   waitingOnYou: (step: string) => string;
   doneOn: (date: string) => string;
+  messagesHeading: string;
+  newMessages: (n: number) => string;
 }
 
 export const SERVICES_PAGE_COPY: Record<'vi' | 'en', ServicesPageCopy> = {
@@ -27,6 +29,8 @@ export const SERVICES_PAGE_COPY: Record<'vi' | 'en', ServicesPageCopy> = {
     noteFromManna: 'Ghi chú từ Manna',
     waitingOnYou: (step) => `Đang chờ bạn: ${step}`,
     doneOn: (date) => `Xong ngày ${date}`,
+    messagesHeading: 'Tin nhắn với Manna',
+    newMessages: (n) => `${n} tin nhắn mới`,
   },
   en: {
     nav: 'Services',
@@ -41,5 +45,7 @@ export const SERVICES_PAGE_COPY: Record<'vi' | 'en', ServicesPageCopy> = {
     noteFromManna: 'Note from Manna',
     waitingOnYou: (step) => `Waiting on you: ${step}`,
     doneOn: (date) => `Done on ${date}`,
+    messagesHeading: 'Messages with Manna',
+    newMessages: (n) => (n === 1 ? '1 new message' : `${n} new messages`),
   },
 };

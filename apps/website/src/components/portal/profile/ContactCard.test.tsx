@@ -5,22 +5,23 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-libra
 import { ContactCard } from './ContactCard';
 import { PROFILE_COPY } from '@/lib/portal/profile-copy';
 import { MESSAGES_COPY } from '@/lib/portal/messages-copy';
-import { eb3Case } from '@/lib/portal/test-fixtures';
 import type { PortalProfile } from '@/lib/portal/profile';
 
 const sendMessage = vi.fn();
+const sendJobMessage = vi.fn();
 const savePhone = vi.fn();
 vi.mock('@/lib/supabase', () => ({ supabase: {} }));
-vi.mock('@/lib/portal/messages', async (orig) => ({ ...(await orig<typeof import('@/lib/portal/messages')>()), sendMessage: (...a: unknown[]) => sendMessage(...a) }));
+vi.mock('@/lib/portal/messages', async (orig) => ({ ...(await orig<typeof import('@/lib/portal/messages')>()), sendMessage: (...a: unknown[]) => sendMessage(...a), sendJobMessage: (...a: unknown[]) => sendJobMessage(...a) }));
 vi.mock('@/lib/portal/profile', async (orig) => ({ ...(await orig<typeof import('@/lib/portal/profile')>()), savePhone: (...a: unknown[]) => savePhone(...a) }));
 
 const text = PROFILE_COPY.en;
 const profile: PortalProfile = { first_name: 'Bao', middle_name: null, last_name: 'Tran', email: 'b@x.com', phone: '713 555 1234', preferred_language: null };
 const view = (over: Partial<Parameters<typeof ContactCard>[0]> = {}) =>
-  render(<ContactCard profile={profile} target={eb3Case({ id: 'e1', stage: 'contract' })} locale="en" text={text} sendErrors={MESSAGES_COPY.en.errors} onSaved={() => {}} {...over} />);
+  render(<ContactCard profile={profile} target={{ kind: 'eb3', id: 'e1' }} locale="en" text={text} sendErrors={MESSAGES_COPY.en.errors} onSaved={() => {}} {...over} />);
 
 beforeEach(() => {
   sendMessage.mockReset();
+  sendJobMessage.mockReset();
   savePhone.mockReset();
 });
 afterEach(cleanup);
@@ -50,6 +51,17 @@ describe('ContactCard', () => {
     await act(async () => resolve({ ok: true, id: 'm1' }));
     expect(await screen.findByText('Your request was sent to Manna.')).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Open messages' }).getAttribute('href')).toBe('/en/portal/messages');
+  });
+
+  it('sends a request about a service into that service conversation and links to the service', async () => {
+    sendJobMessage.mockResolvedValue({ ok: true, id: 'm1' });
+    view({ target: { kind: 'job', id: 'j1' } });
+    openRequest(0);
+    fireEvent.change(screen.getByLabelText('What should it be?'), { target: { value: 'Bao Van Tran' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Send request' }));
+    await waitFor(() => expect(sendJobMessage).toHaveBeenCalledWith('j1', 'Name change request: Bao Van Tran'));
+    expect(sendMessage).not.toHaveBeenCalled();
+    expect((await screen.findByRole('link', { name: 'Open messages' })).getAttribute('href')).toBe('/en/portal/services/j1');
   });
 
   it('sends an email change request with the email prefix', async () => {

@@ -3,8 +3,8 @@
 
 import { useRef, useState, useTransition } from 'react'
 import { Button } from '@/components/ui/button'
-import { sendStaffMessage } from '@/actions/eb3-messages'
-import { MESSAGE_MAX, SKIP_NO_EMAIL, SKIP_UNREAD, type Eb3Message } from '@/lib/eb3/messages-db'
+import { sendJobStaffMessage, sendStaffMessage } from '@/actions/eb3-messages'
+import { MESSAGE_MAX, SKIP_NO_EMAIL, SKIP_UNREAD, type Eb3Message, type ThreadKind } from '@/lib/eb3/messages-db'
 
 const AREA =
   'min-h-20 w-full rounded-lg border border-input bg-transparent px-2 py-1.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50'
@@ -25,7 +25,7 @@ export function emailLabel(m: Pick<Eb3Message, 'sender' | 'email_status' | 'emai
   return 'Email pending'
 }
 
-export function Eb3Messages({ caseId, clientName, messages }: { caseId: string; clientName: string; messages: Eb3Message[] }) {
+export function Eb3Messages({ threadId, kind = 'eb3', clientName, messages }: { threadId: string; kind?: ThreadKind; clientName: string; messages: Eb3Message[] }) {
   const [error, setError] = useState<string | null>(null)
   const [pending, startTransition] = useTransition()
   const formRef = useRef<HTMLFormElement>(null)
@@ -38,7 +38,7 @@ export function Eb3Messages({ caseId, clientName, messages }: { caseId: string; 
     setError(null)
     startTransition(async () => {
       try {
-        const result = await sendStaffMessage(caseId, data)
+        const result = await (kind === 'job' ? sendJobStaffMessage(threadId, data) : sendStaffMessage(threadId, data))
         if (result.ok) formRef.current?.reset()
         else setError(result.error)
       } catch {
@@ -77,8 +77,8 @@ export function Eb3Messages({ caseId, clientName, messages }: { caseId: string; 
       )}
       {error && <p role="alert" className="px-4 text-sm text-red-600">{error}</p>}
       <form ref={formRef} onSubmit={submit} className="space-y-2 border-t border-line px-4 py-3">
-        <label htmlFor={`message-${caseId}`} className="sr-only">Reply to the client</label>
-        <textarea id={`message-${caseId}`} name="body" required maxLength={MESSAGE_MAX} placeholder="Write to the client (they will see this)" className={AREA} />
+        <label htmlFor={`message-${threadId}`} className="sr-only">Reply to the client</label>
+        <textarea id={`message-${threadId}`} name="body" required maxLength={MESSAGE_MAX} placeholder="Write to the client (they will see this)" className={AREA} />
         <div className="flex justify-end">
           <Button type="submit" size="sm" disabled={pending}>{pending ? 'Sending…' : 'Send'}</Button>
         </div>

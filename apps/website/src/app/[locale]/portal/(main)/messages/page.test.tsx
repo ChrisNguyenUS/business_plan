@@ -24,7 +24,7 @@ const context = (over: Partial<PortalContextValue> = {}): PortalContextValue => 
   return {
     state: { status: 'ready', data: { ...EMPTY_PORTAL, eb3: eb3List }, notice: null }, retry: () => {}, eb3List, selected: eb3List[0], selectCase: () => {},
     documents: { status: 'idle' }, selectedDocuments: null, reloadDocuments: () => {}, family: { status: 'idle' }, selectedFamily: null, reloadFamily: () => {},
-    unread: {}, reloadUnread: () => {}, profile: { status: 'loading' }, reloadProfile: () => {}, ...over,
+    unread: {}, jobUnread: {}, reloadUnread: () => {}, profile: { status: 'loading' }, reloadProfile: () => {}, ...over,
   };
 };
 

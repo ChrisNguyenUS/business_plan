@@ -11,7 +11,7 @@ vi.mock('next/navigation', () => ({ useParams: () => ({ locale: 'en' }) }));
 
 afterEach(cleanup);
 
-const base = (state: PortalContextValue['state'], retry = () => {}): PortalContextValue => ({ state, retry, eb3List: [], selected: null, selectCase: () => {}, documents: { status: 'idle' }, selectedDocuments: null, reloadDocuments: () => {}, family: { status: 'idle' }, selectedFamily: null, reloadFamily: () => {}, unread: {}, reloadUnread: () => {}, profile: { status: 'loading' }, reloadProfile: () => {} });
+const base = (state: PortalContextValue['state'], retry = () => {}): PortalContextValue => ({ state, retry, eb3List: [], selected: null, selectCase: () => {}, documents: { status: 'idle' }, selectedDocuments: null, reloadDocuments: () => {}, family: { status: 'idle' }, selectedFamily: null, reloadFamily: () => {}, unread: {}, jobUnread: {}, reloadUnread: () => {}, profile: { status: 'loading' }, reloadProfile: () => {} });
 
 describe('ServicesPage', () => {
   it('shows the load error with a working retry', () => {

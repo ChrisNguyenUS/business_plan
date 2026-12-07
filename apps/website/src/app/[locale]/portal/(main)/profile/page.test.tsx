@@ -19,7 +19,7 @@ afterEach(cleanup);
 
 const context = (profile: ProfileState, over: Partial<PortalContextValue> = {}): PortalContextValue => {
   const eb3List = [eb3Case({ id: 'e1', stage: 'contract' })];
-  return { state: { status: 'ready', data: { ...EMPTY_PORTAL, eb3: eb3List }, notice: null }, retry: () => {}, eb3List, selected: eb3List[0], selectCase: () => {}, documents: { status: 'idle' }, selectedDocuments: null, reloadDocuments: () => {}, family: { status: 'idle' }, selectedFamily: null, reloadFamily: () => {}, unread: {}, reloadUnread: () => {}, profile, reloadProfile: () => {}, ...over };
+  return { state: { status: 'ready', data: { ...EMPTY_PORTAL, eb3: eb3List }, notice: null }, retry: () => {}, eb3List, selected: eb3List[0], selectCase: () => {}, documents: { status: 'idle' }, selectedDocuments: null, reloadDocuments: () => {}, family: { status: 'idle' }, selectedFamily: null, reloadFamily: () => {}, unread: {}, jobUnread: {}, reloadUnread: () => {}, profile, reloadProfile: () => {}, ...over };
 };
 const row = { first_name: 'Bao', middle_name: null, last_name: 'Tran', email: 'b@x.com', phone: null, preferred_language: 'en' as const };
 
@@ -32,6 +32,14 @@ describe('ProfilePage', () => {
     expect(screen.getByText('Language')).toBeTruthy();
     expect(screen.getByText('Sign-in & security')).toBeTruthy();
     expect(screen.getByText('You sign in with Google. Manage your password in your Google account.')).toBeTruthy();
+  });
+
+  it('lets a client with services only request a name change', () => {
+    const jobs = [{ id: 'j1', service_type: 'business' as const, template_key: null, title_en: null, title_vi: null, status: 'open' as const, updated_at: '2026-12-01T00:00:00Z', steps: [] }];
+    ctx = context({ status: 'ready', profile: row }, { eb3List: [], selected: null, state: { status: 'ready', data: { ...EMPTY_PORTAL, jobs }, notice: null } });
+    render(<ProfilePage />);
+    expect(screen.queryByText('Please contact Manna to update this.')).toBeNull();
+    expect(screen.getAllByRole('button', { name: 'Request a change' }).length).toBe(2);
   });
 
   it('says the profile is not set up when there is no client record, but keeps sign-in & security', () => {

@@ -17,4 +17,12 @@ describe('JobCard', () => {
     render(<JobCard record={job} copy={PORTAL_COPY.vi} locale="vi" />);
     expect(screen.getByRole('link', { name: 'Xem chi tiết' }).getAttribute('href')).toBe('/vi/portal/services/j1');
   });
+
+  it('shows how many Manna messages are unread', () => {
+    render(<JobCard record={job} copy={PORTAL_COPY.en} locale="en" unread={2} />);
+    expect(screen.getByText('2 new messages')).toBeTruthy();
+    cleanup();
+    render(<JobCard record={job} copy={PORTAL_COPY.en} locale="en" unread={0} />);
+    expect(screen.queryByText(/new message/)).toBeNull();
+  });
 });
