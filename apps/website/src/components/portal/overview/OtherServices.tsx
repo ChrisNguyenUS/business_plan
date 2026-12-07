@@ -6,11 +6,11 @@ import { JobCard } from '../JobCard';
 import { PortalTodos } from '../PortalTodos';
 
 /** Non-EB-3 jobs and legacy cases, with the client's to-dos, so an EB-3 client keeps what PortalView shows. */
-export function OtherServices({ data, copy, locale, jobUnread = {} }: { data: PortalData; copy: PortalCopy; locale: PortalLocale; jobUnread?: Record<string, number> }) {
+export function OtherServices({ data, copy, locale, jobUnread = {}, jobDocsDue = {} }: { data: PortalData; copy: PortalCopy; locale: PortalLocale; jobUnread?: Record<string, number>; jobDocsDue?: Record<string, number> }) {
   if (data.jobs.length === 0 && data.cases.length === 0) return null;
   const cards = [
     ...data.cases.map((c) => ({ key: `case-${c.id}`, done: isCaseDone(c), node: <CaseCard record={c} copy={copy} locale={locale} /> })),
-    ...data.jobs.map((j) => ({ key: `job-${j.id}`, done: isJobDone(j), node: <JobCard record={j} copy={copy} locale={locale} unread={jobUnread[j.id]} /> })),
+    ...data.jobs.map((j) => ({ key: `job-${j.id}`, done: isJobDone(j), node: <JobCard record={j} copy={copy} locale={locale} unread={jobUnread[j.id]} docsDue={jobDocsDue[j.id]} /> })),
   ];
   const active = cards.filter((c) => !c.done);
   const finished = cards.filter((c) => c.done);

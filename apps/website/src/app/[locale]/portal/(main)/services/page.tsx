@@ -10,7 +10,7 @@ export default function ServicesPage() {
   const params = useParams<{ locale: string }>();
   const locale = toPortalLocale(params.locale);
   const copy = PORTAL_COPY[locale];
-  const { state, retry, jobUnread } = usePortalData();
+  const { state, retry, jobUnread, jobDocsDue } = usePortalData();
 
   if (state.status === "loading") return <PortalSpinner />;
   if (state.status === "error") {
@@ -23,5 +23,5 @@ export default function ServicesPage() {
       </div>
     );
   }
-  return <div className="mx-auto max-w-4xl px-4 py-8"><ServicesList jobs={state.data.jobs} copy={copy} locale={locale} unread={jobUnread} /></div>;
+  return <div className="mx-auto max-w-4xl px-4 py-8"><ServicesList jobs={state.data.jobs} copy={copy} locale={locale} unread={jobUnread} docsDue={jobDocsDue} /></div>;
 }

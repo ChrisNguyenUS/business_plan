@@ -17,7 +17,7 @@ afterEach(() => {
 });
 
 const job: PortalJob = { id: 'j1', service_type: 'business', template_key: 'tx_llc', title_en: 'LLC formation', title_vi: 'Thành lập LLC', status: 'in_progress', updated_at: '2026-12-01T00:00:00Z', steps: [] };
-const ready = (jobs: PortalJob[]): PortalContextValue => ({ state: { status: 'ready', data: { ...EMPTY_PORTAL, jobs }, notice: null }, retry: () => {}, eb3List: [], selected: null, selectCase: () => {}, documents: { status: 'idle' }, selectedDocuments: null, reloadDocuments: () => {}, family: { status: 'idle' }, selectedFamily: null, reloadFamily: () => {}, unread: {}, jobUnread: {}, reloadUnread: () => {}, profile: { status: 'loading' }, reloadProfile: () => {} });
+const ready = (jobs: PortalJob[]): PortalContextValue => ({ state: { status: 'ready', data: { ...EMPTY_PORTAL, jobs }, notice: null }, retry: () => {}, eb3List: [], selected: null, selectCase: () => {}, documents: { status: 'idle' }, selectedDocuments: null, reloadDocuments: () => {}, family: { status: 'idle' }, selectedFamily: null, reloadFamily: () => {}, unread: {}, jobUnread: {}, reloadUnread: () => {}, jobDocsDue: {}, reloadJobDocsDue: () => {}, profile: { status: 'loading' }, reloadProfile: () => {} });
 
 describe('ServiceDetailPage', () => {
   it('shows the service with that id', () => {

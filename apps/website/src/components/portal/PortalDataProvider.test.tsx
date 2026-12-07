@@ -260,4 +260,32 @@ describe('job unread counts', () => {
     await waitFor(() => expect(flaky).toHaveBeenCalledTimes(2));
     expect(screen.getByTestId('job-unread').textContent).toBe('{"j1":1}');
   });
+
+  function DocsProbe() {
+    const { jobDocsDue, reloadJobDocsDue } = usePortalData();
+    return (
+      <div>
+        <p data-testid="docs-due">{JSON.stringify(jobDocsDue)}</p>
+        <button onClick={reloadJobDocsDue}>reload job docs</button>
+      </div>
+    );
+  }
+
+  it('loads document counts for clients with jobs, reloads on request and keeps them when a reload fails', async () => {
+    const loader = vi.fn<() => Promise<Record<string, number> | null>>().mockResolvedValueOnce({ j1: 2 }).mockResolvedValueOnce(null).mockResolvedValueOnce({ j1: 0 });
+    render(<PortalDataProvider loader={async () => withJobs} documentsLoader={noDocs} familyLoader={noFamily} unreadLoader={noUnread} jobUnreadLoader={async () => ({})} jobDocsLoader={loader} profileLoader={noProfile}><DocsProbe /></PortalDataProvider>);
+    await waitFor(() => expect(screen.getByTestId('docs-due').textContent).toBe('{"j1":2}'));
+    fireEvent.click(screen.getByText('reload job docs'));
+    await waitFor(() => expect(loader).toHaveBeenCalledTimes(2));
+    expect(screen.getByTestId('docs-due').textContent).toBe('{"j1":2}');
+    fireEvent.click(screen.getByText('reload job docs'));
+    await waitFor(() => expect(screen.getByTestId('docs-due').textContent).toBe('{"j1":0}'));
+  });
+
+  it('does not ask for document counts when the client has no jobs', async () => {
+    const loader = vi.fn(async () => ({}));
+    render(<PortalDataProvider loader={async () => ready([])} documentsLoader={noDocs} familyLoader={noFamily} unreadLoader={noUnread} jobUnreadLoader={async () => ({})} jobDocsLoader={loader} profileLoader={noProfile}><DocsProbe /></PortalDataProvider>);
+    await waitFor(() => expect(screen.getByTestId('docs-due').textContent).toBe('{}'));
+    expect(loader).not.toHaveBeenCalled();
+  });
 });

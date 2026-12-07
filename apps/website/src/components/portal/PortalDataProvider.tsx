@@ -5,6 +5,7 @@ import { useAuth } from '@/components/providers/AuthProvider';
 import { fetchDocuments, fetchFamily, fetchPortal, type DocumentsState, type FamilyState, type PortalState } from '@/lib/portal/fetch';
 import { loadProfile, type ProfileState } from '@/lib/portal/profile';
 import { loadJobUnread, loadUnread } from '@/lib/portal/messages';
+import { loadJobDocsDue } from '@/lib/portal/job-documents';
 import type { PortalCaseDocuments } from '@/lib/portal/documents';
 import type { PortalCaseFamily } from '@/lib/portal/family';
 import type { PortalEb3 } from '@/lib/portal/types';
@@ -24,6 +25,8 @@ export interface PortalContextValue {
   unread: Record<string, number>;
   jobUnread: Record<string, number>;
   reloadUnread: () => void;
+  jobDocsDue: Record<string, number>;
+  reloadJobDocsDue: () => void;
   profile: ProfileState;
   reloadProfile: () => void;
 }
@@ -38,6 +41,7 @@ export function PortalDataProvider({
   familyLoader = fetchFamily,
   unreadLoader = loadUnread,
   jobUnreadLoader = loadJobUnread,
+  jobDocsLoader = loadJobDocsDue,
   profileLoader = loadProfile,
 }: {
   children: ReactNode;
@@ -46,6 +50,7 @@ export function PortalDataProvider({
   familyLoader?: () => Promise<FamilyState>;
   unreadLoader?: () => Promise<Record<string, number> | null>;
   jobUnreadLoader?: () => Promise<Record<string, number> | null>;
+  jobDocsLoader?: () => Promise<Record<string, number> | null>;
   profileLoader?: () => Promise<ProfileState>;
 }) {
   const { user } = useAuth();
@@ -58,6 +63,8 @@ export function PortalDataProvider({
   const [familyAttempt, setFamilyAttempt] = useState(0);
   const [unread, setUnread] = useState<Record<string, number>>({});
   const [jobUnread, setJobUnread] = useState<Record<string, number>>({});
+  const [jobDocsDue, setJobDocsDue] = useState<Record<string, number>>({});
+  const [jobDocsAttempt, setJobDocsAttempt] = useState(0);
   const [unreadAttempt, setUnreadAttempt] = useState(0);
   const [profile, setProfile] = useState<ProfileState>({ status: 'loading' });
   const [profileAttempt, setProfileAttempt] = useState(0);
@@ -137,6 +144,19 @@ export function PortalDataProvider({
     };
   }, [hasJobs, jobUnreadLoader, unreadAttempt]);
 
+  useEffect(() => {
+    if (!hasJobs) return;
+    let alive = true;
+    jobDocsLoader().then((next) => {
+      if (alive && next) setJobDocsDue(next);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [hasJobs, jobDocsLoader, jobDocsAttempt]);
+
+  const reloadJobDocsDue = useCallback(() => setJobDocsAttempt((n) => n + 1), []);
+
   const reloadUnread = useCallback(() => setUnreadAttempt((n) => n + 1), []);
 
   const retry = useCallback(() => {
@@ -160,8 +180,8 @@ export function PortalDataProvider({
   const selectedFamily =
     family.status === 'ready' && selected ? family.cases.find((c) => c.eb3_case_id === selected.id) ?? null : null;
   const value = useMemo<PortalContextValue>(
-    () => ({ state, retry, eb3List, selected, selectCase: setSelectedId, documents, selectedDocuments, reloadDocuments, family, selectedFamily, reloadFamily, unread, jobUnread, reloadUnread, profile, reloadProfile }),
-    [state, retry, eb3List, selected, documents, selectedDocuments, reloadDocuments, family, selectedFamily, reloadFamily, unread, jobUnread, reloadUnread, profile, reloadProfile],
+    () => ({ state, retry, eb3List, selected, selectCase: setSelectedId, documents, selectedDocuments, reloadDocuments, family, selectedFamily, reloadFamily, unread, jobUnread, reloadUnread, jobDocsDue, reloadJobDocsDue, profile, reloadProfile }),
+    [state, retry, eb3List, selected, documents, selectedDocuments, reloadDocuments, family, selectedFamily, reloadFamily, unread, jobUnread, reloadUnread, jobDocsDue, reloadJobDocsDue, profile, reloadProfile],
   );
   return <PortalContext.Provider value={value}>{children}</PortalContext.Provider>;
 }

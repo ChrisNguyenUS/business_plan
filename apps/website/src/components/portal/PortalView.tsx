@@ -9,14 +9,14 @@ import { JobCard } from './JobCard';
 import { PortalTodos } from './PortalTodos';
 import { SuggestionsColumn } from './SuggestionsColumn';
 
-export function PortalView({ data, locale, calendlyUrl, notice, error, onRetry, hasMenu = false, jobUnread = {} }: {
-  data: PortalData; locale: PortalLocale; calendlyUrl: string; notice: 'ambiguous' | null; error: boolean; onRetry: () => void; hasMenu?: boolean; jobUnread?: Record<string, number>;
+export function PortalView({ data, locale, calendlyUrl, notice, error, onRetry, hasMenu = false, jobUnread = {}, jobDocsDue = {} }: {
+  data: PortalData; locale: PortalLocale; calendlyUrl: string; notice: 'ambiguous' | null; error: boolean; onRetry: () => void; hasMenu?: boolean; jobUnread?: Record<string, number>; jobDocsDue?: Record<string, number>;
 }) {
   const copy = PORTAL_COPY[locale];
   const cards = [
     ...data.cases.map((c) => ({ key: `case-${c.id}`, done: isCaseDone(c), node: <CaseCard record={c} copy={copy} locale={locale} /> })),
     ...data.eb3.map((e) => ({ key: `eb3-${e.id}`, done: isEb3Done(e), node: <Eb3Card record={e} copy={copy} locale={locale} /> })),
-    ...data.jobs.map((j) => ({ key: `job-${j.id}`, done: isJobDone(j), node: <JobCard record={j} copy={copy} locale={locale} unread={jobUnread[j.id]} /> })),
+    ...data.jobs.map((j) => ({ key: `job-${j.id}`, done: isJobDone(j), node: <JobCard record={j} copy={copy} locale={locale} unread={jobUnread[j.id]} docsDue={jobDocsDue[j.id]} /> })),
   ];
   const active = cards.filter((c) => !c.done);
   const finished = cards.filter((c) => c.done);

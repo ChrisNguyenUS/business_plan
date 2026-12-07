@@ -25,4 +25,13 @@ describe('JobCard', () => {
     render(<JobCard record={job} copy={PORTAL_COPY.en} locale="en" unread={0} />);
     expect(screen.queryByText(/new message/)).toBeNull();
   });
+
+  it('shows how many documents the client still has to submit', () => {
+    const { rerender } = render(<JobCard record={job} copy={PORTAL_COPY.en} locale="en" docsDue={0} />);
+    expect(screen.queryByText(/to submit/)).toBeNull();
+    rerender(<JobCard record={job} copy={PORTAL_COPY.en} locale="en" docsDue={2} />);
+    expect(screen.getByText('2 documents to submit')).toBeTruthy();
+    rerender(<JobCard record={job} copy={PORTAL_COPY.vi} locale="vi" docsDue={1} />);
+    expect(screen.getByText('1 giấy tờ cần nộp')).toBeTruthy();
+  });
 });
