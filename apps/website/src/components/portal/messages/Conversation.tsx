@@ -2,7 +2,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { PortalLocale } from '@/lib/portal/copy';
 import type { MessagesCopy } from '@/lib/portal/messages-copy';
 import {
@@ -26,6 +26,10 @@ export function Conversation({
   const [error, setError] = useState<string | null>(null);
   const sending = useRef(false);
   const onReadRef = useRef(onRead);
+  const exhausted = useRef(false); // the start of history was reached; later reloads must not offer "Load older" again
+  const scrolledToEnd = useRef(false);
+  const endRef = useRef<HTMLDivElement>(null);
+  const keepPosition = useRef<{ height: number; top: number } | null>(null);
 
   useEffect(() => {
     onReadRef.current = onRead;
@@ -40,11 +44,12 @@ export function Conversation({
         return;
       }
       setMessages((prev) => mergeMessages(prev, res.value.messages));
-      setHasOlder((prev) => prev || res.value.messages.length >= MESSAGES_PAGE);
+      setHasOlder((prev) => !exhausted.current && (prev || res.value.messages.length >= MESSAGES_PAGE));
       setStatus('ready');
       if (res.value.unread > 0) {
         markMessagesRead(caseId).then((ok) => {
-          if (ok && alive) onReadRef.current();
+          // reloadUnread is provider-level, so it is safe even if this view was left meanwhile.
+          if (ok) onReadRef.current();
         });
       }
     });
@@ -52,6 +57,21 @@ export function Conversation({
       alive = false;
     };
   }, [caseId, tick]);
+
+  useEffect(() => {
+    if (status !== 'ready' || scrolledToEnd.current) return;
+    scrolledToEnd.current = true;
+    endRef.current?.scrollIntoView?.({ block: 'end' });
+  }, [status]);
+
+  // After older messages were added on top, put the reader back where they were.
+  useLayoutEffect(() => {
+    const saved = keepPosition.current;
+    if (!saved) return;
+    keepPosition.current = null;
+    const root = document.documentElement;
+    window.scrollTo(0, saved.top + (root.scrollHeight - saved.height));
+  }, [messages]);
 
   useEffect(() => {
     const onFocus = () => setTick((n) => n + 1);
@@ -62,14 +82,18 @@ export function Conversation({
   async function loadOlder() {
     if (olderBusy || messages.length === 0) return;
     setOlderBusy(true);
+    const root = document.documentElement;
+    const before = { height: root.scrollHeight, top: root.scrollTop };
     const res = await loadConversation(caseId, messages[0].created_at);
     setOlderBusy(false);
     if (!res.ok) {
       setError(text.loadError);
       return;
     }
+    keepPosition.current = before;
+    exhausted.current = res.value.messages.length < MESSAGES_PAGE;
     setMessages((prev) => mergeMessages(prev, res.value.messages));
-    setHasOlder(res.value.messages.length >= MESSAGES_PAGE);
+    setHasOlder(!exhausted.current);
   }
 
   async function send(event: React.FormEvent<HTMLFormElement>) {
@@ -184,6 +208,7 @@ export function Conversation({
           </div>
         </form>
       )}
+      <div ref={endRef} />
     </div>
   );
 }

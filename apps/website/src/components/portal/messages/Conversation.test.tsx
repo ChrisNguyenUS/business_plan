@@ -27,6 +27,7 @@ beforeEach(() => {
   loadConversation.mockReset();
   sendMessage.mockReset();
   markMessagesRead.mockReset().mockResolvedValue(true);
+  window.scrollTo = vi.fn() as unknown as typeof window.scrollTo;
 });
 afterEach(cleanup);
 
@@ -64,6 +65,18 @@ describe('Conversation', () => {
     view({ onRead });
     await waitFor(() => expect(markMessagesRead).toHaveBeenCalledWith('c1'));
     await waitFor(() => expect(onRead).toHaveBeenCalledTimes(1));
+  });
+
+  it('tells the provider even if the window was left before the read call finished', async () => {
+    const onRead = vi.fn();
+    let done: (v: boolean) => void = () => {};
+    markMessagesRead.mockReturnValue(new Promise<boolean>((r) => { done = r; }));
+    loadConversation.mockResolvedValue(ok([msg({ sender: 'staff', author_name: 'Chris' })], 1));
+    const { unmount } = view({ onRead });
+    await waitFor(() => expect(markMessagesRead).toHaveBeenCalled());
+    unmount();
+    await act(async () => done(true));
+    expect(onRead).toHaveBeenCalledTimes(1);
   });
 
   it('does not mark read when nothing is unread', async () => {
@@ -136,6 +149,50 @@ describe('Conversation', () => {
     expect(await screen.findByText('Very old')).toBeTruthy();
     expect(loadConversation).toHaveBeenLastCalledWith('c1', page.map((m) => m.created_at).sort()[0]);
     expect(screen.queryByRole('button', { name: 'Load older messages' })).toBeNull();
+  });
+
+  it('does not offer older messages again once the start of history was reached', async () => {
+    const page = Array.from({ length: 100 }, (_, i) => msg({ id: `m${i}`, created_at: `2026-12-06T10:${String(i % 60).padStart(2, '0')}:00Z`, body: `n${i}` }));
+    loadConversation.mockResolvedValueOnce(ok(page)).mockResolvedValueOnce(ok([msg({ id: 'old', body: 'Very old', created_at: '2026-12-01T00:00:00Z' })])).mockResolvedValue(ok(page));
+    view();
+    fireEvent.click(await screen.findByRole('button', { name: 'Load older messages' }));
+    await screen.findByText('Very old');
+    act(() => { window.dispatchEvent(new Event('focus')); });
+    await waitFor(() => expect(loadConversation).toHaveBeenCalledTimes(3));
+    await screen.findByText('Very old');
+    expect(screen.queryByRole('button', { name: 'Load older messages' })).toBeNull();
+  });
+
+  it('scrolls the newest message into view on the first load only', async () => {
+    const scrollIntoView = vi.fn();
+    Element.prototype.scrollIntoView = scrollIntoView;
+    loadConversation.mockResolvedValue(ok([msg({})]));
+    view();
+    await screen.findByText('Hi');
+    await waitFor(() => expect(scrollIntoView).toHaveBeenCalledTimes(1));
+    act(() => { window.dispatchEvent(new Event('focus')); });
+    await waitFor(() => expect(loadConversation).toHaveBeenCalledTimes(2));
+    expect(scrollIntoView).toHaveBeenCalledTimes(1);
+    delete (Element.prototype as { scrollIntoView?: unknown }).scrollIntoView;
+  });
+
+  it('keeps the reader in place when older messages are added on top', async () => {
+    const page = Array.from({ length: 100 }, (_, i) => msg({ id: `m${i}`, created_at: `2026-12-06T10:${String(i % 60).padStart(2, '0')}:00Z`, body: `n${i}` }));
+    loadConversation.mockResolvedValueOnce(ok(page)).mockResolvedValueOnce(ok([msg({ id: 'old', body: 'Very old', created_at: '2026-12-01T00:00:00Z' })]));
+    const root = document.documentElement;
+    let height = 1000;
+    Object.defineProperty(root, 'scrollHeight', { configurable: true, get: () => height });
+    const scrollTo = vi.fn();
+    window.scrollTo = scrollTo as unknown as typeof window.scrollTo;
+    view();
+    const button = await screen.findByRole('button', { name: 'Load older messages' });
+    height = 1000;
+    fireEvent.click(button);
+    height = 1300; // the old message made the page taller
+    await screen.findByText('Very old');
+    expect(scrollTo).toHaveBeenCalledWith(0, expect.any(Number));
+    expect(scrollTo.mock.calls.at(-1)![1]).toBe(root.scrollTop + 300);
+    delete (root as { scrollHeight?: unknown }).scrollHeight;
   });
 
   it('reloads when the window gets focus', async () => {

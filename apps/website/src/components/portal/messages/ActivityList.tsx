@@ -86,8 +86,9 @@ export function ActivityList({
     );
   }
 
+  // Hidden items (other path's milestones) can fill a page, so "Show more" may be all there is.
   const groups = groupByDay(visibleActivity(items, path), locale);
-  if (groups.length === 0) return <p className="rounded-2xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">{text.activity.empty}</p>;
+  if (groups.length === 0 && !more) return <p className="rounded-2xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">{text.activity.empty}</p>;
 
   return (
     <div aria-label={text.activity.label} className="space-y-5">
