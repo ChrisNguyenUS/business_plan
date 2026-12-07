@@ -66,4 +66,10 @@ describe('Overview other services', () => {
     const services = screen.getByRole('region', { name: 'Your services' });
     expect(within(services).queryByText(/EB-3/)).toBeNull();
   });
+
+  it('links an EB-3 client\'s other job to its detail page', () => {
+    view({ jobs: [job()] });
+    const services = screen.getByRole('region', { name: 'Your services' });
+    expect(within(services).getByRole('link', { name: 'View details' }).getAttribute('href')).toBe('/en/portal/services/j1');
+  });
 });

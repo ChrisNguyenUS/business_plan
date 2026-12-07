@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import type { PortalCopy, PortalLocale } from '@/lib/portal/copy';
 import { jobProgress } from '@/lib/portal/model';
 import type { PortalJob } from '@/lib/portal/types';
@@ -27,6 +28,9 @@ export function JobCard({ record, copy, locale }: { record: PortalJob; copy: Por
           </li>
         ))}
       </ol>
+      <Link href={`/${locale}/portal/services/${record.id}`} className="mt-3 inline-block text-sm font-semibold text-primary">
+        {copy.servicesPage.viewDetails}
+      </Link>
     </article>
   );
 }

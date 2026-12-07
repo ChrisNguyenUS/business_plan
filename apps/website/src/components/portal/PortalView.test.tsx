@@ -82,4 +82,17 @@ describe('PortalView', () => {
     expect(screen.getByText('Mar 1, 2026')).toBeTruthy();
     expect(document.querySelector('[aria-current="step"]')).toBeNull();
   });
+
+  it('links each job card to its detail page', () => {
+    view();
+    expect(screen.getByRole('link', { name: 'View details' }).getAttribute('href')).toBe('/en/portal/services/j1');
+  });
+
+  it('shows the My profile link only when there is no menu', () => {
+    view();
+    expect(screen.getByRole('link', { name: 'My profile' }).getAttribute('href')).toBe('/en/portal/profile');
+    cleanup();
+    view({ hasMenu: true });
+    expect(screen.queryByRole('link', { name: 'My profile' })).toBeNull();
+  });
 });
