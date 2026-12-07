@@ -8,12 +8,13 @@ import { getReminderDraft, sendReminder } from '@/actions/document-reminders'
 import type { ReminderKind, ReminderLanguage } from '@/lib/documents/reminder'
 import type { ReminderDraft, ReminderLog, ReminderPanel } from '@/lib/documents/reminder-db'
 import { formatDate } from '@/lib/utils'
+import { todayInTexas } from '@/lib/tasks/dates'
 
 const LANGUAGES: { value: ReminderLanguage; label: string; name: string }[] = [
   { value: 'vi', label: 'Tiếng Việt', name: 'Vietnamese' },
   { value: 'en', label: 'English', name: 'English' },
 ]
-const day = (iso: string) => formatDate(iso.slice(0, 10))
+const day = (iso: string) => formatDate(todayInTexas(new Date(iso)))
 const by = (r: ReminderLog) => r.author_name ?? 'someone'
 
 /** "Email client about documents": a pre-filled, fully editable reminder, plus what was sent before. */
@@ -31,13 +32,15 @@ export function DocumentReminder({ kind, id, panel }: { kind: ReminderKind; id: 
     setError(null)
     startTransition(async () => {
       const result = await getReminderDraft(kind, id, next)
-      if (!result.ok) {
-        setError(result.error)
-        return
-      }
-      setLanguage(next)
-      setDraft(result.value)
-      setEdited(false)
+      startTransition(() => {
+        if (!result.ok) {
+          setError(result.error)
+          return
+        }
+        setLanguage(next)
+        setDraft(result.value)
+        setEdited(false)
+      })
     })
   }
 
@@ -66,12 +69,14 @@ export function DocumentReminder({ kind, id, panel }: { kind: ReminderKind; id: 
     setError(null)
     startTransition(async () => {
       const result = await sendReminder(kind, id, { language, subject: draft.subject, body: draft.body })
-      if (!result.ok) {
-        setError(result.error)
-        return
-      }
-      setOpen(false)
-      setNotice(`Reminder sent to ${result.value.to}.`)
+      startTransition(() => {
+        if (!result.ok) {
+          setError(result.error)
+          return
+        }
+        setOpen(false)
+        setNotice(`Reminder sent to ${result.value.to}.`)
+      })
     })
   }
 

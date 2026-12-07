@@ -43,6 +43,11 @@ describe('DocumentReminder', () => {
     expect(screen.getAllByText('Xin chào An')).toHaveLength(2)
   })
 
+  it('shows the last reminder date in Texas time', () => {
+    render(<DocumentReminder kind="eb3" id={CASE} panel={panel({ reminders: [log({ created_at: '2026-12-05T02:00:00Z' })] })} />)
+    expect(screen.getByText('Last reminder: 12/04/2026 by Chris')).toBeTruthy()
+  })
+
   it('opens a Vietnamese draft, sends the edited text and confirms', async () => {
     render(<DocumentReminder kind="job" id={CASE} panel={panel()} />)
     fireEvent.click(button())
@@ -51,7 +56,7 @@ describe('DocumentReminder', () => {
     await waitFor(() => expect((within(dialog).getByLabelText('Subject') as HTMLInputElement).value).toBe('Giấy tờ'))
     expect(within(dialog).getByText('an@example.com')).toBeTruthy()
     fireEvent.change(within(dialog).getByLabelText('Message'), { target: { value: 'Xin chào An, vui lòng nộp hộ chiếu.' } })
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Send' }))
+    fireEvent.click(await within(dialog).findByRole('button', { name: 'Send' }))
     await waitFor(() =>
       expect(sendReminder).toHaveBeenCalledWith('job', CASE, { language: 'vi', subject: 'Giấy tờ', body: 'Xin chào An, vui lòng nộp hộ chiếu.' })
     )
@@ -66,6 +71,8 @@ describe('DocumentReminder', () => {
     const dialog = await screen.findByRole('dialog')
     await waitFor(() => expect((within(dialog).getByLabelText('Subject') as HTMLInputElement).value).toBe('Giấy tờ'))
     fireEvent.change(within(dialog).getByLabelText('Subject'), { target: { value: 'Mine' } })
+    await within(dialog).findByRole('button', { name: 'Send' })
+    await waitFor(() => expect((within(dialog).getByRole('button', { name: 'English' }) as HTMLButtonElement).disabled).toBe(false))
     fireEvent.click(within(dialog).getByRole('button', { name: 'English' }))
     expect(confirm).toHaveBeenCalledWith('Replace your edits with the English template?')
     expect((within(dialog).getByLabelText('Subject') as HTMLInputElement).value).toBe('Mine')
@@ -81,9 +88,10 @@ describe('DocumentReminder', () => {
     fireEvent.click(button())
     const dialog = await screen.findByRole('dialog')
     await waitFor(() => expect((within(dialog).getByLabelText('Message') as HTMLTextAreaElement).value).toBe('Xin chào'))
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Send' }))
+    fireEvent.click(await within(dialog).findByRole('button', { name: 'Send' }))
     expect(await within(dialog).findByRole('alert')).toBeTruthy()
     expect(within(dialog).getByRole('alert').textContent).toBe('The email could not be sent: down')
+    await within(dialog).findByRole('button', { name: 'Send' })
     fireEvent.change(within(dialog).getByLabelText('Message'), { target: { value: '   ' } })
     expect((within(dialog).getByRole('button', { name: 'Send' }) as HTMLButtonElement).disabled).toBe(true)
   })
