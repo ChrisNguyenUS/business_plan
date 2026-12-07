@@ -22,9 +22,10 @@ export function Eb3FamilyRequests({ caseId, requests, isAdmin }: { caseId: strin
     startTransition(async () => {
       try {
         const result = await action()
-        if (!result.ok) setError(result.error ?? 'Could not save. Try again.')
+        // After an await, state updates need their own startTransition to commit with the transition (React 19).
+        if (!result.ok) startTransition(() => setError(result.error ?? 'Could not save. Try again.'))
       } catch {
-        setError('Could not save. Try again.')
+        startTransition(() => setError('Could not save. Try again.'))
       }
     })
   }

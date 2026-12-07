@@ -45,7 +45,9 @@ describe('Eb3FamilyRequests', () => {
     render(<Eb3FamilyRequests caseId="c1" requests={[done]} isAdmin />)
     fireEvent.click(screen.getByRole('button', { name: 'Reopen' }))
     await waitFor(() => expect(reopenFamilyRequest).toHaveBeenCalledWith('c1', 'r2'))
-    fireEvent.click(screen.getByRole('button', { name: 'Delete request from Lan Nguyen' }))
+    const del = screen.getByRole('button', { name: 'Delete request from Lan Nguyen' })
+    await waitFor(() => expect(del).toBeEnabled())
+    fireEvent.click(del)
     await waitFor(() => expect(removeFamilyRequest).toHaveBeenCalledWith('c1', 'r2'))
   })
 
