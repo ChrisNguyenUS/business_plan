@@ -60,11 +60,13 @@ function SelectField({
   name,
   defaultValue,
   options,
+  blankLabel = '— Select —',
 }: {
   label: string
   name: string
   defaultValue?: string
   options: { value: string; label: string }[]
+  blankLabel?: string
 }) {
   return (
     <div>
@@ -76,7 +78,7 @@ function SelectField({
         defaultValue={defaultValue ?? ''}
         className="h-8 w-full rounded-md border border-line bg-background px-2.5 text-sm text-fg outline-none focus-visible:border-brand focus-visible:ring-2 focus-visible:ring-ring/30"
       >
-        <option value="">— Select —</option>
+        <option value="">{blankLabel}</option>
         {options.map((o) => (
           <option key={o.value} value={o.value}>
             {o.label}
@@ -213,6 +215,16 @@ export function ClientForm({ defaultValues, clientId, sourceLeadId }: Props) {
             type="email"
             defaultValue={d.email}
             placeholder="client@email.com"
+          />
+          <SelectField
+            label="Preferred language"
+            name="preferred_language"
+            defaultValue={d.preferred_language ?? ''}
+            blankLabel="—"
+            options={[
+              { value: 'vi', label: 'Tiếng Việt' },
+              { value: 'en', label: 'English' },
+            ]}
           />
         </div>
       </section>

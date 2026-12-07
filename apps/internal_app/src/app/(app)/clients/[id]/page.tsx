@@ -32,6 +32,7 @@ import { RecordVisit } from '@/components/search/RecordVisit'
 import { personName } from '@/lib/search/format'
 import { PortalAccess } from '@/components/clients/PortalAccess'
 import { getPortalAccess } from '@/actions/portal'
+import { clientPhoneNote } from '@/lib/clients/profile-fields'
 
 export const dynamic = 'force-dynamic'
 
@@ -42,11 +43,12 @@ const SERVICE_TONES: Record<ServiceTag, ChipTone> = {
   ai: 'purple',
 }
 
-function InfoBlock({ label, value }: { label: string; value?: string | null }) {
+function InfoBlock({ label, value, hint }: { label: string; value?: string | null; hint?: string | null }) {
   return (
     <div className="bg-surface-secondary p-4 rounded-lg">
       <p className="text-xs text-fg-tertiary mb-1">{label}</p>
       <p className="text-sm font-medium text-fg">{value || '—'}</p>
+      {hint && <p className="mt-1 text-xs text-fg-tertiary">{hint}</p>}
     </div>
   )
 }
@@ -226,8 +228,9 @@ export default async function ClientProfilePage({
           <InfoBlock label="Date of Birth" value={formatDate(client.date_of_birth)} />
           <InfoBlock label="Country of Birth" value={client.country_of_birth} />
           <InfoBlock label="Marital Status" value={client.marital_status} />
-          <InfoBlock label="Phone" value={client.phone} />
+          <InfoBlock label="Phone" value={client.phone} hint={clientPhoneNote(client.phone_updated_by_client_at)} />
           <InfoBlock label="Email" value={client.email} />
+          <InfoBlock label="Portal language" value={client.preferred_language === 'vi' ? 'Tiếng Việt' : client.preferred_language === 'en' ? 'English' : null} />
           <InfoBlock label="Address" value={addressStr} />
           <InfoBlock label="A-Number" value={client.a_number ? `A# ${client.a_number}` : null} />
           <InfoBlock label="SSN" value={client.ssn ? '•••-••-••••' : null} />
