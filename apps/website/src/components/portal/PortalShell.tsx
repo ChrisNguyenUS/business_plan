@@ -3,9 +3,10 @@
 import Link from 'next/link';
 import { useParams, usePathname } from 'next/navigation';
 import { PORTAL_COPY, toPortalLocale } from '@/lib/portal/copy';
+import { hasPortalMenu } from '@/lib/portal/model';
 import { usePortalData } from './PortalDataProvider';
 
-/** Sidebar (desktop) / scrolling tabs (mobile) around the EB-3 pages. Anyone without an EB-3 case gets the bare page. */
+/** Sidebar (desktop) / scrolling tabs (mobile) for EB-3 clients and clients with other services. Anyone else gets the bare page. */
 export function PortalShell({ children }: { children: React.ReactNode }) {
   const { state, eb3List, selected, selectCase, unread } = usePortalData();
   const params = useParams<{ locale: string }>();
@@ -14,16 +15,23 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
   const copy = PORTAL_COPY[locale];
   const text = copy.eb3Portal;
 
-  if (state.status !== 'ready' || eb3List.length === 0) return <>{children}</>;
+  if (state.status !== 'ready' || !hasPortalMenu(state.data)) return <>{children}</>;
 
   const base = `/${locale}/portal`;
   const unreadTotal = Object.values(unread).reduce((a, b) => a + b, 0);
+  const hasEb3 = eb3List.length > 0;
+  const hasJobs = state.data.jobs.length > 0;
   const items: { href: string; label: string; active: boolean; badge?: number }[] = [
     { href: base, label: text.navOverview, active: pathname === base },
-    { href: `${base}/case`, label: text.navCase, active: pathname.startsWith(`${base}/case`) },
-    { href: `${base}/family`, label: copy.family.nav, active: pathname.startsWith(`${base}/family`) },
-    { href: `${base}/documents`, label: copy.documents.nav, active: pathname.startsWith(`${base}/documents`) },
-    { href: `${base}/messages`, label: copy.messages.nav, active: pathname.startsWith(`${base}/messages`), badge: unreadTotal },
+    ...(hasEb3
+      ? [
+          { href: `${base}/case`, label: text.navCase, active: pathname.startsWith(`${base}/case`) },
+          { href: `${base}/family`, label: copy.family.nav, active: pathname.startsWith(`${base}/family`) },
+          { href: `${base}/documents`, label: copy.documents.nav, active: pathname.startsWith(`${base}/documents`) },
+          { href: `${base}/messages`, label: copy.messages.nav, active: pathname.startsWith(`${base}/messages`), badge: unreadTotal },
+        ]
+      : []),
+    ...(hasJobs ? [{ href: `${base}/services`, label: copy.servicesPage.nav, active: pathname.startsWith(`${base}/services`) }] : []),
     { href: `${base}/profile`, label: copy.profile.nav, active: pathname.startsWith(`${base}/profile`) },
   ];
 

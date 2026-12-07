@@ -9,8 +9,8 @@ import { JobCard } from './JobCard';
 import { PortalTodos } from './PortalTodos';
 import { SuggestionsColumn } from './SuggestionsColumn';
 
-export function PortalView({ data, locale, calendlyUrl, notice, error, onRetry }: {
-  data: PortalData; locale: PortalLocale; calendlyUrl: string; notice: 'ambiguous' | null; error: boolean; onRetry: () => void;
+export function PortalView({ data, locale, calendlyUrl, notice, error, onRetry, hasMenu = false }: {
+  data: PortalData; locale: PortalLocale; calendlyUrl: string; notice: 'ambiguous' | null; error: boolean; onRetry: () => void; hasMenu?: boolean;
 }) {
   const copy = PORTAL_COPY[locale];
   const cards = [
@@ -23,10 +23,10 @@ export function PortalView({ data, locale, calendlyUrl, notice, error, onRetry }
   const name = data.clients[0]?.first_name;
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
+    <div className={hasMenu ? undefined : 'mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16'}>
       <h1 className="text-3xl font-bold text-charcoal">{copy.title}</h1>
       {name && <p className="mt-1 text-muted-foreground">{copy.hello(name)}</p>}
-      <Link href={`/${locale}/portal/profile`} className="mt-2 inline-block text-sm font-semibold text-primary">{copy.profile.nav}</Link>
+      {!hasMenu && <Link href={`/${locale}/portal/profile`} className="mt-2 inline-block text-sm font-semibold text-primary">{copy.profile.nav}</Link>}
       <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <div className="min-w-0 space-y-6">
           {error ? (

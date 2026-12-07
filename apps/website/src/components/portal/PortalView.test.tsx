@@ -13,8 +13,8 @@ const data: PortalData = {
     id: 'j1', service_type: 'business', template_key: 'tx_llc', title_en: 'LLC formation', title_vi: 'Thành lập LLC',
     status: 'in_progress', updated_at: '2026-12-01T00:00:00Z',
     steps: [
-      { id: 's1', position: 1, title_en: 'Send passport', title_vi: 'Gửi passport', owner: 'client', status: 'waiting_client', client_note: 'Scan both pages' },
-      { id: 's2', position: 2, title_en: 'File LLC', title_vi: 'Nộp LLC', owner: 'manna', status: 'done', client_note: null },
+      { id: 's1', position: 1, title_en: 'Send passport', title_vi: 'Gửi passport', owner: 'client', status: 'waiting_client', client_note: 'Scan both pages', description_en: null, description_vi: null, completed_at: null },
+      { id: 's2', position: 2, title_en: 'File LLC', title_vi: 'Nộp LLC', owner: 'manna', status: 'done', client_note: null, description_en: null, description_vi: null, completed_at: null },
     ],
   }],
   eb3: [],
@@ -81,5 +81,18 @@ describe('PortalView', () => {
     expect(screen.getByText('On hold')).toBeTruthy();
     expect(screen.getByText('Mar 1, 2026')).toBeTruthy();
     expect(document.querySelector('[aria-current="step"]')).toBeNull();
+  });
+
+  it('links each job card to its detail page', () => {
+    view();
+    expect(screen.getByRole('link', { name: 'View details' }).getAttribute('href')).toBe('/en/portal/services/j1');
+  });
+
+  it('shows the My profile link only when there is no menu', () => {
+    view();
+    expect(screen.getByRole('link', { name: 'My profile' }).getAttribute('href')).toBe('/en/portal/profile');
+    cleanup();
+    view({ hasMenu: true });
+    expect(screen.queryByRole('link', { name: 'My profile' })).toBeNull();
   });
 });

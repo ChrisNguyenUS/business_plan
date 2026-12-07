@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import type { PortalCopy, PortalLocale } from '@/lib/portal/copy';
 import { jobProgress } from '@/lib/portal/model';
 import type { PortalJob } from '@/lib/portal/types';
@@ -23,10 +24,13 @@ export function JobCard({ record, copy, locale }: { record: PortalJob; copy: Por
           <li key={s.id} className="text-sm">
             <span className="text-charcoal">{locale === 'vi' ? s.title_vi : s.title_en}</span>
             <span className="ml-2 text-xs text-muted-foreground">{copy.stepStatus[s.status]}</span>
-            {s.client_note && <p className="whitespace-pre-line text-xs text-muted-foreground">{s.client_note}</p>}
+            {s.client_note && <p className="whitespace-pre-line break-words text-xs text-muted-foreground">{s.client_note}</p>}
           </li>
         ))}
       </ol>
+      <Link href={`/${locale}/portal/services/${record.id}`} className="mt-3 inline-block text-sm font-semibold text-primary">
+        {copy.servicesPage.viewDetails}
+      </Link>
     </article>
   );
 }

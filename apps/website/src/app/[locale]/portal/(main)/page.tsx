@@ -6,6 +6,7 @@ import { PortalView } from "@/components/portal/PortalView";
 import { usePortalData } from "@/components/portal/PortalDataProvider";
 import { PortalSpinner } from "@/components/portal/PortalSpinner";
 import { PORTAL_COPY, toPortalLocale } from "@/lib/portal/copy";
+import { hasPortalMenu } from "@/lib/portal/model";
 import { EMPTY_PORTAL } from "@/lib/portal/types";
 
 const CALENDLY_FALLBACK = "https://calendly.com/mannaonesolution";
@@ -18,7 +19,7 @@ export default function PortalPage() {
 
   if (state.status === "loading") return <PortalSpinner />;
 
-  // EB-3 clients get the new Overview; everyone else keeps today's page until slice F.
+  // EB-3 clients get the Overview; everyone else gets the one-page view (inside the menu when they have jobs).
   if (state.status === "ready" && selected) {
     return (
       <div className="space-y-6">
@@ -38,6 +39,7 @@ export default function PortalPage() {
       notice={state.status === "ready" ? state.notice : null}
       error={state.status === "error"}
       onRetry={retry}
+      hasMenu={state.status === "ready" && hasPortalMenu(state.data)}
     />
   );
 }

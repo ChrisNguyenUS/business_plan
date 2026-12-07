@@ -19,7 +19,7 @@ const eb3 = eb3Case({ stage: 'perm_filed' });
 const job = (over: Partial<PortalJob> = {}): PortalJob => ({
   id: 'j1', service_type: 'business', template_key: 'tx_llc', title_en: 'LLC formation', title_vi: 'Thành lập LLC',
   status: 'in_progress', updated_at: '2026-12-01T00:00:00Z',
-  steps: [{ id: 's1', position: 1, title_en: 'Send passport', title_vi: 'Gửi passport', owner: 'client', status: 'waiting_client', client_note: 'Scan both pages' }],
+  steps: [{ id: 's1', position: 1, title_en: 'Send passport', title_vi: 'Gửi passport', owner: 'client', status: 'waiting_client', client_note: 'Scan both pages', description_en: null, description_vi: null, completed_at: null }],
   ...over,
 });
 const view = (over: Partial<PortalData> = {}) => {
@@ -65,5 +65,11 @@ describe('Overview other services', () => {
     view({ jobs: [job()] });
     const services = screen.getByRole('region', { name: 'Your services' });
     expect(within(services).queryByText(/EB-3/)).toBeNull();
+  });
+
+  it('links an EB-3 client\'s other job to its detail page', () => {
+    view({ jobs: [job()] });
+    const services = screen.getByRole('region', { name: 'Your services' });
+    expect(within(services).getByRole('link', { name: 'View details' }).getAttribute('href')).toBe('/en/portal/services/j1');
   });
 });

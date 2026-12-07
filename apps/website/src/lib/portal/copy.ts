@@ -4,6 +4,7 @@ import { DOCUMENTS_COPY, type DocumentsCopy } from './documents-copy';
 import { FAMILY_COPY, type FamilyCopy } from './family-copy';
 import { MESSAGES_COPY, type MessagesCopy } from './messages-copy';
 import { PROFILE_COPY, type ProfileCopy } from './profile-copy';
+import { SERVICES_PAGE_COPY, type ServicesPageCopy } from './services-copy';
 
 export type PortalLocale = 'vi' | 'en';
 
@@ -49,9 +50,10 @@ export interface PortalCopy {
   family: FamilyCopy;
   messages: MessagesCopy;
   profile: ProfileCopy;
+  servicesPage: ServicesPageCopy;
 }
 
-const vi: Omit<PortalCopy, 'eb3Portal' | 'documents' | 'family' | 'messages' | 'profile'> = {
+const vi: Omit<PortalCopy, 'eb3Portal' | 'documents' | 'family' | 'messages' | 'profile' | 'servicesPage'> = {
   title: 'Hồ sơ của tôi',
   hello: (name) => `Xin chào ${name}`,
   todos: 'Việc của bạn',
@@ -112,7 +114,7 @@ const vi: Omit<PortalCopy, 'eb3Portal' | 'documents' | 'family' | 'messages' | '
   },
 };
 
-const en: Omit<PortalCopy, 'eb3Portal' | 'documents' | 'family' | 'messages' | 'profile'> = {
+const en: Omit<PortalCopy, 'eb3Portal' | 'documents' | 'family' | 'messages' | 'profile' | 'servicesPage'> = {
   title: 'My portal',
   hello: (name) => `Hello ${name}`,
   todos: 'Your to-dos',
@@ -174,6 +176,6 @@ const en: Omit<PortalCopy, 'eb3Portal' | 'documents' | 'family' | 'messages' | '
 };
 
 export const PORTAL_COPY: Record<PortalLocale, PortalCopy> = {
-  vi: { ...vi, eb3Portal: EB3_PORTAL_COPY.vi, documents: DOCUMENTS_COPY.vi, family: FAMILY_COPY.vi, messages: MESSAGES_COPY.vi, profile: PROFILE_COPY.vi },
-  en: { ...en, eb3Portal: EB3_PORTAL_COPY.en, documents: DOCUMENTS_COPY.en, family: FAMILY_COPY.en, messages: MESSAGES_COPY.en, profile: PROFILE_COPY.en },
+  vi: { ...vi, eb3Portal: EB3_PORTAL_COPY.vi, documents: DOCUMENTS_COPY.vi, family: FAMILY_COPY.vi, messages: MESSAGES_COPY.vi, profile: PROFILE_COPY.vi, servicesPage: SERVICES_PAGE_COPY.vi },
+  en: { ...en, eb3Portal: EB3_PORTAL_COPY.en, documents: DOCUMENTS_COPY.en, family: FAMILY_COPY.en, messages: MESSAGES_COPY.en, profile: PROFILE_COPY.en, servicesPage: SERVICES_PAGE_COPY.en },
 };

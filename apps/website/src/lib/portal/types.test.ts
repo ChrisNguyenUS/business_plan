@@ -65,3 +65,35 @@ describe('parsePortalData with EB-3 cases', () => {
     expect(data.eb3.map((e) => e.id)).toEqual(['e1']);
   });
 });
+
+describe('parsePortalData job steps', () => {
+  const rawStep = { id: 's1', position: 1, title_en: 'File LLC', title_vi: 'Nộp LLC', owner: 'manna', status: 'done', client_note: null };
+  const rawJob = (steps: unknown[]) => ({
+    jobs: [{ id: 'j1', service_type: 'business', template_key: 'tx_llc', title_en: 'LLC', title_vi: 'LLC', status: 'in_progress', updated_at: '2026-12-01T00:00:00Z', steps }],
+  });
+
+  it('reads the explanation and the done date of a step', () => {
+    const data = parsePortalData(rawJob([{ ...rawStep, description_en: 'We file with Texas.', description_vi: 'Chúng tôi nộp cho Texas.', completed_at: '2026-12-03T15:00:00Z' }]));
+    expect(data.jobs[0].steps[0]).toMatchObject({ description_en: 'We file with Texas.', description_vi: 'Chúng tôi nộp cho Texas.', completed_at: '2026-12-03T15:00:00Z' });
+  });
+
+  it('fills null when an old payload has no such keys', () => {
+    const step = parsePortalData(rawJob([rawStep])).jobs[0].steps[0];
+    expect(step.description_en).toBeNull();
+    expect(step.description_vi).toBeNull();
+    expect(step.completed_at).toBeNull();
+    expect(step.title_en).toBe('File LLC');
+  });
+
+  it('drops non-string values and tolerates a job without steps', () => {
+    const step = parsePortalData(rawJob([{ ...rawStep, description_en: 42, description_vi: '', completed_at: {} }])).jobs[0].steps[0];
+    expect([step.description_en, step.description_vi, step.completed_at]).toEqual([null, null, null]);
+    const noSteps = parsePortalData({ jobs: [{ id: 'j2', status: 'open' }] }).jobs[0];
+    expect(noSteps.steps).toEqual([]);
+  });
+
+  it('skips jobs without a string id', () => {
+    const jobs = parsePortalData({ jobs: [null, { status: 'open' }, { id: 'j2', status: 'open' }] }).jobs;
+    expect(jobs.map((j) => j.id)).toEqual(['j2']);
+  });
+});
