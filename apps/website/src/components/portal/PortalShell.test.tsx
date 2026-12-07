@@ -18,7 +18,7 @@ afterEach(() => {
 
 const context = (ids: string[], over: Partial<PortalContextValue> = {}): PortalContextValue => {
   const eb3List = ids.map((id) => eb3Case({ id, employer_name: `Employer ${id}`, stage: 'contract' }));
-  return { state: { status: 'ready', data: { ...EMPTY_PORTAL, eb3: eb3List }, notice: null }, retry: () => {}, eb3List, selected: eb3List[0] ?? null, selectCase: () => {}, documents: { status: 'idle' }, selectedDocuments: null, reloadDocuments: () => {}, family: { status: 'idle' }, selectedFamily: null, reloadFamily: () => {}, unread: {}, reloadUnread: () => {}, ...over };
+  return { state: { status: 'ready', data: { ...EMPTY_PORTAL, eb3: eb3List }, notice: null }, retry: () => {}, eb3List, selected: eb3List[0] ?? null, selectCase: () => {}, documents: { status: 'idle' }, selectedDocuments: null, reloadDocuments: () => {}, family: { status: 'idle' }, selectedFamily: null, reloadFamily: () => {}, unread: {}, reloadUnread: () => {}, profile: { status: 'loading' }, reloadProfile: () => {}, ...over };
 };
 
 describe('PortalShell', () => {

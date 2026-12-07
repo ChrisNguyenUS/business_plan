@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { PortalDataProvider, usePortalData } from './PortalDataProvider';
 import type { DocumentsState, FamilyState, PortalState } from '@/lib/portal/fetch';
+import type { ProfileState } from '@/lib/portal/profile';
 import { eb3Case } from '@/lib/portal/test-fixtures';
 import { EMPTY_PORTAL } from '@/lib/portal/types';
 
@@ -14,7 +15,7 @@ afterEach(cleanup);
 const ready = (ids: string[]): PortalState => ({ status: 'ready', data: { ...EMPTY_PORTAL, eb3: ids.map((id) => eb3Case({ id })) }, notice: null });
 
 function Probe() {
-  const { state, selected, selectCase, retry, eb3List, documents, selectedDocuments, reloadDocuments, family, selectedFamily, reloadFamily, unread, reloadUnread } = usePortalData();
+  const { state, selected, selectCase, retry, eb3List, documents, selectedDocuments, reloadDocuments, family, selectedFamily, reloadFamily, unread, reloadUnread, profile, reloadProfile } = usePortalData();
   return (
     <div>
       <p data-testid="status">{state.status}</p>
@@ -25,6 +26,8 @@ function Probe() {
       <p data-testid="fam">{family.status}</p>
       <p data-testid="fam-case">{selectedFamily?.eb3_case_id ?? 'none'}</p>
       <p data-testid="unread">{JSON.stringify(unread)}</p>
+      <p data-testid="profile">{profile.status === 'ready' ? profile.profile?.phone ?? 'null' : profile.status}</p>
+      <button onClick={reloadProfile}>reload profile</button>
       <button onClick={reloadUnread}>reload unread</button>
       <button onClick={reloadFamily}>reload family</button>
       <button onClick={() => selectCase('e2')}>pick</button>
@@ -37,15 +40,38 @@ function Probe() {
 const noDocs = async (): Promise<DocumentsState> => ({ status: 'ready', cases: [] });
 const noFamily = async (): Promise<FamilyState> => ({ status: 'ready', cases: [] });
 const noUnread = async (): Promise<Record<string, number> | null> => ({});
+const noProfile = async (): Promise<ProfileState> => ({ status: 'ready', profile: null });
 const mount = (
   loader: () => Promise<PortalState>,
   documentsLoader: () => Promise<DocumentsState> = noDocs,
   familyLoader: () => Promise<FamilyState> = noFamily,
   unreadLoader: () => Promise<Record<string, number> | null> = noUnread,
+  profileLoader: () => Promise<ProfileState> = noProfile,
 ) =>
-  render(<PortalDataProvider loader={loader} documentsLoader={documentsLoader} familyLoader={familyLoader} unreadLoader={unreadLoader}><Probe /></PortalDataProvider>);
+  render(<PortalDataProvider loader={loader} documentsLoader={documentsLoader} familyLoader={familyLoader} unreadLoader={unreadLoader} profileLoader={profileLoader}><Probe /></PortalDataProvider>);
 
 describe('PortalDataProvider', () => {
+  it('loads the profile for every signed-in user, even without an EB-3 case', async () => {
+    const profileLoader = vi.fn(async (): Promise<ProfileState> => ({
+      status: 'ready',
+      profile: { first_name: 'Bao', middle_name: null, last_name: 'Tran', email: null, phone: '5551234', preferred_language: null },
+    }));
+    mount(async () => ready([]), noDocs, noFamily, noUnread, profileLoader);
+    await waitFor(() => expect(screen.getByTestId('profile').textContent).toBe('5551234'));
+    expect(profileLoader).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the shown profile while reloading and after a failed reload', async () => {
+    const profileLoader = vi.fn<() => Promise<ProfileState>>()
+      .mockResolvedValueOnce({ status: 'ready', profile: { first_name: null, middle_name: null, last_name: null, email: null, phone: '111 1111', preferred_language: null } })
+      .mockResolvedValueOnce({ status: 'error' });
+    mount(async () => ready([]), noDocs, noFamily, noUnread, profileLoader);
+    await waitFor(() => expect(screen.getByTestId('profile').textContent).toBe('111 1111'));
+    fireEvent.click(screen.getByText('reload profile'));
+    await waitFor(() => expect(profileLoader).toHaveBeenCalledTimes(2));
+    expect(screen.getByTestId('profile').textContent).toBe('111 1111');
+  });
+
   it('loads once and picks the first (newest) case by default', async () => {
     const loader = vi.fn(async () => ready(['e1', 'e2']));
     mount(loader);
