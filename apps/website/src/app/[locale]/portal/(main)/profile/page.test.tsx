@@ -34,6 +34,14 @@ describe('ProfilePage', () => {
     expect(screen.getByText('You sign in with Google. Manage your password in your Google account.')).toBeTruthy();
   });
 
+  it('lets a client with services only request a name change', () => {
+    const jobs = [{ id: 'j1', service_type: 'business' as const, template_key: null, title_en: null, title_vi: null, status: 'open' as const, updated_at: '2026-12-01T00:00:00Z', steps: [] }];
+    ctx = context({ status: 'ready', profile: row }, { eb3List: [], selected: null, state: { status: 'ready', data: { ...EMPTY_PORTAL, jobs }, notice: null } });
+    render(<ProfilePage />);
+    expect(screen.queryByText('Please contact Manna to update this.')).toBeNull();
+    expect(screen.getAllByRole('button', { name: 'Request a change' }).length).toBe(2);
+  });
+
   it('says the profile is not set up when there is no client record, but keeps sign-in & security', () => {
     ctx = context({ status: 'ready', profile: null });
     render(<ProfilePage />);

@@ -8,7 +8,7 @@ import { ContactCard } from "@/components/portal/profile/ContactCard";
 import { LanguageCard } from "@/components/portal/profile/LanguageCard";
 import { SecurityCard } from "@/components/portal/profile/SecurityCard";
 import { PORTAL_COPY, toPortalLocale } from "@/lib/portal/copy";
-import { profileRequestCase, signInMethods } from "@/lib/portal/profile";
+import { profileRequestTarget, signInMethods } from "@/lib/portal/profile";
 
 export default function ProfilePage() {
   const params = useParams<{ locale: string }>();
@@ -34,7 +34,7 @@ export default function ProfilePage() {
         <>
           <ContactCard
             profile={profile.profile}
-            target={profileRequestCase(selected, eb3List)}
+            target={profileRequestTarget(selected, eb3List, state.status === "ready" ? state.data.jobs : [])}
             locale={locale}
             text={text}
             sendErrors={copy.messages.errors}
