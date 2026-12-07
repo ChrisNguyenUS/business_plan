@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { addOtherDocument, signedDocumentUrl, uploadDocument } from './document-upload';
+import { addOtherDocument, addOtherJobDocument, signedDocumentUrl, uploadDocument, uploadJobDocument } from './document-upload';
 
 const ID = '55555555-5555-4555-8555-555555555555';
 
@@ -51,5 +51,30 @@ describe('addOtherDocument and signedDocumentUrl', () => {
     expect(k.createSignedUrl).toHaveBeenCalledWith('eb3/a.pdf', 300, { download: 'scan.pdf' });
     await signedDocumentUrl(k.c, 'eb3/a.pdf', null);
     expect(k.createSignedUrl).toHaveBeenLastCalledWith('eb3/a.pdf', 300, undefined);
+  });
+});
+
+describe('job documents', () => {
+  it('uploads under jobs/ and records through the job RPC', async () => {
+    const k = client();
+    const file = new File(['%PDF'], 'lease.pdf', { type: 'application/pdf' });
+    expect(await uploadJobDocument(k.c, { jobId: 'j1', requestId: 'r1', file, comment: ' p2 ' }, () => ID)).toEqual({ ok: true });
+    expect(k.upload).toHaveBeenCalledWith(`jobs/j1/r1/${ID}.pdf`, file, { contentType: 'application/pdf', upsert: false });
+    expect(k.rpc).toHaveBeenCalledWith('portal_record_job_document_file', {
+      p_request_id: 'r1', p_storage_path: `jobs/j1/r1/${ID}.pdf`, p_file_name: 'lease.pdf', p_mime_type: 'application/pdf', p_size_bytes: 4, p_comment: 'p2',
+    });
+  });
+
+  it('reports a closed request as a record failure', async () => {
+    const k = client({ rpcError: 'This document is not open for upload.' });
+    const png = new File(['x'], 'a.png', { type: 'image/png' });
+    expect(await uploadJobDocument(k.c, { jobId: 'j1', requestId: 'r1', file: png, comment: '' }, () => ID)).toEqual({ ok: false, reason: 'record' });
+  });
+
+  it('adds a client document to a job', async () => {
+    const ok = client({ rpcData: 'r9' });
+    expect(await addOtherJobDocument(ok.c, { jobId: 'j1', title: ' Lease ' })).toBe('r9');
+    expect(ok.rpc).toHaveBeenCalledWith('portal_add_other_job_document', { p_job_id: 'j1', p_title: 'Lease' });
+    expect(await addOtherJobDocument(client({ rpcError: 'x' }).c, { jobId: 'j1', title: 'a' })).toBeNull();
   });
 });

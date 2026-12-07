@@ -60,7 +60,7 @@ function parsePerson(v: unknown): PortalPerson[] {
   return [{ id: str(v.id), name, relation: v.relation }];
 }
 
-function parseFile(v: unknown): PortalDocFile[] {
+export function parseDocFile(v: unknown): PortalDocFile[] {
   if (!isObj(v)) return [];
   const id = str(v.id), path = str(v.storage_path), name = str(v.file_name), mime = str(v.mime_type), at = str(v.created_at);
   if (!id || !path || !name || !mime || !Object.hasOwn(FILE_TYPES, mime) || !at || typeof v.size_bytes !== 'number') return [];
@@ -91,7 +91,7 @@ function parseRequest(v: unknown): PortalDocRequest[] {
     status: status as DocumentStatus,
     review_note: str(v.review_note),
     client_updated_at: str(v.client_updated_at) ?? '',
-    files: list(v.files).flatMap(parseFile),
+    files: list(v.files).flatMap(parseDocFile),
   }];
 }
 
@@ -109,7 +109,7 @@ export function parsePortalDocuments(raw: unknown): PortalCaseDocuments[] {
   });
 }
 
-export const docTitle = (r: PortalDocRequest, locale: PortalLocale) => (locale === 'vi' ? r.title_vi ?? r.title_en : r.title_en);
+export const docTitle = (r: Pick<PortalDocRequest, 'title_en' | 'title_vi'>, locale: PortalLocale) => (locale === 'vi' ? r.title_vi ?? r.title_en : r.title_en);
 export const categoryName = (r: PortalDocRequest, locale: PortalLocale) => (locale === 'vi' ? r.category_vi : r.category_en);
 
 /** If the person is missing from `people`, show the document under the principal rather than dropping it. */
@@ -117,7 +117,7 @@ export function personFor(r: PortalDocRequest, people: PortalPerson[]): PortalPe
   return people.find((p) => p.id !== null && p.id === r.dependent_id) ?? people.find((p) => p.relation === 'principal') ?? PRINCIPAL;
 }
 
-export const canUpload = (r: PortalDocRequest) => r.direction === 'to_client' && OPEN.includes(r.status);
+export const canUpload = (r: Pick<PortalDocRequest, 'direction' | 'status'>) => r.direction === 'to_client' && OPEN.includes(r.status);
 
 export interface DocumentCounts { toSubmit: number; received: number; underReview: number; approved: number; actionRequired: number }
 
