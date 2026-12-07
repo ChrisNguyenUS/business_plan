@@ -99,6 +99,10 @@ describe('migration 029 messages', () => {
     expect(fnBody('portal_my_activity')).toContain('LIMIT 50')
   })
 
+  it('pages activity inclusively so same-time rows at a page edge are not skipped', () => {
+    expect(fnBody('portal_my_activity')).toContain('u.at <= p_before')
+  })
+
   it('shows a review note only when the document needs action, and only client-visible events', () => {
     const body = fnBody('portal_my_activity')
     expect(body).toContain("CASE WHEN r.status = 'action_required' THEN r.review_note END")

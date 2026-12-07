@@ -256,7 +256,9 @@ BEGIN
               FROM public.eb3_messages s
              WHERE s.eb3_case_id = p_eb3_case_id AND s.sender = 'staff'
           ) u
-         WHERE p_before IS NULL OR u.at < p_before
+         -- <= (not <): rows written in one transaction share a timestamp; the
+         -- portal de-duplicates by id (mergeActivity), so none is skipped at a page edge.
+         WHERE p_before IS NULL OR u.at <= p_before
          ORDER BY u.at DESC, u.id DESC
          LIMIT 50
       ) a), '[]'::jsonb);
