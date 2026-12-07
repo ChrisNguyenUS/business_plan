@@ -14,6 +14,8 @@ import { PdBadge } from '@/components/eb3/PdBadge'
 import { Eb3Dependents } from '@/components/eb3/Eb3Dependents'
 import { Eb3FamilyRequests } from '@/components/eb3/Eb3FamilyRequests'
 import { getEb3Family } from '@/actions/eb3-family'
+import { Eb3Messages } from '@/components/eb3/Eb3Messages'
+import { getEb3Messages } from '@/actions/eb3-messages'
 import { getEb3Documents } from '@/actions/eb3-documents'
 import { Eb3Documents } from '@/components/eb3/Eb3Documents'
 import { Eb3Milestones } from '@/components/eb3/Eb3Milestones'
@@ -46,10 +48,16 @@ export default async function Eb3CasePage({ params }: { params: Promise<{ id: st
   ])
   // A malformed id, a missing row and an RLS-hidden row are the same thing here.
   if (!eb3) notFound()
-  const tasks = await listTasksFor(await createClient(), { kind: 'eb3', id: eb3.id }).catch((error: unknown) => {
-    console.error('[eb3] tasks failed', error)
-    return []
-  })
+  const [tasks, messages] = await Promise.all([
+    listTasksFor(await createClient(), { kind: 'eb3', id: eb3.id }).catch((error: unknown) => {
+      console.error('[eb3] tasks failed', error)
+      return []
+    }),
+    getEb3Messages(eb3.id).catch((error: unknown) => {
+      console.error('[eb3] messages failed', error)
+      return []
+    }),
+  ])
   const today = todayInTexas(new Date())
   const family = await getEb3Family(eb3.id, eb3.client_id).catch((error: unknown) => {
     console.error('[eb3] family failed', error)
@@ -140,6 +148,7 @@ export default async function Eb3CasePage({ params }: { params: Promise<{ id: st
             <Eb3Payments caseId={eb3.id} feeTotal={eb3.fee_total} payments={eb3.payments} isAdmin={isAdmin} />
           </div>
           <div className="space-y-4">
+            <Eb3Messages caseId={eb3.id} clientName={clientName(eb3.client)} messages={messages} />
             <TasksPanel tasks={tasks} link={{ kind: 'eb3', id: eb3.id }} today={today} />
             <Eb3Timeline caseId={eb3.id} events={eb3.events} />
           </div>
