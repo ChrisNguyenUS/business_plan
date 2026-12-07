@@ -70,11 +70,21 @@ describe('migration 032 job messages', () => {
     }
   })
 
-  it('leaves the EB-3 functions, grants and policies alone', () => {
+  it('makes the staff policies admin-only for job rows and keeps EB-3 staff access', () => {
+    const cond = 'job_id IS NULL OR (SELECT public.is_admin())'
+    for (const op of ['read', 'insert', 'update']) {
+      expect(sql).toContain(`DROP POLICY "eb3_messages staff ${op}" ON public.eb3_messages;`)
+      expect(sql).toContain(`CREATE POLICY "eb3_messages staff ${op}" ON public.eb3_messages`)
+    }
+    expect(sql.split(cond).length - 1).toBe(4)
+    expect(sql).toMatch(/WITH CHECK \(\(SELECT public\.is_staff_or_admin\(\)\) AND sender = 'staff' AND \(job_id IS NULL OR \(SELECT public\.is_admin\(\)\)\)\)/)
+    expect((sql.match(/CREATE POLICY/g) ?? []).length).toBe(3)
+  })
+
+  it('leaves the EB-3 functions and table grants alone', () => {
     for (const name of ['portal_my_messages', 'portal_unread_messages', 'portal_send_message', 'portal_mark_messages_read', 'portal_my_activity']) {
       expect(sql).not.toMatch(new RegExp(`FUNCTION public\\.${name}\\(`))
     }
-    expect(sql).not.toContain('CREATE POLICY')
     expect(sql).not.toMatch(/GRANT [A-Z, ]+ ON TABLE/)
     expect(sql).not.toContain('CREATE TABLE')
   })

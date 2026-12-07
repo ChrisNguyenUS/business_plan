@@ -3,7 +3,8 @@
 -- public.eb3_messages next to EB-3 messages (the table keeps its name): every row belongs to
 -- exactly one EB-3 case (eb3_case_id) or one job (job_id). The EB-3 portal functions are not
 -- changed (they filter by eb3_case_id); four new portal functions serve job conversations.
--- Table grants and RLS policies (staff-only, migration 029) are unchanged.
+-- Table grants are unchanged. The three staff policies (029) are re-created so job rows need an
+-- admin (jobs are admin-only since 010); EB-3 rows keep staff access.
 -- Spec: docs/superpowers/specs/2026-12-07-client-portal-slice-f2-service-messages-design.md
 
 BEGIN;
@@ -13,6 +14,21 @@ ALTER TABLE public.eb3_messages
   ADD COLUMN job_id uuid REFERENCES public.jobs(id) ON DELETE CASCADE,
   ALTER COLUMN eb3_case_id DROP NOT NULL,
   ADD CONSTRAINT eb3_messages_one_thread CHECK (num_nonnulls(eb3_case_id, job_id) = 1);
+
+-- Jobs are admin-only (010): a job conversation is admin-only too. EB-3 rows keep 029's staff access.
+DROP POLICY "eb3_messages staff read" ON public.eb3_messages;
+CREATE POLICY "eb3_messages staff read" ON public.eb3_messages
+  FOR SELECT TO authenticated
+  USING ((SELECT public.is_staff_or_admin()) AND (job_id IS NULL OR (SELECT public.is_admin())));
+DROP POLICY "eb3_messages staff insert" ON public.eb3_messages;
+CREATE POLICY "eb3_messages staff insert" ON public.eb3_messages
+  FOR INSERT TO authenticated
+  WITH CHECK ((SELECT public.is_staff_or_admin()) AND sender = 'staff' AND (job_id IS NULL OR (SELECT public.is_admin())));
+DROP POLICY "eb3_messages staff update" ON public.eb3_messages;
+CREATE POLICY "eb3_messages staff update" ON public.eb3_messages
+  FOR UPDATE TO authenticated
+  USING ((SELECT public.is_staff_or_admin()) AND (job_id IS NULL OR (SELECT public.is_admin())))
+  WITH CHECK ((SELECT public.is_staff_or_admin()) AND (job_id IS NULL OR (SELECT public.is_admin())));
 
 CREATE INDEX eb3_messages_job_created_idx ON public.eb3_messages (job_id, created_at DESC) WHERE job_id IS NOT NULL;
 CREATE INDEX eb3_messages_unread_client_job_idx ON public.eb3_messages (job_id) WHERE job_id IS NOT NULL AND sender = 'client' AND staff_read_at IS NULL;

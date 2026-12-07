@@ -22,7 +22,7 @@ Out of scope: attachments, real-time push, an Activity feed for services, messag
 - `ADD CONSTRAINT eb3_messages_one_thread CHECK (num_nonnulls(eb3_case_id, job_id) = 1)` — every message belongs to exactly one EB-3 case or one job.
 - Indexes: `eb3_messages_job_created_idx (job_id, created_at DESC) WHERE job_id IS NOT NULL`; `eb3_messages_unread_client_job_idx (job_id) WHERE job_id IS NOT NULL AND sender = 'client' AND staff_read_at IS NULL`.
 - `CREATE OR REPLACE FUNCTION public.eb3_messages_touch()`: same body as 029 plus `OR NEW.job_id IS DISTINCT FROM OLD.job_id` in the "cannot be changed" check. REVOKE EXECUTE from PUBLIC, anon, authenticated re-stated.
-- Table grants and the 4 RLS policies are unchanged (staff-only table; clients only through RPCs). No new grants.
+- The three staff policies (read, insert, update) are dropped and re-created so job rows are admin-only (jobs are admin-only since 010); EB-3 rows keep staff access. The admin delete policy is unchanged. Clients still reach the table only through RPCs. No new grants.
 
 ### 2.2 EB-3 RPCs
 `portal_my_messages`, `portal_send_message`, `portal_mark_messages_read`, `portal_my_activity` are **not changed**: they filter by `eb3_case_id = p_eb3_case_id`, so job rows never match.
@@ -54,7 +54,7 @@ Staff use the table directly under RLS, as for EB-3:
 - Copy EN + VI in the existing copy files (services/messages copy).
 
 ## 4. Security checks after apply
-Structure query (new functions definer, `search_path=""`, anon cannot execute; trigger function not executable by clients). Role matrix (rolled back): anon denied on the 4 new RPCs; a user with no client gets `42501` on a job id and `[]` from `portal_unread_job_messages`; the client reads/sends/marks only their own job (another client's job → 42501), a message with both or neither thread is rejected (23514), the rate limit trips at 31, the client cannot select or insert the table directly; EB-3 messages still list, send and count as before; staff insert/read job messages and cannot change `job_id`. Residue check after.
+Structure query (new functions definer, `search_path=""`, anon cannot execute; trigger function not executable by clients). Role matrix (rolled back): anon denied on the 4 new RPCs; a user with no client gets `42501` on a job id and `[]` from `portal_unread_job_messages`; the client reads/sends/marks only their own job (another client's job → 42501), a message with both or neither thread is rejected (23514), the rate limit trips at 31, the client cannot select or insert the table directly; EB-3 messages still list, send and count as before; admin staff insert/read job messages and cannot change `job_id`; a non-admin staff user cannot read, insert or update job messages but still can for EB-3. Residue check after.
 
 ## 5. Testing
 - internal_app (Jest): migration-032 contract (column, CHECK, indexes, trigger includes `job_id`, 4 RPCs hardened with ownership via `jobs`→`clients.user_id`, EB-3 RPCs untouched, no new grants/policies); messages-db job functions; inbox merges both kinds; notify picks the job link; job page Messages card.
