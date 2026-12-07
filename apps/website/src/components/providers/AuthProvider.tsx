@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useEffect, useState, useCallback, type ReactNode } from "react";
 import { supabase } from "@/lib/supabase";
+import { LOCALE_CHECK_KEY } from "@/lib/portal/profile";
 import { recordAttribution } from "@/lib/n400/growth/record-attribution";
 import type { User, Session } from "@supabase/supabase-js";
 
@@ -141,10 +142,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const signOut = async () => {
-    await supabase.auth.signOut();
-    setUser(null);
-    setProfile(null);
-    setSession(null);
+    try {
+      await supabase.auth.signOut();
+    } finally {
+      // Let the next sign-in re-check the saved portal language (profile.ts).
+      try {
+        sessionStorage.removeItem(LOCALE_CHECK_KEY);
+      } catch {
+        // storage may be blocked
+      }
+      setUser(null);
+      setProfile(null);
+      setSession(null);
+    }
   };
 
   return (
