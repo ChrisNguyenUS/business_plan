@@ -26,4 +26,11 @@ describe('renderMessageEmail', () => {
     expect(Object.keys(renderMessageEmail({ clientName: 'A', origin: 'https://x.test' }))).toEqual(['subject', 'html', 'text'])
     expect(email.text).toContain('not included')
   })
+
+  it('links to the given portal path in both languages', () => {
+    const e = renderMessageEmail({ clientName: 'A', origin: 'https://x.test', path: '/portal/services/j1' })
+    expect(e.text).toContain('https://x.test/vi/portal/services/j1')
+    expect(e.text).toContain('https://x.test/en/portal/services/j1')
+    expect(e.html).toContain('https://x.test/en/portal/services/j1')
+  })
 })

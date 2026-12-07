@@ -7,19 +7,20 @@ const BUTTON =
   'display:inline-block;padding:10px 18px;border-radius:8px;background:#1e293b;color:#ffffff;text-decoration:none;font-weight:600'
 
 /** Bilingual, Vietnamese first. Never carries the message itself, only a link to read it. */
-export function renderMessageEmail(input: { clientName: string; origin: string }): { subject: string; html: string; text: string } {
+export function renderMessageEmail(input: { clientName: string; origin: string; path?: string }): { subject: string; html: string; text: string } {
+  const path = input.path ?? '/portal/messages'
   const name = input.clientName.replace(/[\r\n]+/g, ' ').replace(/\s+/g, ' ').trim()
   const vi = {
     hello: `Xin chào ${name},`,
     line: 'Manna vừa gửi cho bạn một tin nhắn mới trong trang hồ sơ trên mannaos.com.',
     button: 'Xem tin nhắn',
-    link: `${input.origin}/vi/portal/messages`,
+    link: `${input.origin}/vi${path}`,
   }
   const en = {
     hello: `Hello ${name},`,
     line: 'Manna sent you a new message in your portal on mannaos.com.',
     button: 'Read the message',
-    link: `${input.origin}/en/portal/messages`,
+    link: `${input.origin}/en${path}`,
   }
   const privacy =
     'Vì lý do bảo mật, nội dung tin nhắn không có trong email này. / For your privacy, the message itself is not included in this email.'
