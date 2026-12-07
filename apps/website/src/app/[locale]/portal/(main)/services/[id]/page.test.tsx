@@ -8,6 +8,7 @@ import { EMPTY_PORTAL, type PortalJob } from '@/lib/portal/types';
 let ctx: PortalContextValue;
 let id = 'j1';
 vi.mock('@/components/portal/PortalDataProvider', () => ({ usePortalData: () => ctx }));
+vi.mock('@/components/portal/messages/Conversation', () => ({ Conversation: () => <p>conversation</p> }));
 vi.mock('next/navigation', () => ({ useParams: () => ({ locale: 'en', id }) }));
 
 afterEach(() => {

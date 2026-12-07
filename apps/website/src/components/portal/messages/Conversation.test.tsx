@@ -9,24 +9,33 @@ import type { PortalMessage } from '@/lib/portal/messages';
 const loadConversation = vi.fn();
 const sendMessage = vi.fn();
 const markMessagesRead = vi.fn();
+const loadJobConversation = vi.fn();
+const sendJobMessage = vi.fn();
+const markJobMessagesRead = vi.fn();
 vi.mock('@/lib/supabase', () => ({ supabase: {} }));
 vi.mock('@/lib/portal/messages', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/lib/portal/messages')>()),
   loadConversation: (...a: unknown[]) => loadConversation(...a),
   sendMessage: (...a: unknown[]) => sendMessage(...a),
   markMessagesRead: (...a: unknown[]) => markMessagesRead(...a),
+  loadJobConversation: (...a: unknown[]) => loadJobConversation(...a),
+  sendJobMessage: (...a: unknown[]) => sendJobMessage(...a),
+  markJobMessagesRead: (...a: unknown[]) => markJobMessagesRead(...a),
 }));
 
 const text = MESSAGES_COPY.en;
 const msg = (over: Partial<PortalMessage>): PortalMessage => ({ id: 'm', sender: 'client', author_name: null, body: 'Hi', created_at: '2026-12-06T10:00:00Z', read: false, ...over });
 const ok = (messages: PortalMessage[], unread = 0) => ({ ok: true, value: { eb3_case_id: 'c1', unread, messages } });
 const view = (over: Partial<Parameters<typeof Conversation>[0]> = {}) =>
-  render(<Conversation caseId="c1" closed={false} locale="en" text={text} onRead={() => {}} {...over} />);
+  render(<Conversation threadId="c1" kind="eb3" closed={false} locale="en" text={text} onRead={() => {}} {...over} />);
 
 beforeEach(() => {
   loadConversation.mockReset();
   sendMessage.mockReset();
   markMessagesRead.mockReset().mockResolvedValue(true);
+  loadJobConversation.mockReset();
+  sendJobMessage.mockReset();
+  markJobMessagesRead.mockReset().mockResolvedValue(true);
   window.scrollTo = vi.fn() as unknown as typeof window.scrollTo;
 });
 afterEach(cleanup);
@@ -202,5 +211,21 @@ describe('Conversation', () => {
     await screen.findByText('Have a question? Message Manna here.');
     act(() => { window.dispatchEvent(new Event('focus')); });
     await waitFor(() => expect(loadConversation).toHaveBeenCalledTimes(2));
+  });
+
+  it('uses the job calls for a job thread and has no documents hint', async () => {
+    loadJobConversation.mockResolvedValue({ ok: true, value: { id: 'j1', unread: 1, messages: [] } });
+    sendJobMessage.mockResolvedValue({ ok: true, id: 'm9' });
+    const onRead = vi.fn();
+    render(<Conversation threadId="j1" kind="job" closed={false} locale="en" text={text} onRead={onRead} />);
+    await waitFor(() => expect(loadJobConversation).toHaveBeenCalledWith('j1'));
+    await waitFor(() => expect(markJobMessagesRead).toHaveBeenCalledWith('j1'));
+    await waitFor(() => expect(onRead).toHaveBeenCalled());
+    expect(loadConversation).not.toHaveBeenCalled();
+    expect(screen.queryByRole('link', { name: 'Go to Documents' })).toBeNull();
+    fireEvent.change(screen.getByPlaceholderText(text.placeholder), { target: { value: 'Hi' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Send' }));
+    await waitFor(() => expect(sendJobMessage).toHaveBeenCalledWith('j1', 'Hi'));
+    expect(sendMessage).not.toHaveBeenCalled();
   });
 });

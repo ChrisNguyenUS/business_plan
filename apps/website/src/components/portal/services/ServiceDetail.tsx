@@ -3,9 +3,10 @@ import type { PortalCopy, PortalLocale } from '@/lib/portal/copy';
 import { clientTodos, formatDay, jobProgress } from '@/lib/portal/model';
 import type { PortalJob, PortalStep } from '@/lib/portal/types';
 import { jobTitle } from '../PortalTodos';
+import { Conversation } from '../messages/Conversation';
 
 /** One service: progress, what waits on the client, and every visible step with Manna's explanation. */
-export function ServiceDetail({ job, copy, locale }: { job: PortalJob; copy: PortalCopy; locale: PortalLocale }) {
+export function ServiceDetail({ job, copy, locale, onRead }: { job: PortalJob; copy: PortalCopy; locale: PortalLocale; onRead: () => void }) {
   const text = copy.servicesPage;
   const steps = [...job.steps].sort((a, b) => a.position - b.position);
   const { done, total } = jobProgress(steps);
@@ -65,6 +66,12 @@ export function ServiceDetail({ job, copy, locale }: { job: PortalJob; copy: Por
             })}
           </ol>
         )}
+      </section>
+      <section aria-label={text.messagesHeading} className="rounded-2xl border border-border bg-white p-5">
+        <h2 className="text-lg font-semibold text-charcoal">{text.messagesHeading}</h2>
+        <div className="mt-4">
+          <Conversation threadId={job.id} kind="job" closed={false} locale={locale} text={copy.messages} onRead={onRead} />
+        </div>
       </section>
     </div>
   );

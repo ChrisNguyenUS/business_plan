@@ -28,4 +28,12 @@ describe('SERVICES_PAGE_COPY', () => {
     expect(SERVICES_PAGE_COPY.en.doneOn('Dec 3, 2026')).toBe('Done on Dec 3, 2026');
     expect(SERVICES_PAGE_COPY.vi.doneOn('03/12/2026')).toBe('Xong ngày 03/12/2026');
   });
+
+  it('has the messages heading and the new-message count', () => {
+    expect(SERVICES_PAGE_COPY.en.messagesHeading).toBe('Messages with Manna');
+    expect(SERVICES_PAGE_COPY.vi.messagesHeading).toBe('Tin nhắn với Manna');
+    expect(SERVICES_PAGE_COPY.en.newMessages(1)).toBe('1 new message');
+    expect(SERVICES_PAGE_COPY.en.newMessages(3)).toBe('3 new messages');
+    expect(SERVICES_PAGE_COPY.vi.newMessages(3)).toBe('3 tin nhắn mới');
+  });
 });
