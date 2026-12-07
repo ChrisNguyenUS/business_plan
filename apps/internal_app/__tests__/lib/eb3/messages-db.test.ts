@@ -1,0 +1,133 @@
+// apps/internal_app/__tests__/lib/eb3/messages-db.test.ts
+import {
+  checkBody, countUnreadClientMessages, insertStaffMessage, listInbox, listMessages, markClientMessagesRead, setEmailStatus,
+} from '@/lib/eb3/messages-db'
+import { fakeSupabase, has } from '../deletion/fake-supabase'
+
+const CASE = '11111111-1111-4111-8111-111111111111'
+const CASE2 = '33333333-3333-4333-8333-333333333333'
+const MSG = '44444444-4444-4444-8444-444444444444'
+
+describe('checkBody', () => {
+  it('trims and accepts 1 to 4000 characters', () => {
+    expect(checkBody('  Hello  ')).toEqual({ ok: true, value: 'Hello' })
+    expect(checkBody('x'.repeat(4000))).toEqual({ ok: true, value: 'x'.repeat(4000) })
+  })
+
+  it('refuses empty, whitespace-only, too long and non-text input with a readable message', () => {
+    for (const bad of ['', '   \n\t ', null, 42]) expect(checkBody(bad)).toEqual({ ok: false, error: 'Write a message first.' })
+    expect(checkBody('x'.repeat(4001))).toEqual({ ok: false, error: 'The message is too long (at most 4000 characters).' })
+  })
+})
+
+describe('listMessages', () => {
+  it('reads the newest 200, returns them oldest first with the staff first name', async () => {
+    const rows = [
+      { id: 'b', sender: 'staff', body: 'Reply', created_at: '2026-12-06T11:00:00Z', client_read_at: null, staff_read_at: null, email_status: 'sent', email_error: null, author: { first_name: 'Chris', full_name: 'Chris Nguyen' } },
+      { id: 'a', sender: 'client', body: 'Hi', created_at: '2026-12-06T10:00:00Z', client_read_at: null, staff_read_at: null, email_status: null, email_error: null, author: { first_name: 'Lan', full_name: 'Lan Tran' } },
+    ]
+    const { client, ops } = fakeSupabase(() => ({ data: rows }))
+    const list = await listMessages(client, CASE)
+    expect(list.map((m) => m.id)).toEqual(['a', 'b'])
+    expect(list[1].author_name).toBe('Chris')
+    expect(list[0].author_name).toBeNull()
+    expect(list[1]).not.toHaveProperty('author')
+    expect(ops[0].table).toBe('eb3_messages')
+    expect(has(ops[0], 'eq', 'eb3_case_id', CASE)).toBe(true)
+    expect(has(ops[0], 'order', 'created_at', { ascending: false })).toBe(true)
+    expect(has(ops[0], 'limit', 200)).toBe(true)
+  })
+
+  it('falls back to the first word of the full name, then to Manna', async () => {
+    const base = { sender: 'staff', body: 'x', created_at: '2026-12-06T10:00:00Z', client_read_at: null, staff_read_at: null, email_status: null, email_error: null }
+    const { client } = fakeSupabase(() => ({ data: [
+      { ...base, id: '1', author: { first_name: ' ', full_name: 'Minh Le' } },
+      { ...base, id: '2', author: null },
+    ] }))
+    expect((await listMessages(client, CASE)).map((m) => m.author_name)).toEqual(['Manna', 'Minh'])
+  })
+
+  it('throws when the read fails', async () => {
+    const { client } = fakeSupabase(() => ({ error: { message: 'boom' } }))
+    await expect(listMessages(client, CASE)).rejects.toEqual({ message: 'boom' })
+  })
+})
+
+describe('insertStaffMessage', () => {
+  it('inserts as staff and returns id and time', async () => {
+    const { client, ops } = fakeSupabase(() => ({ data: { id: MSG, created_at: '2026-12-06T12:00:00Z' } }))
+    expect(await insertStaffMessage(client, CASE, 'Hello')).toEqual({ ok: true, value: { id: MSG, created_at: '2026-12-06T12:00:00Z' } })
+    expect(ops[0].action).toBe('insert')
+    expect(ops[0].payload).toEqual({ eb3_case_id: CASE, sender: 'staff', body: 'Hello' })
+  })
+
+  it('returns the database error', async () => {
+    const { client } = fakeSupabase(() => ({ error: { message: 'denied' } }))
+    expect(await insertStaffMessage(client, CASE, 'Hello')).toEqual({ ok: false, error: 'denied' })
+  })
+})
+
+describe('markClientMessagesRead', () => {
+  it('stamps only unread client messages of the case and returns the count', async () => {
+    const { client, ops } = fakeSupabase(() => ({ data: [{ id: '1' }, { id: '2' }] }))
+    expect(await markClientMessagesRead(client, CASE)).toEqual({ ok: true, value: 2 })
+    expect(ops[0].action).toBe('update')
+    expect(Object.keys(ops[0].payload as object)).toEqual(['staff_read_at'])
+    expect(has(ops[0], 'eq', 'eb3_case_id', CASE)).toBe(true)
+    expect(has(ops[0], 'eq', 'sender', 'client')).toBe(true)
+    expect(has(ops[0], 'is', 'staff_read_at', null)).toBe(true)
+  })
+})
+
+describe('setEmailStatus', () => {
+  it('saves the status and cuts the error to 500 characters', async () => {
+    const { client, ops } = fakeSupabase(() => ({ data: [{ id: MSG }] }))
+    expect(await setEmailStatus(client, MSG, 'failed', 'e'.repeat(600))).toEqual({ ok: true, value: null })
+    expect(ops[0].payload).toEqual({ email_status: 'failed', email_error: 'e'.repeat(500) })
+    expect(has(ops[0], 'eq', 'id', MSG)).toBe(true)
+  })
+
+  it('reports a missing row', async () => {
+    const { client } = fakeSupabase(() => ({ data: [] }))
+    expect(await setEmailStatus(client, MSG, 'sent', null)).toEqual({ ok: false, error: 'Message not found.' })
+  })
+})
+
+describe('listInbox', () => {
+  it('groups unread client messages by case, newest case first, with a one-line preview', async () => {
+    const lan = { case: { client: { first_name: 'Lan', last_name: 'Tran' } } }
+    const rows = [
+      { eb3_case_id: CASE2, body: 'Newest\nsecond line', created_at: '2026-12-06T12:00:00Z', case: { client: { first_name: 'Bao', last_name: 'Le' } } },
+      { eb3_case_id: CASE, body: 'Later', created_at: '2026-12-06T11:00:00Z', ...lan },
+      { eb3_case_id: CASE, body: 'Earlier', created_at: '2026-12-06T10:00:00Z', ...lan },
+    ]
+    const { client, ops } = fakeSupabase(() => ({ data: rows }))
+    expect(await listInbox(client)).toEqual([
+      { caseId: CASE2, clientName: 'Le, Bao', unread: 1, lastAt: '2026-12-06T12:00:00Z', preview: 'Newest' },
+      { caseId: CASE, clientName: 'Tran, Lan', unread: 2, lastAt: '2026-12-06T11:00:00Z', preview: 'Later' },
+    ])
+    expect(has(ops[0], 'eq', 'sender', 'client')).toBe(true)
+    expect(has(ops[0], 'is', 'staff_read_at', null)).toBe(true)
+  })
+
+  it('cuts a long preview and survives a missing client', async () => {
+    const { client } = fakeSupabase(() => ({ data: [{ eb3_case_id: CASE, body: 'x'.repeat(300), created_at: '2026-12-06T10:00:00Z', case: null }] }))
+    const [row] = await listInbox(client)
+    expect(row.clientName).toBe('Unknown client')
+    expect(row.preview).toHaveLength(121)
+    expect(row.preview.endsWith('…')).toBe(true)
+  })
+})
+
+describe('countUnreadClientMessages', () => {
+  it('counts with a head request', async () => {
+    const { client, ops } = fakeSupabase(() => ({ count: 7 }))
+    expect(await countUnreadClientMessages(client)).toBe(7)
+    expect(has(ops[0], 'select', 'id', { count: 'exact', head: true })).toBe(true)
+  })
+
+  it('throws on error so the layout can fall back to 0', async () => {
+    const { client } = fakeSupabase(() => ({ error: { message: 'boom' } }))
+    await expect(countUnreadClientMessages(client)).rejects.toEqual({ message: 'boom' })
+  })
+})
