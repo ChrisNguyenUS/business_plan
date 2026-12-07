@@ -19,7 +19,7 @@ const eb3 = eb3Case({ stage: 'perm_filed' });
 const job = (over: Partial<PortalJob> = {}): PortalJob => ({
   id: 'j1', service_type: 'business', template_key: 'tx_llc', title_en: 'LLC formation', title_vi: 'Thành lập LLC',
   status: 'in_progress', updated_at: '2026-12-01T00:00:00Z',
-  steps: [{ id: 's1', position: 1, title_en: 'Send passport', title_vi: 'Gửi passport', owner: 'client', status: 'waiting_client', client_note: 'Scan both pages' }],
+  steps: [{ id: 's1', position: 1, title_en: 'Send passport', title_vi: 'Gửi passport', owner: 'client', status: 'waiting_client', client_note: 'Scan both pages', description_en: null, description_vi: null, completed_at: null }],
   ...over,
 });
 const view = (over: Partial<PortalData> = {}) => {

@@ -3,7 +3,7 @@ import { clientTodos, eb3Track, formatDay, isCaseDone, isEb3Done, isJobDone, job
 import { parsePortalData, type PortalJob, type PortalStep } from './types';
 
 const step = (o: Partial<PortalStep>): PortalStep => ({
-  id: 's', position: 1, title_en: 'Send passport', title_vi: 'Gửi passport', owner: 'client', status: 'todo', client_note: null, ...o,
+  id: 's', position: 1, title_en: 'Send passport', title_vi: 'Gửi passport', owner: 'client', status: 'todo', client_note: null, description_en: null, description_vi: null, completed_at: null, ...o,
 });
 const job = (o: Partial<PortalJob>): PortalJob => ({
   id: 'j', service_type: 'business', template_key: null, title_en: null, title_vi: null, status: 'in_progress', updated_at: '2026-12-01T00:00:00Z', steps: [], ...o,

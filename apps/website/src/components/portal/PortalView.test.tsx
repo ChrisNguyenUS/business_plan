@@ -13,8 +13,8 @@ const data: PortalData = {
     id: 'j1', service_type: 'business', template_key: 'tx_llc', title_en: 'LLC formation', title_vi: 'Thành lập LLC',
     status: 'in_progress', updated_at: '2026-12-01T00:00:00Z',
     steps: [
-      { id: 's1', position: 1, title_en: 'Send passport', title_vi: 'Gửi passport', owner: 'client', status: 'waiting_client', client_note: 'Scan both pages' },
-      { id: 's2', position: 2, title_en: 'File LLC', title_vi: 'Nộp LLC', owner: 'manna', status: 'done', client_note: null },
+      { id: 's1', position: 1, title_en: 'Send passport', title_vi: 'Gửi passport', owner: 'client', status: 'waiting_client', client_note: 'Scan both pages', description_en: null, description_vi: null, completed_at: null },
+      { id: 's2', position: 2, title_en: 'File LLC', title_vi: 'Nộp LLC', owner: 'manna', status: 'done', client_note: null, description_en: null, description_vi: null, completed_at: null },
     ],
   }],
   eb3: [],

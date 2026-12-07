@@ -40,6 +40,7 @@ export type ServiceKey = (typeof SERVICE_KEYS)[number];
 export interface PortalStep {
   id: string; position: number; title_en: string; title_vi: string;
   owner: StepOwner; status: StepStatus; client_note: string | null;
+  description_en: string | null; description_vi: string | null; completed_at: string | null;
 }
 export interface PortalJob {
   id: string; service_type: JobServiceType; template_key: string | null;
@@ -143,12 +144,29 @@ export function normalizeEb3(raw: unknown): PortalEb3 | null {
   };
 }
 
+/** A job from the RPC: step keys added in 031 are null when the payload predates it. */
+function normalizeJob(raw: unknown): PortalJob {
+  const r = record(raw);
+  return {
+    ...(r as unknown as PortalJob),
+    steps: list<unknown>(r.steps).map((s) => {
+      const x = record(s);
+      return {
+        ...(x as unknown as PortalStep),
+        description_en: text(x.description_en),
+        description_vi: text(x.description_vi),
+        completed_at: text(x.completed_at),
+      };
+    }),
+  };
+}
+
 /** The function's jsonb, trusted for field shapes, never for being present. */
 export function parsePortalData(raw: unknown): PortalData {
   const r = record(raw);
   return {
     clients: list(r.clients),
-    jobs: list(r.jobs),
+    jobs: list<unknown>(r.jobs).map(normalizeJob),
     eb3: list<unknown>(r.eb3).flatMap((e) => normalizeEb3(e) ?? []),
     cases: list(r.cases),
   };
