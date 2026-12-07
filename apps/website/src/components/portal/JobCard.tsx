@@ -4,7 +4,7 @@ import { jobProgress } from '@/lib/portal/model';
 import type { PortalJob } from '@/lib/portal/types';
 import { jobTitle } from './PortalTodos';
 
-export function JobCard({ record, copy, locale, unread = 0 }: { record: PortalJob; copy: PortalCopy; locale: PortalLocale; unread?: number }) {
+export function JobCard({ record, copy, locale, unread = 0, docsDue = 0 }: { record: PortalJob; copy: PortalCopy; locale: PortalLocale; unread?: number; docsDue?: number }) {
   const { done, total } = jobProgress(record.steps);
   const pct = total ? Math.round((done / total) * 100) : 0;
   return (
@@ -34,6 +34,9 @@ export function JobCard({ record, copy, locale, unread = 0 }: { record: PortalJo
         </Link>
         {unread > 0 && (
           <span className="rounded-full bg-red-600 px-2 py-0.5 text-xs font-semibold text-white">{copy.servicesPage.newMessages(unread)}</span>
+        )}
+        {docsDue > 0 && (
+          <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-900">{copy.servicesPage.docsDue(docsDue)}</span>
         )}
       </div>
     </article>

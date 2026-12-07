@@ -3,21 +3,21 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { PORTAL_COPY, type PortalLocale } from '@/lib/portal/copy';
 import { ACCEPT_FILES, checkUpload, docTitle, type PortalDocRequest, type PortalPerson } from '@/lib/portal/documents';
-import { addOtherDocument, uploadDocument } from '@/lib/portal/document-upload';
+import { addOtherDocument, addOtherJobDocument, uploadDocument, uploadJobDocument } from '@/lib/portal/document-upload';
 import { supabase } from '@/lib/supabase';
+
+export type UploadTarget = { kind: 'eb3'; caseId: string; people: PortalPerson[] } | { kind: 'job'; jobId: string };
 
 /** request === null: the client adds an "Other" document, then uploads into it. */
 export function UploadDialog({
-  caseId,
+  target,
   request,
-  people,
   locale,
   onClose,
   onUploaded,
 }: {
-  caseId: string;
-  request: PortalDocRequest | null;
-  people: PortalPerson[];
+  target: UploadTarget;
+  request: Pick<PortalDocRequest, 'id' | 'title_en' | 'title_vi'> | null;
   locale: PortalLocale;
   onClose: () => void;
   onUploaded: () => void;
@@ -67,7 +67,7 @@ export function UploadDialog({
     if (!requestId) {
       name = String(form.get('name') ?? '').trim();
       if (name === '') return setError(t.errors.name);
-      person = String(form.get('person') ?? '');
+      person = target.kind === 'eb3' ? String(form.get('person') ?? '') : '';
     }
     setBusy(true);
     setError(null);
@@ -75,12 +75,19 @@ export function UploadDialog({
     try {
       if (!requestId) {
         step = 'add';
-        requestId = await addOtherDocument(supabase, { caseId, dependentId: person === '' ? null : person, title: name });
+        requestId =
+          target.kind === 'eb3'
+            ? await addOtherDocument(supabase, { caseId: target.caseId, dependentId: person === '' ? null : person, title: name })
+            : await addOtherJobDocument(supabase, { jobId: target.jobId, title: name });
         if (!requestId) return setError(t.errors.add);
         setCreatedId(requestId);
         step = 'upload';
       }
-      const result = await uploadDocument(supabase, { caseId, requestId, file, comment: String(form.get('comment') ?? '') });
+      const comment = String(form.get('comment') ?? '');
+      const result =
+        target.kind === 'eb3'
+          ? await uploadDocument(supabase, { caseId: target.caseId, requestId, file, comment })
+          : await uploadJobDocument(supabase, { jobId: target.jobId, requestId, file, comment });
       if (!result.ok) return setError(t.errors[result.reason]);
       setDone(true);
       setFile(null);
@@ -112,14 +119,16 @@ export function UploadDialog({
                 <label htmlFor={`${ids}-name`} className="text-sm font-medium text-charcoal">{t.name}</label>
                 <input id={`${ids}-name`} name="name" maxLength={200} className="w-full rounded-lg border border-border px-3 py-2 text-sm" />
               </div>
+              {target.kind === 'eb3' && (
               <div className="space-y-1">
                 <label htmlFor={`${ids}-person`} className="text-sm font-medium text-charcoal">{t.person}</label>
                 <select id={`${ids}-person`} name="person" className="w-full rounded-lg border border-border px-3 py-2 text-sm">
-                  {people.map((p) => (
+                  {target.people.map((p) => (
                     <option key={p.id ?? 'principal'} value={p.id ?? ''}>{p.name || text.relation[p.relation]}</option>
                   ))}
                 </select>
               </div>
+              )}
             </>
           )}
           <div

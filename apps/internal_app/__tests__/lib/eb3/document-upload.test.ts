@@ -26,3 +26,11 @@ it('stops before uploading a wrong type, and reports a failed upload without rec
   expect(await uploadStaffFile(broken.deps, CASE, REQ, new File(['x'], 'a.png', { type: 'image/png' }))).toEqual({ ok: false, error: 'Upload failed: quota' })
   expect(broken.record).not.toHaveBeenCalled()
 })
+
+it('uploads to the path the caller builds (job documents)', async () => {
+  const d = deps()
+  const file = new File(['x'], 'cert.png', { type: 'image/png' })
+  const pathFor = (owner: string, request: string, fileId: string) => `jobs/${owner}/${request}/${fileId}.png`
+  expect(await uploadStaffFile({ ...d.deps, pathFor }, CASE, REQ, file)).toEqual({ ok: true, value: null })
+  expect(d.upload).toHaveBeenCalledWith(`jobs/${CASE}/${REQ}/${FILE}.png`, file, { contentType: 'image/png', upsert: false })
+})

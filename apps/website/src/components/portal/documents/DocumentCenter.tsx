@@ -69,9 +69,8 @@ export function DocumentCenter({
       </div>
       {dialog && (
         <UploadDialog
-          caseId={doc.eb3_case_id}
+          target={{ kind: 'eb3', caseId: doc.eb3_case_id, people: doc.people }}
           request={dialog.request}
-          people={doc.people}
           locale={locale}
           onClose={() => setDialog(null)}
           onUploaded={onChanged}

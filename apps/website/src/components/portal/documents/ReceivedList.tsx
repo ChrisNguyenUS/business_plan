@@ -9,7 +9,7 @@ import { formatDay } from '@/lib/portal/model';
 import { supabase } from '@/lib/supabase';
 import { DocStatusBadge } from './DocStatusBadge';
 
-function FileActions({ file, title, text, onError }: { file: PortalDocFile; title: string; text: DocumentsCopy; onError: () => void }) {
+export function FileActions({ file, title, text, onError }: { file: PortalDocFile; title: string; text: DocumentsCopy; onError: () => void }) {
   async function view() {
     // Opened synchronously inside the click so iOS Safari does not block it as a popup.
     const w = window.open('', '_blank');

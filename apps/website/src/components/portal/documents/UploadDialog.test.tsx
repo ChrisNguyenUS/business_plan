@@ -2,11 +2,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { UploadDialog } from './UploadDialog';
-import { addOtherDocument, uploadDocument } from '@/lib/portal/document-upload';
+import { addOtherDocument, addOtherJobDocument, uploadDocument, uploadJobDocument } from '@/lib/portal/document-upload';
 import { PORTAL_COPY } from '@/lib/portal/copy';
 import type { PortalDocRequest } from '@/lib/portal/documents';
 
-vi.mock('@/lib/portal/document-upload', () => ({ uploadDocument: vi.fn(), addOtherDocument: vi.fn(), signedDocumentUrl: vi.fn() }));
+vi.mock('@/lib/portal/document-upload', () => ({ uploadDocument: vi.fn(), addOtherDocument: vi.fn(), uploadJobDocument: vi.fn(), addOtherJobDocument: vi.fn(), signedDocumentUrl: vi.fn() }));
 vi.mock('@/lib/supabase', () => ({ supabase: {} }));
 
 afterEach(() => {
@@ -19,7 +19,7 @@ const request = { id: 'r1', title_en: 'Passport', title_vi: 'Hộ chiếu' } as 
 const pdf = new File(['%PDF'], 'scan.pdf', { type: 'application/pdf' });
 
 function open(req: PortalDocRequest | null, onUploaded = vi.fn(), onClose = vi.fn()) {
-  render(<UploadDialog caseId="c1" request={req} people={people} locale="en" onClose={onClose} onUploaded={onUploaded} />);
+  render(<UploadDialog target={{ kind: 'eb3', caseId: 'c1', people }} request={req} locale="en" onClose={onClose} onUploaded={onUploaded} />);
   return { onUploaded, onClose };
 }
 
@@ -147,5 +147,20 @@ describe('UploadDialog', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
     fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
     expect(onClose).toHaveBeenCalledTimes(2);
+  });
+
+  it('adds and uploads a job document without asking for a person', async () => {
+    vi.mocked(addOtherJobDocument).mockResolvedValue('r9');
+    vi.mocked(uploadJobDocument).mockResolvedValue({ ok: true });
+    const onUploaded = vi.fn();
+    render(<UploadDialog target={{ kind: 'job', jobId: 'j1' }} request={null} locale="en" onClose={() => {}} onUploaded={onUploaded} />);
+    expect(screen.queryByLabelText('For')).toBeNull();
+    fireEvent.change(screen.getByLabelText('Document name'), { target: { value: 'Lease' } });
+    fireEvent.change(screen.getByLabelText('Choose a file'), { target: { files: [pdf] } });
+    fireEvent.click(screen.getByRole('button', { name: 'Upload' }));
+    await waitFor(() => expect(onUploaded).toHaveBeenCalled());
+    expect(addOtherJobDocument).toHaveBeenCalledWith({}, { jobId: 'j1', title: 'Lease' });
+    expect(uploadJobDocument).toHaveBeenCalledWith({}, expect.objectContaining({ jobId: 'j1', requestId: 'r9' }));
+    expect(uploadDocument).not.toHaveBeenCalled();
   });
 });
