@@ -320,6 +320,7 @@ export default async function ClientProfilePage({
                 <Link
                   key={job.id}
                   href={`/jobs/${job.id}`}
+                  prefetch={false}
                   className="flex items-center justify-between gap-4 p-4 rounded-lg hover:bg-surface-secondary transition-colors"
                 >
                   <div className="min-w-0">

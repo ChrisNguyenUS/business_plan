@@ -1,10 +1,10 @@
 // apps/internal_app/__tests__/components/eb3/messages.test.tsx
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { Eb3Messages, emailLabel } from '@/components/eb3/Eb3Messages'
-import { sendStaffMessage } from '@/actions/eb3-messages'
+import { sendJobStaffMessage, sendStaffMessage } from '@/actions/eb3-messages'
 import type { Eb3Message } from '@/lib/eb3/messages-db'
 
-jest.mock('@/actions/eb3-messages', () => ({ sendStaffMessage: jest.fn() }))
+jest.mock('@/actions/eb3-messages', () => ({ sendStaffMessage: jest.fn(), sendJobStaffMessage: jest.fn() }))
 
 const msg = (over: Partial<Eb3Message>): Eb3Message => ({
   id: 'm', sender: 'client', body: 'Hi', created_at: '2026-12-06T16:00:00Z', client_read_at: null, staff_read_at: null,
@@ -24,17 +24,29 @@ describe('emailLabel', () => {
 })
 
 describe('Eb3Messages', () => {
-  beforeEach(() => jest.mocked(sendStaffMessage).mockResolvedValue({ ok: true, value: null }))
+  beforeEach(() => {
+    jest.mocked(sendStaffMessage).mockResolvedValue({ ok: true, value: null })
+    jest.mocked(sendJobStaffMessage).mockResolvedValue({ ok: true, value: null })
+  })
+
+  it('sends through the job action for a job thread', async () => {
+    jest.mocked(sendStaffMessage).mockClear()
+    render(<Eb3Messages threadId="j1" kind="job" clientName="Pham, Minh" messages={[]} />)
+    fireEvent.change(screen.getByLabelText('Reply to the client'), { target: { value: 'Hello' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Send' }))
+    await waitFor(() => expect(sendJobStaffMessage).toHaveBeenCalledWith('j1', expect.any(FormData)))
+    expect(sendStaffMessage).not.toHaveBeenCalled()
+  })
 
   it('shows the empty state', () => {
-    render(<Eb3Messages caseId="c1" clientName="Tran, Lan" messages={[]} />)
+    render(<Eb3Messages threadId="c1" clientName="Tran, Lan" messages={[]} />)
     expect(screen.getByText(/No messages yet/)).toBeInTheDocument()
   })
 
   it('shows both sides with names, new marker, email status and seen', () => {
     render(
       <Eb3Messages
-        caseId="c1"
+        threadId="c1"
         clientName="Tran, Lan"
         messages={[
           msg({ id: 'a', body: 'When is my interview?' }),
@@ -50,13 +62,13 @@ describe('Eb3Messages', () => {
   })
 
   it('renders markup in a message as plain text', () => {
-    const { container } = render(<Eb3Messages caseId="c1" clientName="Tran, Lan" messages={[msg({ body: '<script>alert(1)</script>' })]} />)
+    const { container } = render(<Eb3Messages threadId="c1" clientName="Tran, Lan" messages={[msg({ body: '<script>alert(1)</script>' })]} />)
     expect(screen.getByText('<script>alert(1)</script>')).toBeInTheDocument()
     expect(container.querySelector('script')).toBeNull()
   })
 
   it('sends the reply and clears the box', async () => {
-    render(<Eb3Messages caseId="c1" clientName="Tran, Lan" messages={[]} />)
+    render(<Eb3Messages threadId="c1" clientName="Tran, Lan" messages={[]} />)
     const box = screen.getByLabelText('Reply to the client') as HTMLTextAreaElement
     fireEvent.change(box, { target: { value: 'Hello Lan' } })
     fireEvent.click(screen.getByRole('button', { name: 'Send' }))
@@ -67,7 +79,7 @@ describe('Eb3Messages', () => {
 
   it('keeps the text and shows the error when sending fails', async () => {
     jest.mocked(sendStaffMessage).mockResolvedValue({ ok: false, error: 'Write a message first.' })
-    render(<Eb3Messages caseId="c1" clientName="Tran, Lan" messages={[]} />)
+    render(<Eb3Messages threadId="c1" clientName="Tran, Lan" messages={[]} />)
     const box = screen.getByLabelText('Reply to the client') as HTMLTextAreaElement
     fireEvent.change(box, { target: { value: 'Draft' } })
     fireEvent.click(screen.getByRole('button', { name: 'Send' }))

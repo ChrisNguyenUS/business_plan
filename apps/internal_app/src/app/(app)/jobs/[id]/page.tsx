@@ -5,6 +5,8 @@ import { getIsFavorite } from '@/actions/views'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { getJob, getJobNotifications } from '@/actions/jobs'
+import { Eb3Messages } from '@/components/eb3/Eb3Messages'
+import { getJobMessages } from '@/actions/eb3-messages'
 import JobEmailHistory from '@/components/jobs/JobEmailHistory'
 import JobProgressBar from '@/components/jobs/JobProgressBar'
 import JobStatusBadge from '@/components/jobs/JobStatusBadge'
@@ -21,7 +23,15 @@ export default async function JobDetailPage({
 }) {
   const { id } = await params
 
-  const [job, notifications, starred] = await Promise.all([getJob(id), getJobNotifications(id), getIsFavorite('job', id)])
+  const [job, notifications, starred, messages] = await Promise.all([
+    getJob(id),
+    getJobNotifications(id),
+    getIsFavorite('job', id),
+    getJobMessages(id).catch((error: unknown) => {
+      console.error('[jobs] messages failed', error)
+      return null
+    }),
+  ])
   // A malformed id, a missing row and an RLS-hidden row are the same thing here.
   if (!job) notFound()
 
@@ -77,6 +87,17 @@ export default async function JobDetailPage({
           <JobStepList steps={job.steps} clientEmail={job.client?.email ?? null} />
         )}
       </div>
+
+      {messages === null ? (
+        <p role="alert" className="text-sm text-red-600">Could not load messages. Reload the page.</p>
+      ) : (
+        <Eb3Messages
+          threadId={id}
+          kind="job"
+          clientName={job.client ? `${job.client.last_name}, ${job.client.first_name}` : 'Client'}
+          messages={messages}
+        />
+      )}
 
       <JobEmailHistory notifications={notifications} />
     </div>

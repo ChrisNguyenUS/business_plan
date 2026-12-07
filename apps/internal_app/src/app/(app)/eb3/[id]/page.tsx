@@ -148,7 +148,7 @@ export default async function Eb3CasePage({ params }: { params: Promise<{ id: st
             <Eb3Payments caseId={eb3.id} feeTotal={eb3.fee_total} payments={eb3.payments} isAdmin={isAdmin} />
           </div>
           <div className="space-y-4">
-            <Eb3Messages caseId={eb3.id} clientName={clientName(eb3.client)} messages={messages} />
+            <Eb3Messages threadId={eb3.id} clientName={clientName(eb3.client)} messages={messages} />
             <TasksPanel tasks={tasks} link={{ kind: 'eb3', id: eb3.id }} today={today} />
             <Eb3Timeline caseId={eb3.id} events={eb3.events} />
           </div>

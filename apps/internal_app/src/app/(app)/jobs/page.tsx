@@ -130,7 +130,7 @@ export default async function JobsPage({
                 </DataCell>
                 <DataCell>
                   <span className="flex items-center gap-2">
-                    <Link href={`/jobs/${job.id}`} className="truncate font-medium hover:underline">
+                    <Link href={`/jobs/${job.id}`} prefetch={false} className="truncate font-medium hover:underline">
                       {job.description || 'Untitled job'}
                     </Link>
                     <Chip>{SERVICE_LABELS[job.service_type]}</Chip>

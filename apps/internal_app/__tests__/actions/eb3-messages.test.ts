@@ -1,5 +1,5 @@
 // apps/internal_app/__tests__/actions/eb3-messages.test.ts
-import { getEb3Messages, getMessageInbox, sendStaffMessage } from '@/actions/eb3-messages'
+import { getEb3Messages, getJobMessages, getMessageInbox, sendJobStaffMessage, sendStaffMessage } from '@/actions/eb3-messages'
 import { createClient } from '@/lib/supabase/server'
 import { notifyClientOfMessage } from '@/lib/eb3/message-notify'
 import { after } from 'next/server'
@@ -41,7 +41,7 @@ describe('sendStaffMessage', () => {
     expect(after).toHaveBeenCalledTimes(1)
     expect(notifyClientOfMessage).toHaveBeenCalledWith(
       expect.objectContaining({ db: fake.client, origin: expect.stringMatching(/^https?:\/\//) }),
-      { id: MSG, caseId: CASE, createdAt: '2026-12-06T12:00:00Z' },
+      { id: MSG, kind: 'eb3', threadId: CASE, createdAt: '2026-12-06T12:00:00Z' },
     )
     expect(revalidatePath).toHaveBeenCalledWith(`/eb3/${CASE}`)
     expect(revalidatePath).toHaveBeenCalledWith('/eb3/messages')
@@ -80,5 +80,35 @@ describe('getMessageInbox', () => {
   it('reads the inbox', async () => {
     useDb(() => ({ data: [] }))
     expect(await getMessageInbox()).toEqual([])
+  })
+})
+
+describe('job threads', () => {
+  const JOB = '55555555-5555-4555-8555-555555555555'
+
+  it('sends a staff message into the job thread, emails in the background and refreshes the job page', async () => {
+    const fake = useDb(() => ({ data: { id: MSG, created_at: '2026-12-07T10:00:00Z' } }))
+    expect(await sendJobStaffMessage(JOB, form(' Hello '))).toEqual({ ok: true, value: null })
+    expect(fake.ops[0].payload).toEqual({ job_id: JOB, sender: 'staff', body: 'Hello' })
+    expect(notifyClientOfMessage).toHaveBeenCalledWith(
+      expect.objectContaining({ origin: expect.any(String) }),
+      { id: MSG, kind: 'job', threadId: JOB, createdAt: '2026-12-07T10:00:00Z' },
+    )
+    expect(revalidatePath).toHaveBeenCalledWith(`/jobs/${JOB}`)
+    expect(revalidatePath).toHaveBeenCalledWith('/eb3/messages')
+  })
+
+  it('refuses a malformed job id', async () => {
+    expect(await sendJobStaffMessage('nope', form('Hi'))).toEqual({ ok: false, error: 'Unknown service.' })
+    expect(await getJobMessages('nope')).toEqual([])
+  })
+
+  it('reads the job thread and marks the client messages read', async () => {
+    const rows = [{ id: 'a', sender: 'client', body: 'Hi', created_at: '2026-12-07T09:00:00Z', client_read_at: null, staff_read_at: null, email_status: null, email_error: null, author: null }]
+    const fake = useDb((op) => (op.action === 'update' ? { data: [{ id: 'a' }] } : { data: rows }))
+    const list = await getJobMessages(JOB)
+    expect(list.map((m) => m.id)).toEqual(['a'])
+    expect(fake.ops.every((o) => has(o, 'eq', 'job_id', JOB))).toBe(true)
+    expect(fake.ops.some((o) => o.action === 'update')).toBe(true)
   })
 })
