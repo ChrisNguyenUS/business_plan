@@ -9,7 +9,7 @@ const saveLanguage = vi.fn();
 const push = vi.fn();
 vi.mock('@/lib/supabase', () => ({ supabase: {} }));
 vi.mock('@/lib/portal/profile', async (orig) => ({ ...(await orig<typeof import('@/lib/portal/profile')>()), saveLanguage: (...a: unknown[]) => saveLanguage(...a) }));
-vi.mock('next/navigation', () => ({ usePathname: () => '/vi/portal/profile', useRouter: () => ({ push }) }));
+vi.mock('next/navigation', () => ({ usePathname: () => '/vi/portal/profile', useRouter: () => ({ push }), useParams: () => ({ locale: 'vi' }) }));
 
 const text = PROFILE_COPY.en;
 beforeEach(() => {
@@ -52,5 +52,29 @@ describe('LanguageCard', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Tiếng Việt' }));
     await waitFor(() => expect(saveLanguage).toHaveBeenCalledWith('vi'));
     await waitFor(() => expect(push).toHaveBeenCalledWith('/vi/portal/profile'));
+  });
+
+  it('only navigates, without saving, when the stored language differs from the URL', async () => {
+    render(<LanguageCard current="en" text={text} onSaved={() => {}} />);
+    fireEvent.click(screen.getByRole('button', { name: 'English' }));
+    await waitFor(() => expect(push).toHaveBeenCalledWith('/en/portal/profile'));
+    expect(saveLanguage).not.toHaveBeenCalled();
+  });
+
+  it('does nothing when the tapped language equals both stored and URL', () => {
+    render(<LanguageCard current="vi" text={text} onSaved={() => {}} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Tiếng Việt' }));
+    expect(push).not.toHaveBeenCalled();
+    expect(saveLanguage).not.toHaveBeenCalled();
+  });
+
+  it('keeps the buttons disabled after a successful save', async () => {
+    saveLanguage.mockResolvedValue(true);
+    render(<LanguageCard current="vi" text={text} onSaved={() => {}} />);
+    fireEvent.click(screen.getByRole('button', { name: 'English' }));
+    await waitFor(() => expect(push).toHaveBeenCalled());
+    expect((screen.getByRole('button', { name: 'English' }) as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.click(screen.getByRole('button', { name: 'Tiếng Việt' }));
+    expect(saveLanguage).toHaveBeenCalledTimes(1);
   });
 });

@@ -65,6 +65,18 @@ describe('SecurityCard', () => {
     sendPasswordReset.mockResolvedValueOnce({ ok: false, message: '' });
     fireEvent.click(screen.getByRole('button', { name: 'Send me a password reset link' }));
     await waitFor(() => expect(screen.getByRole('alert').textContent).toBe(text.resetFailed));
+    expect(sendPasswordReset).toHaveBeenCalledTimes(2);
+  });
+
+  it('drops the success line when a later reset fails', async () => {
+    sendPasswordReset.mockResolvedValueOnce({ ok: true });
+    view({ password: true, google: false });
+    fireEvent.click(screen.getByRole('button', { name: 'Send me a password reset link' }));
+    expect(await screen.findByText('Check your email.')).toBeTruthy();
+    sendPasswordReset.mockResolvedValueOnce({ ok: false, message: '' });
+    fireEvent.click(screen.getByRole('button', { name: 'Send me a password reset link' }));
+    expect((await screen.findByRole('alert')).textContent).toBe(text.resetFailed);
+    expect(screen.queryByText('Check your email.')).toBeNull();
   });
 
   it('signs out and goes to the login page', async () => {

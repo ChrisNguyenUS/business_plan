@@ -22,6 +22,7 @@ export function SecurityCard({ email, methods, locale, text, onSignOut }: {
     if (sending.current || !email) return;
     sending.current = true;
     setBusy(true);
+    setSent(false);
     setError(null);
     const res = await sendPasswordReset(email, locale);
     sending.current = false;
