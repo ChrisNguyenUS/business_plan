@@ -7,6 +7,7 @@ import { notFound } from 'next/navigation'
 import { getJob, getJobNotifications } from '@/actions/jobs'
 import { Eb3Messages } from '@/components/eb3/Eb3Messages'
 import { getJobMessages } from '@/actions/eb3-messages'
+import { getReminderPanel } from '@/actions/document-reminders'
 import { getJobDocuments } from '@/actions/job-documents'
 import { JobDocuments } from '@/components/jobs/JobDocuments'
 import JobEmailHistory from '@/components/jobs/JobEmailHistory'
@@ -25,7 +26,7 @@ export default async function JobDetailPage({
 }) {
   const { id } = await params
 
-  const [job, notifications, starred, messages, documents] = await Promise.all([
+  const [job, notifications, starred, messages, documents, reminder] = await Promise.all([
     getJob(id),
     getJobNotifications(id),
     getIsFavorite('job', id),
@@ -37,6 +38,7 @@ export default async function JobDetailPage({
       console.error('[jobs] documents failed', error)
       return null
     }),
+    getReminderPanel('job', id),
   ])
   // A malformed id, a missing row and an RLS-hidden row are the same thing here.
   if (!job) notFound()
@@ -97,7 +99,7 @@ export default async function JobDetailPage({
       {documents === null ? (
         <p role="alert" className="text-sm text-red-600">Could not load documents. Reload the page.</p>
       ) : (
-        <JobDocuments jobId={id} requests={documents} />
+        <JobDocuments jobId={id} requests={documents} reminder={reminder} />
       )}
       {messages === null ? (
         <p role="alert" className="text-sm text-red-600">Could not load messages. Reload the page.</p>

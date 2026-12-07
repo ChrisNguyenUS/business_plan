@@ -16,6 +16,7 @@ import { Eb3FamilyRequests } from '@/components/eb3/Eb3FamilyRequests'
 import { getEb3Family } from '@/actions/eb3-family'
 import { Eb3Messages } from '@/components/eb3/Eb3Messages'
 import { getEb3Messages } from '@/actions/eb3-messages'
+import { getReminderPanel } from '@/actions/document-reminders'
 import { getEb3Documents } from '@/actions/eb3-documents'
 import { Eb3Documents } from '@/components/eb3/Eb3Documents'
 import { Eb3Milestones } from '@/components/eb3/Eb3Milestones'
@@ -48,7 +49,7 @@ export default async function Eb3CasePage({ params }: { params: Promise<{ id: st
   ])
   // A malformed id, a missing row and an RLS-hidden row are the same thing here.
   if (!eb3) notFound()
-  const [tasks, messages] = await Promise.all([
+  const [tasks, messages, reminder] = await Promise.all([
     listTasksFor(await createClient(), { kind: 'eb3', id: eb3.id }).catch((error: unknown) => {
       console.error('[eb3] tasks failed', error)
       return []
@@ -57,6 +58,7 @@ export default async function Eb3CasePage({ params }: { params: Promise<{ id: st
       console.error('[eb3] messages failed', error)
       return []
     }),
+    getReminderPanel('eb3', eb3.id),
   ])
   const today = todayInTexas(new Date())
   const family = await getEb3Family(eb3.id, eb3.client_id).catch((error: unknown) => {
@@ -142,6 +144,7 @@ export default async function Eb3CasePage({ params }: { params: Promise<{ id: st
               requests={documents.requests}
               categories={documents.categories}
               isAdmin={isAdmin}
+              reminder={reminder}
             />
             <Eb3Dependents caseId={eb3.id} dependents={eb3.dependents} principal={family.principal} today={today} />
             <Eb3FamilyRequests caseId={eb3.id} requests={family.requests} isAdmin={isAdmin} />

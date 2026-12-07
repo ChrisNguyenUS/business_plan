@@ -1,6 +1,8 @@
 'use client'
 
 import { useState, useTransition } from 'react'
+import { DocumentReminder } from '@/components/documents/DocumentReminder'
+import type { ReminderPanel } from '@/lib/documents/reminder-db'
 import { Button } from '@/components/ui/button'
 import { openJobDocumentFile, removeJobDocument, reviewJobDocument } from '@/actions/job-documents'
 import { DOCUMENT_STATUS_LABELS, formatBytes, type DocumentFile } from '@/lib/eb3/documents'
@@ -59,7 +61,7 @@ function UploadInput({ jobId, request }: { jobId: string; request: JobDocumentRe
 }
 
 /** Documents of one service (admin-only). The client sees names, status, due date, instructions and the client note. */
-export function JobDocuments({ jobId, requests }: { jobId: string; requests: JobDocumentRequest[] }) {
+export function JobDocuments({ jobId, requests, reminder }: { jobId: string; requests: JobDocumentRequest[]; reminder?: ReminderPanel | null }) {
   const [panel, setPanel] = useState<Panel>(null)
   const [message, setMessage] = useState<string | null>(null)
   const [pending, startTransition] = useTransition()
@@ -89,9 +91,12 @@ export function JobDocuments({ jobId, requests }: { jobId: string; requests: Job
           <h2 className="text-sm font-medium text-fg">Documents</h2>
           <p className="text-xs text-fg-tertiary">The client will be able to see this. Internal notes stay here.</p>
         </div>
-        <div className="flex flex-wrap gap-1">
-          <Button variant="ghost" size="sm" onClick={() => setPanel({ kind: 'add' })}>Add document</Button>
-          <Button variant="ghost" size="sm" onClick={() => setPanel({ kind: 'send' })}>Send document to client</Button>
+        <div className="flex flex-col items-end gap-1">
+          <div className="flex flex-wrap gap-1">
+            <Button variant="ghost" size="sm" onClick={() => setPanel({ kind: 'add' })}>Add document</Button>
+            <Button variant="ghost" size="sm" onClick={() => setPanel({ kind: 'send' })}>Send document to client</Button>
+          </div>
+          {reminder && <DocumentReminder kind="job" id={jobId} panel={reminder} />}
         </div>
       </div>
       {message && <p className="px-4 pt-2 text-sm text-fg-secondary" role="status">{message}</p>}

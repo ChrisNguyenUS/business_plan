@@ -12,6 +12,7 @@ jest.mock('@/actions/eb3', () => ({
   })),
   getLatestBulletin: jest.fn(async () => null),
 }))
+jest.mock('@/actions/document-reminders', () => ({ getReminderPanel: jest.fn(async () => null) }))
 jest.mock('@/actions/eb3-documents', () => ({ getEb3Documents: jest.fn(async () => ({ requests: [], categories: [] })) }))
 jest.mock('@/components/eb3/Eb3Documents', () => ({ Eb3Documents: () => null }))
 jest.mock('@/actions/eb3-messages', () => ({ getEb3Messages: jest.fn(async () => []) }))

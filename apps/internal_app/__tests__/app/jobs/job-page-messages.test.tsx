@@ -9,6 +9,7 @@ jest.mock('@/components/layout/PageHeader', () => ({ PageHeader: () => null }))
 jest.mock('@/actions/jobs', () => ({ getJob: jest.fn(), getJobNotifications: jest.fn(async () => []) }))
 jest.mock('@/actions/views', () => ({ getIsFavorite: jest.fn(async () => false) }))
 jest.mock('@/actions/eb3-messages', () => ({ getJobMessages: jest.fn(async () => []) }))
+jest.mock('@/actions/document-reminders', () => ({ getReminderPanel: jest.fn(async () => null) }))
 jest.mock('@/actions/job-documents', () => ({ getJobDocuments: jest.fn(async () => []) }))
 jest.mock('@/components/jobs/JobDocuments', () => ({
   JobDocuments: (p: { jobId: string; requests: unknown[] }) => <p>documents {p.jobId} {p.requests.length}</p>,
