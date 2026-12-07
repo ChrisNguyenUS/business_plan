@@ -153,6 +153,8 @@ export async function listInbox(db: Db): Promise<InboxRow[]> {
   for (const row of (data ?? []) as unknown as InboxSource[]) {
     const kind: ThreadKind | null = row.eb3_case_id ? 'eb3' : row.job_id ? 'job' : null
     if (!kind) continue
+    // RLS hid the job from this caller (non-admin staff): they cannot open it, so it is not theirs to see.
+    if (kind === 'job' && !row.job) continue
     const id = (kind === 'eb3' ? row.eb3_case_id : row.job_id) as string
     const key = `${kind}:${id}`
     const seen = byThread.get(key)
@@ -175,12 +177,22 @@ export async function listInbox(db: Db): Promise<InboxRow[]> {
   return [...byThread.values()]
 }
 
+/** Unread client messages staff can open: EB-3 rows, plus job rows whose job RLS lets the caller read. */
 export async function countUnreadClientMessages(db: Db): Promise<number> {
-  const { count, error } = await db
+  const eb3 = await db
     .from('eb3_messages')
     .select('id', { count: 'exact', head: true })
+    .not('eb3_case_id', 'is', null)
     .eq('sender', 'client')
     .is('staff_read_at', null)
-  if (error) throw error
-  return count ?? 0
+  if (eb3.error) throw eb3.error
+  // !inner drops rows whose job is hidden from this caller by RLS.
+  const jobs = await db
+    .from('eb3_messages')
+    .select('id, job:jobs!eb3_messages_job_id_fkey!inner(id)', { count: 'exact', head: true })
+    .not('job_id', 'is', null)
+    .eq('sender', 'client')
+    .is('staff_read_at', null)
+  if (jobs.error) throw jobs.error
+  return (eb3.count ?? 0) + (jobs.count ?? 0)
 }

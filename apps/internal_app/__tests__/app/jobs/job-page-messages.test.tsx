@@ -31,8 +31,9 @@ describe('job page messages', () => {
   it('says so when the messages cannot be loaded', async () => {
     ;(getJob as jest.Mock).mockResolvedValue(job)
     ;(getJobMessages as jest.Mock).mockRejectedValueOnce(new Error('db down'))
-    jest.spyOn(console, 'error').mockImplementation(() => {})
+    const spy = jest.spyOn(console, 'error').mockImplementation(() => {})
     render(await JobDetailPage({ params: Promise.resolve({ id: JOB }) }))
     expect(screen.getByRole('alert').textContent).toContain('Could not load messages')
+    spy.mockRestore()
   })
 })

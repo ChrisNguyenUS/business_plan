@@ -162,6 +162,13 @@ describe('listInbox', () => {
     expect(row.clientName).toBe('Unknown client')
   })
 
+  it('skips a job message whose job RLS hides from the caller', async () => {
+    const { client } = fakeSupabase(() => ({ data: [
+      { eb3_case_id: null, job_id: JOB, body: 'Hidden', created_at: '2026-12-06T10:00:00Z', case: null, job: null },
+    ] }))
+    expect(await listInbox(client)).toEqual([])
+  })
+
   it('cuts a long preview, survives a missing client and skips a row with no thread', async () => {
     const { client } = fakeSupabase(() => ({ data: [
       { eb3_case_id: CASE, job_id: null, body: 'x'.repeat(300), created_at: '2026-12-06T10:00:00Z', case: null, job: null },
@@ -176,14 +183,24 @@ describe('listInbox', () => {
 })
 
 describe('countUnreadClientMessages', () => {
-  it('counts with a head request', async () => {
-    const { client, ops } = fakeSupabase(() => ({ count: 7 }))
-    expect(await countUnreadClientMessages(client)).toBe(7)
+  it('sums EB-3 rows and only the job rows the caller can read, with head counts', async () => {
+    const { client, ops } = fakeSupabase((op) => ({ count: op.calls.some((c) => c[0] === 'not' && c[1] === 'job_id') ? 3 : 7 }))
+    expect(await countUnreadClientMessages(client)).toBe(10)
+    expect(ops).toHaveLength(2)
     expect(has(ops[0], 'select', 'id', { count: 'exact', head: true })).toBe(true)
+    expect(has(ops[0], 'not', 'eb3_case_id', 'is', null)).toBe(true)
+    expect(has(ops[1], 'select', 'id, job:jobs!eb3_messages_job_id_fkey!inner(id)', { count: 'exact', head: true })).toBe(true)
+    expect(has(ops[1], 'not', 'job_id', 'is', null)).toBe(true)
+    for (const op of ops) {
+      expect(has(op, 'eq', 'sender', 'client')).toBe(true)
+      expect(has(op, 'is', 'staff_read_at', null)).toBe(true)
+    }
   })
 
-  it('throws on error so the layout can fall back to 0', async () => {
+  it('throws on either error so the layout can fall back to 0', async () => {
     const { client } = fakeSupabase(() => ({ error: { message: 'boom' } }))
     await expect(countUnreadClientMessages(client)).rejects.toEqual({ message: 'boom' })
+    const second = fakeSupabase((op) => (op.calls.some((c) => c[0] === 'not' && c[1] === 'job_id') ? { error: { message: 'jobs boom' } } : { count: 1 }))
+    await expect(countUnreadClientMessages(second.client)).rejects.toEqual({ message: 'jobs boom' })
   })
 })

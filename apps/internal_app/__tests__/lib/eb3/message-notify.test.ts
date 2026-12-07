@@ -30,6 +30,7 @@ describe('decideEmail', () => {
     expect(await decideEmail(d, { id: 'm2', kind: 'job', threadId: JOB, createdAt: MSG.createdAt })).toEqual({ status: 'sent', error: null })
     expect(has(ops[0], 'eq', 'job_id', JOB)).toBe(true)
     expect(ops.some((o) => o.table === 'eb3_cases')).toBe(false)
+    expect(has(ops.find((o) => o.table === 'jobs'), 'eq', 'id', JOB)).toBe(true)
     expect(send.mock.calls[0][0].text).toContain(`https://mannaos.com/vi/portal/services/${JOB}`)
     expect(send.mock.calls[0][0].text).toContain(`https://mannaos.com/en/portal/services/${JOB}`)
   })
