@@ -14,6 +14,8 @@ jest.mock('@/actions/eb3', () => ({
 }))
 jest.mock('@/actions/eb3-documents', () => ({ getEb3Documents: jest.fn(async () => ({ requests: [], categories: [] })) }))
 jest.mock('@/components/eb3/Eb3Documents', () => ({ Eb3Documents: () => null }))
+jest.mock('@/actions/eb3-messages', () => ({ getEb3Messages: jest.fn(async () => []) }))
+jest.mock('@/components/eb3/Eb3Messages', () => ({ Eb3Messages: () => null }))
 jest.mock('@/actions/views', () => ({ getIsFavorite: jest.fn(async () => false) }))
 jest.mock('@/lib/auth/is-admin', () => ({ isCurrentUserAdmin: jest.fn(async () => false) }))
 jest.mock('@/lib/supabase/server', () => ({ createClient: jest.fn(async () => ({})) }))
