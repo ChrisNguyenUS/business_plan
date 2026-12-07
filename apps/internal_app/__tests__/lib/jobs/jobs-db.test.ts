@@ -132,6 +132,12 @@ describe('listJobs filters', () => {
     return { db: { from } as unknown as Db, query }
   }
 
+  it('listJobs reads each job’s document statuses for the new-documents chip', async () => {
+    const { db, query } = listDb({ data: [], error: null })
+    await listJobs(db)
+    expect(String(query.select.mock.calls[0][0])).toContain('documents:job_document_requests(status)')
+  })
+
   it('adds no eq call when no filter is set', async () => {
     const { db, query } = listDb({ data: [], error: null })
     await listJobs(db)

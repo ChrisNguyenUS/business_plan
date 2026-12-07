@@ -25,7 +25,7 @@ const STEP_COLUMNS =
   'id, job_id, position, title_en, title_vi, description_en, description_vi, owner, client_visible, status, client_note, internal_note, started_at, completed_at, updated_at'
 
 const JOB_LIST_COLUMNS =
-  'id, service_type, description, status, fee, deadline, template_key, updated_at, client:clients(id, first_name, last_name), steps:job_steps(status)'
+  'id, service_type, description, status, fee, deadline, template_key, updated_at, client:clients(id, first_name, last_name), steps:job_steps(status), documents:job_document_requests(status)'
 
 const JOB_DETAIL_COLUMNS = `id, service_type, description, status, fee, deadline, notes, template_key, created_at, updated_at, client:clients(id, first_name, last_name, email), template:job_templates(title_vi), steps:job_steps(${STEP_COLUMNS})`
 

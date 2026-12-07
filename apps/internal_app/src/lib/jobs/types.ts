@@ -55,6 +55,8 @@ export interface JobListRow {
   updated_at: string
   client: ClientBrief | null
   steps: Array<{ status: StepStatus }>
+  /** Statuses of the job's documents (migration 033); only used to count new uploads. */
+  documents?: Array<{ status: string }>
 }
 
 export interface JobDetail {

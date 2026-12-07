@@ -4,6 +4,7 @@ import { FavoriteButton } from '@/components/views/FavoriteButton'
 import { getIsFavorite } from '@/actions/views'
 import { Button } from '@/components/ui/button'
 import { Chip } from '@/components/ui/chip'
+import { NewDocumentsChip } from '@/components/jobs/NewDocumentsChip'
 import CaseStatusChip from '@/components/cases/CaseStatusChip'
 import type { ChipTone } from '@/lib/ui/chip-tones'
 import { createClient } from '@/lib/supabase/server'
@@ -324,8 +325,9 @@ export default async function ClientProfilePage({
                   className="flex items-center justify-between gap-4 p-4 rounded-lg hover:bg-surface-secondary transition-colors"
                 >
                   <div className="min-w-0">
-                    <p className="text-sm font-semibold text-fg truncate">
-                      {job.description || 'Untitled job'}
+                    <p className="flex items-center gap-2 text-sm font-semibold text-fg">
+                      <span className="truncate">{job.description || 'Untitled job'}</span>
+                      <NewDocumentsChip documents={job.documents} />
                     </p>
                     <p className="text-[11px] text-fg-tertiary">Updated {timeAgo(job.updated_at)}</p>
                   </div>

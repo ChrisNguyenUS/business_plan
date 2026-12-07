@@ -22,6 +22,7 @@ import { ViewBar } from '@/components/ui/view-bar'
 import { DataCell, DataRow, DataSelectCell, DataTable, type DataColumn } from '@/components/ui/data-table'
 import { MutedText } from '@/components/ui/cells'
 import { Chip } from '@/components/ui/chip'
+import { NewDocumentsChip } from '@/components/jobs/NewDocumentsChip'
 import { EmptyState } from '@/components/ui/empty-state'
 import { Button } from '@/components/ui/button'
 
@@ -134,6 +135,7 @@ export default async function JobsPage({
                       {job.description || 'Untitled job'}
                     </Link>
                     <Chip>{SERVICE_LABELS[job.service_type]}</Chip>
+                    <NewDocumentsChip documents={job.documents} />
                   </span>
                 </DataCell>
                 <DataCell>
