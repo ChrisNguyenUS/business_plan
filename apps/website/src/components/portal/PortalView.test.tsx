@@ -25,6 +25,11 @@ const view = (over: Partial<Parameters<typeof PortalView>[0]> = {}) =>
   render(<PortalView data={data} locale="en" calendlyUrl="https://cal.example/x" notice={null} error={false} onRetry={() => {}} {...over} />);
 
 describe('PortalView', () => {
+  it('shows unread service messages on the job card', () => {
+    view({ jobUnread: { j1: 4 } });
+    expect(screen.getByText('4 new messages')).toBeTruthy();
+  });
+
   it('greets the first client and shows the services of every linked client', () => {
     view();
     expect(screen.getByText('Hello An')).toBeTruthy();

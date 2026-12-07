@@ -18,12 +18,14 @@ export function Overview({
   locale,
   calendlyUrl,
   documents = null,
+  jobUnread,
 }: {
   eb3: PortalEb3;
   data: PortalData;
   locale: PortalLocale;
   calendlyUrl: string;
   documents?: PortalCaseDocuments | null;
+  jobUnread?: Record<string, number>;
 }) {
   const copy = PORTAL_COPY[locale];
   const text = copy.eb3Portal;
@@ -72,7 +74,7 @@ export function Overview({
         locale={locale}
       />
       <RecentActivity caseId={eb3.id} path={eb3.path} locale={locale} text={text} msg={copy.messages} stageLabels={copy.eb3Stage} />
-      <OtherServices data={data} copy={copy} locale={locale} />
+      <OtherServices data={data} copy={copy} locale={locale} jobUnread={jobUnread} />
       <ExploreServices data={data} copy={copy} text={text} locale={locale} calendlyUrl={calendlyUrl} />
     </div>
   );

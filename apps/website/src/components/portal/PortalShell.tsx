@@ -8,7 +8,7 @@ import { usePortalData } from './PortalDataProvider';
 
 /** Sidebar (desktop) / scrolling tabs (mobile) for EB-3 clients and clients with other services. Anyone else gets the bare page. */
 export function PortalShell({ children }: { children: React.ReactNode }) {
-  const { state, eb3List, selected, selectCase, unread } = usePortalData();
+  const { state, eb3List, selected, selectCase, unread, jobUnread } = usePortalData();
   const params = useParams<{ locale: string }>();
   const pathname = usePathname();
   const locale = toPortalLocale(params.locale);
@@ -19,6 +19,7 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
 
   const base = `/${locale}/portal`;
   const unreadTotal = Object.values(unread).reduce((a, b) => a + b, 0);
+  const jobUnreadTotal = Object.values(jobUnread).reduce((a, b) => a + b, 0);
   const hasEb3 = eb3List.length > 0;
   const hasJobs = state.data.jobs.length > 0;
   const items: { href: string; label: string; active: boolean; badge?: number }[] = [
@@ -31,7 +32,7 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
           { href: `${base}/messages`, label: copy.messages.nav, active: pathname.startsWith(`${base}/messages`), badge: unreadTotal },
         ]
       : []),
-    ...(hasJobs ? [{ href: `${base}/services`, label: copy.servicesPage.nav, active: pathname.startsWith(`${base}/services`) }] : []),
+    ...(hasJobs ? [{ href: `${base}/services`, label: copy.servicesPage.nav, active: pathname.startsWith(`${base}/services`), badge: jobUnreadTotal }] : []),
     { href: `${base}/profile`, label: copy.profile.nav, active: pathname.startsWith(`${base}/profile`) },
   ];
 

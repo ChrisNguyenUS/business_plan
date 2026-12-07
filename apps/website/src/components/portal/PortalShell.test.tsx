@@ -29,6 +29,20 @@ describe('PortalShell', () => {
     return { ...c, state: { ...c.state, data: { ...c.state.data, jobs: jobIds.map(job) } } };
   };
 
+  it('shows the total of unread service messages on Services', () => {
+    ctx = { ...withJobs([], ['j1', 'j2']), jobUnread: { j1: 2, j2: 1 } };
+    render(<PortalShell><p>page</p></PortalShell>);
+    const link = screen.getByRole('link', { name: /^Services/ });
+    expect(link.textContent).toContain('3');
+    expect(link.textContent).toContain('3 unread');
+  });
+
+  it('shows no Services badge when nothing is unread', () => {
+    ctx = { ...withJobs([], ['j1']), jobUnread: { j1: 0 } };
+    render(<PortalShell><p>page</p></PortalShell>);
+    expect(screen.getByRole('link', { name: 'Services' }).textContent).toBe('Services');
+  });
+
   it('gives a client with jobs and no EB-3 case Overview, Services and My profile only', () => {
     ctx = withJobs([], ['j1']);
     render(<PortalShell><p>page</p></PortalShell>);
