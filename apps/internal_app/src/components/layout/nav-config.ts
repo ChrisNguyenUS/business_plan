@@ -8,6 +8,7 @@ import {
   FolderOpen,
   Headset,
   LayoutDashboard,
+  MessageSquare,
   Plane,
   Rows3,
   ScanSearch,
@@ -56,6 +57,7 @@ const NAV: NavGroupDef[] = [
       { href: '/cases', label: 'Cases', icon: FolderOpen },
       { href: '/clients', label: 'Clients', icon: Users },
       { href: '/eb3', label: 'EB-3', icon: Plane },
+      { href: '/eb3/messages', label: 'Client messages', icon: MessageSquare },
       { href: '/jobs', label: 'Jobs', icon: BriefcaseBusiness, adminOnly: true },
     ],
   },
@@ -88,10 +90,12 @@ export function buildNav({
   isAdmin,
   pendingDeletions,
   dueTasks = 0,
+  unreadMessages = 0,
 }: {
   isAdmin: boolean
   pendingDeletions: number
   dueTasks?: number
+  unreadMessages?: number
 }): NavGroup[] {
   return NAV.filter((group) => isAdmin || !group.adminOnly)
     .map((group) => ({
@@ -102,6 +106,7 @@ export function buildNav({
           const entry: NavItem = { href: item.href, label: item.label, icon: item.icon }
           if (item.href === '/deletion-requests' && pendingDeletions > 0) return { ...entry, badge: pendingDeletions }
           if (item.href === '/dashboard' && dueTasks > 0) return { ...entry, badge: dueTasks }
+          if (item.href === '/eb3/messages' && unreadMessages > 0) return { ...entry, badge: unreadMessages }
           return entry
         }),
     }))

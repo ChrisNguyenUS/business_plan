@@ -36,13 +36,14 @@ export interface AppSidebarProps {
   isAdmin: boolean
   pendingDeletions: number
   dueTasks: number
+  unreadMessages: number
   /** My pinned records and views, names already resolved (layout.tsx). */
   favorites: FavoriteLink[]
 }
 
-export default function AppSidebar({ displayName, initials, isAdmin, pendingDeletions, dueTasks, favorites }: AppSidebarProps) {
+export default function AppSidebar({ displayName, initials, isAdmin, pendingDeletions, dueTasks, unreadMessages, favorites }: AppSidebarProps) {
   const pathname = usePathname()
-  const groups = withFavorites(buildNav({ isAdmin, pendingDeletions, dueTasks }), favorites)
+  const groups = withFavorites(buildNav({ isAdmin, pendingDeletions, dueTasks, unreadMessages }), favorites)
 
   return (
     <Sidebar variant="inset" collapsible="icon">

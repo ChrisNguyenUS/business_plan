@@ -12,6 +12,15 @@ describe('buildNav', () => {
     expect(none.flatMap((g) => g.items).find((i) => i.href === '/dashboard')?.badge).toBeUndefined()
   })
 
+  it('puts the unread client message count on Client messages, right after EB-3', () => {
+    const items = buildNav({ isAdmin: false, pendingDeletions: 0, unreadMessages: 4 }).flatMap((g) => g.items)
+    const at = items.findIndex((i) => i.href === '/eb3/messages')
+    expect(items[at - 1].href).toBe('/eb3')
+    expect(items[at].label).toBe('Client messages')
+    expect(items[at].badge).toBe(4)
+    expect(buildNav({ isAdmin: false, pendingDeletions: 0 }).flatMap((g) => g.items).find((i) => i.href === '/eb3/messages')?.badge).toBeUndefined()
+  })
+
   it('hides Jobs and the Admin group from staff', () => {
     const nav = buildNav({ isAdmin: false, pendingDeletions: 5 })
     expect(hrefs(nav)).not.toContain('/jobs')
@@ -26,6 +35,7 @@ describe('buildNav', () => {
       '/cases',
       '/clients',
       '/eb3',
+      '/eb3/messages',
       '/jobs',
       '/leads',
       '/consultations',
