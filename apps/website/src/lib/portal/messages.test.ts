@@ -107,7 +107,13 @@ describe('sendMessage', () => {
   it('refuses empty and too-long text without calling the server', async () => {
     expect(await sendMessage('c1', '  \n ')).toEqual({ ok: false, reason: 'empty' });
     expect(await sendMessage('c1', 'x'.repeat(4001))).toEqual({ ok: false, reason: 'tooLong' });
+    expect(await sendMessage('c1', '😀'.repeat(4001))).toEqual({ ok: false, reason: 'tooLong' });
     expect(rpc).not.toHaveBeenCalled();
+  });
+
+  it('counts characters, not UTF-16 units: 4000 emoji are accepted', async () => {
+    rpc.mockResolvedValue({ data: 'new-id', error: null });
+    expect(await sendMessage('c1', '😀'.repeat(4000))).toEqual({ ok: true, id: 'new-id' });
   });
 
   it('sends trimmed text and returns the id', async () => {
@@ -136,6 +142,15 @@ describe('helpers', () => {
     expect(mergeMessages([b], [a, bRead])).toEqual([a, bRead]);
   });
 
+  it('sorts whole-second and fractional timestamps by time, not by text', () => {
+    const whole = '2026-12-06T10:00:00+00:00';
+    const frac = '2026-12-06T10:00:00.1+00:00';
+    const a = message({ id: 'a', created_at: whole });
+    const b = message({ id: 'b', created_at: frac });
+    expect(mergeMessages([b], [a]).map((m) => m.id)).toEqual(['a', 'b']);
+    expect(mergeActivity([item({ id: '1', at: whole })], [item({ id: '2', at: frac })]).map((i) => i.id)).toEqual(['2', '1']);
+  });
+
   it('mergeActivity de-duplicates and sorts newest first', () => {
     expect(mergeActivity([item({ id: '1', at: '2026-12-01T00:00:00Z' })], [item({ id: '2', at: '2026-12-02T00:00:00Z' }), item({ id: '1', at: '2026-12-01T00:00:00Z' })]).map((i) => i.id)).toEqual(['2', '1']);
   });
@@ -162,8 +177,10 @@ describe('helpers', () => {
       item({ id: '1', at: '2026-12-06T18:00:00Z' }),
       item({ id: '2', at: '2026-12-06T15:00:00Z' }),
       item({ id: '3', at: '2026-12-05T15:00:00Z' }),
+      item({ id: '4', at: '2026-12-06T03:00:00Z' }),
     ], 'en');
-    expect(groups.map((g) => [g.day, g.items.map((i) => i.id)])).toEqual([['Dec 6, 2026', ['1', '2']], ['Dec 5, 2026', ['3']]]);
+    // 03:00 UTC on Dec 6 is still the evening of Dec 5 in Texas.
+    expect(groups.map((g) => [g.day, g.items.map((i) => i.id)])).toEqual([['Dec 6, 2026', ['1', '2']], ['Dec 5, 2026', ['3', '4']]]);
   });
 
   it('activityHref points at the portal section', () => {

@@ -139,7 +139,7 @@ export async function loadUnread(): Promise<Record<string, number> | null> {
 export async function sendMessage(caseId: string, body: string): Promise<{ ok: true; id: string } | { ok: false; reason: SendFailure | 'empty' | 'tooLong' }> {
   const text = body.trim();
   if (text === '') return { ok: false, reason: 'empty' };
-  if (text.length > MESSAGE_MAX) return { ok: false, reason: 'tooLong' };
+  if ([...text].length > MESSAGE_MAX) return { ok: false, reason: 'tooLong' };
   try {
     const res = await supabase.rpc('portal_send_message', { p_eb3_case_id: caseId, p_body: text });
     if (res.error || typeof res.data !== 'string') {
@@ -147,6 +147,7 @@ export async function sendMessage(caseId: string, body: string): Promise<{ ok: t
       const code = res.error?.code;
       const message = res.error?.message ?? '';
       if (code === '42501') return { ok: false, reason: 'closed' };
+      // 029 portal_send_message raises exactly 'Too many messages. Please wait a little.' for the rate limit.
       if (code === '22023') return { ok: false, reason: message.startsWith('Too many messages') ? 'rate' : 'invalid' };
       return { ok: false, reason: 'failed' };
     }
@@ -189,13 +190,13 @@ export async function loadActivity(caseId: string, before: string | null = null)
 export function mergeMessages(a: PortalMessage[], b: PortalMessage[]): PortalMessage[] {
   const byId = new Map<string, PortalMessage>();
   for (const m of [...a, ...b]) byId.set(m.id, m);
-  return [...byId.values()].sort((x, y) => x.created_at.localeCompare(y.created_at) || x.id.localeCompare(y.id));
+  return [...byId.values()].sort((x, y) => Date.parse(x.created_at) - Date.parse(y.created_at) || x.id.localeCompare(y.id));
 }
 
 export function mergeActivity(a: PortalActivity[], b: PortalActivity[]): PortalActivity[] {
   const byId = new Map<string, PortalActivity>();
   for (const i of [...a, ...b]) byId.set(i.id, i);
-  return [...byId.values()].sort((x, y) => y.at.localeCompare(x.at) || y.id.localeCompare(x.id));
+  return [...byId.values()].sort((x, y) => Date.parse(y.at) - Date.parse(x.at) || y.id.localeCompare(x.id));
 }
 
 export function lastClientMessage(list: PortalMessage[]): PortalMessage | null {
