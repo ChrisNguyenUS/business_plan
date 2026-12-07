@@ -23,6 +23,7 @@ describe('migration 034 document reminders', () => {
     expect(sql).toContain('CHECK (char_length(btrim(body)) BETWEEN 1 AND 10000)')
     expect(sql).toContain('CHECK (char_length(to_email) BETWEEN 3 AND 320)')
     expect(sql).toContain('CHECK (error IS NULL OR char_length(error) <= 500)')
+    expect(sql).toContain("CONSTRAINT document_reminders_error_shape CHECK (status = 'failed' OR error IS NULL)")
     expect(sql).toContain('CREATE INDEX document_reminders_case_idx ON public.document_reminders (eb3_case_id, created_at DESC);')
     expect(sql).toContain('CREATE INDEX document_reminders_job_idx ON public.document_reminders (job_id, created_at DESC);')
     expect(sql).toContain('CREATE INDEX document_reminders_created_by_idx ON public.document_reminders (created_by);')

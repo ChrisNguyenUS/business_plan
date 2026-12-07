@@ -21,7 +21,8 @@ CREATE TABLE public.document_reminders (
   error       text CHECK (error IS NULL OR char_length(error) <= 500),
   created_by  uuid REFERENCES public.profiles(id) ON DELETE SET NULL,
   created_at  timestamptz NOT NULL DEFAULT now(),
-  CONSTRAINT document_reminders_one_thread CHECK (num_nonnulls(eb3_case_id, job_id) = 1)
+  CONSTRAINT document_reminders_one_thread CHECK (num_nonnulls(eb3_case_id, job_id) = 1),
+  CONSTRAINT document_reminders_error_shape CHECK (status = 'failed' OR error IS NULL)
 );
 
 CREATE INDEX document_reminders_case_idx ON public.document_reminders (eb3_case_id, created_at DESC);
