@@ -51,7 +51,6 @@ export interface DocumentsCopy {
   retry: string;
   stat: string;
   next: { upload: string; due: (date: string) => string };
-  activity: { approved: (title: string, person: string) => string; actionRequired: (title: string, person: string) => string; sent: (title: string) => string };
 }
 
 const en: DocumentsCopy = {
@@ -119,11 +118,6 @@ const en: DocumentsCopy = {
   retry: 'Try again',
   stat: 'Documents Received',
   next: { upload: 'Upload', due: (date) => `Due ${date}` },
-  activity: {
-    approved: (title, person) => `${title} (${person}) approved`,
-    actionRequired: (title, person) => `${title} (${person}) needs changes`,
-    sent: (title) => `Manna sent: ${title}`,
-  },
 };
 
 const vi: DocumentsCopy = {
@@ -191,11 +185,6 @@ const vi: DocumentsCopy = {
   retry: 'Thử lại',
   stat: 'Giấy tờ đã nhận',
   next: { upload: 'Tải lên', due: (date) => `Hạn ${date}` },
-  activity: {
-    approved: (title, person) => `${title} (${person}) đã được duyệt`,
-    actionRequired: (title, person) => `${title} (${person}) cần làm lại`,
-    sent: (title) => `Manna gửi: ${title}`,
-  },
 };
 
 export const DOCUMENTS_COPY: Record<PortalLocale, DocumentsCopy> = { en, vi };

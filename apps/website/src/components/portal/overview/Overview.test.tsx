@@ -1,10 +1,18 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it } from 'vitest';
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import { Overview } from './Overview';
 import { eb3Case } from '@/lib/portal/test-fixtures';
 import { EMPTY_PORTAL, type PortalData, type PortalEb3 } from '@/lib/portal/types';
 import type { PortalCaseDocuments, PortalDocRequest } from '@/lib/portal/documents';
+
+const loadActivity = vi.fn();
+vi.mock('@/lib/supabase', () => ({ supabase: {} }));
+vi.mock('@/lib/portal/messages', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/portal/messages')>()),
+  loadActivity: (...a: unknown[]) => loadActivity(...a),
+}));
+beforeEach(() => loadActivity.mockReset().mockResolvedValue({ ok: true, value: [] }));
 
 afterEach(cleanup);
 
@@ -55,14 +63,6 @@ describe('Overview with a full case', () => {
     expect(within(next).getByRole('link', { name: 'View details' }).getAttribute('href')).toBe('/en/portal/case#milestone-perm_filed');
   });
 
-  it('lists recent activity from visible history and milestone notes', () => {
-    view(full);
-    const activity = screen.getByRole('region', { name: 'Recent Activity' });
-    expect(within(activity).getByText('Case status updated to PERM filed')).toBeTruthy();
-    expect(within(activity).getByText('PERM filed: note from Manna')).toBeTruthy();
-    expect(within(activity).getByText('Please sign the ETA-9089')).toBeTruthy();
-  });
-
   it('keeps the other services below, three at most, with the booking links', () => {
     view(full);
     const more = screen.getByRole('region', { name: 'Explore Other Manna Services' });
@@ -74,12 +74,12 @@ describe('Overview with a full case', () => {
 });
 
 describe('Overview states', () => {
-  it('renders a minimal case without null, undefined or NaN and without empty cards', () => {
+  it('renders a minimal case without null, undefined or NaN and without empty cards', async () => {
     const minimal = eb3Case();
     const { container } = view(minimal, { ...EMPTY_PORTAL, eb3: [minimal] });
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('EB-3 Application');
     expect(screen.queryByRole('region', { name: 'Action Required' })).toBeNull();
-    expect(screen.getByText('No recent updates.')).toBeTruthy();
+    expect(await screen.findByText('No recent updates.')).toBeTruthy();
     const stats = screen.getByRole('region', { name: 'Key statistics' });
     expect(within(stats).getByText('Pending Actions').nextElementSibling?.textContent).toBe('0');
     expect(within(stats).getByText('Family Members').nextElementSibling?.textContent).toBe('1');
@@ -148,15 +148,31 @@ describe('Overview with documents', () => {
     expect(within(next).getByRole('link', { name: 'Upload' }).getAttribute('href')).toBe('/en/portal/documents');
   });
 
-  it('shows document changes in recent activity, newest first', () => {
-    renderWith(docsFor([docReq({ status: 'approved', client_updated_at: '2026-12-03T00:00:00Z' })]));
-    const activity = screen.getByRole('region', { name: 'Recent Activity' });
-    expect(activity.textContent).toContain('Passport (John Smith) approved');
-  });
-
   it('renders without document parts when documents did not load', () => {
     renderWith(null);
     expect(screen.queryByText('Documents Received')).toBeNull();
     expect(screen.queryByRole('region', { name: 'Action Required' })).toBeNull();
+  });
+});
+
+describe('Overview recent activity', () => {
+  const item = (id: string, at: string) => ({ id, kind: 'message', at, stage: null, title_en: null, title_vi: null, person: null, status: null, detail: null, link: 'messages' });
+
+  it('shows the newest five updates from the activity feed and a See all link', async () => {
+    loadActivity.mockResolvedValue({ ok: true, value: Array.from({ length: 7 }, (_, i) => item(`ms-${i}`, `2026-12-0${7 - i}T18:00:00Z`)) });
+    view(full);
+    const region = screen.getByRole('region', { name: 'Recent Activity' });
+    await waitFor(() => expect(within(region).getAllByText('Manna sent you a message')).toHaveLength(5));
+    expect(loadActivity).toHaveBeenCalledWith(full.id);
+    expect(within(region).getByRole('link', { name: 'See all' }).getAttribute('href')).toBe('/en/portal/messages?tab=activity');
+  });
+
+  it('shows the empty text and the load error', async () => {
+    view(full);
+    expect(await within(screen.getByRole('region', { name: 'Recent Activity' })).findByText('No recent updates.')).toBeTruthy();
+    cleanup();
+    loadActivity.mockResolvedValue({ ok: false });
+    view(full);
+    expect(await within(screen.getByRole('region', { name: 'Recent Activity' })).findByText('Could not load updates.')).toBeTruthy();
   });
 });

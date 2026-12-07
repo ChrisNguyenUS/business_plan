@@ -18,7 +18,7 @@ export interface Eb3PortalCopy {
   banner: { onHold: string; cancelled: string; waitingPd: string };
   stats: { label: string; stage: string; family: string; pending: string };
   next: { title: string; view: string };
-  activity: { title: string; empty: string; stage: (label: string) => string; note: string; milestone: (label: string) => string };
+  activity: { title: string; empty: string };
   explore: string;
   tabs: { label: string; progress: string; employment: string; info: string };
   status: Record<MilestoneStatus, string>;
@@ -58,9 +58,6 @@ const en: Eb3PortalCopy = {
   activity: {
     title: 'Recent Activity',
     empty: 'No recent updates.',
-    stage: (label) => `Case status updated to ${label}`,
-    note: 'Update from Manna',
-    milestone: (label) => `${label}: note from Manna`,
   },
   explore: 'Explore Other Manna Services',
   tabs: { label: 'Case Details sections', progress: 'Progress Tracker', employment: 'Employment', info: 'Case Information' },
@@ -147,9 +144,6 @@ const vi: Eb3PortalCopy = {
   activity: {
     title: 'Hoạt động gần đây',
     empty: 'Chưa có cập nhật nào.',
-    stage: (label) => `Hồ sơ chuyển sang: ${label}`,
-    note: 'Cập nhật từ Manna',
-    milestone: (label) => `${label}: ghi chú từ Manna`,
   },
   explore: 'Khám phá dịch vụ khác của Manna',
   tabs: { label: 'Các mục của Chi tiết hồ sơ', progress: 'Tiến độ', employment: 'Việc làm', info: 'Thông tin hồ sơ' },

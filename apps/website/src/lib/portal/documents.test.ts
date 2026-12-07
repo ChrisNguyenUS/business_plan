@@ -3,7 +3,6 @@ import {
   canUpload,
   checkUpload,
   documentActions,
-  documentActivity,
   documentCounts,
   docTitle,
   formatFileSize,
@@ -125,7 +124,7 @@ describe('toSubmitGroups and receivedItems', () => {
   });
 });
 
-describe('documentActions and documentActivity', () => {
+describe('documentActions', () => {
   it('lists required documents still owed, soonest due first, undated last', () => {
     const actions = documentActions(doc([
       req({ id: 'nodate' }),
@@ -135,26 +134,6 @@ describe('documentActions and documentActivity', () => {
       req({ id: 'sent', status: 'uploaded' }),
     ]));
     expect(actions.map((a) => a.request.id)).toEqual(['dec', 'jan', 'nodate']);
-  });
-
-  it('turns client-visible changes into activity lines without staff-only text', () => {
-    const copy = {
-      approved: (t: string, p: string) => `${t} (${p}) approved`,
-      actionRequired: (t: string, p: string) => `${t} (${p}) needs changes`,
-      sent: (t: string) => `Manna sent: ${t}`,
-    };
-    const items = documentActivity(doc([
-      req({ id: 'a', status: 'approved', client_updated_at: '2026-12-07T00:00:00Z' }),
-      req({ id: 'b', dependent_id: SPOUSE, status: 'action_required', review_note: 'Blurry', client_updated_at: '2026-12-08T00:00:00Z' }),
-      req({ id: 'c', direction: 'from_manna', status: 'approved', title_en: 'Agreement', title_vi: null, files: [file({ created_at: '2026-12-09T00:00:00Z' })] }),
-      req({ id: 'd', direction: 'from_manna', status: 'approved', title_en: 'Pending send' }),
-      req({ id: 'e', status: 'required' }),
-    ]), copy, 'en');
-    expect(items).toEqual([
-      { key: 'd-a', at: '2026-12-07T00:00:00Z', title: 'Passport (John Smith) approved', description: null },
-      { key: 'd-b', at: '2026-12-08T00:00:00Z', title: 'Passport (Mary Smith) needs changes', description: 'Blurry' },
-      { key: 'd-c', at: '2026-12-09T00:00:00Z', title: 'Manna sent: Agreement', description: null },
-    ]);
   });
 });
 

@@ -52,7 +52,7 @@ describe('EB-3 portal copy', () => {
       const hours = c.employment.hours(40).replace(/\/(week|tuần)$/, '');
       const samples = [
         c.welcome('A'), c.phaseOf(1, 3), c.milestonesDone(1, 2), c.lastUpdated('x'), c.completedOn('x'),
-        hours, c.activity.stage('x'), c.activity.milestone('x'),
+        hours,
       ];
       for (const s of [...strings(c), ...samples]) expect(s, `${locale}: ${s}`).not.toMatch(forbidden);
     }

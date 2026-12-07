@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { employmentRows, formatWage, infoSections, lastUpdated, priorityDate, recentActivity } from './case-info';
+import { employmentRows, formatWage, infoSections, lastUpdated, priorityDate } from './case-info';
 import { eb3Case } from './test-fixtures';
 import type { PortalEb3 } from './types';
 
@@ -110,40 +110,6 @@ describe('formatWage and employmentRows', () => {
 
   it('has no rows for a case with no job information yet', () => {
     expect(employmentRows(eb3Case(), 'en', copy)).toEqual([]);
-  });
-});
-
-describe('recentActivity', () => {
-  const text = { stage: (l: string) => `Case status updated to ${l}`, note: 'Update from Manna', milestone: (l: string) => `${l}: note from Manna` };
-  const labels = { contract: 'Contract signed', perm_filed: 'PERM filed' } as never;
-
-  it('merges stage changes, notes and milestone notes, newest first, at most the limit', () => {
-    const e = eb3Case({
-      events: [
-        { kind: 'stage_change', from_stage: 'contract', to_stage: 'perm_filed', body: null, created_at: '2026-12-03T00:00:00Z' },
-        { kind: 'note', from_stage: null, to_stage: null, body: 'Passport received', created_at: '2026-12-01T00:00:00Z' },
-        { kind: 'stage_change', from_stage: null, to_stage: 'contract', body: null, created_at: '2026-10-01T00:00:00Z' },
-      ],
-      milestones: [{ stage: 'contract', flag: null, completed_on: null, client_note: 'Signed copy attached', updated_at: '2026-12-02T00:00:00Z' }, { stage: 'dq', flag: null, completed_on: null, client_note: null, updated_at: '2026-12-04T00:00:00Z' }],
-    });
-    expect(recentActivity(e, text, labels).map((a) => [a.title, a.description])).toEqual([
-      ['Case status updated to PERM filed', null],
-      ['Contract signed: note from Manna', 'Signed copy attached'],
-      ['Update from Manna', 'Passport received'],
-      ['Case status updated to Contract signed', null],
-    ]);
-    expect(recentActivity(e, text, labels, 2)).toHaveLength(2);
-  });
-
-  it('ignores milestone notes for stages outside the current path after a path switch', () => {
-    const nvcNote = [{ stage: 'nvc' as const, flag: null, completed_on: null, client_note: 'Invoice paid', updated_at: '2026-12-02T00:00:00Z' }];
-    const nvcLabels = { nvc: 'NVC' } as never;
-    expect(recentActivity(eb3Case({ path: 'us_aos', milestones: nvcNote }), text, nvcLabels)).toEqual([]);
-    expect(recentActivity(eb3Case({ path: 'vn_consular', milestones: nvcNote }), text, nvcLabels).map((a) => a.description)).toEqual(['Invoice paid']);
-  });
-
-  it('is empty when nothing visible happened', () => {
-    expect(recentActivity(eb3Case(), text, labels)).toEqual([]);
   });
 });
 

@@ -111,24 +111,6 @@ export function employmentRows(
   return candidates.flatMap(([id, value]) => (value ? [{ id, value }] : []));
 }
 
-export interface ActivityItem { key: string; at: string; title: string; description: string | null }
-interface ActivityCopy { stage: (label: string) => string; note: string; milestone: (label: string) => string }
-
-/** Client-visible history plus milestone notes for the client, newest first. */
-export function recentActivity(eb3: PortalEb3, copy: ActivityCopy, stageLabels: Record<Eb3Stage, string>, limit = 5): ActivityItem[] {
-  const items: ActivityItem[] = [];
-  eb3.events.forEach((e, i) => {
-    if (e.kind === 'stage_change' && e.to_stage) items.push({ key: `e-${i}`, at: e.created_at, title: copy.stage(stageLabels[e.to_stage]), description: null });
-    else if (e.kind === 'note' && e.body) items.push({ key: `e-${i}`, at: e.created_at, title: copy.note, description: e.body });
-  });
-  // Overlays are validated against the path only when staff save them, so a path switch can leave stale ones behind.
-  const stages = milestoneStages(eb3.path);
-  for (const m of eb3.milestones) {
-    if (m.client_note && stages.includes(m.stage)) items.push({ key: `m-${m.stage}`, at: m.updated_at, title: copy.milestone(stageLabels[m.stage]), description: m.client_note });
-  }
-  return items.sort((a, b) => b.at.localeCompare(a.at)).slice(0, limit);
-}
-
 /** Newest client-visible change: the case row, a visible event or a milestone (dated by its client-visible change). */
 export function lastUpdated(eb3: PortalEb3): string | null {
   const times = [eb3.updated_at ?? eb3.stage_changed_at, ...eb3.events.map((e) => e.created_at), ...eb3.milestones.map((m) => m.updated_at)]

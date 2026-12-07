@@ -1,4 +1,3 @@
-import type { ActivityItem } from './case-info';
 import type { PortalLocale } from './copy';
 
 // Client-safe EB-3 documents from portal_my_documents() (migration 027).
@@ -170,27 +169,6 @@ export function documentActions(doc: PortalCaseDocuments): DocumentAction[] {
       Number(b.status === 'action_required') - Number(a.status === 'action_required') ||
       a.title_en.localeCompare(b.title_en))
     .map((request) => ({ request, person: personFor(request, doc.people) }));
-}
-
-export interface DocumentActivityCopy {
-  approved: (title: string, person: string) => string;
-  actionRequired: (title: string, person: string) => string;
-  sent: (title: string) => string;
-}
-
-export function documentActivity(doc: PortalCaseDocuments, copy: DocumentActivityCopy, locale: PortalLocale): ActivityItem[] {
-  return doc.requests.flatMap((r): ActivityItem[] => {
-    const title = docTitle(r, locale);
-    const person = personFor(r, doc.people).name;
-    if (r.direction === 'from_manna') {
-      return r.files.length > 0 ? [{ key: `d-${r.id}`, at: r.files[0].created_at, title: copy.sent(title), description: null }] : [];
-    }
-    if (r.status === 'approved') return [{ key: `d-${r.id}`, at: r.client_updated_at, title: copy.approved(title, person), description: null }];
-    if (r.status === 'action_required') {
-      return [{ key: `d-${r.id}`, at: r.client_updated_at, title: copy.actionRequired(title, person), description: r.review_note }];
-    }
-    return [];
-  });
 }
 
 export function checkUpload(file: { type: string; size: number }): { ok: true; mime: FileMime } | { ok: false; reason: 'type' | 'size' | 'empty' } {

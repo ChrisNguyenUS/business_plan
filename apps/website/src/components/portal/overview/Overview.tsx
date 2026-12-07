@@ -1,7 +1,7 @@
 import { PORTAL_COPY, type PortalLocale } from '@/lib/portal/copy';
-import { lastUpdated, recentActivity } from '@/lib/portal/case-info';
+import { lastUpdated } from '@/lib/portal/case-info';
 import { buildMilestones, pendingActions, progressCount } from '@/lib/portal/milestones';
-import { documentActions, documentActivity, documentCounts, type PortalCaseDocuments } from '@/lib/portal/documents';
+import { documentActions, documentCounts, type PortalCaseDocuments } from '@/lib/portal/documents';
 import { formatDay } from '@/lib/portal/model';
 import type { MilestoneStatus, PortalData, PortalEb3 } from '@/lib/portal/types';
 import { StatusBadge } from '@/components/portal/StatusBadge';
@@ -33,12 +33,6 @@ export function Overview({
   const pending = eb3.stage === 'cancelled' ? [] : pendingActions(milestones);
   const docText = copy.documents;
   const docActions = documents && eb3.stage !== 'cancelled' ? documentActions(documents) : [];
-  const activity = [
-    ...recentActivity(eb3, text.activity, copy.eb3Stage, 50),
-    ...(documents ? documentActivity(documents, docText.activity, locale) : []),
-  ]
-    .sort((a, b) => b.at.localeCompare(a.at))
-    .slice(0, 5);
   const name = data.clients[0]?.first_name;
   const updated = formatDay(lastUpdated(eb3), locale);
   const badge: { status: MilestoneStatus; label: string } =
@@ -77,7 +71,7 @@ export function Overview({
         docText={docText}
         locale={locale}
       />
-      <RecentActivity items={activity} text={text} locale={locale} />
+      <RecentActivity caseId={eb3.id} path={eb3.path} locale={locale} text={text} msg={copy.messages} stageLabels={copy.eb3Stage} />
       <OtherServices data={data} copy={copy} locale={locale} />
       <ExploreServices data={data} copy={copy} text={text} locale={locale} calendlyUrl={calendlyUrl} />
     </div>
