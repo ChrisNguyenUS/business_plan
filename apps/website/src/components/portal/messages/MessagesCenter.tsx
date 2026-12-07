@@ -31,7 +31,7 @@ export function MessagesCenter({
         </Link>
       </nav>
       {tab === 'conversation' ? (
-        <Conversation caseId={caseId} closed={closed} locale={locale} text={text} onRead={onRead} />
+        <Conversation key={caseId} caseId={caseId} closed={closed} locale={locale} text={text} onRead={onRead} />
       ) : (
         <ActivityList caseId={caseId} path={path} locale={locale} text={text} stageLabels={copy.eb3Stage} />
       )}
