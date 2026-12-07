@@ -23,15 +23,16 @@ export async function proxy(request: NextRequest) {
     }
   )
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
+  // getClaims() verifies the token signature locally (asymmetric keys) and
+  // refreshes an expired session, without a round trip to the Auth server.
+  const { data: claimsData } = await supabase.auth.getClaims()
+  const userId = claimsData?.claims?.sub
 
   const pathname = request.nextUrl.pathname
   const isAuthPage = pathname.startsWith('/login')
 
   // Not logged in
-  if (!user) {
+  if (!userId) {
     if (!isAuthPage) return NextResponse.redirect(new URL('/login', request.url))
     return supabaseResponse
   }
@@ -40,7 +41,7 @@ export async function proxy(request: NextRequest) {
   const { data: profile } = await supabase
     .from('profiles')
     .select('role')
-    .eq('id', user.id)
+    .eq('id', userId)
     .single()
 
   const role = profile?.role as string | undefined

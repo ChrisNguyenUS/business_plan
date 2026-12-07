@@ -1,4 +1,4 @@
-import { createClient } from '@/lib/supabase/server'
+import { getStaffSession } from '@/lib/auth/session'
 
 /**
  * True when the signed-in account's profile role is 'admin'. Server-only.
@@ -7,24 +7,11 @@ import { createClient } from '@/lib/supabase/server'
  * them), so pages that mention jobs use this to decide what to show staff.
  */
 export async function isCurrentUserAdmin(): Promise<boolean> {
-  const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
-  if (!user) return false
-
-  const { data } = await supabase.from('profiles').select('role').eq('id', user.id).single()
-  return data?.role === 'admin'
+  return (await getStaffSession())?.role === 'admin'
 }
 
 /** The signed-in admin's id, or null for staff / signed-out. Server-only. */
 export async function getCurrentAdminId(): Promise<string | null> {
-  const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
-  if (!user) return null
-
-  const { data } = await supabase.from('profiles').select('role').eq('id', user.id).single()
-  return data?.role === 'admin' ? user.id : null
+  const session = await getStaffSession()
+  return session?.role === 'admin' ? session.id : null
 }

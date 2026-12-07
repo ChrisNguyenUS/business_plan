@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server'
+import { getStaffSession } from '@/lib/auth/session'
 import Link from 'next/link'
 import { timeAgo } from '@/lib/utils'
 import { Bell } from 'lucide-react'
@@ -12,7 +13,7 @@ export const dynamic = 'force-dynamic'
 
 export default async function NotificationsPage() {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getStaffSession()
 
   const { data: notifications } = await supabase
     .from('notifications')
