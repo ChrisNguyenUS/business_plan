@@ -82,15 +82,15 @@ export function Conversation({
   async function loadOlder() {
     if (olderBusy || messages.length === 0) return;
     setOlderBusy(true);
-    const root = document.documentElement;
-    const before = { height: root.scrollHeight, top: root.scrollTop };
     const res = await loadConversation(caseId, messages[0].created_at);
     setOlderBusy(false);
     if (!res.ok) {
       setError(text.loadError);
       return;
     }
-    keepPosition.current = before;
+    // Measure after the request, so a scroll made while it was loading is kept.
+    const root = document.documentElement;
+    keepPosition.current = { height: root.scrollHeight, top: root.scrollTop };
     exhausted.current = res.value.messages.length < MESSAGES_PAGE;
     setMessages((prev) => mergeMessages(prev, res.value.messages));
     setHasOlder(!exhausted.current);
@@ -104,7 +104,7 @@ export function Conversation({
       setError(text.errors.empty);
       return;
     }
-    if (body.length > MESSAGE_MAX) {
+    if ([...body].length > MESSAGE_MAX) {
       setError(text.errors.tooLong);
       return;
     }

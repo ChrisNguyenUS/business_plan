@@ -180,15 +180,16 @@ describe('Conversation', () => {
     const page = Array.from({ length: 100 }, (_, i) => msg({ id: `m${i}`, created_at: `2026-12-06T10:${String(i % 60).padStart(2, '0')}:00Z`, body: `n${i}` }));
     loadConversation.mockResolvedValueOnce(ok(page)).mockResolvedValueOnce(ok([msg({ id: 'old', body: 'Very old', created_at: '2026-12-01T00:00:00Z' })]));
     const root = document.documentElement;
-    let height = 1000;
-    Object.defineProperty(root, 'scrollHeight', { configurable: true, get: () => height });
+    // The page grows by 300px once the old message is rendered on top.
+    Object.defineProperty(root, 'scrollHeight', {
+      configurable: true,
+      get: () => (document.body.textContent?.includes('Very old') ? 1300 : 1000),
+    });
     const scrollTo = vi.fn();
     window.scrollTo = scrollTo as unknown as typeof window.scrollTo;
     view();
     const button = await screen.findByRole('button', { name: 'Load older messages' });
-    height = 1000;
     fireEvent.click(button);
-    height = 1300; // the old message made the page taller
     await screen.findByText('Very old');
     expect(scrollTo).toHaveBeenCalledWith(0, expect.any(Number));
     expect(scrollTo.mock.calls.at(-1)![1]).toBe(root.scrollTop + 300);
