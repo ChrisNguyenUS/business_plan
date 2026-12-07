@@ -90,7 +90,7 @@ export async function saveLanguage(lang: PortalLanguage): Promise<boolean> {
   }
 }
 
-/** Where a name/email change request goes: the picked case unless cancelled, else the newest open one. */
+/** Where a name/email change request goes: the picked case unless cancelled, else the most recently updated open one. */
 export function profileRequestCase(selected: PortalEb3 | null, list: PortalEb3[]): PortalEb3 | null {
   if (selected && selected.stage !== 'cancelled') return selected;
   return list.find((c) => c.stage !== 'cancelled') ?? null;
@@ -121,7 +121,7 @@ export function swapLocale(pathname: string, locale: PortalLanguage): string {
 
 export type RequestTarget = { kind: 'eb3' | 'job'; id: string };
 
-/** Where a name/email change request goes: the open EB-3 case, else the newest unfinished service, else the newest service. */
+/** Where a name/email change request goes: the open EB-3 case, else the most recently updated unfinished service, else the most recently updated service. */
 export function profileRequestTarget(selected: PortalEb3 | null, eb3List: PortalEb3[], jobs: Pick<PortalJob, 'id' | 'status'>[]): RequestTarget | null {
   const eb3 = profileRequestCase(selected, eb3List);
   if (eb3) return { kind: 'eb3', id: eb3.id };
