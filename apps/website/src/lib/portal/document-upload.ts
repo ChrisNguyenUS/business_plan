@@ -41,7 +41,7 @@ async function uploadAndRecord(
   return { ok: true };
 }
 
-export function uploadDocument(
+export async function uploadDocument(
   client: Client,
   args: { caseId: string; requestId: string; file: File; comment: string },
   newId: () => string = () => crypto.randomUUID(),
@@ -49,7 +49,7 @@ export function uploadDocument(
   return uploadAndRecord(client, `eb3/${args.caseId}`, 'portal_record_document_file', args, newId);
 }
 
-export function uploadJobDocument(
+export async function uploadJobDocument(
   client: Client,
   args: { jobId: string; requestId: string; file: File; comment: string },
   newId: () => string = () => crypto.randomUUID(),
@@ -66,14 +66,14 @@ async function addOther(client: Pick<SupabaseClient, 'rpc'>, fn: string, params:
   return data;
 }
 
-export function addOtherDocument(
+export async function addOtherDocument(
   client: Pick<SupabaseClient, 'rpc'>,
   args: { caseId: string; dependentId: string | null; title: string },
 ): Promise<string | null> {
   return addOther(client, 'portal_add_other_document', { p_eb3_case_id: args.caseId, p_dependent_id: args.dependentId, p_title: args.title.trim() });
 }
 
-export function addOtherJobDocument(client: Pick<SupabaseClient, 'rpc'>, args: { jobId: string; title: string }): Promise<string | null> {
+export async function addOtherJobDocument(client: Pick<SupabaseClient, 'rpc'>, args: { jobId: string; title: string }): Promise<string | null> {
   return addOther(client, 'portal_add_other_job_document', { p_job_id: args.jobId, p_title: args.title.trim() });
 }
 

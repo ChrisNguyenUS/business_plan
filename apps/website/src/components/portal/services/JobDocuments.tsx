@@ -38,16 +38,14 @@ export function JobDocuments({ jobId, locale, copy, onChanged }: { jobId: string
     onChanged();
   }
 
-  const meta = (r: PortalJobDocRequest) => {
-    const f = r.files[0];
-    return f ? [fileTypeLabel(f.mime_type), formatFileSize(f.size_bytes), text.uploadedOn(formatDay(f.created_at, locale) ?? f.created_at), f.uploaded_by_staff ? text.byManna : text.byYou].join(' · ') : null;
-  };
+  const meta = (f: PortalJobDocRequest['files'][number]) =>
+    [fileTypeLabel(f.mime_type), formatFileSize(f.size_bytes), text.uploadedOn(formatDay(f.created_at, locale) ?? f.created_at), f.uploaded_by_staff ? text.byManna : text.byYou].join(' · ');
 
   const row = (r: PortalJobDocRequest, upload: boolean) => {
     const title = docTitle(r, locale);
     const due = r.due_on ? formatDay(r.due_on, locale) : null;
     const late = isOverdue(r.due_on, today);
-    const info = meta(r);
+    const info = r.files[0] ? meta(r.files[0]) : null;
     return (
       <li key={r.id} className="flex flex-wrap items-start justify-between gap-3 py-3">
         <div className="min-w-0 space-y-1">
@@ -75,6 +73,19 @@ export function JobDocuments({ jobId, locale, copy, onChanged }: { jobId: string
             </p>
           )}
           {info && <p className="text-xs text-muted-foreground">{info}</p>}
+          {r.files.length > 1 && (
+            <details className="text-xs text-muted-foreground">
+              <summary className="cursor-pointer">{text.olderVersions(r.files.length - 1)}</summary>
+              <ul className="mt-1 space-y-1">
+                {r.files.slice(1).map((f) => (
+                  <li key={f.id} className="flex flex-wrap items-center gap-2">
+                    <span>{meta(f)}</span>
+                    <FileActions file={f} title={title} text={text} onError={() => setOpenError(true)} />
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {r.files[0] && <FileActions file={r.files[0]} title={title} text={text} onError={() => setOpenError(true)} />}
@@ -103,7 +114,7 @@ export function JobDocuments({ jobId, locale, copy, onChanged }: { jobId: string
 
   return (
     <div className="space-y-4">
-      {state.status === 'loading' && <p role="status" className="text-sm text-muted-foreground">…</p>}
+      {state.status === 'loading' && <p role="status" className="text-sm text-muted-foreground">{page.docsLoading}</p>}
       {state.status === 'error' && (
         <div role="alert" className="rounded-2xl border border-red-100 bg-red-50 p-4 text-sm text-red-700">
           {text.loadError}{' '}
@@ -136,7 +147,10 @@ export function JobDocuments({ jobId, locale, copy, onChanged }: { jobId: string
           target={{ kind: 'job', jobId }}
           request={dialog.request}
           locale={locale}
-          onClose={() => setDialog(null)}
+          onClose={() => {
+            setDialog(null);
+            setTick((n) => n + 1);
+          }}
           onUploaded={changed}
         />
       )}

@@ -18,6 +18,7 @@ export interface ServicesPageCopy {
   docsDone: string;
   docsFromManna: string;
   docsEmpty: string;
+  docsLoading: string;
   addDocument: string;
   docsDue: (n: number) => string;
 }
@@ -43,6 +44,7 @@ export const SERVICES_PAGE_COPY: Record<'vi' | 'en', ServicesPageCopy> = {
     docsDone: 'Đã xong',
     docsFromManna: 'Manna gửi bạn',
     docsEmpty: 'Manna chưa yêu cầu giấy tờ nào cho dịch vụ này.',
+    docsLoading: 'Đang tải giấy tờ…',
     addDocument: 'Thêm giấy tờ khác',
     docsDue: (n) => `${n} giấy tờ cần nộp`,
   },
@@ -66,6 +68,7 @@ export const SERVICES_PAGE_COPY: Record<'vi' | 'en', ServicesPageCopy> = {
     docsDone: 'Done',
     docsFromManna: 'From Manna',
     docsEmpty: 'Manna has not asked for any documents for this service.',
+    docsLoading: 'Loading documents…',
     addDocument: 'Add another document',
     docsDue: (n) => (n === 1 ? '1 document to submit' : `${n} documents to submit`),
   },

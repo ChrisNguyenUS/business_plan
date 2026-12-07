@@ -70,6 +70,21 @@ describe('JobDocuments', () => {
     expect(screen.getByRole('dialog').textContent).toContain('dialog job j1 other');
     fireEvent.click(screen.getByText('close'));
     expect(screen.queryByRole('dialog')).toBeNull();
+    await waitFor(() => expect(load).toHaveBeenCalledTimes(2));
+  });
+
+  it('shows older file versions under the document', async () => {
+    const older = { ...file, id: 'f0', uploaded_by_staff: false, file_name: 'old.pdf', created_at: '2026-12-01T00:00:00Z' };
+    load.mockResolvedValue({ job_id: 'j1', requests: [{ ...doc.requests[2], files: [file, older] }] });
+    render(<JobDocuments jobId="j1" locale="en" copy={PORTAL_COPY.en} onChanged={() => {}} />);
+    expect(await screen.findByText('1 earlier version')).toBeTruthy();
+    expect(screen.getAllByRole('button', { name: /^Download/ })).toHaveLength(2);
+  });
+
+  it('shows a loading message until the documents arrive', async () => {
+    load.mockReturnValue(new Promise(() => {}));
+    render(<JobDocuments jobId="j1" locale="en" copy={PORTAL_COPY.en} onChanged={() => {}} />);
+    expect(screen.getByRole('status').textContent).toBe('Loading documents…');
   });
 
   it('shows a retry when loading fails', async () => {
