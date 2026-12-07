@@ -115,4 +115,14 @@ describe('PortalShell', () => {
     expect(messages.textContent).toContain('99+');
     expect(messages.querySelector('[aria-hidden="true"]')?.textContent).toBe('99+');
   });
+
+  it('has a My profile item after Messages', () => {
+    ctx = context(['e1']);
+    path = '/en/portal/profile';
+    render(<PortalShell><p>page</p></PortalShell>);
+    const links = screen.getAllByRole('link').map((a) => a.textContent);
+    expect(links.indexOf('My profile')).toBeGreaterThan(links.findIndex((t) => t?.startsWith('Messages')));
+    expect(screen.getByRole('link', { name: 'My profile' }).getAttribute('href')).toBe('/en/portal/profile');
+    expect(screen.getByRole('link', { name: 'My profile' }).getAttribute('aria-current')).toBe('page');
+  });
 });

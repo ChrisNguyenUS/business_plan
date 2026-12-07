@@ -24,6 +24,7 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
     { href: `${base}/family`, label: copy.family.nav, active: pathname.startsWith(`${base}/family`) },
     { href: `${base}/documents`, label: copy.documents.nav, active: pathname.startsWith(`${base}/documents`) },
     { href: `${base}/messages`, label: copy.messages.nav, active: pathname.startsWith(`${base}/messages`), badge: unreadTotal },
+    { href: `${base}/profile`, label: copy.profile.nav, active: pathname.startsWith(`${base}/profile`) },
   ];
 
   return (
