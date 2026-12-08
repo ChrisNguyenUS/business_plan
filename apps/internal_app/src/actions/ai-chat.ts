@@ -1,0 +1,28 @@
+'use server'
+
+import { completeJson, isAiConfigured } from '@/lib/ai/openrouter'
+import { aiLimiter, getAiStaff } from '@/lib/ai/runtime'
+import { askRecord, type ChatMessage } from '@/lib/ai/chat-run'
+import { loadPeek } from '@/lib/peek/load'
+import type { Result } from '@/lib/jobs/types'
+import type { ChatAnswer } from '@/lib/ai/chat'
+
+// Thin wrapper: the logic lives in lib/ai/chat-run.ts. Reads use the signed-in
+// user's session only (never the service-role client).
+
+export async function askRecordAI(peek: string, messages: ChatMessage[]): Promise<Result<ChatAnswer>> {
+  return askRecord(
+    {
+      session: getAiStaff,
+      configured: () => isAiConfigured(),
+      allow: (id) => aiLimiter.allow(id),
+      load: (p, isAdmin) => loadPeek(p, isAdmin),
+      complete: (opts) => completeJson(opts),
+      model: () => process.env.OPENROUTER_MODEL ?? '',
+      log: (line) => console.info(line),
+      now: () => Date.now(),
+    },
+    peek,
+    messages
+  )
+}

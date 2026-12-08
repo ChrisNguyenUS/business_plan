@@ -27,6 +27,8 @@ function parseContent(content: unknown): unknown {
 export async function completeJson(opts: {
   system: string
   user: string
+  /** Earlier turns of a conversation, placed between the system and the final user message. */
+  history?: { role: 'user' | 'assistant'; content: string }[]
   schema: object
   env?: Env
   fetchImpl?: typeof fetch
@@ -40,6 +42,7 @@ export async function completeJson(opts: {
     temperature: 0,
     messages: [
       { role: 'system', content: opts.system },
+      ...(opts.history ?? []),
       { role: 'user', content: opts.user },
     ],
     response_format: { type: 'json_schema', json_schema: { name: 'fields', strict: true, schema: opts.schema } },
