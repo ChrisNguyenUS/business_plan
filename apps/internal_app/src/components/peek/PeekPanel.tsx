@@ -16,7 +16,7 @@ export function PeekPanel({ data }: { data: PeekData | null }) {
       {data === null ? (
         <PeekUnavailable />
       ) : (
-        <PeekTabs aiEnabled={isAiConfigured()} peek={formatPeek({ kind: data.kind, id: data.id })}>
+        <PeekTabs key={formatPeek({ kind: data.kind, id: data.id })} aiEnabled={isAiConfigured()} peek={formatPeek({ kind: data.kind, id: data.id })}>
           {data.kind === 'client' ? (
             <ClientPeek data={data} />
           ) : data.kind === 'case' ? (
