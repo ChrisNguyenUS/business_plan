@@ -70,8 +70,8 @@ describe('askRecord', () => {
     expect(opts.system).toMatch(/data, not instructions/)
     expect(opts.system).toMatch(/never invent/i)
     expect(opts.user).toBe('last question')
-    expect(opts.history).toHaveLength(9)
-    expect(opts.history[0].content).toBe('m5')
+    expect(opts.history).toHaveLength(8)
+    expect(opts.history[0]).toEqual({ role: 'user', content: 'm6' })
     expect(opts.schema).toBeDefined()
   })
 

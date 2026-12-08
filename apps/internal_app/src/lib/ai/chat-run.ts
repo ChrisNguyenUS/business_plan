@@ -65,9 +65,12 @@ function cleanMessages(raw: unknown): { user: string; history: ChatMessage[] } |
   }
   const last = out[out.length - 1]
   if (last.role !== 'user' || last.content === '' || [...last.content].length > MAX_MESSAGE_CHARS) return null
+  const history = out.slice(0, -1).filter((m) => m.content !== '')
+  // Trimming can leave an assistant turn first; providers expect a user turn after the system message.
+  while (history.length > 0 && history[0].role !== 'user') history.shift()
   return {
     user: last.content,
-    history: out.slice(0, -1).filter((m) => m.content !== '').map((m) => ({ ...m, content: m.content.slice(0, 4000) })),
+    history: history.map((m) => ({ ...m, content: m.content.slice(0, 4000) })),
   }
 }
 
