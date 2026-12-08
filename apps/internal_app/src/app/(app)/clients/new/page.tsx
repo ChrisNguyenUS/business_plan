@@ -2,6 +2,7 @@ import { UserPlus, Users } from 'lucide-react'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { notFound, redirect } from 'next/navigation'
 import { ClientForm } from '@/components/clients/ClientForm'
+import { isAiConfigured } from '@/lib/ai/openrouter'
 import { getLeadConversion, getLeadPrefill } from '@/actions/leads'
 
 export const dynamic = 'force-dynamic'
@@ -56,6 +57,7 @@ export default async function NewClientPage({
         <ClientForm
           defaultValues={prefill?.values}
           sourceLeadId={prefill ? fromLead : undefined}
+          aiEnabled={isAiConfigured()}
         />
       </div>
     </div>

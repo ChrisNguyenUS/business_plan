@@ -3,15 +3,18 @@
 import { Button } from '@/components/ui/button'
 import { Save } from 'lucide-react'
 import { useRouter } from 'next/navigation'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { createClient_, updateClient } from '@/actions/clients'
 import { addressCountry } from '@/lib/clients/address'
+import { FillFromNote } from './FillFromNote'
 
 interface Props {
   defaultValues?: Record<string, any>
   clientId?: string
   /** Convert to Client: posted as source_lead_id so the client remembers its lead. */
   sourceLeadId?: string
+  /** Server says AI is configured: shows "Fill from note" (pages pass isAiConfigured()). */
+  aiEnabled?: boolean
 }
 
 function Field({
@@ -98,7 +101,8 @@ function SectionHeader({ title }: { title: string }) {
   )
 }
 
-export function ClientForm({ defaultValues, clientId, sourceLeadId }: Props) {
+export function ClientForm({ defaultValues, clientId, sourceLeadId, aiEnabled }: Props) {
+  const formRef = useRef<HTMLFormElement>(null)
   const router = useRouter()
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
@@ -129,7 +133,8 @@ export function ClientForm({ defaultValues, clientId, sourceLeadId }: Props) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-10 max-w-3xl">
+    <form ref={formRef} onSubmit={handleSubmit} className="space-y-10 max-w-3xl">
+      {aiEnabled && <FillFromNote formRef={formRef} onAbroad={setAbroad} />}
       {sourceLeadId && <input type="hidden" name="source_lead_id" value={sourceLeadId} />}
       {error && (
         <div className="p-4 bg-red-50 border border-red-200 rounded-lg">

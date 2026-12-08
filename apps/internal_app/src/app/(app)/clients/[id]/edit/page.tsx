@@ -2,6 +2,7 @@ import { Users } from 'lucide-react'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { getClient } from '@/actions/clients'
 import { ClientForm } from '@/components/clients/ClientForm'
+import { isAiConfigured } from '@/lib/ai/openrouter'
 import { notFound } from 'next/navigation'
 
 export default async function EditClientPage({
@@ -28,7 +29,7 @@ export default async function EditClientPage({
       <div
         className="bg-background rounded-lg p-6 border border-line"
       >
-        <ClientForm defaultValues={client} clientId={client.id} />
+        <ClientForm defaultValues={client} clientId={client.id} aiEnabled={isAiConfigured()} />
       </div>
     </div>
     </>
