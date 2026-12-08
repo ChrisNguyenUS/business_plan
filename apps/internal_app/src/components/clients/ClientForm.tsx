@@ -5,6 +5,7 @@ import { Save } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { createClient_, updateClient } from '@/actions/clients'
+import { addressCountry } from '@/lib/clients/address'
 
 interface Props {
   defaultValues?: Record<string, any>
@@ -104,6 +105,8 @@ export function ClientForm({ defaultValues, clientId, sourceLeadId }: Props) {
 
   const d = defaultValues ?? {}
   const addr = (d.address as Record<string, string>) ?? {}
+  // An address abroad has a country; U.S. addresses leave it empty (lib/clients/address.ts).
+  const [abroad, setAbroad] = useState(addressCountry(d.address) !== '')
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -232,33 +235,52 @@ export function ClientForm({ defaultValues, clientId, sourceLeadId }: Props) {
       {/* Current Address */}
       <section>
         <SectionHeader title="Current Address" />
+        <label className="mb-4 flex w-fit items-center gap-2 text-sm text-fg-secondary">
+          <input
+            type="checkbox"
+            name="address_abroad"
+            checked={abroad}
+            onChange={(e) => setAbroad(e.target.checked)}
+            className="size-4 accent-brand"
+          />
+          Outside the U.S.
+        </label>
         <div className="mb-4">
           <Field
             label="Street Address"
             name="address_street"
             defaultValue={addr.street}
-            placeholder="1234 Main St, Apt 5"
+            placeholder={abroad ? 'Room 202, 1-28 Kamimatsu-cho' : '1234 Main St, Apt 5'}
           />
         </div>
-        <div className="grid grid-cols-3 gap-4">
+        <div className={`grid gap-4 ${abroad ? 'grid-cols-4' : 'grid-cols-3'}`}>
           <Field
             label="City"
             name="address_city"
             defaultValue={addr.city}
-            placeholder="Houston"
+            placeholder={abroad ? 'Osaka' : 'Houston'}
           />
           <Field
-            label="State"
+            label={abroad ? 'Province / Region' : 'State'}
             name="address_state"
             defaultValue={addr.state}
-            placeholder="TX"
+            placeholder={abroad ? 'Osaka-fu' : 'TX'}
           />
           <Field
-            label="ZIP Code"
+            label={abroad ? 'Postal Code' : 'ZIP Code'}
             name="address_zip"
             defaultValue={addr.zip}
-            placeholder="77001"
+            placeholder={abroad ? '530-0001' : '77001'}
           />
+          {abroad && (
+            <Field
+              label="Country"
+              name="address_country"
+              defaultValue={addressCountry(d.address)}
+              placeholder="Japan"
+              required
+            />
+          )}
         </div>
       </section>
 

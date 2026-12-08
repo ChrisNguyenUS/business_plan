@@ -11,6 +11,7 @@ import type { Result } from '@/lib/jobs/types'
 import { cleanSearchTerm, clientSearchFilter } from '@/lib/search/term'
 import { readClientIdentity } from '@/lib/eb3/client-identity'
 import { readPreferredLanguage } from '@/lib/clients/profile-fields'
+import { readAddress } from '@/lib/clients/address'
 
 export async function getClients(query?: string) {
   const supabase = await createClient()
@@ -76,12 +77,7 @@ export async function createClient_(
     preferred_language: readPreferredLanguage(formData),
     email: (formData.get('email') as string) || null,
     marital_status: (formData.get('marital_status') as string) || null,
-    address: {
-      street: formData.get('address_street') || '',
-      city: formData.get('address_city') || '',
-      state: formData.get('address_state') || '',
-      zip: formData.get('address_zip') || '',
-    },
+    address: readAddress(formData),
     services_used: [],
     notes: (formData.get('notes') as string) || null,
     // Set only by Convert to Client (hidden field). A label, never user_id.
@@ -133,12 +129,7 @@ export async function updateClient(id: string, formData: FormData) {
     preferred_language: readPreferredLanguage(formData),
     email: (formData.get('email') as string) || null,
     marital_status: (formData.get('marital_status') as string) || null,
-    address: {
-      street: formData.get('address_street') || '',
-      city: formData.get('address_city') || '',
-      state: formData.get('address_state') || '',
-      zip: formData.get('address_zip') || '',
-    },
+    address: readAddress(formData),
     notes: (formData.get('notes') as string) || null,
   }
 

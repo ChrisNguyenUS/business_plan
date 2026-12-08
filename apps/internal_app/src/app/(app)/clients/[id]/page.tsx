@@ -1,4 +1,5 @@
 import { ChevronRight, FolderOpen, Pencil, Plus, TrendingUp, TriangleAlert, Users } from 'lucide-react'
+import { formatAddress } from '@/lib/clients/address'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { FavoriteButton } from '@/components/views/FavoriteButton'
 import { getIsFavorite } from '@/actions/views'
@@ -100,10 +101,7 @@ export default async function ClientProfilePage({
   ])
   const today = todayInTexas(new Date())
 
-  const addr = client.address as Record<string, string> | null
-  const addressStr = addr
-    ? [addr.street, addr.city, addr.state, addr.zip].filter(Boolean).join(', ')
-    : null
+  const addressStr = formatAddress(client.address)
 
   const initials = getInitials(client.first_name, client.last_name)
   const services = (client.services_used ?? []) as ServiceTag[]

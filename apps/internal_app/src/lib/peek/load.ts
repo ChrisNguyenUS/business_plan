@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server'
+import { formatAddress } from '@/lib/clients/address'
 import { getClient } from '@/actions/clients'
 import { getCase } from '@/actions/cases'
 import { getEb3Case, getEb3CasesForClient } from '@/actions/eb3'
@@ -22,13 +23,6 @@ function soft<T>(label: string, promise: Promise<T>, fallback: T): Promise<T> {
     console.error(`[peek] ${label} failed`, error)
     return fallback
   })
-}
-
-function addressOf(raw: unknown): string | null {
-  if (!raw || typeof raw !== 'object') return null
-  const a = raw as Record<string, string | undefined>
-  const text = [a.street, a.city, a.state, a.zip].filter(Boolean).join(', ')
-  return text || null
 }
 
 async function loadClient(db: Db, id: string, isAdmin: boolean): Promise<ClientPeekData | null> {
@@ -57,7 +51,7 @@ async function loadClient(db: Db, id: string, isAdmin: boolean): Promise<ClientP
     email: client.email ?? null,
     aNumber: client.a_number ?? null,
     dateOfBirth: client.date_of_birth ?? null,
-    address: addressOf(client.address),
+    address: formatAddress(client.address),
     cases: cases.map((c) => ({ id: c.id, status: c.status, caseType: caseTypeLabel(c.case_type) })),
     eb3: eb3.map((e) => ({ id: e.id, stage: e.stage })),
     tasks,
