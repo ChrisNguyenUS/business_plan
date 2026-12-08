@@ -8,9 +8,9 @@ const overlay = (o: Partial<PortalMilestone> & Pick<PortalMilestone, 'stage'>): 
 const states = (over: Partial<PortalEb3> = {}) => buildMilestones(eb3Case(over));
 
 describe('milestoneStages', () => {
-  it('lists the 14 consular milestones and the 10 adjustment milestones', () => {
-    expect(milestoneStages('vn_consular')).toEqual(['screening', 'contract', 'employer_match', 'perm_filed', 'perm_approved', 'i140_filed', 'i140_approved', 'nvc', 'ds260_submitted', 'dq', 'interview_scheduled', 'consular_interview', 'visa_issued', 'entered_us']);
-    expect(milestoneStages('us_aos')).toHaveLength(10);
+  it('lists the 15 consular milestones and the 11 adjustment milestones', () => {
+    expect(milestoneStages('vn_consular')).toEqual(['screening', 'contract', 'employer_match', 'perm_pending', 'perm_filed', 'perm_approved', 'i140_filed', 'i140_approved', 'nvc', 'ds260_submitted', 'dq', 'interview_scheduled', 'consular_interview', 'visa_issued', 'entered_us']);
+    expect(milestoneStages('us_aos')).toHaveLength(11);
   });
   it('puts the third phase under the right name for each path', () => {
     expect([...new Set(states({ path: 'vn_consular' }).map((m) => m.phase))]).toEqual(['employer_perm', 'uscis', 'nvc_consular']);
@@ -21,21 +21,21 @@ describe('milestoneStages', () => {
 describe('buildMilestones states', () => {
   it('marks what is behind the stage completed, the stage current, the rest upcoming', () => {
     const ms = states({ stage: 'perm_filed' });
-    expect(ms.filter((m) => m.state === 'completed').map((m) => m.stage)).toEqual(['screening', 'contract', 'employer_match']);
+    expect(ms.filter((m) => m.state === 'completed').map((m) => m.stage)).toEqual(['screening', 'contract', 'employer_match', 'perm_pending']);
     expect(ms.find((m) => m.state === 'current')?.stage).toBe('perm_filed');
     expect(ms.filter((m) => m.state === 'upcoming')).toHaveLength(10);
   });
 
   it('treats waiting for priority date as I-140 approved and done, with nothing current', () => {
     const ms = states({ stage: 'waiting_pd' });
-    expect(ms.filter((m) => m.state === 'completed')).toHaveLength(7);
+    expect(ms.filter((m) => m.state === 'completed')).toHaveLength(8);
     expect(ms.some((m) => m.state === 'current')).toBe(false);
-    expect(progressCount(ms)).toEqual({ done: 7, total: 14 });
+    expect(progressCount(ms)).toEqual({ done: 8, total: 15 });
   });
 
   it('completes everything when the last milestone of the path is reached', () => {
-    expect(progressCount(states({ stage: 'entered_us' }))).toEqual({ done: 14, total: 14 });
-    expect(progressCount(states({ path: 'us_aos', stage: 'green_card' }))).toEqual({ done: 10, total: 10 });
+    expect(progressCount(states({ stage: 'entered_us' }))).toEqual({ done: 15, total: 15 });
+    expect(progressCount(states({ path: 'us_aos', stage: 'green_card' }))).toEqual({ done: 11, total: 11 });
   });
 
   it('freezes an on-hold case at its last real stage and marks it on hold', () => {
@@ -51,13 +51,13 @@ describe('buildMilestones states', () => {
     const events = [move('perm_filed', 'cancelled', '2026-11-20T15:00:00Z'), move('employer_match', 'perm_filed', '2026-11-02T15:00:00Z')];
     const ms = states({ stage: 'cancelled', events });
     expect(ms.some((m) => m.state === 'current')).toBe(false);
-    expect(ms.filter((m) => m.state === 'completed').map((m) => m.stage)).toEqual(['screening', 'contract', 'employer_match']);
+    expect(ms.filter((m) => m.state === 'completed').map((m) => m.stage)).toEqual(['screening', 'contract', 'employer_match', 'perm_pending']);
   });
 
   it('does not crash and shows nothing reached for on hold with no history', () => {
     const ms = states({ stage: 'on_hold', events: [] });
     expect(ms.every((m) => m.state === 'upcoming')).toBe(true);
-    expect(progressCount(ms)).toEqual({ done: 0, total: 14 });
+    expect(progressCount(ms)).toEqual({ done: 0, total: 15 });
     expect(currentPhaseIndex(ms)).toBe(0);
   });
 });
@@ -84,7 +84,7 @@ describe('overlay flags', () => {
     const ms = states({ stage: 'interview_scheduled', milestones: [overlay({ stage: 'dq', flag: 'not_applicable' })] });
     const dq = ms.find((m) => m.stage === 'dq');
     expect(dq).toMatchObject({ status: 'not_applicable', applicable: false });
-    expect(progressCount(ms)).toEqual({ done: 9, total: 13 });
+    expect(progressCount(ms)).toEqual({ done: 10, total: 14 });
   });
 
   it('collects the action-required milestones, current or upcoming, never completed ones', () => {
@@ -169,7 +169,7 @@ describe('phases', () => {
     const ms = states({ stage: 'i140_filed' });
     expect(currentPhaseIndex(ms)).toBe(1);
     expect(phaseSummaries(ms).map((p) => [p.key, p.state, p.done, p.total])).toEqual([
-      ['employer_perm', 'completed', 5, 5], ['uscis', 'current', 0, 2], ['nvc_consular', 'upcoming', 0, 7],
+      ['employer_perm', 'completed', 6, 6], ['uscis', 'current', 0, 2], ['nvc_consular', 'upcoming', 0, 7],
     ]);
   });
   it('keeps the USCIS phase current while waiting for the priority date', () => {

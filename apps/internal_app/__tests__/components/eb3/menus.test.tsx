@@ -26,7 +26,7 @@ it('offers only the stages of the case path', () => {
   open(/change stage/i)
   expect(items()).toContain('NVC case created')
   expect(items()).not.toContain('I-485 filed')
-  expect(items()).toHaveLength(17)
+  expect(items()).toHaveLength(18)
 })
 
 it('saves the picked stage', async () => {

@@ -13,9 +13,9 @@ const row = (over: Partial<Eb3Milestone>): Eb3Milestone => ({
 })
 
 describe('milestoneStages', () => {
-  it('has 14 milestones on the consular path and 10 on the adjustment path, never waiting_pd', () => {
-    expect(milestoneStages('vn_consular')).toHaveLength(14)
-    expect(milestoneStages('us_aos')).toHaveLength(10)
+  it('has 15 milestones on the consular path and 11 on the adjustment path, never waiting_pd', () => {
+    expect(milestoneStages('vn_consular')).toHaveLength(15)
+    expect(milestoneStages('us_aos')).toHaveLength(11)
     expect(milestoneStages('vn_consular')).not.toContain('waiting_pd')
     expect(milestoneStages('vn_consular').slice(0, 2)).toEqual(['screening', 'contract'])
   })

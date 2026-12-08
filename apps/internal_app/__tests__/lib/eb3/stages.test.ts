@@ -14,7 +14,7 @@ import {
 describe('stagesForPath', () => {
   it('gives the consular path the shared stages, its own seven, then the side stages', () => {
     expect(stagesForPath('vn_consular')).toEqual([
-      'screening', 'contract', 'employer_match', 'perm_filed', 'perm_approved', 'i140_filed', 'i140_approved', 'waiting_pd',
+      'screening', 'contract', 'employer_match', 'perm_pending', 'perm_filed', 'perm_approved', 'i140_filed', 'i140_approved', 'waiting_pd',
       'nvc', 'ds260_submitted', 'dq', 'interview_scheduled', 'consular_interview', 'visa_issued', 'entered_us',
       'on_hold', 'cancelled',
     ])
@@ -24,7 +24,7 @@ describe('stagesForPath', () => {
     const stages = stagesForPath('us_aos')
     expect(stages).toContain('green_card')
     expect(stages).not.toContain('nvc')
-    expect(stages).toHaveLength(13)
+    expect(stages).toHaveLength(14)
   })
 })
 

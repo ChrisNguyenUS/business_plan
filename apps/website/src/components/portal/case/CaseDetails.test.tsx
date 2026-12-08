@@ -27,7 +27,7 @@ describe('Progress Tracker', () => {
     expect(phases[0].hasAttribute('open')).toBe(true);
     expect(phases[1].hasAttribute('open')).toBe(false);
     expect(within(phases[0] as HTMLElement).getByText('Employer & PERM')).toBeTruthy();
-    expect(within(phases[0] as HTMLElement).getByText('3 of 5 milestones completed')).toBeTruthy();
+    expect(within(phases[0] as HTMLElement).getByText('4 of 6 milestones completed')).toBeTruthy();
   });
 
   it('shows each milestone with status, date, description and Manna note', () => {

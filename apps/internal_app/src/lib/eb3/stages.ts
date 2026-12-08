@@ -5,7 +5,7 @@ import type { ChipTone } from '@/lib/ui/chip-tones'
 // __tests__/lib/eb3/migration.test.ts keeps the two lists equal.
 // 2026-12-06: ds260_submitted, dq, interview_scheduled added (migration 026); consular_interview now means "interview completed".
 export const SHARED_STAGES = [
-  'screening', 'contract', 'employer_match', 'perm_filed', 'perm_approved', 'i140_filed', 'i140_approved', 'waiting_pd',
+  'screening', 'contract', 'employer_match', 'perm_pending', 'perm_filed', 'perm_approved', 'i140_filed', 'i140_approved', 'waiting_pd',
 ] as const
 export const VN_STAGES = [
   'nvc', 'ds260_submitted', 'dq', 'interview_scheduled', 'consular_interview', 'visa_issued', 'entered_us',
@@ -26,6 +26,7 @@ export const STAGE_LABELS: Record<Eb3Stage, string> = {
   screening: 'Screening',
   contract: 'Contract signed',
   employer_match: 'Employer matched',
+  perm_pending: 'Pending PERM filing',
   perm_filed: 'PERM filed',
   perm_approved: 'PERM approved',
   i140_filed: 'I-140 filed',

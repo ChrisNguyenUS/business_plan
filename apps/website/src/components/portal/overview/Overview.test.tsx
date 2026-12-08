@@ -39,7 +39,7 @@ describe('Overview with a full case', () => {
     const { container } = view(full);
     const card = screen.getByRole('region', { name: 'EB-3 Application' });
     expect(within(card).getByText('Phase 1 of 3')).toBeTruthy();
-    expect(within(card).getByText('3 of 14 milestones completed')).toBeTruthy();
+    expect(within(card).getByText('4 of 15 milestones completed')).toBeTruthy();
     expect(within(card).getByText('The PERM labor certification application has been submitted to the Department of Labor.')).toBeTruthy();
     expect(within(card).getByText('Restaurant Cook · ABC Restaurant LLC')).toBeTruthy();
     expect(card.querySelector('[aria-current="step"]')?.textContent).toContain('Employer & PERM');

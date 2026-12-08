@@ -97,7 +97,7 @@ const vi: Omit<PortalCopy, 'eb3Portal' | 'documents' | 'family' | 'messages' | '
   },
   eb3Stage: {
     screening: 'Sàng lọc hồ sơ', contract: 'Đã ký hợp đồng', employer_match: 'Đã có chủ lao động',
-    perm_filed: 'Đã nộp PERM', perm_approved: 'PERM được duyệt', i140_filed: 'Đã nộp I-140',
+    perm_pending: 'Đang chuẩn bị nộp PERM', perm_filed: 'Đã nộp PERM', perm_approved: 'PERM được duyệt', i140_filed: 'Đã nộp I-140',
     i140_approved: 'I-140 được duyệt', waiting_pd: 'Chờ đến priority date', nvc: 'NVC đã tạo hồ sơ',
     ds260_submitted: 'Đã nộp DS-260', dq: 'Hồ sơ đủ điều kiện (DQ)', interview_scheduled: 'Đã có lịch phỏng vấn',
     consular_interview: 'Đã phỏng vấn lãnh sự', visa_issued: 'Đã cấp visa', entered_us: 'Đã nhập cảnh Mỹ',
@@ -158,7 +158,7 @@ const en: Omit<PortalCopy, 'eb3Portal' | 'documents' | 'family' | 'messages' | '
   },
   eb3Stage: {
     screening: 'Screening', contract: 'Contract signed', employer_match: 'Employer matched',
-    perm_filed: 'PERM filed', perm_approved: 'PERM approved', i140_filed: 'I-140 filed',
+    perm_pending: 'Pending PERM filing', perm_filed: 'PERM filed', perm_approved: 'PERM approved', i140_filed: 'I-140 filed',
     i140_approved: 'I-140 approved', waiting_pd: 'Waiting for priority date', nvc: 'NVC case created',
     ds260_submitted: 'DS-260 submitted', dq: 'Documentarily qualified (DQ)', interview_scheduled: 'Interview scheduled',
     consular_interview: 'Interview completed', visa_issued: 'Visa issued', entered_us: 'Entered the US',

@@ -11,9 +11,9 @@ const milestones = [
   { stage: 'dq' as const, flag: 'waiting_government' as const, completed_on: null, client_note: 'Waiting on NVC', internal_note: 'call Tuesday', updated_at: '2026-12-06T00:00:00Z' },
 ]
 
-it('lists the 14 consular milestones with state, status and note markers', () => {
+it('lists the 15 consular milestones with state, status and note markers', () => {
   render(<Eb3Milestones caseId="c1" path="vn_consular" stage="dq" milestones={milestones} />)
-  expect(screen.getAllByRole('listitem')).toHaveLength(14)
+  expect(screen.getAllByRole('listitem')).toHaveLength(15)
   const row = screen.getByText('Documentarily qualified').closest('li')!
   expect(row.textContent).toContain('Current')
   expect(row.textContent).toContain('Waiting for government')

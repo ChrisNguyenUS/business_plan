@@ -10,6 +10,9 @@ function quotedList(re: RegExp): string[] {
   return match[1].split(',').map((s) => s.trim().replace(/^'|'$/g, ''))
 }
 
+// perm_pending arrived in 035 (see migration-035.test.ts)
+const IN_026 = EB3_STAGES.filter((s) => s !== 'perm_pending')
+
 function fnBody(name: string): string {
   const m = new RegExp(`CREATE (?:OR REPLACE )?FUNCTION public\\.${name}\\([\\s\\S]*?\\$\\$([\\s\\S]*?)\\$\\$;`).exec(sql)
   if (!m) throw new Error(`function ${name} not found`)
@@ -18,7 +21,7 @@ function fnBody(name: string): string {
 
 describe('migration 026 stages', () => {
   it('knows exactly the stages of stages.ts, in order', () => {
-    expect(quotedList(/eb3_cases_stage_known CHECK \(stage IN \(([^)]*)\)\)/)).toEqual([...EB3_STAGES])
+    expect(quotedList(/eb3_cases_stage_known CHECK \(stage IN \(([^)]*)\)\)/)).toEqual(IN_026)
   })
 
   it('ties consular and adjustment stages to their paths', () => {
@@ -28,7 +31,7 @@ describe('migration 026 stages', () => {
 
   it('keeps waiting_pd and the side stages out of the milestone table', () => {
     const allowed = quotedList(/CREATE TABLE public\.eb3_milestones \([\s\S]*?stage\s+text NOT NULL CHECK \(stage IN \(([^)]*)\)\)/)
-    expect(allowed).toEqual(EB3_STAGES.filter((s) => !['waiting_pd', 'on_hold', 'cancelled'].includes(s)))
+    expect(allowed).toEqual(IN_026.filter((s) => !['waiting_pd', 'on_hold', 'cancelled'].includes(s)))
   })
 
   it('moves rows from the old meaning of consular_interview to interview_scheduled without logging them', () => {

@@ -1,7 +1,7 @@
 // What portal_my_services() (migration 026) returns. Keys mirror the internal
 // app; labels live in copy.ts and eb3-copy.ts.
 
-export const EB3_SHARED = ['screening', 'contract', 'employer_match', 'perm_filed', 'perm_approved', 'i140_filed', 'i140_approved', 'waiting_pd'] as const;
+export const EB3_SHARED = ['screening', 'contract', 'employer_match', 'perm_pending', 'perm_filed', 'perm_approved', 'i140_filed', 'i140_approved', 'waiting_pd'] as const;
 export const EB3_VN = ['nvc', 'ds260_submitted', 'dq', 'interview_scheduled', 'consular_interview', 'visa_issued', 'entered_us'] as const;
 export const EB3_US = ['i485_filed', 'biometrics_interview', 'green_card'] as const;
 export const EB3_SIDE = ['on_hold', 'cancelled'] as const;

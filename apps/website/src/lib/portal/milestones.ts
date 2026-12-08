@@ -3,7 +3,7 @@ import { EB3_US, EB3_VN, type Eb3Path, type Eb3Stage, type MilestoneFlag, type M
 export type MilestoneState = 'completed' | 'current' | 'upcoming';
 
 const SIDE: Eb3Stage[] = ['on_hold', 'cancelled'];
-const PHASE_ONE: Eb3Stage[] = ['screening', 'contract', 'employer_match', 'perm_filed', 'perm_approved'];
+const PHASE_ONE: Eb3Stage[] = ['screening', 'contract', 'employer_match', 'perm_pending', 'perm_filed', 'perm_approved'];
 const PHASE_TWO: Eb3Stage[] = ['i140_filed', 'i140_approved'];
 // Real filing / approval dates staff already keep on the case row.
 const REAL_DATE = {

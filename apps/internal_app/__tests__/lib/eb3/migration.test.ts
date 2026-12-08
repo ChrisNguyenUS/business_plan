@@ -11,7 +11,8 @@ function quotedList(re: RegExp): string[] {
 }
 
 const ADDED_IN_026 = ['ds260_submitted', 'dq', 'interview_scheduled']
-const known021 = (list: readonly string[]) => list.filter((s) => !ADDED_IN_026.includes(s))
+const ADDED_LATER = [...ADDED_IN_026, 'perm_pending'] // perm_pending: 035
+const known021 = (list: readonly string[]) => list.filter((s) => !ADDED_LATER.includes(s))
 
 describe('migration 021 matches stages.ts (minus the stages 026 added)', () => {
   it('knows exactly the stages of stages.ts known in 021, in order', () => {

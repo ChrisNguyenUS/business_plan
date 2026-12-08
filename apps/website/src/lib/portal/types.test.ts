@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { EB3_STAGES, EB3_VN, normalizeEb3, parsePortalData } from './types';
 
 describe('stages', () => {
-  it('has the seven consular stages in order and 20 stages in all', () => {
+  it('has the seven consular stages in order and 21 stages in all', () => {
     expect([...EB3_VN]).toEqual(['nvc', 'ds260_submitted', 'dq', 'interview_scheduled', 'consular_interview', 'visa_issued', 'entered_us']);
-    expect(EB3_STAGES).toHaveLength(20);
+    expect(EB3_STAGES).toHaveLength(21);
   });
 });
 
