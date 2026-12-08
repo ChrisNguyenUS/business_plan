@@ -1,19 +1,13 @@
 import fs from 'fs'
 import path from 'path'
 import { askRecord, type ChatDeps } from '@/lib/ai/chat-run'
-import type { ClientPeekData, CasePeekData } from '@/lib/peek/types'
+import type { ClientPeekData } from '@/lib/peek/types'
 
 const ID = '11111111-1111-4111-8111-111111111111'
-const FORM = '22222222-2222-4222-8222-222222222222'
 
 const client: ClientPeekData = {
   kind: 'client', id: ID, name: 'Tran, Lan', phone: null, email: null, aNumber: null, dateOfBirth: null, address: null,
   cases: [], eb3: [], notes: [], legacyNotes: null, tasks: [], today: '2026-12-08', starred: false, isAdmin: false,
-}
-const kase: CasePeekData = {
-  kind: 'case', id: ID, name: 'Tran, Lan', clientId: null, status: 'filed', caseType: 'N-400',
-  forms: [{ id: FORM, formType: 'N-400', receipt: null }], notes: [], legacyNotes: null, tasks: [], today: '2026-12-08',
-  starred: false, isAdmin: false,
 }
 
 function deps(over: Partial<ChatDeps> = {}): ChatDeps {

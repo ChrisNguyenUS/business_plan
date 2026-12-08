@@ -22,10 +22,10 @@ const run = (data: Parameters<typeof validateChat>[0], proposals: unknown[], rep
   validateChat(data, { reply, proposals })
 
 it('has a strict schema with every property required', () => {
-  const item = (CHAT_SCHEMA as any).properties.proposals.items
+  const item = CHAT_SCHEMA.properties.proposals.items
   expect(item.additionalProperties).toBe(false)
-  expect(item.required.sort()).toEqual(Object.keys(item.properties).sort())
-  expect((CHAT_SCHEMA as any).required).toEqual(['reply', 'proposals'])
+  expect([...item.required].sort()).toEqual(Object.keys(item.properties).sort())
+  expect(CHAT_SCHEMA.required).toEqual(['reply', 'proposals'])
 })
 
 it('accepts a client field with before and after, normalising the value', () => {
