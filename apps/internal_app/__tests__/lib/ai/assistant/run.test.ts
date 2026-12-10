@@ -212,6 +212,49 @@ describe('askAssistant loop', () => {
   })
 })
 
+describe('multi-step requests', () => {
+  const clientArgs = { first_name: 'John', last_name: 'Doe', date_of_birth: '2/3/1943' }
+
+  it('a note_remaining_steps call next to a write returns the card plus the steps; it is not counted as dropped', async () => {
+    const d = deps([{ content: null, toolCalls: [tool('create_client', clientArgs), tool('note_remaining_steps', { steps: ' mở hồ sơ EB-3 OW ' })] }])
+    const r = await askAssistant(d, [user('tạo khách John Doe và mở EB3')])
+    expect(r.ok && r.value.cards).toHaveLength(1)
+    expect(r.ok && r.value.remaining).toBe('mở hồ sơ EB-3 OW')
+    expect(r.ok && r.value.reply).not.toMatch(/Không chuẩn bị/)
+  })
+
+  it('no steps note (or an empty one, or no card) means no remaining', async () => {
+    const a = await askAssistant(deps([{ content: null, toolCalls: [tool('create_client', clientArgs)] }]), [user('x')])
+    expect(a.ok && 'remaining' in a.value).toBe(false)
+    const b = await askAssistant(deps([{ content: null, toolCalls: [tool('create_client', clientArgs), tool('note_remaining_steps', { steps: '  ' })] }]), [user('x')])
+    expect(b.ok && 'remaining' in b.value).toBe(false)
+    const c = await askAssistant(deps([{ content: 'Bạn cho mình họ nhé?', toolCalls: [tool('note_remaining_steps', { steps: 'x' })] }]), [user('x')])
+    expect(c.ok && c.value.cards).toEqual([])
+    expect(c.ok && 'remaining' in c.value).toBe(false)
+  })
+
+  it('steps recorded in a read round survive to the final card round; the note gets a tool result', async () => {
+    const d = deps([
+      { content: null, toolCalls: [tool('search_records', { query: 'Doe' }), tool('note_remaining_steps', { steps: 'then a task' })] },
+      { content: null, toolCalls: [tool('add_task', { title: 'Call' })] },
+    ])
+    const r = await askAssistant(d, [user('x')])
+    expect(r.ok && r.value.remaining).toBe('then a task')
+    expect(msgs(d, 1).filter((m) => m.role === 'tool').map((m) => m.content)).toContain('Noted.')
+  })
+
+  it('the system prompt tells the model to prepare one card, record the rest, copy dates verbatim and map unskilled to EB3_OW', async () => {
+    const d = deps([{ content: 'ok', toolCalls: [] }])
+    await askAssistant(d, [user('x')])
+    const system = d.complete.mock.calls[0][0].system as string
+    expect(system).toContain('note_remaining_steps')
+    expect(system).toMatch(/Prepare only the first card/)
+    expect(system).toContain('"2/3/1943"')
+    expect(system).toMatch(/Never convert them to YYYY-MM-DD/)
+    expect(system).toMatch(/unskilled.*EB3_OW/)
+  })
+})
+
 describe('cards are checked against the real records', () => {
   it('a card for a record this user cannot see is dropped', async () => {
     const d = deps([{ content: 'ok', toolCalls: [tool('create_case', { client_id: ID, form_type: 'n400' })] }], { load: jest.fn(async () => null) })

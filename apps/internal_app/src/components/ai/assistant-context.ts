@@ -12,6 +12,8 @@ export interface ChatTurn {
   role: 'user' | 'assistant'
   content: string
   cards?: AssistantCard[]
+  /** Steps the model says are left after this turn's cards (drives auto-continue). */
+  remaining?: string
   /** Result notes ("Created client …") are sent to the model but not shown. */
   hidden?: boolean
 }

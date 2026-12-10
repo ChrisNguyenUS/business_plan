@@ -5,7 +5,7 @@ import type { SearchHits } from '@/lib/search/types'
 import { buildRecordContext } from '../chat-context'
 import type { ToolCall, ToolChatMessage, ToolCompletion, ToolDefinition } from '../openrouter'
 import { assistantSystemPrompt } from './prompt'
-import { TOOL_DEFINITIONS, isReadTool, isWriteTool, toCard, type AssistantCard, type CardDuplicate } from './tools'
+import { NOTE_STEPS_TOOL, TOOL_DEFINITIONS, isMetaTool, isReadTool, isWriteTool, toCard, type AssistantCard, type CardDuplicate } from './tools'
 
 // The server loop of the global assistant, every dependency injected. Reads run
 // here with the signed-in user's session. Writes never run here: each write
@@ -25,6 +25,8 @@ export interface AssistantMessage {
 export interface AssistantAnswer {
   reply: string
   cards: AssistantCard[]
+  /** Steps the model says are left after these cards (only with cards). The browser may continue once a card is saved. */
+  remaining?: string
 }
 
 export interface AssistantDeps {
@@ -66,6 +68,13 @@ function cleanMessages(raw: unknown): ToolChatMessage[] | null {
   // Trimming can leave an assistant turn first; providers expect a user turn after the system message.
   while (out.length > 0 && out[0].role !== 'user') out.shift()
   return out
+}
+
+const MAX_STEPS_CHARS = 500
+
+function stepsFrom(call: ToolCall): string {
+  const raw = (call.arguments as { steps?: unknown } | null)?.steps
+  return typeof raw === 'string' ? raw.trim().slice(0, MAX_STEPS_CHARS) : ''
 }
 
 const clip = (s: string) => (s.length > MAX_RESULT_CHARS ? `${s.slice(0, MAX_RESULT_CHARS - 1)}…` : s)
@@ -149,6 +158,7 @@ export async function askAssistant(deps: AssistantDeps, raw: AssistantMessage[])
   const toolNames: string[] = []
   let tokens = 0
   let sawTokens = false
+  let remaining = ''
   const head = `ai.assistant user=${session.id} model=${deps.model()}`
   const done = (extra: string) =>
     deps.log(`${head} ${extra} tokens=${sawTokens ? tokens : 'n/a'} ms=${deps.now() - started} tools=${toolNames.join(',')}`)
@@ -168,11 +178,12 @@ export async function askAssistant(deps: AssistantDeps, raw: AssistantMessage[])
 
     const reads = toolCalls.filter((c) => isReadTool(c.name))
     const writes = toolCalls.filter((c) => isWriteTool(c.name))
+    for (const c of toolCalls) if (c.name === NOTE_STEPS_TOOL) remaining = stepsFrom(c)
 
     if (writes.length > 0 || reads.length === 0) {
       // Writes (or nothing usable) end the loop. Mixed reads are not run.
       const cards: AssistantCard[] = []
-      let dropped = toolCalls.length - writes.length - reads.length
+      let dropped = toolCalls.filter((c) => !isMetaTool(c.name)).length - writes.length - reads.length
       for (const call of writes.slice(0, MAX_CARDS)) {
         const base = toCard(call, deps.newId)
         const card = base ? await finishCard(deps, session, base) : null
@@ -190,7 +201,7 @@ export async function askAssistant(deps: AssistantDeps, raw: AssistantMessage[])
         return { ok: false, error: FAILED }
       }
       done(`ok=true rounds=${round} cards=${cards.length}`)
-      return { ok: true, value: { reply, cards } }
+      return { ok: true, value: remaining !== '' && cards.length > 0 ? { reply, cards, remaining } : { reply, cards } }
     }
 
     messages.push({
@@ -199,7 +210,7 @@ export async function askAssistant(deps: AssistantDeps, raw: AssistantMessage[])
       tool_calls: toolCalls.map((c) => ({ id: c.id, type: 'function', function: { name: c.name, arguments: JSON.stringify(c.arguments ?? {}) } })),
     })
     for (const call of toolCalls) {
-      const text = isReadTool(call.name) ? await runRead(deps, session, call) : 'Unknown tool.'
+      const text = isReadTool(call.name) ? await runRead(deps, session, call) : isMetaTool(call.name) ? 'Noted.' : 'Unknown tool.'
       messages.push({ role: 'tool', tool_call_id: call.id, content: text })
     }
     // A text answer next to read calls is not final: the model continues with the results.

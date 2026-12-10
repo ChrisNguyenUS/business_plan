@@ -13,13 +13,28 @@ const make = (name: string, args: unknown) => toCard(call(name, args), () => 'ca
 const field = (card: AssistantCard, key: string) => card.fields.find((f) => f.key === key)
 
 describe('tool definitions', () => {
-  it('lists the two read tools and six write tools, nothing that deletes, emails or changes status', () => {
+  it('asks for dates exactly as written, never converted', () => {
+    const create = TOOL_DEFINITIONS.find((t) => t.function.name === 'create_client')!
+    const dob = (create.function.parameters as { properties: Record<string, { description: string }> }).properties.date_of_birth.description
+    expect(dob).toMatch(/exactly as the user wrote/)
+    expect(dob).toContain('2/3/1943')
+    expect(dob).toMatch(/Do NOT convert/)
+    expect(dob).not.toMatch(/YYYY-MM-DD;/)
+    expect(create.function.description).toContain('never converted')
+  })
+  it('a verbatim ambiguous date reaches the card as ISO with the check flag', () => {
+    const card = make('create_client', { first_name: 'John', last_name: 'Doe', date_of_birth: '2/3/1943' })!
+    expect(field(card, 'date_of_birth')).toMatchObject({ value: '1943-02-03', flag: 'check' })
+  })
+
+  it('lists the two read tools, six write tools and the steps note, nothing that deletes, emails or changes status', () => {
     const names = TOOL_DEFINITIONS.map((t) => t.function.name).sort()
     expect(names).toEqual(
-      ['add_note', 'add_task', 'create_case', 'create_client', 'create_eb3_case', 'get_record', 'search_records', 'update_client'].sort()
+      ['add_note', 'add_task', 'create_case', 'create_client', 'create_eb3_case', 'get_record', 'note_remaining_steps', 'search_records', 'update_client'].sort()
     )
     expect(names.filter(isReadTool).sort()).toEqual(['get_record', 'search_records'])
     expect(names.filter(isWriteTool)).toHaveLength(6)
+    expect(isWriteTool('note_remaining_steps') || isReadTool('note_remaining_steps')).toBe(false)
     expect(names.join(' ')).not.toMatch(/delete|status|stage|email|payment|send/)
   })
 

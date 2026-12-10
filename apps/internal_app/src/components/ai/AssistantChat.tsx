@@ -5,6 +5,7 @@ import { Minus, SendHorizontal, Sparkles, SquarePen, X } from 'lucide-react'
 import { cn } from 'cn'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { AssistantCardView } from './AssistantCardView'
+import { visibleTurns } from '@/lib/ai/assistant/continue'
 import { useAssistant, type AssistantApi } from './assistant-context'
 
 const STARTERS = [
@@ -43,7 +44,7 @@ function IconButton({ label, onClick, disabled, children }: { label: string; onC
 }
 
 function Messages({ a }: { a: AssistantApi }) {
-  const visible = a.turns.filter((t) => !t.hidden)
+  const visible = visibleTurns(a.turns)
   const lastRole = visible.length > 0 ? visible[visible.length - 1].role : null
   return (
     <>
@@ -121,7 +122,7 @@ function ChatWindow({ a }: { a: AssistantApi }) {
     }
   }
 
-  const empty = a.turns.filter((t) => !t.hidden).length === 0 && !a.pending
+  const empty = visibleTurns(a.turns).length === 0 && !a.pending
 
   return (
     <TooltipProvider delayDuration={300}>

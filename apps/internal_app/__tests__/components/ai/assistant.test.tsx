@@ -249,3 +249,72 @@ it('Cmd+K has no Ask AI item without the assistant', () => {
   fireEvent.keyDown(window, { key: 'k', metaKey: true })
   expect(screen.queryByText(/Ask AI/)).toBeNull()
 })
+
+describe('auto-continue after Create', () => {
+  const eb3Card = { id: 'card-9', type: 'create_eb3_case', title: 'New EB-3 case', recordRef: { kind: 'client', id: NEW, label: 'Doe, John' }, fields: [{ key: 'path', label: 'Path', value: 'us_aos', type: 'enum', options: ['us_aos'], required: true }] }
+  const saved = { ok: true, value: { kind: 'client', id: NEW, href: `/clients/${NEW}`, summary: `Created client John Doe (id ${NEW}).` } }
+  const create = () => act(async () => fireEvent.click(screen.getByRole('button', { name: 'Create' })))
+
+  it('with steps recorded: one hidden follow-up after Create, shown only as the assistant reply; the new card still needs a click', async () => {
+    ask.mockResolvedValueOnce({ ok: true, value: { reply: 'Thẻ khách.', cards: [clientCard], remaining: 'mở hồ sơ EB-3' } })
+    ask.mockResolvedValueOnce(answer([eb3Card], 'Thẻ EB-3.'))
+    confirm.mockResolvedValue(saved)
+    open()
+    await send('tạo khách John Doe và mở EB3')
+    await create()
+    expect(ask).toHaveBeenCalledTimes(2)
+    const history = ask.mock.calls[1][0]
+    expect(history[history.length - 1].role).toBe('user')
+    expect(history[history.length - 1].content).toContain(`(id ${NEW})`)
+    expect(history[history.length - 1].content).toContain('mở hồ sơ EB-3')
+    expect(screen.getByText('Thẻ EB-3.')).toBeInTheDocument()
+    expect(screen.queryByText(/Tiếp tục các bước còn lại/)).toBeNull()
+    // not auto-confirmed
+    expect(confirm).toHaveBeenCalledTimes(1)
+    expect(screen.getByRole('button', { name: 'Create' })).toBeInTheDocument()
+  })
+
+  it('shows the typing dots while the follow-up is running', async () => {
+    let release: (v: unknown) => void = () => {}
+    ask.mockResolvedValueOnce({ ok: true, value: { reply: 'Thẻ khách.', cards: [clientCard], remaining: 'x' } })
+    ask.mockImplementationOnce(() => new Promise((r) => (release = r)))
+    confirm.mockResolvedValue(saved)
+    open()
+    await send('x')
+    await create()
+    expect(screen.getByRole('status', { name: 'Thinking' })).toBeInTheDocument()
+    await act(async () => release(answer([], 'Xong.')))
+    expect(screen.queryByRole('status', { name: 'Thinking' })).toBeNull()
+  })
+
+  it('without recorded steps nothing is sent', async () => {
+    ask.mockResolvedValue(answer())
+    confirm.mockResolvedValue(saved)
+    open()
+    await send('x')
+    await create()
+    expect(ask).toHaveBeenCalledTimes(1)
+  })
+
+  it('does not continue after Cancel, and stops after 3 auto-continues', async () => {
+    ask.mockResolvedValue({ ok: true, value: { reply: 'again', cards: [{ ...clientCard, id: 'c' }], remaining: 'more' } })
+    confirm.mockResolvedValue(saved)
+    open()
+    await send('x')
+    fireEvent.click(screen.getByRole('button', { name: 'Hủy' }))
+    expect(ask).toHaveBeenCalledTimes(1)
+
+    // fresh chat: every reply keeps asking for more, the loop must stop at 3
+    fireEvent.click(screen.getByRole('button', { name: 'New chat' }))
+    let n = 0
+    ask.mockClear()
+    ask.mockImplementation(async () => ({ ok: true, value: { reply: `r${n}`, cards: [{ ...clientCard, id: `c${++n}` }], remaining: 'more' } }))
+    await send('y')
+    for (let i = 0; i < 5; i++) {
+      const btn = screen.queryByRole('button', { name: 'Create' })
+      if (!btn) break
+      await act(async () => fireEvent.click(btn))
+    }
+    expect(ask).toHaveBeenCalledTimes(1 + 3)
+  })
+})

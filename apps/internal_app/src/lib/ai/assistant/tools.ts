@@ -15,6 +15,9 @@ import type { ToolDefinition } from '../openrouter'
 
 export const READ_TOOLS = ['search_records', 'get_record'] as const
 export const WRITE_TOOLS = ['create_client', 'update_client', 'create_case', 'create_eb3_case', 'add_task', 'add_note'] as const
+/** Metadata only: records what is left of a multi-step request. Never a card, never touches data. */
+export const NOTE_STEPS_TOOL = 'note_remaining_steps'
+export const isMetaTool = (name: string): boolean => name === NOTE_STEPS_TOOL
 export type CardType = (typeof WRITE_TOOLS)[number]
 export type RecordKind = 'client' | 'case' | 'eb3'
 
@@ -245,9 +248,16 @@ export function evaluateCard(type: CardType, submitted: Record<string, string>, 
 
 function stringProps(specs: FieldSpec[]) {
   const props: Record<string, { type: 'string'; description: string; enum?: readonly string[] }> = {}
-  for (const s of specs) props[s.key] = { type: 'string', description: s.hint, ...(s.options ? { enum: s.options } : {}) }
+  for (const s of specs) {
+    const description = s.key === 'date_of_birth' ? `Date of birth. ${DATE_VERBATIM_RULE}` : s.hint
+    props[s.key] = { type: 'string', description, ...(s.options ? { enum: s.options } : {}) }
+  }
   return props
 }
+
+/** Dates are copied as typed; the server parses them and flags day/month ambiguity. */
+export const DATE_VERBATIM_RULE =
+  'Copy the date exactly as the user wrote it (for example "2/3/1943"). Do NOT convert it to YYYY-MM-DD and do not swap day and month: the server reads it and asks staff to check ambiguous dates.'
 
 const UUID_PROP = (what: string) => ({ type: 'string', description: `${what} (uuid from a search_records or get_record result)` })
 
@@ -271,7 +281,7 @@ export const TOOL_DEFINITIONS: ToolDefinition[] = [
   ),
   def(
     'create_client',
-    'Prepare a new client for staff to confirm. Copy values exactly as written; leave out what was not given (never guess). Dates exactly as written in the message.',
+    'Prepare a new client for staff to confirm. Copy values exactly as written; leave out what was not given (never guess). Dates exactly as written in the message (e.g. "2/3/1943"), never converted.',
     stringProps(SPECS.create_client),
     ['first_name', 'last_name']
   ),
@@ -305,6 +315,12 @@ export const TOOL_DEFINITIONS: ToolDefinition[] = [
       record_id: UUID_PROP('Linked record id'),
     },
     ['title']
+  ),
+  def(
+    NOTE_STEPS_TOOL,
+    'Call this together with a write tool when the staff request still has steps left after this card (for example the case that needs the new client). Give the remaining steps in one short sentence. Do not call it when this card finishes the request. It saves nothing.',
+    { steps: { type: 'string', description: 'What is still to do after this card, one short sentence' } },
+    ['steps']
   ),
   def(
     'add_note',
