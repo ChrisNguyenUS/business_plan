@@ -5,14 +5,12 @@ import { Button } from '@/components/ui/button'
 import { disconnectPortal, inviteToPortal } from '@/actions/portal'
 import type { Result } from '@/lib/jobs/types'
 import type { PortalStatus } from '@/lib/portal/status'
-import { formatDate } from '@/lib/utils'
-
-const SENT = {
-  set_password_sent: 'Invite sent. The client sets a password from the email.',
-  claim_sent: 'Invite sent. The client signs in from the email to see their file.',
-} as const
+import { useLang, useT } from '@/i18n/client'
+import { formatDate } from '@/i18n/format'
 
 export function PortalAccess({ clientId, status, isAdmin }: { clientId: string; status: Result<PortalStatus>; isAdmin: boolean }) {
+  const t = useT().clients.portal
+  const lang = useLang()
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState<{ tone: 'ok' | 'error'; text: string } | null>(null)
 
@@ -25,30 +23,31 @@ export function PortalAccess({ clientId, status, isAdmin }: { clientId: string; 
     setMessage(result.ok ? { tone: 'ok', text: ok(result.value) } : { tone: 'error', text: result.error })
   }
 
-  const invite = () => run(() => inviteToPortal(clientId), (v) => SENT[v as keyof typeof SENT] ?? 'Invite sent.')
-  const disconnect = () => run(() => disconnectPortal(clientId), () => 'Disconnected.')
+  const invite = () => run(() => inviteToPortal(clientId), (v) =>
+    v === 'set_password_sent' ? t.setPasswordSent : v === 'claim_sent' ? t.claimSent : t.sent)
+  const disconnect = () => run(() => disconnectPortal(clientId), () => t.disconnected)
 
   return (
     <div className="rounded-lg border border-line bg-background px-4 py-3">
-      <p className="mb-1.5 text-xs text-fg-tertiary">Portal access</p>
+      <p className="mb-1.5 text-xs text-fg-tertiary">{t.title}</p>
       {!status.ok ? (
         <p className="text-sm text-fg-secondary">{status.error}</p>
       ) : (
         <div className="flex flex-wrap items-center gap-3">
           <span className="text-sm font-medium text-fg">
-            {status.value.state === 'none' && 'Not invited'}
+            {status.value.state === 'none' && t.notInvited}
             {status.value.state === 'invited' &&
-              `Invited${status.value.since ? ` ${formatDate(status.value.since)}` : ''}`}
-            {status.value.state === 'connected' && 'Connected'}
+              t.invited(status.value.since ? formatDate(status.value.since, lang) : null)}
+            {status.value.state === 'connected' && t.connected}
           </span>
           {status.value.state === 'none' && (
-            <Button size="sm" variant="outline" disabled={busy} onClick={invite}>Invite to portal</Button>
+            <Button size="sm" variant="outline" disabled={busy} onClick={invite}>{t.invite}</Button>
           )}
           {status.value.state === 'invited' && (
-            <Button size="sm" variant="outline" disabled={busy} onClick={invite}>Resend</Button>
+            <Button size="sm" variant="outline" disabled={busy} onClick={invite}>{t.resend}</Button>
           )}
           {status.value.state !== 'none' && isAdmin && (
-            <Button size="sm" variant="ghost" disabled={busy} onClick={disconnect}>Disconnect</Button>
+            <Button size="sm" variant="ghost" disabled={busy} onClick={disconnect}>{t.disconnect}</Button>
           )}
         </div>
       )}

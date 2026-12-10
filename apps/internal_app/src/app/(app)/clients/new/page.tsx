@@ -3,6 +3,7 @@ import { PageHeader } from '@/components/layout/PageHeader'
 import { notFound, redirect } from 'next/navigation'
 import { ClientForm } from '@/components/clients/ClientForm'
 import { isAiConfigured } from '@/lib/ai/openrouter'
+import { getT } from '@/i18n/server'
 import { getLeadConversion, getLeadPrefill } from '@/actions/leads'
 
 export const dynamic = 'force-dynamic'
@@ -13,6 +14,8 @@ export default async function NewClientPage({
   searchParams: Promise<{ fromLead?: string }>
 }) {
   const { fromLead } = await searchParams
+  const t = await getT()
+  const p = t.clients.pages
 
   let prefill: Awaited<ReturnType<typeof getLeadPrefill>> = null
   if (fromLead !== undefined) {
@@ -28,11 +31,12 @@ export default async function NewClientPage({
     <>
       <PageHeader
         icon={Users}
-        title="New client"
-        breadcrumb={[{ label: 'Clients', href: '/clients' }]}
+        title={p.newTitle}
+        navLabel={t.shell.breadcrumb}
+        breadcrumb={[{ label: t.nav.clients, href: '/clients' }]}
         actions={
           <span className="text-xs text-fg-tertiary">
-            Create a client profile — enter once, reuse across all cases
+            {p.newSubtitle}
           </span>
         }
       />
@@ -41,14 +45,14 @@ export default async function NewClientPage({
         <div className="flex items-center gap-2 p-4 rounded-lg bg-brand-soft text-sm text-primary">
           <UserPlus className="size-3.5" aria-hidden />
           <span>
-            Converting N400Ready lead <strong>{prefill.displayName}</strong> — check the details
-            and enter date of birth to finish.
+            {p.converting} <strong>{prefill.displayName}</strong>
+            {p.convertingRest}
           </span>
         </div>
       )}
       {prefill?.nameSplitFrom && (
         <p className="text-sm text-fg-secondary -mt-3">
-          Name filled from “{prefill.nameSplitFrom}” — check first/last order.
+          {p.nameSplit(prefill.nameSplitFrom)}
         </p>
       )}
       <div

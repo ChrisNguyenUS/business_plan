@@ -14,7 +14,10 @@ import { getEb3CasesForClient } from '@/actions/eb3'
 import { Eb3StageChip } from '@/components/eb3/Eb3StageChip'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
-import { getInitials, formatDate, timeAgo } from '@/lib/utils'
+import { getInitials } from '@/lib/utils'
+import { getLang } from '@/i18n/server'
+import { dictionaryFor } from '@/i18n/dictionaries'
+import { formatDate, formatDateShort, formatTimeAgo } from '@/i18n/format'
 import type { ServiceTag } from '@/types'
 import { getJobsForClient } from '@/actions/jobs'
 import JobProgressBar from '@/components/jobs/JobProgressBar'
@@ -62,6 +65,9 @@ export default async function ClientProfilePage({
   params: Promise<{ id: string }>
   searchParams: Promise<{ already?: string }>
 }) {
+  const lang = await getLang()
+  const t = dictionaryFor(lang)
+  const d = t.clients.detail
   const { id } = await params
   const { already } = await searchParams
   const client = await getClient(id).catch(() => null)
@@ -112,7 +118,8 @@ export default async function ClientProfilePage({
       <PageHeader
         icon={Users}
         title={`${client.first_name} ${client.last_name}`}
-        breadcrumb={[{ label: 'Clients', href: '/clients' }]}
+        breadcrumb={[{ label: t.nav.clients, href: '/clients' }]}
+        navLabel={t.shell.breadcrumb}
         actions={<FavoriteButton kind="client" target={id} initial={starred} />}
       />
     <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_20rem]">
@@ -120,10 +127,7 @@ export default async function ClientProfilePage({
       {already === '1' && (
         <div className="flex items-center gap-2 p-4 rounded-lg bg-amber-50 text-sm text-amber-800">
           <TriangleAlert className="size-3.5" aria-hidden />
-          <span>
-            This lead was already converted by someone else — the details you typed were not
-            saved. Review this client and edit if needed.
-          </span>
+          <span>{d.alreadyConverted}</span>
         </div>
       )}
       {pendingRequest && (
@@ -143,7 +147,7 @@ export default async function ClientProfilePage({
                   href={`/eb3/${eb3.id}`}
                   className="inline-flex items-center gap-2 text-sm text-primary hover:underline"
                 >
-                  EB-3 case <Eb3StageChip stage={eb3.stage} />
+                  {d.eb3Case} <Eb3StageChip stage={eb3.stage} />
                 </Link>
               </li>
             ))}
@@ -173,17 +177,17 @@ export default async function ClientProfilePage({
                 className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline mt-1"
               >
                 <TrendingUp className="size-3.5" aria-hidden />
-                Source: N400Ready lead
+                {d.sourceLead}
               </Link>
             )}
             <div className="flex flex-wrap gap-1.5 mt-2">
               {services.map((s) => (
-                <Chip key={s} tone={SERVICE_TONES[s] ?? 'gray'} className="capitalize">
-                  {s}
+                <Chip key={s} tone={SERVICE_TONES[s] ?? 'gray'}>
+                  {t.clients.services[s] ?? s}
                 </Chip>
               ))}
               {services.length === 0 && (
-                <span className="text-[11px] text-fg-tertiary">No services tagged</span>
+                <span className="text-[11px] text-fg-tertiary">{d.noServices}</span>
               )}
             </div>
           </div>
@@ -204,13 +208,13 @@ export default async function ClientProfilePage({
           <Button asChild variant="outline" size="sm">
             <Link href={`/clients/${client.id}/edit`}>
               <Pencil aria-hidden />
-              Edit
+              {d.edit}
             </Link>
           </Button>
           <Button asChild size="sm">
             <Link href={`/cases/new?clientId=${client.id}`}>
               <Plus aria-hidden />
-              New Case
+              {d.newCase}
             </Link>
           </Button>
         </div>
@@ -221,18 +225,18 @@ export default async function ClientProfilePage({
         className="bg-background rounded-lg p-6 border border-line"
       >
         <h3 className="text-sm font-medium text-fg mb-4 pb-3 border-b border-line">
-          Personal Information
+          {d.personalInfo}
         </h3>
         <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-          <InfoBlock label="Date of Birth" value={formatDate(client.date_of_birth)} />
-          <InfoBlock label="Country of Birth" value={client.country_of_birth} />
-          <InfoBlock label="Marital Status" value={client.marital_status} />
-          <InfoBlock label="Phone" value={client.phone} hint={clientPhoneNote(client.phone_updated_by_client_at)} />
-          <InfoBlock label="Email" value={client.email} />
-          <InfoBlock label="Portal language" value={client.preferred_language === 'vi' ? 'Tiếng Việt' : client.preferred_language === 'en' ? 'English' : null} />
-          <InfoBlock label="Address" value={addressStr} />
-          <InfoBlock label="A-Number" value={client.a_number ? `A# ${client.a_number}` : null} />
-          <InfoBlock label="SSN" value={client.ssn ? '•••-••-••••' : null} />
+          <InfoBlock label={d.dateOfBirth} value={client.date_of_birth ? formatDate(client.date_of_birth, lang) : ''} />
+          <InfoBlock label={d.countryOfBirth} value={client.country_of_birth} />
+          <InfoBlock label={d.maritalStatus} value={client.marital_status ? (t.clients.marital[client.marital_status] ?? client.marital_status) : null} />
+          <InfoBlock label={d.phone} value={client.phone} hint={clientPhoneNote(client.phone_updated_by_client_at, lang)} />
+          <InfoBlock label={d.email} value={client.email} />
+          <InfoBlock label={d.portalLanguage} value={client.preferred_language === 'vi' || client.preferred_language === 'en' ? t.clients.languageOf[client.preferred_language] : null} />
+          <InfoBlock label={d.address} value={addressStr} />
+          <InfoBlock label={d.aNumber} value={client.a_number ? `A# ${client.a_number}` : null} />
+          <InfoBlock label={d.ssn} value={client.ssn ? '•••-••-••••' : null} />
         </div>
       </div>
 
@@ -241,18 +245,18 @@ export default async function ClientProfilePage({
         className="bg-background rounded-lg p-6 border border-line"
       >
         <div className="flex justify-between items-center mb-4 pb-3 border-b border-line">
-          <h3 className="text-sm font-medium text-fg">Case History</h3>
+          <h3 className="text-sm font-medium text-fg">{d.caseHistory}</h3>
           <Link
             href={`/cases/new?clientId=${client.id}`}
             className="text-xs font-medium flex items-center gap-1 text-primary hover:underline"
           >
             <Plus className="size-3.5" aria-hidden />
-            New Case
+            {d.newCase}
           </Link>
         </div>
 
         {!cases || cases.length === 0 ? (
-          <p className="text-sm text-fg-tertiary py-4 text-center">No cases yet.</p>
+          <p className="text-sm text-fg-tertiary py-4 text-center">{d.noCases}</p>
         ) : (
           <div className="space-y-3">
             {cases.map((c: any) => {
@@ -270,17 +274,13 @@ export default async function ClientProfilePage({
                       <FolderOpen className="size-4 text-brand" aria-hidden />
                     </div>
                     <div>
-                      <p className="text-sm font-semibold text-fg capitalize">
-                        {c.case_type} case
+                      <p className="text-sm font-semibold text-fg">
+                        {d.caseTitle(t.clients.services[c.case_type] ?? c.case_type)}
                         {firstForm && ` · ${firstForm.form_type.toUpperCase()}`}
                       </p>
                       <p className="text-[11px] text-fg-tertiary">
                         #{c.id.slice(0, 8).toUpperCase()} ·{' '}
-                        {new Date(c.created_at).toLocaleDateString('en-US', {
-                          month: 'short',
-                          day: 'numeric',
-                          year: 'numeric',
-                        })}
+                        {formatDateShort(c.created_at, lang)}
                       </p>
                     </div>
                   </div>
@@ -301,18 +301,18 @@ export default async function ClientProfilePage({
           className="bg-background rounded-lg p-6 border border-line"
         >
           <div className="flex justify-between items-center mb-4 pb-3 border-b border-line">
-            <h3 className="text-sm font-medium text-fg">Business services</h3>
+            <h3 className="text-sm font-medium text-fg">{d.businessServices}</h3>
             <Link
               href={`/jobs/new?client_id=${client.id}`}
               className="text-xs font-medium flex items-center gap-1 text-primary hover:underline"
             >
               <Plus className="size-3.5" aria-hidden />
-              New Job
+              {d.newJob}
             </Link>
           </div>
 
           {jobs.length === 0 ? (
-            <p className="text-sm text-fg-tertiary py-4 text-center">No business services yet.</p>
+            <p className="text-sm text-fg-tertiary py-4 text-center">{d.noJobs}</p>
           ) : (
             <div className="space-y-3">
               {jobs.map((job) => (
@@ -324,10 +324,10 @@ export default async function ClientProfilePage({
                 >
                   <div className="min-w-0">
                     <p className="flex items-center gap-2 text-sm font-semibold text-fg">
-                      <span className="truncate">{job.description || 'Untitled job'}</span>
+                      <span className="truncate">{job.description || d.untitledJob}</span>
                       <NewDocumentsChip documents={job.documents} />
                     </p>
-                    <p className="text-[11px] text-fg-tertiary">Updated {timeAgo(job.updated_at)}</p>
+                    <p className="text-[11px] text-fg-tertiary">{d.updated(formatTimeAgo(job.updated_at, lang))}</p>
                   </div>
                   <div className="flex items-center gap-4 shrink-0">
                     <JobProgressBar

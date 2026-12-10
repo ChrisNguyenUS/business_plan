@@ -21,6 +21,8 @@ import { ClientFieldCell } from '@/components/inline/cells'
 import { EmptyState } from '@/components/ui/empty-state'
 import { Button } from '@/components/ui/button'
 import { AskAiButton } from '@/components/ai/AskAiButton'
+import { getT } from '@/i18n/server'
+import type { Dictionary } from '@/i18n/dictionaries'
 
 export const dynamic = 'force-dynamic'
 
@@ -31,14 +33,16 @@ const SERVICE_TONES: Record<ServiceTag, ChipTone> = {
   ai: 'purple',
 }
 
-const COLUMNS: DataColumn[] = [
-  { key: 'client', label: 'Client', icon: User, className: 'w-72' },
-  { key: 'phone', label: 'Phone', icon: Phone },
-  { key: 'email', label: 'Email', icon: AtSign },
-  { key: 'a_number', label: 'A-Number', icon: Hash },
-  { key: 'services', label: 'Services', icon: Briefcase },
-  { key: 'actions', label: 'Actions', icon: Plus, className: 'w-32' },
-]
+function columns(c: Dictionary['clients']['list']['columns']): DataColumn[] {
+  return [
+    { key: 'client', label: c.client, icon: User, className: 'w-72' },
+    { key: 'phone', label: c.phone, icon: Phone },
+    { key: 'email', label: c.email, icon: AtSign },
+    { key: 'a_number', label: c.aNumber, icon: Hash },
+    { key: 'services', label: c.services, icon: Briefcase },
+    { key: 'actions', label: c.actions, icon: Plus, className: 'w-32' },
+  ]
+}
 
 interface ClientListItem {
   id: string
@@ -76,6 +80,8 @@ export default async function ClientsPage({
   searchParams: Promise<{ q?: string; peek?: string | string[] }>
 }) {
   const params = await searchParams
+  const t = await getT()
+  const l = t.clients.list
   const peek = parsePeek(params.peek)
   const adminCheck = isCurrentUserAdmin()
   const [clients, saved, isAdmin, peekData] = await Promise.all([
@@ -86,9 +92,9 @@ export default async function ClientsPage({
   ])
   const bulk: BulkConfig = {
     page: 'clients',
-    noun: ['client', 'clients'],
+    noun: l.noun,
     remove: isAdmin ? { mode: 'delete', kind: 'client' } : { mode: 'request', kind: 'client' },
-    csvColumns: ['Last name', 'First name', 'Middle name', 'Phone', 'Email', 'A-Number', 'Services', 'ID'],
+    csvColumns: l.csv,
   }
 
   return (
@@ -96,24 +102,25 @@ export default async function ClientsPage({
       <PageHeader
         flush
         icon={Users}
-        title="Clients"
+        title={t.nav.clients}
+        navLabel={t.shell.breadcrumb}
         actions={
           <>
             <AskAiButton
-              label="New client from note"
+              label={l.newFromNote}
               prefill={'Tạo khách mới từ note sau:\n'}
               className="h-7 rounded-lg border border-border bg-background px-2.5 text-[0.8rem] font-medium hover:bg-muted"
             />
             <Button asChild variant="outline" size="sm">
               <Link href="/clients/bulk-import">
                 <Upload aria-hidden />
-                Bulk Import
+                {l.bulkImport}
               </Link>
             </Button>
             <Button asChild size="sm">
               <Link href="/clients/new">
                 <UserPlus aria-hidden />
-                New Client
+                {l.newClient}
               </Link>
             </Button>
           </>
@@ -121,12 +128,12 @@ export default async function ClientsPage({
       />
       <div className="-mx-6 -mb-6">
         <ViewBar
-          views={[{ label: params.q ? 'Search results' : 'All Clients', href: '/clients', active: true }]}
+          views={[{ label: params.q ? l.searchResults : l.allClients, href: '/clients', active: true }]}
           count={clients.length}
           saved={saved}
           search={{
             name: 'q',
-            placeholder: 'Search name, A-Number, phone, email…',
+            placeholder: l.searchPlaceholder,
             defaultValue: params.q,
             clearHref: '/clients',
           }}
@@ -134,12 +141,12 @@ export default async function ClientsPage({
         {clients.length === 0 ? (
           <EmptyState
             icon={Users}
-            title={params.q ? `No clients matching "${params.q}"` : 'No clients yet'}
-            action={params.q ? { label: 'Clear search', href: '/clients' } : { label: 'Add your first client', href: '/clients/new' }}
+            title={params.q ? l.emptyMatching(params.q) : l.emptyNone}
+            action={params.q ? { label: l.clearSearch, href: '/clients' } : { label: l.addFirst, href: '/clients/new' }}
           />
         ) : (
           <BulkTable key={normalizeQuery('clients', params)} rows={clientBulkRows(clients as ClientListItem[])} config={bulk}>
-          <DataTable selectable columns={COLUMNS} footer={`${clients.length} client${clients.length !== 1 ? 's' : ''}`}>
+          <DataTable selectable columns={columns(l.columns)} footer={l.count(clients.length)}>
             {clients.map((client: any) => {
               const services: ServiceTag[] = client.services_used ?? []
               return (
@@ -164,12 +171,12 @@ export default async function ClientsPage({
                   </DataCell>
                   <DataCell>
                     {services.length === 0 ? (
-                      <MutedText>None</MutedText>
+                      <MutedText>{t.common.none}</MutedText>
                     ) : (
                       <span className="flex gap-1">
                         {services.map((s) => (
-                          <Chip key={s} tone={SERVICE_TONES[s] ?? 'gray'} className="capitalize">
-                            {s}
+                          <Chip key={s} tone={SERVICE_TONES[s] ?? 'gray'}>
+                            {t.clients.services[s] ?? s}
                           </Chip>
                         ))}
                       </span>
@@ -181,7 +188,7 @@ export default async function ClientsPage({
                       className="inline-flex items-center gap-1 text-xs text-fg-secondary hover:text-fg hover:underline"
                     >
                       <Plus className="size-3" aria-hidden />
-                      New Case
+                      {l.newCase}
                     </Link>
                   </DataCell>
                 </DataRow>

@@ -3,6 +3,7 @@
 import { CircleCheck, Search, User } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { getClients } from '@/actions/clients'
+import { useT } from '@/i18n/client'
 
 interface ClientSearchResult {
   id: string
@@ -33,6 +34,7 @@ export default function ClientLookup({
   /** Paragraph under the heading; omitted when not given. */
   description?: string
 }) {
+  const t = useT().clients.lookup
   const [search, setSearch] = useState('')
   const [results, setResults] = useState<ClientSearchResult[]>([])
   const [isOpen, setIsOpen] = useState(false)
@@ -66,8 +68,8 @@ export default function ClientLookup({
       {description && <p className="text-xs text-fg-tertiary mb-4">{description}</p>}
 
       <label className="mb-1.5 flex justify-between text-xs font-medium text-fg-secondary">
-        <span>Client Name or A-Number</span>
-        {value && <span className="text-primary cursor-pointer hover:underline" onClick={() => { onChange('', ''); setSelectedName(''); setSearch('') }}>Clear</span>}
+        <span>{t.label}</span>
+        {value && <span className="text-primary cursor-pointer hover:underline" onClick={() => { onChange('', ''); setSelectedName(''); setSearch('') }}>{t.clear}</span>}
       </label>
 
       {value ? (
@@ -78,7 +80,7 @@ export default function ClientLookup({
             </div>
             <div>
               <p className="font-semibold">{selectedName}</p>
-              <p className="text-xs text-green-700 mt-0.5">Selected from database</p>
+              <p className="text-xs text-green-700 mt-0.5">{t.selected}</p>
             </div>
           </div>
           <CircleCheck className="size-3.5 text-green-600" aria-hidden />
@@ -90,7 +92,7 @@ export default function ClientLookup({
               value={search}
               onChange={(e) => { setSearch(e.target.value); setIsOpen(true) }}
               onFocus={() => setIsOpen(true)}
-              placeholder="e.g. Maria"
+              placeholder={t.placeholder}
               className="h-8 w-full rounded-md border border-line bg-background pl-2.5 pr-8 text-sm text-fg outline-none placeholder:text-fg-tertiary focus-visible:border-brand focus-visible:ring-2 focus-visible:ring-ring/30"
             />
             <Search className="absolute right-2.5 top-1/2 size-3.5 -translate-y-1/2 text-fg-tertiary" aria-hidden />
@@ -99,7 +101,7 @@ export default function ClientLookup({
           {isOpen && search.trim() && (
             <div className="absolute z-20 w-full mt-2 bg-background border border-line rounded-lg shadow-lg overflow-hidden">
               <div className="bg-surface-secondary px-4 py-2 border-b border-line">
-                <p className="text-xs text-fg-tertiary">Matching results ({visibleResults.length})</p>
+                <p className="text-xs text-fg-tertiary">{t.matches(visibleResults.length)}</p>
               </div>
               <div className="max-h-[300px] overflow-y-auto">
                 {visibleResults.length > 0 ? (
@@ -121,13 +123,13 @@ export default function ClientLookup({
                       <div className="min-w-0">
                         <p className="text-sm font-medium text-fg truncate">{c.first_name} {c.last_name}</p>
                         <p className="text-xs text-fg-tertiary truncate">
-                          {c.a_number ? `A# ${c.a_number}` : 'No A-Number'}
+                          {c.a_number ? `A# ${c.a_number}` : t.noANumber}
                         </p>
                       </div>
                     </button>
                   ))
                 ) : (
-                  <div className="px-3 py-4 text-sm text-center text-fg-secondary">No matching clients found.</div>
+                  <div className="px-3 py-4 text-sm text-center text-fg-secondary">{t.none}</div>
                 )}
               </div>
             </div>
