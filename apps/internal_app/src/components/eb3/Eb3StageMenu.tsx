@@ -10,11 +10,12 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { changeEb3Stage } from '@/actions/eb3'
-import { useT } from '@/i18n/client'
+import { useT, useErr } from '@/i18n/client'
 import { STAGE_LABELS, stagesForPath, type Eb3Path, type Eb3Stage } from '@/lib/eb3/stages'
 
 export function Eb3StageMenu({ caseId, path, stage }: { caseId: string; path: Eb3Path; stage: Eb3Stage }) {
   const dict = useT()
+  const tr = useErr()
   const t = dict.eb3.menu
   const [error, setError] = useState<string | null>(null)
   const [pending, startTransition] = useTransition()
@@ -25,7 +26,7 @@ export function Eb3StageMenu({ caseId, path, stage }: { caseId: string; path: Eb
     startTransition(async () => {
       try {
         const result = await changeEb3Stage(caseId, next)
-        if (!result.ok) setError(result.error)
+        if (!result.ok) setError(tr(result.error))
       } catch {
         setError(t.stageFailed)
       }

@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button'
 import { openJobDocumentFile, removeJobDocument, reviewJobDocument } from '@/actions/job-documents'
 import { DOCUMENT_STATUS_LABELS, formatBytes, type DocumentFile } from '@/lib/eb3/documents'
 import type { JobDocumentRequest } from '@/lib/jobs/documents'
-import { useLang, useT } from '@/i18n/client'
+import { useLang, useT, useErr } from '@/i18n/client'
 import { formatDate, toAppDate } from '@/i18n/format'
 import { ACCEPT } from '@/components/eb3/Eb3DocumentForm'
 import { Eb3DocumentReview } from '@/components/eb3/Eb3DocumentReview'
@@ -17,13 +17,14 @@ type Panel = { kind: 'add' | 'send' } | { kind: 'edit' | 'review'; id: string } 
 
 function FileLine({ jobId, file }: { jobId: string; file: DocumentFile }) {
   const t = useT().eb3.documents
+  const tr = useErr()
   const lang = useLang()
   const [error, setError] = useState<string | null>(null)
   async function open() {
     setError(null)
     const result = await openJobDocumentFile(jobId, file.storage_path, false)
     if (result.ok) window.open(result.value, '_blank', 'noopener')
-    else setError(result.error)
+    else setError(tr(result.error))
   }
   return (
     <li className="flex flex-wrap items-center gap-2 text-xs text-fg-tertiary">
@@ -41,6 +42,7 @@ function FileLine({ jobId, file }: { jobId: string; file: DocumentFile }) {
 
 function UploadInput({ jobId, request }: { jobId: string; request: JobDocumentRequest }) {
   const t = useT().eb3.documents
+  const tr = useErr()
   const [error, setError] = useState<string | null>(null)
   const [pending, startTransition] = useTransition()
   function change(event: React.ChangeEvent<HTMLInputElement>) {
@@ -50,7 +52,7 @@ function UploadInput({ jobId, request }: { jobId: string; request: JobDocumentRe
     setError(null)
     startTransition(async () => {
       const result = await uploadJobFile(jobId, request.id, file)
-      if (!result.ok) setError(result.error)
+      if (!result.ok) setError(tr(result.error))
     })
   }
   return (
@@ -67,6 +69,7 @@ function UploadInput({ jobId, request }: { jobId: string; request: JobDocumentRe
 /** Documents of one service (admin-only). The client sees names, status, due date, instructions and the client note. */
 export function JobDocuments({ jobId, requests, reminder }: { jobId: string; requests: JobDocumentRequest[]; reminder?: ReminderPanel | null }) {
   const dict = useT()
+  const tr = useErr()
   const t = dict.eb3.documents
   const lang = useLang()
   const [panel, setPanel] = useState<Panel>(null)
@@ -78,7 +81,7 @@ export function JobDocuments({ jobId, requests, reminder }: { jobId: string; req
     setMessage(null)
     startTransition(async () => {
       const result = await removeJobDocument(jobId, request.id)
-      if (!result.ok) setMessage(result.error)
+      if (!result.ok) setMessage(tr(result.error))
     })
   }
 

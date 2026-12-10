@@ -4,7 +4,7 @@ import { PeekLink } from '@/components/peek/PeekLink'
 import { useState, useTransition } from 'react'
 import { cn } from 'cn'
 import { changeEb3Stage } from '@/actions/eb3'
-import { useT } from '@/i18n/client'
+import { useT, useErr } from '@/i18n/client'
 import { Eb3StageChip } from '@/components/eb3/Eb3StageChip'
 import { PdBadge } from '@/components/eb3/PdBadge'
 import { STAGE_LABELS, isStageAllowed, type Eb3Path, type Eb3Stage } from '@/lib/eb3/stages'
@@ -32,6 +32,7 @@ export function Eb3Kanban({ cards, columns }: { cards: KanbanCard[]; columns: Eb
   // A drag shows its stage only while the server still reports the stage the
   // card had when it was dragged; once fresh data arrives, the server wins.
   const dict = useT()
+  const tr = useErr()
   const t = dict.eb3.kanban
   const [moved, setMoved] = useState<Record<string, { stage: Eb3Stage; from: Eb3Stage }>>({})
   const [over, setOver] = useState<Eb3Stage | null>(null)
@@ -55,7 +56,7 @@ export function Eb3Kanban({ cards, columns }: { cards: KanbanCard[]; columns: Eb
       let message: string | null = null
       try {
         const result = await changeEb3Stage(card.id, stage)
-        if (!result.ok) message = result.error
+        if (!result.ok) message = tr(result.error)
       } catch {
         message = t.tryAgain
       }

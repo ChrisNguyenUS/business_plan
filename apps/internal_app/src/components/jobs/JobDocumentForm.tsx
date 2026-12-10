@@ -8,7 +8,7 @@ import { jobStoragePath, type JobDocumentRequest } from '@/lib/jobs/documents'
 import { createClient } from '@/lib/supabase/client'
 import { ACCEPT } from '@/components/eb3/Eb3DocumentForm'
 import { FIELD } from '@/components/eb3/Eb3DocumentReview'
-import { useT } from '@/i18n/client'
+import { useT, useErr } from '@/i18n/client'
 
 export type JobDocumentFormMode = 'add' | 'send' | 'edit'
 
@@ -30,6 +30,7 @@ export function JobDocumentForm({
   onDone: () => void
 }) {
   const t = useT().eb3.documentForm
+  const tr = useErr()
   const [error, setError] = useState<string | null>(null)
   const [pending, startTransition] = useTransition()
   const toClient = mode === 'send' ? false : (request?.direction ?? 'to_client') === 'to_client'
@@ -45,7 +46,7 @@ export function JobDocumentForm({
         if (mode === 'edit' && request) {
           const result = await editJobDocument(jobId, request.id, data)
           if (result.ok) onDone()
-          else setError(result.error)
+          else setError(tr(result.error))
           return
         }
         if (mode === 'send' && !(file instanceof File && file.size > 0)) {
@@ -54,13 +55,13 @@ export function JobDocumentForm({
         }
         const created = await addJobDocument(jobId, mode === 'send' ? 'from_manna' : 'to_client', data)
         if (!created.ok) {
-          setError(created.error)
+          setError(tr(created.error))
           return
         }
         if (mode === 'send' && file instanceof File) {
           const uploaded = await uploadJobFile(jobId, created.value.id, file)
           if (!uploaded.ok) {
-            setError(t.fileNotSent(uploaded.error))
+            setError(t.fileNotSent(tr(uploaded.error)))
             return
           }
         }

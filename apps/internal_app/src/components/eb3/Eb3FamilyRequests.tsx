@@ -4,7 +4,7 @@ import { useState, useTransition } from 'react'
 import { Button } from '@/components/ui/button'
 import { removeFamilyRequest, reopenFamilyRequest, resolveFamilyRequest } from '@/actions/eb3-family'
 import type { FamilyChangeRequest } from '@/lib/eb3/family-db'
-import { useLang, useT } from '@/i18n/client'
+import { useLang, useT, useErr } from '@/i18n/client'
 import { formatDate, toAppDate } from '@/i18n/format'
 
 const AREA =
@@ -12,6 +12,7 @@ const AREA =
 
 export function Eb3FamilyRequests({ caseId, requests, isAdmin }: { caseId: string; requests: FamilyChangeRequest[]; isAdmin: boolean }) {
   const t = useT().eb3.familyRequests
+  const tr = useErr()
   const lang = useLang()
   const [error, setError] = useState<string | null>(null)
   const [pending, startTransition] = useTransition()
@@ -23,7 +24,7 @@ export function Eb3FamilyRequests({ caseId, requests, isAdmin }: { caseId: strin
       try {
         const result = await action()
         // After an await, state updates need their own startTransition to commit with the transition (React 19).
-        if (!result.ok) startTransition(() => setError(result.error ?? t.saveFailed))
+        if (!result.ok) startTransition(() => setError(result.error ? tr(result.error) : t.saveFailed))
       } catch {
         startTransition(() => setError(t.saveFailed))
       }

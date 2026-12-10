@@ -13,7 +13,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { changeEb3Path, removeEb3Case } from '@/actions/eb3'
-import { useT } from '@/i18n/client'
+import { useT, useErr } from '@/i18n/client'
 import { PATH_LABELS, canChangePath, type Eb3Path, type Eb3Stage } from '@/lib/eb3/stages'
 
 export function Eb3CaseMenu({
@@ -28,6 +28,7 @@ export function Eb3CaseMenu({
   isAdmin: boolean
 }) {
   const dict = useT()
+  const tr = useErr()
   const t = dict.eb3.menu
   const [error, setError] = useState<string | null>(null)
   const [pending, startTransition] = useTransition()
@@ -41,7 +42,7 @@ export function Eb3CaseMenu({
     startTransition(async () => {
       try {
         const result = await changeEb3Path(caseId, other)
-        if (!result.ok) setError(result.error)
+        if (!result.ok) setError(tr(result.error))
       } catch {
         setError(t.pathFailed)
       }
@@ -59,7 +60,7 @@ export function Eb3CaseMenu({
       // On success the action redirects to /eb3 and never returns.
       try {
         const result = await removeEb3Case(caseId)
-        if (!result.ok) setError(result.error)
+        if (!result.ok) setError(tr(result.error))
       } catch (err) {
         unstable_rethrow(err) // let Next's redirect through
         setError(t.deleteFailed)

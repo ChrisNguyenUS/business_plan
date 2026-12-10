@@ -15,7 +15,7 @@ import { DOCUMENT_STATUS_LABELS, formatBytes, type DocumentCategory, type Docume
 import { uploadStaffFile } from '@/lib/eb3/document-upload'
 import type { Eb3Dependent } from '@/lib/eb3/types'
 import { createClient } from '@/lib/supabase/client'
-import { useLang, useT } from '@/i18n/client'
+import { useLang, useT, useErr } from '@/i18n/client'
 import { formatDate, toAppDate } from '@/i18n/format'
 import { ACCEPT, Eb3DocumentForm, type DocumentFormMode } from './Eb3DocumentForm'
 import { Eb3DocumentReview } from './Eb3DocumentReview'
@@ -24,13 +24,14 @@ type Panel = { kind: 'add' | 'send' } | { kind: 'edit' | 'review'; id: string } 
 
 function FileLine({ caseId, file }: { caseId: string; file: DocumentFile }) {
   const t = useT().eb3.documents
+  const tr = useErr()
   const lang = useLang()
   const [error, setError] = useState<string | null>(null)
   async function open() {
     setError(null)
     const result = await openEb3DocumentFile(caseId, file.storage_path, false)
     if (result.ok) window.open(result.value, '_blank', 'noopener')
-    else setError(result.error)
+    else setError(tr(result.error))
   }
   return (
     <li className="flex flex-wrap items-center gap-2 text-xs text-fg-tertiary">
@@ -48,6 +49,7 @@ function FileLine({ caseId, file }: { caseId: string; file: DocumentFile }) {
 
 function UploadInput({ caseId, request }: { caseId: string; request: DocumentRequest }) {
   const t = useT().eb3.documents
+  const tr = useErr()
   const [error, setError] = useState<string | null>(null)
   const [pending, startTransition] = useTransition()
   function change(event: React.ChangeEvent<HTMLInputElement>) {
@@ -57,7 +59,7 @@ function UploadInput({ caseId, request }: { caseId: string; request: DocumentReq
     setError(null)
     startTransition(async () => {
       const result = await uploadStaffFile({ storage: createClient(), record: recordEb3DocumentFile }, caseId, request.id, file)
-      if (!result.ok) setError(result.error)
+      if (!result.ok) setError(tr(result.error))
     })
   }
   return (
@@ -90,6 +92,7 @@ export function Eb3Documents({
   reminder?: ReminderPanel | null
 }) {
   const dict = useT()
+  const tr = useErr()
   const t = dict.eb3.documents
   const lang = useLang()
   const [panel, setPanel] = useState<Panel>(null)
@@ -104,7 +107,7 @@ export function Eb3Documents({
     setMessage(null)
     startTransition(async () => {
       const result = await generateEb3Checklist(caseId)
-      if (!result.ok) setMessage(result.error)
+      if (!result.ok) setMessage(tr(result.error))
       else setMessage(result.value.added === 0 ? t.checklistComplete : t.added(result.value.added))
     })
   }
@@ -114,7 +117,7 @@ export function Eb3Documents({
     setMessage(null)
     startTransition(async () => {
       const result = await removeEb3Document(caseId, request.id)
-      if (!result.ok) setMessage(result.error)
+      if (!result.ok) setMessage(tr(result.error))
     })
   }
 

@@ -3,10 +3,11 @@
 import { useState, useTransition } from 'react'
 import { Button } from '@/components/ui/button'
 import { addEb3Note } from '@/actions/eb3'
-import { useT } from '@/i18n/client'
+import { useT, useErr } from '@/i18n/client'
 
 export function Eb3NoteForm({ caseId }: { caseId: string }) {
   const t = useT().eb3.note
+  const tr = useErr()
   const [error, setError] = useState<string | null>(null)
   const [pending, startTransition] = useTransition()
 
@@ -19,7 +20,7 @@ export function Eb3NoteForm({ caseId }: { caseId: string }) {
       try {
         const result = await addEb3Note(caseId, data)
         if (result.ok) form.reset()
-        else setError(result.error)
+        else setError(tr(result.error))
       } catch {
         setError(t.saveFailed)
       }

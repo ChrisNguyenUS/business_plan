@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation'
 import { createJobFromTemplate } from '@/actions/jobs'
 import ClientLookup from '@/components/clients/ClientLookup'
 import type { JobTemplateSummary } from '@/lib/jobs/types'
-import { useT } from '@/i18n/client'
+import { useT, useErr } from '@/i18n/client'
 
 export default function NewJobForm({
   templates,
@@ -16,6 +16,7 @@ export default function NewJobForm({
   initialClient: { id: string; name: string } | null
 }) {
   const t = useT().jobs.form
+  const tr = useErr()
   const router = useRouter()
   const [clientId, setClientId] = useState(initialClient?.id ?? '')
   const [templateKey, setTemplateKey] = useState('')
@@ -51,7 +52,7 @@ export default function NewJobForm({
         setCreated(true)
         router.push(`/jobs/${result.value.id}`)
       } else {
-        setError(result.error)
+        setError(tr(result.error))
       }
     })
   }

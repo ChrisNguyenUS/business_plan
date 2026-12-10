@@ -3,7 +3,7 @@
 import { useState, useTransition } from 'react'
 import { Button } from '@/components/ui/button'
 import type { Result } from '@/lib/jobs/types'
-import { useT } from '@/i18n/client'
+import { useT, useErr } from '@/i18n/client'
 import { DOCUMENT_STATUSES, DOCUMENT_STATUS_LABELS, type DocumentRequest } from '@/lib/eb3/documents'
 
 export const FIELD =
@@ -19,6 +19,7 @@ export function Eb3DocumentReview({
   onDone: () => void
 }) {
   const dict = useT()
+  const tr = useErr()
   const t = dict.eb3.documentReview
   const [error, setError] = useState<string | null>(null)
   const [pending, startTransition] = useTransition()
@@ -32,7 +33,7 @@ export function Eb3DocumentReview({
       try {
         const result = await save(data)
         if (result.ok) onDone()
-        else setError(result.error)
+        else setError(tr(result.error))
       } catch {
         setError(t.saveFailed)
       }

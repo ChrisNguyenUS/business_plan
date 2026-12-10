@@ -13,7 +13,7 @@ import {
   type StepStatus,
 } from '@/lib/jobs/progress'
 import type { JobStepRow } from '@/lib/jobs/types'
-import { useLang, useT } from '@/i18n/client'
+import { useLang, useT, useErr } from '@/i18n/client'
 
 const STATUS_DOT: Record<StepStatus, string> = {
   todo: 'bg-line-strong',
@@ -33,6 +33,7 @@ type Message = { kind: 'ok' | 'error'; text: string } | null
 
 function StepRow({ step, clientEmail }: { step: JobStepRow; clientEmail: string | null }) {
   const t = useT().jobs.steps
+  const tr = useErr()
   const labels = useT().jobs
   const lang = useLang()
   const [status, setStatus] = useState<StepStatus>(step.status)
@@ -65,7 +66,7 @@ function StepRow({ step, clientEmail }: { step: JobStepRow; clientEmail: string 
         internal_note: internalNote,
       })
       if (!result.ok) {
-        setMessage({ kind: 'error', text: result.error })
+        setMessage({ kind: 'error', text: tr(result.error) })
         return
       }
       setSaved({ status, clientNote, internalNote })
@@ -78,7 +79,7 @@ function StepRow({ step, clientEmail }: { step: JobStepRow; clientEmail: string 
       setMessage(
         mail.ok
           ? { kind: 'ok', text: t.savedEmailed(mail.value.to) }
-          : { kind: 'error', text: t.savedNotEmailed(mail.error) }
+          : { kind: 'error', text: t.savedNotEmailed(tr(mail.error)) }
       )
     })
   }

@@ -10,7 +10,7 @@ import type { Eb3Principal } from '@/lib/eb3/family-db'
 import {
   ageOn, APPLICANT_STATUS_LABELS, APPLICANT_STATUSES, MISSING_LABELS, missingFields, passportState, type FamilyFacts,
 } from '@/lib/eb3/family'
-import { useLang, useT } from '@/i18n/client'
+import { useLang, useT, useErr } from '@/i18n/client'
 import { formatDate } from '@/i18n/format'
 import type { Dictionary } from '@/i18n/dictionaries'
 
@@ -51,6 +51,7 @@ export function Eb3Dependents({
   today: string
 }) {
   const dict = useT()
+  const tr = useErr()
   const t = dict.eb3.family
   const lang = useLang()
   const applicantStatus = (s: keyof typeof APPLICANT_STATUS_LABELS) => dict.statuses.applicantStatus[s] ?? APPLICANT_STATUS_LABELS[s]
@@ -66,7 +67,7 @@ export function Eb3Dependents({
       try {
         const result = await saveEb3Dependent(caseId, data)
         if (result.ok) setEditing(null)
-        else setError(result.error)
+        else setError(tr(result.error))
       } catch {
         setError(t.saveFailed)
       }
@@ -79,7 +80,7 @@ export function Eb3Dependents({
     startTransition(async () => {
       try {
         const result = await removeEb3Dependent(caseId, person.id)
-        if (!result.ok) setError(result.error)
+        if (!result.ok) setError(tr(result.error))
       } catch {
         setError(t.removeFailed)
       }

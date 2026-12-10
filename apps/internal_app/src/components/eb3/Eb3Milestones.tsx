@@ -6,7 +6,7 @@ import { saveEb3Milestone } from '@/actions/eb3'
 import { FLAG_LABELS, MILESTONE_FLAGS, milestoneStages, milestoneState } from '@/lib/eb3/milestones'
 import type { Eb3Milestone } from '@/lib/eb3/milestones'
 import { STAGE_LABELS, type Eb3Path, type Eb3Stage } from '@/lib/eb3/stages'
-import { useLang, useT } from '@/i18n/client'
+import { useLang, useT, useErr } from '@/i18n/client'
 import { formatDate } from '@/i18n/format'
 
 const FIELD =
@@ -24,6 +24,7 @@ function MilestoneForm({
   onDone: () => void
 }) {
   const dict = useT()
+  const tr = useErr()
   const t = dict.eb3.milestones
   const [error, setError] = useState<string | null>(null)
   const [pending, startTransition] = useTransition()
@@ -36,7 +37,7 @@ function MilestoneForm({
       try {
         const result = await saveEb3Milestone(caseId, data)
         if (result.ok) onDone()
-        else setError(result.error)
+        else setError(tr(result.error))
       } catch {
         setError(t.saveFailed)
       }

@@ -7,7 +7,7 @@ import { logEb3Payment, removeEb3Payment, updateEb3Fields } from '@/actions/eb3'
 import { balanceDue, totalPaid } from '@/lib/eb3/balance'
 import type { Eb3Payment } from '@/lib/eb3/types'
 import { PAYMENT_METHODS } from '@/lib/eb3/validation'
-import { useLang, useT } from '@/i18n/client'
+import { useLang, useT, useErr } from '@/i18n/client'
 import { formatDate } from '@/i18n/format'
 import { formatCurrency } from '@/lib/utils'
 const SELECT =
@@ -26,6 +26,7 @@ export function Eb3Payments({
   isAdmin: boolean
 }) {
   const dict = useT()
+  const tr = useErr()
   const t = dict.eb3.payments
   const lang = useLang()
   const [mode, setMode] = useState<'idle' | 'fee' | 'log'>('idle')
@@ -39,7 +40,7 @@ export function Eb3Payments({
       try {
         const result = await task()
         if (result.ok) onOk()
-        else setError(result.error ?? t.saveFailed)
+        else setError(result.error ? tr(result.error) : t.saveFailed)
       } catch {
         setError(t.saveFailed)
       }

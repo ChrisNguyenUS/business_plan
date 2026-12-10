@@ -6,7 +6,7 @@ import { addEb3Document, editEb3Document, recordEb3DocumentFile, reviewEb3Docume
 import { DOCUMENT_STATUS_LABELS, type DocumentCategory, type DocumentRequest, type DocumentStatus } from '@/lib/eb3/documents'
 import { uploadStaffFile } from '@/lib/eb3/document-upload'
 import { createClient } from '@/lib/supabase/client'
-import { useT } from '@/i18n/client'
+import { useT, useErr } from '@/i18n/client'
 import { FIELD } from './Eb3DocumentReview'
 
 export type DocumentFormMode = 'add' | 'send' | 'edit'
@@ -33,6 +33,7 @@ export function Eb3DocumentForm({
   onDone: () => void
 }) {
   const dict = useT()
+  const tr = useErr()
   const t = dict.eb3.documentForm
   const [error, setError] = useState<string | null>(null)
   const [pending, startTransition] = useTransition()
@@ -50,7 +51,7 @@ export function Eb3DocumentForm({
         if (mode === 'edit' && request) {
           const result = await editEb3Document(caseId, request.id, data)
           if (!result.ok) {
-            setError(result.error)
+            setError(tr(result.error))
             return
           }
           // A changed status goes through the review action, keeping the existing notes.
@@ -62,7 +63,7 @@ export function Eb3DocumentForm({
             review.set('internal_note', request.internal_note ?? '')
             const reviewed = await reviewEb3Document(caseId, request.id, review)
             if (!reviewed.ok) {
-              setError(t.statusNotChanged(reviewed.error))
+              setError(t.statusNotChanged(tr(reviewed.error)))
               return
             }
           }
@@ -75,13 +76,13 @@ export function Eb3DocumentForm({
         }
         const created = await addEb3Document(caseId, mode === 'send' ? 'from_manna' : 'to_client', data)
         if (!created.ok) {
-          setError(created.error)
+          setError(tr(created.error))
           return
         }
         if (mode === 'send' && file instanceof File) {
           const uploaded = await uploadStaffFile({ storage: createClient(), record: recordEb3DocumentFile }, caseId, created.value.id, file)
           if (!uploaded.ok) {
-            setError(t.fileNotSent(uploaded.error))
+            setError(t.fileNotSent(tr(uploaded.error)))
             return
           }
         }

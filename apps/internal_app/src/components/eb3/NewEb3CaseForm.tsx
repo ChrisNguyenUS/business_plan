@@ -6,7 +6,7 @@ import { TriangleAlert } from 'lucide-react'
 import ClientLookup from '@/components/clients/ClientLookup'
 import { Button } from '@/components/ui/button'
 import { createEb3Case, getEb3CasesForClient } from '@/actions/eb3'
-import { useT } from '@/i18n/client'
+import { useT, useErr } from '@/i18n/client'
 import { CATEGORY_LABELS, EB3_CATEGORIES, EB3_PATHS, PATH_LABELS } from '@/lib/eb3/stages'
 import type { ClientBrief } from '@/lib/jobs/types'
 
@@ -23,6 +23,7 @@ export function NewEb3CaseForm({
 }) {
   const router = useRouter()
   const dict = useT()
+  const tr = useErr()
   const t = dict.eb3.new
   const [clientId, setClientId] = useState(initialClient?.id ?? '')
   const [openCase, setOpenCase] = useState(hasOpenCase)
@@ -53,7 +54,7 @@ export function NewEb3CaseForm({
       try {
         const result = await createEb3Case(data)
         if (result.ok) router.push(`/eb3/${result.value.id}`)
-        else setError(result.error)
+        else setError(tr(result.error))
       } catch {
         setError(t.createFailed)
       }

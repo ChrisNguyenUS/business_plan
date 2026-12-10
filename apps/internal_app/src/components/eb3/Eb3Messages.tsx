@@ -4,7 +4,7 @@
 import { useRef, useState, useTransition } from 'react'
 import { Button } from '@/components/ui/button'
 import { sendJobStaffMessage, sendStaffMessage } from '@/actions/eb3-messages'
-import { useLang, useT } from '@/i18n/client'
+import { useLang, useT, useErr } from '@/i18n/client'
 import { dictionaryFor } from '@/i18n/dictionaries'
 import type { Dictionary } from '@/i18n/dictionaries'
 import type { Lang } from '@/i18n/lang'
@@ -34,6 +34,7 @@ export function emailLabel(
 
 export function Eb3Messages({ threadId, kind = 'eb3', clientName, messages }: { threadId: string; kind?: ThreadKind; clientName: string; messages: Eb3Message[] }) {
   const t = useT().eb3.messages
+  const tr = useErr()
   const lang = useLang()
   const [error, setError] = useState<string | null>(null)
   const [pending, startTransition] = useTransition()
@@ -49,7 +50,7 @@ export function Eb3Messages({ threadId, kind = 'eb3', clientName, messages }: { 
       try {
         const result = await (kind === 'job' ? sendJobStaffMessage(threadId, data) : sendStaffMessage(threadId, data))
         if (result.ok) formRef.current?.reset()
-        else setError(result.error)
+        else setError(tr(result.error))
       } catch {
         setError(t.sendFailed)
       }

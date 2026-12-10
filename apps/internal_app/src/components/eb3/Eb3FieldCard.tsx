@@ -7,7 +7,7 @@ import { updateEb3Fields } from '@/actions/eb3'
 import type { Eb3FieldName, FieldDef } from '@/lib/eb3/fields'
 import type { Eb3CaseRow, Eb3PortalFields } from '@/lib/eb3/types'
 import type { FieldGroup } from '@/lib/eb3/validation'
-import { useLang, useT } from '@/i18n/client'
+import { useLang, useT, useErr } from '@/i18n/client'
 import { formatDate } from '@/i18n/format'
 import type { Dictionary } from '@/i18n/dictionaries'
 import type { Lang } from '@/i18n/lang'
@@ -42,6 +42,7 @@ export function Eb3FieldCard({
   values: Partial<Pick<Eb3CaseRow & Eb3PortalFields, Eb3FieldName>>
 }) {
   const dict = useT()
+  const tr = useErr()
   const t = dict.eb3.fieldCard
   const lang = useLang()
   const label = (def: FieldDef) => dict.eb3.fields[def.name] ?? def.label
@@ -57,7 +58,7 @@ export function Eb3FieldCard({
       try {
         const result = await updateEb3Fields(caseId, group, data)
         if (result.ok) setEditing(false)
-        else setError(result.error)
+        else setError(tr(result.error))
       } catch {
         setError(t.saveFailed)
       }
