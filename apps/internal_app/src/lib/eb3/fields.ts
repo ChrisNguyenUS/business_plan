@@ -30,7 +30,6 @@ export const DATES_FIELDS: FieldDef[] = [
 /** Names match the form fields parseFieldGroup('employer') reads. */
 export const EMPLOYER_FIELDS: FieldDef[] = [
   { name: 'employer_name', label: 'Company', kind: 'text' },
-  { name: 'employer_state', label: 'State', kind: 'text' },
   { name: 'job_title', label: 'Position', kind: 'text' },
   { name: 'wage_amount', label: 'Wage', kind: 'money' },
   { name: 'wage_unit', label: 'Wage unit', kind: 'wage_unit' },
@@ -39,6 +38,7 @@ export const EMPLOYER_FIELDS: FieldDef[] = [
 export const JOB_FIELDS: FieldDef[] = [
   { name: 'employer_address', label: 'Employer address', kind: 'text' },
   { name: 'employer_city', label: 'City', kind: 'text' },
+  { name: 'employer_state', label: 'State', kind: 'text' },
   { name: 'employer_zip', label: 'ZIP', kind: 'text' },
   { name: 'work_location', label: 'Work location (if different)', kind: 'text' },
   { name: 'work_schedule', label: 'Work schedule', kind: 'text' },

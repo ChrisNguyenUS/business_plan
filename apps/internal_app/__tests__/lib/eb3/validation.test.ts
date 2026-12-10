@@ -52,7 +52,7 @@ describe('parseFieldGroup', () => {
     const ok = parseFieldGroup('employer', form({ employer_name: ' Acme Poultry ', wage_amount: '$17.50', wage_unit: 'hour' }))
     expect(ok).toEqual({
       ok: true,
-      value: { employer_name: 'Acme Poultry', employer_state: null, job_title: null, wage_amount: 17.5, wage_unit: 'hour' },
+      value: { employer_name: 'Acme Poultry', job_title: null, wage_amount: 17.5, wage_unit: 'hour' },
     })
   })
 

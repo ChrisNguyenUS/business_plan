@@ -121,7 +121,6 @@ export function parseFieldGroup(group: FieldGroup, form: FieldReader): Result<Fi
   if (group === 'employer') {
     const result = collect([
       ['employer_name', parseText(text(form, 'employer_name'), 'Company', 200)],
-      ['employer_state', parseText(text(form, 'employer_state'), 'State', 60)],
       ['job_title', parseText(text(form, 'job_title'), 'Position', 200)],
       ['wage_amount', parseMoney(text(form, 'wage_amount'), 'Wage')],
       ['wage_unit', parseWageUnit(text(form, 'wage_unit'))],
@@ -135,6 +134,7 @@ export function parseFieldGroup(group: FieldGroup, form: FieldReader): Result<Fi
     return collect([
       ['employer_address', parseText(text(form, 'employer_address'), 'Address', 200)],
       ['employer_city', parseText(text(form, 'employer_city'), 'City', 100)],
+      ['employer_state', parseText(text(form, 'employer_state'), 'State', 60)],
       ['employer_zip', parseText(text(form, 'employer_zip'), 'ZIP', 20)],
       ['work_location', parseText(text(form, 'work_location'), 'Work location', 200)],
       ['work_schedule', parseText(text(form, 'work_schedule'), 'Work schedule', 100)],

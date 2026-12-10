@@ -12,13 +12,13 @@ describe('the new field groups', () => {
 describe('parseFieldGroup job', () => {
   it('trims text, turns blanks into null and reads hours as a number', () => {
     const result = parseFieldGroup('job', form({
-      employer_address: ' 12 Main St ', employer_city: 'Charlotte', hours_per_week: '37.5',
+      employer_address: ' 12 Main St ', employer_city: 'Charlotte', employer_state: ' NC ', hours_per_week: '37.5',
       job_description: 'Cooks meals.', employer_matched_on: '2026-10-01',
     }))
     expect(result).toEqual({
       ok: true,
       value: {
-        employer_address: '12 Main St', employer_city: 'Charlotte', employer_zip: null, work_location: null,
+        employer_address: '12 Main St', employer_city: 'Charlotte', employer_state: 'NC', employer_zip: null, work_location: null,
         work_schedule: null, hours_per_week: 37.5, soc_code: null, job_description: 'Cooks meals.',
         employer_matched_on: '2026-10-01',
       },
