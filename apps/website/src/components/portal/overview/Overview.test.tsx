@@ -23,7 +23,7 @@ const view = (eb3: PortalEb3, data = dataFor(eb3), locale: 'en' | 'vi' = 'en') =
 const full = eb3Case({
   stage: 'perm_filed', job_title: 'Restaurant Cook', employer_name: 'ABC Restaurant LLC', dependents_count: 3, updated_at: '2026-12-05T18:00:00Z',
   events: [{ kind: 'stage_change', from_stage: 'employer_match', to_stage: 'perm_filed', body: null, created_at: '2026-12-05T18:00:00Z' }],
-  milestones: [{ stage: 'perm_filed', flag: 'action_required', completed_on: null, client_note: 'Please sign the ETA-9089', updated_at: '2026-12-04T00:00:00Z' }],
+  milestones: [{ stage: 'perm_approved', flag: 'action_required', completed_on: null, client_note: 'Please sign the ETA-9089', updated_at: '2026-12-04T00:00:00Z' }],
 });
 
 describe('Overview with a full case', () => {
@@ -39,7 +39,7 @@ describe('Overview with a full case', () => {
     const { container } = view(full);
     const card = screen.getByRole('region', { name: 'EB-3 Application' });
     expect(within(card).getByText('Phase 1 of 3')).toBeTruthy();
-    expect(within(card).getByText('4 of 15 milestones completed')).toBeTruthy();
+    expect(within(card).getByText('5 of 15 milestones completed')).toBeTruthy();
     expect(within(card).getByText('The PERM labor certification application has been submitted to the Department of Labor.')).toBeTruthy();
     expect(within(card).getByText('Restaurant Cook · ABC Restaurant LLC')).toBeTruthy();
     expect(card.querySelector('[aria-current="step"]')?.textContent).toContain('Employer & PERM');
@@ -58,9 +58,9 @@ describe('Overview with a full case', () => {
   it('lists the action required with a link to its milestone', () => {
     view(full);
     const next = screen.getByRole('region', { name: 'Action Required' });
-    expect(within(next).getByText('PERM filed')).toBeTruthy();
+    expect(within(next).getByText('PERM approved')).toBeTruthy();
     expect(within(next).getByText('Please sign the ETA-9089')).toBeTruthy();
-    expect(within(next).getByRole('link', { name: 'View details' }).getAttribute('href')).toBe('/en/portal/case#milestone-perm_filed');
+    expect(within(next).getByRole('link', { name: 'View details' }).getAttribute('href')).toBe('/en/portal/case#milestone-perm_approved');
   });
 
   it('keeps the other services below, three at most, with the booking links', () => {

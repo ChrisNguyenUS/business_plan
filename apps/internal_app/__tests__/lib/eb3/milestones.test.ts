@@ -24,7 +24,8 @@ describe('milestoneStages', () => {
 describe('milestoneState', () => {
   it('is done before the stage, current at it, upcoming after', () => {
     expect(milestoneState('vn_consular', 'perm_filed', 'contract')).toBe('done')
-    expect(milestoneState('vn_consular', 'perm_filed', 'perm_filed')).toBe('current')
+    expect(milestoneState('vn_consular', 'perm_filed', 'perm_filed')).toBe('done')
+    expect(milestoneState('vn_consular', 'perm_filed', 'perm_approved')).toBe('current')
     expect(milestoneState('vn_consular', 'perm_filed', 'i140_filed')).toBe('upcoming')
   })
   it('treats waiting_pd as I-140 approved and done, and on hold as nothing reached', () => {

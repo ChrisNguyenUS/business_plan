@@ -23,11 +23,11 @@ export const isJobDone = (job: Pick<PortalJob, 'status'>) => job.status === 'com
 export const isEb3Done = (eb3: Pick<PortalEb3, 'stage'>) => EB3_DONE.has(eb3.stage);
 export const isCaseDone = (c: Pick<PortalCase, 'status'>) => c.status === 'approved' || c.status === 'denied';
 
-/** The path's stages for the stepper; on hold / cancelled have no current step. */
+/** The path's stages for the stepper: the reached stage is done and the next is current; on hold / cancelled have none. */
 export function eb3Track(path: Eb3Path, stage: Eb3Stage): { stage: Eb3Stage; state: 'done' | 'current' | 'upcoming' }[] {
   const stages: Eb3Stage[] = [...EB3_SHARED, ...(path === 'vn_consular' ? EB3_VN : EB3_US)];
   const at = stages.indexOf(stage);
-  return stages.map((s, i) => ({ stage: s, state: at === -1 ? 'upcoming' : i < at ? 'done' : i === at ? 'current' : 'upcoming' }));
+  return stages.map((s, i) => ({ stage: s, state: at === -1 ? 'upcoming' : i <= at ? 'done' : i === at + 1 ? 'current' : 'upcoming' }));
 }
 
 /** Dates as the client reads them; YYYY-MM-DD values stay on their calendar day. */

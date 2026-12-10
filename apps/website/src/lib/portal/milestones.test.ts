@@ -19,11 +19,17 @@ describe('milestoneStages', () => {
 });
 
 describe('buildMilestones states', () => {
-  it('marks what is behind the stage completed, the stage current, the rest upcoming', () => {
+  it('marks the stage and what is behind it completed, the next one current, the rest upcoming', () => {
     const ms = states({ stage: 'perm_filed' });
-    expect(ms.filter((m) => m.state === 'completed').map((m) => m.stage)).toEqual(['screening', 'contract', 'employer_match', 'perm_pending']);
-    expect(ms.find((m) => m.state === 'current')?.stage).toBe('perm_filed');
-    expect(ms.filter((m) => m.state === 'upcoming')).toHaveLength(10);
+    expect(ms.filter((m) => m.state === 'completed').map((m) => m.stage)).toEqual(['screening', 'contract', 'employer_match', 'perm_pending', 'perm_filed']);
+    expect(ms.find((m) => m.state === 'current')?.stage).toBe('perm_approved');
+    expect(ms.filter((m) => m.state === 'upcoming')).toHaveLength(9);
+  });
+
+  it('shows an employer match as done, with preparing PERM in progress', () => {
+    const ms = states({ stage: 'employer_match' });
+    expect(ms.find((m) => m.stage === 'employer_match')?.state).toBe('completed');
+    expect(ms.find((m) => m.state === 'current')?.stage).toBe('perm_pending');
   });
 
   it('treats waiting for priority date as I-140 approved and done, with nothing current', () => {
@@ -38,12 +44,13 @@ describe('buildMilestones states', () => {
     expect(progressCount(states({ path: 'us_aos', stage: 'green_card' }))).toEqual({ done: 11, total: 11 });
   });
 
-  it('freezes an on-hold case at its last real stage and marks it on hold', () => {
+  it('freezes an on-hold case at its last real stage and marks the next one on hold', () => {
     const events = [move('perm_filed', 'on_hold', '2026-11-20T15:00:00Z'), move('employer_match', 'perm_filed', '2026-11-02T15:00:00Z')];
     const ms = states({ stage: 'on_hold', events });
     const current = ms.find((m) => m.state === 'current');
-    expect(current?.stage).toBe('perm_filed');
+    expect(current?.stage).toBe('perm_approved');
     expect(current?.status).toBe('on_hold');
+    expect(ms.find((m) => m.stage === 'perm_filed')?.state).toBe('completed');
     expect(effectiveStage(eb3Case({ stage: 'on_hold', events }))).toBe('perm_filed');
   });
 
@@ -64,7 +71,7 @@ describe('buildMilestones states', () => {
 
 describe('overlay flags', () => {
   it('shows a flag on the current milestone and keeps its state', () => {
-    const m = states({ stage: 'perm_filed', milestones: [overlay({ stage: 'perm_filed', flag: 'waiting_government', client_note: 'DOL is reviewing' })] }).find((x) => x.stage === 'perm_filed');
+    const m = states({ stage: 'perm_filed', milestones: [overlay({ stage: 'perm_approved', flag: 'waiting_government', client_note: 'DOL is reviewing' })] }).find((x) => x.stage === 'perm_approved');
     expect(m).toMatchObject({ state: 'current', status: 'waiting_government', clientNote: 'DOL is reviewing' });
   });
 
@@ -84,12 +91,12 @@ describe('overlay flags', () => {
     const ms = states({ stage: 'interview_scheduled', milestones: [overlay({ stage: 'dq', flag: 'not_applicable' })] });
     const dq = ms.find((m) => m.stage === 'dq');
     expect(dq).toMatchObject({ status: 'not_applicable', applicable: false });
-    expect(progressCount(ms)).toEqual({ done: 10, total: 14 });
+    expect(progressCount(ms)).toEqual({ done: 11, total: 14 });
   });
 
   it('collects the action-required milestones, current or upcoming, never completed ones', () => {
-    const ms = states({ stage: 'perm_filed', milestones: [overlay({ stage: 'screening', flag: 'action_required' }), overlay({ stage: 'perm_filed', flag: 'action_required' }), overlay({ stage: 'ds260_submitted', flag: 'action_required' })] });
-    expect(pendingActions(ms).map((m) => m.stage)).toEqual(['perm_filed', 'ds260_submitted']);
+    const ms = states({ stage: 'perm_filed', milestones: [overlay({ stage: 'screening', flag: 'action_required' }), overlay({ stage: 'perm_filed', flag: 'action_required' }), overlay({ stage: 'perm_approved', flag: 'action_required' }), overlay({ stage: 'ds260_submitted', flag: 'action_required' })] });
+    expect(pendingActions(ms).map((m) => m.stage)).toEqual(['perm_approved', 'ds260_submitted']);
   });
 });
 
@@ -116,7 +123,7 @@ describe('completion dates', () => {
     ];
     const ms = states({ stage: 'perm_filed', events });
     expect(ms.find((m) => m.stage === 'contract')?.completedOn).toBe('2026-11-20T00:00:00Z');
-    expect(ms.find((m) => m.stage === 'perm_filed')?.state).toBe('current');
+    expect(ms.find((m) => m.stage === 'perm_filed')).toMatchObject({ state: 'completed', completedOn: '2026-11-20T00:00:00Z' });
   });
 
   it('dates a milestone by the move that resumed the case, not by the day it was paused', () => {
@@ -132,11 +139,11 @@ describe('completion dates', () => {
     expect(by.employer_match).toBe('2026-11-25T00:00:00Z');
   });
 
-  it('does not date the milestone a paused case left, because it is not completed', () => {
+  it('dates the milestone a paused case reached by the move onto it, not by the pause', () => {
     const events = [move('contract', 'on_hold', '2026-11-01T00:00:00Z'), move('screening', 'contract', '2026-10-01T00:00:00Z')];
     const ms = states({ stage: 'on_hold', events });
-    const contract = ms.find((m) => m.stage === 'contract');
-    expect(contract).toMatchObject({ state: 'current', status: 'on_hold', completedOn: null });
+    expect(ms.find((m) => m.stage === 'contract')).toMatchObject({ state: 'completed', completedOn: '2026-10-01T00:00:00Z' });
+    expect(ms.find((m) => m.stage === 'employer_match')).toMatchObject({ state: 'current', status: 'on_hold', completedOn: null });
     expect(ms.find((m) => m.stage === 'screening')?.completedOn).toBe('2026-10-01T00:00:00Z');
   });
 
@@ -169,7 +176,7 @@ describe('phases', () => {
     const ms = states({ stage: 'i140_filed' });
     expect(currentPhaseIndex(ms)).toBe(1);
     expect(phaseSummaries(ms).map((p) => [p.key, p.state, p.done, p.total])).toEqual([
-      ['employer_perm', 'completed', 6, 6], ['uscis', 'current', 0, 2], ['nvc_consular', 'upcoming', 0, 7],
+      ['employer_perm', 'completed', 6, 6], ['uscis', 'current', 1, 2], ['nvc_consular', 'upcoming', 0, 7],
     ]);
   });
   it('keeps the USCIS phase current while waiting for the priority date', () => {

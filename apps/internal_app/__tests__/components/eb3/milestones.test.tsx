@@ -12,7 +12,7 @@ const milestones = [
 ]
 
 it('lists the 15 consular milestones with state, status and note markers', () => {
-  render(<Eb3Milestones caseId="c1" path="vn_consular" stage="dq" milestones={milestones} />)
+  render(<Eb3Milestones caseId="c1" path="vn_consular" stage="ds260_submitted" milestones={milestones} />)
   expect(screen.getAllByRole('listitem')).toHaveLength(15)
   const row = screen.getByText('Documentarily qualified').closest('li')!
   expect(row.textContent).toContain('Current')

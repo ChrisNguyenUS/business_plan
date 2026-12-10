@@ -14,7 +14,7 @@ const full = eb3Case({
   employer_city: 'Charlotte', employer_state: 'North Carolina', wage_amount: 15, wage_unit: 'hour', work_schedule: 'Full-time', hours_per_week: 40,
   job_description: 'Prepares and cooks meals.',
   events: [{ kind: 'stage_change', from_stage: 'contract', to_stage: 'employer_match', body: null, created_at: '2026-10-10T12:00:00Z' }],
-  milestones: [{ stage: 'perm_filed', flag: 'waiting_government', completed_on: null, client_note: 'DOL is reviewing', updated_at: '2026-12-04T00:00:00Z' }],
+  milestones: [{ stage: 'perm_approved', flag: 'waiting_government', completed_on: null, client_note: 'DOL is reviewing', updated_at: '2026-12-04T00:00:00Z' }],
 });
 
 describe('Progress Tracker', () => {
@@ -27,15 +27,15 @@ describe('Progress Tracker', () => {
     expect(phases[0].hasAttribute('open')).toBe(true);
     expect(phases[1].hasAttribute('open')).toBe(false);
     expect(within(phases[0] as HTMLElement).getByText('Employer & PERM')).toBeTruthy();
-    expect(within(phases[0] as HTMLElement).getByText('4 of 6 milestones completed')).toBeTruthy();
+    expect(within(phases[0] as HTMLElement).getByText('5 of 6 milestones completed')).toBeTruthy();
   });
 
   it('shows each milestone with status, date, description and Manna note', () => {
     view(full);
-    const row = document.getElementById('milestone-perm_filed') as HTMLElement;
-    expect(within(row).getByText('PERM filed')).toBeTruthy();
+    const row = document.getElementById('milestone-perm_approved') as HTMLElement;
+    expect(within(row).getByText('PERM approved')).toBeTruthy();
     expect(within(row).getByText('Waiting for Government')).toBeTruthy();
-    expect(within(row).getByText('The PERM labor certification application has been submitted to the Department of Labor.')).toBeTruthy();
+    expect(within(row).getByText('The Department of Labor has certified your PERM application.')).toBeTruthy();
     expect(within(row).getByText('Note from Manna')).toBeTruthy();
     expect(within(row).getByText('DOL is reviewing')).toBeTruthy();
     const done = document.getElementById('milestone-contract') as HTMLElement;

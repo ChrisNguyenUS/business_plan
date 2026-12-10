@@ -42,14 +42,18 @@ export function milestoneStages(path: Eb3Path): Eb3Stage[] {
   return [...SHARED_STAGES.filter((s) => s !== 'waiting_pd'), ...(path === 'vn_consular' ? VN_STAGES : US_STAGES)]
 }
 
-/** Where a milestone sits relative to the case's stage. On hold / cancelled reach nothing here. */
+/**
+ * Where a milestone sits relative to the case's stage, as the client portal
+ * shows it: the reached stage is done and the next one is current (stage names
+ * are past events). On hold / cancelled reach nothing here.
+ */
 export function milestoneState(path: Eb3Path, stage: Eb3Stage, key: Eb3Stage): 'done' | 'current' | 'upcoming' {
   const list = milestoneStages(path)
   const i = list.indexOf(key)
   if (stage === 'waiting_pd') return i <= list.indexOf('i140_approved') ? 'done' : 'upcoming'
   const at = list.indexOf(stage)
   if (at === -1) return 'upcoming'
-  return i < at ? 'done' : i === at ? 'current' : 'upcoming'
+  return i <= at ? 'done' : i === at + 1 ? 'current' : 'upcoming'
 }
 
 const fail = (error: string): { ok: false; error: string } => ({ ok: false, error })

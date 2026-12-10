@@ -34,12 +34,12 @@ describe('progress and completion', () => {
 });
 
 describe('eb3Track', () => {
-  it('marks the stages of the path before, at and after the current one', () => {
+  it('marks the reached stage and those before it done, the next one current', () => {
     const t = eb3Track('us_aos', 'i140_filed');
     expect(t.map((s) => s.stage)).toEqual(['screening', 'contract', 'employer_match', 'perm_pending', 'perm_filed', 'perm_approved', 'i140_filed', 'i140_approved', 'waiting_pd', 'i485_filed', 'biometrics_interview', 'green_card']);
-    expect(t[5].state).toBe('done');
-    expect(t[6].state).toBe('current');
-    expect(t[7].state).toBe('upcoming');
+    expect(t[6].state).toBe('done');
+    expect(t[7].state).toBe('current');
+    expect(t[8].state).toBe('upcoming');
   });
   it('has no current step while on hold or cancelled', () => {
     expect(eb3Track('vn_consular', 'on_hold').some((s) => s.state === 'current')).toBe(false);

@@ -84,13 +84,18 @@ function movedPastDate(moves: ForwardMove[], list: Eb3Stage[], stage: Eb3Stage):
   return forward.length ? forward[forward.length - 1].at : null;
 }
 
+/** When the case last moved forward onto this milestone (the stage it is at now). */
+function reachedDate(moves: ForwardMove[], stage: Eb3Stage): string | null {
+  const onto = moves.filter((m) => m.to === stage);
+  return onto.length ? onto[onto.length - 1].at : null;
+}
+
 export function buildMilestones(eb3: PortalEb3): Milestone[] {
   const list = milestoneStages(eb3.path);
   const at = stageIndex(eb3);
   const waitingPd = effectiveStage(eb3) === 'waiting_pd';
   const cancelled = eb3.stage === 'cancelled';
   const held = eb3.stage === 'on_hold';
-  const last = list.length - 1;
   const moves = realMoves(eb3.events);
   const overlays = new Map(eb3.milestones.map((m) => [m.stage, m]));
 
@@ -98,9 +103,12 @@ export function buildMilestones(eb3: PortalEb3): Milestone[] {
     stages.map((stage): Milestone => {
       const i = list.indexOf(stage);
       let state: MilestoneState = 'upcoming';
+      // Stage names are past events ("Employer matched", "PERM filed"): reaching a
+      // stage means that milestone is done, and the next one is in progress.
+      // Waiting for the Priority Date has no next step in progress yet.
       if (at >= 0) {
-        if (i < at || (waitingPd && i === at)) state = 'completed';
-        else if (i === at) state = cancelled ? 'upcoming' : at === last && !held ? 'completed' : 'current';
+        if (i < at || (i === at && !cancelled)) state = 'completed';
+        else if (i === at + 1 && !cancelled && !waitingPd) state = 'current';
       }
       const overlay = overlays.get(stage) ?? null;
       const flag = overlay?.flag ?? null;
@@ -112,7 +120,7 @@ export function buildMilestones(eb3: PortalEb3): Milestone[] {
       }
       const real = stage in REAL_DATE ? eb3[REAL_DATE[stage as keyof typeof REAL_DATE]] : null;
       const completedOn = state === 'completed' && status !== 'not_applicable'
-        ? (overlay?.completed_on ?? real ?? movedPastDate(moves, list, stage))
+        ? (overlay?.completed_on ?? real ?? movedPastDate(moves, list, stage) ?? (i === at ? reachedDate(moves, stage) : null))
         : null;
       return { stage, phase: key, state, flag, status, completedOn, clientNote: overlay?.client_note ?? null, applicable: status !== 'not_applicable' };
     })
