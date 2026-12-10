@@ -2,7 +2,8 @@
 
 import CaseStatusChip from '@/components/cases/CaseStatusChip'
 import { useRouter } from 'next/navigation'
-import { timeAgo } from '@/lib/utils'
+import { useLang, useT } from '@/i18n/client'
+import { formatTimeAgo } from '@/i18n/format'
 
 interface CaseRow {
   id: string
@@ -14,21 +15,23 @@ interface CaseRow {
 
 export default function RecentCasesTable({ cases }: { cases: CaseRow[] }) {
   const router = useRouter()
+  const t = useT().dashboard.recent
+  const lang = useLang()
 
   return (
     <table className="w-full text-left">
       <thead className="border-b border-line">
         <tr>
-          <th className="px-4 py-2 text-xs font-normal text-fg-tertiary">Client Name</th>
-          <th className="px-4 py-2 text-xs font-normal text-fg-tertiary">Forms</th>
-          <th className="px-4 py-2 text-xs font-normal text-fg-tertiary">Status</th>
-          <th className="px-4 py-2 text-xs font-normal text-fg-tertiary">Last Updated</th>
+          <th className="px-4 py-2 text-xs font-normal text-fg-tertiary">{t.clientName}</th>
+          <th className="px-4 py-2 text-xs font-normal text-fg-tertiary">{t.forms}</th>
+          <th className="px-4 py-2 text-xs font-normal text-fg-tertiary">{t.status}</th>
+          <th className="px-4 py-2 text-xs font-normal text-fg-tertiary">{t.lastUpdated}</th>
         </tr>
       </thead>
       <tbody className="divide-y divide-line-light">
         {cases.map((c) => {
           const initials = `${c.primary_client?.first_name?.[0] ?? ''}${c.primary_client?.last_name?.[0] ?? ''}`.toUpperCase()
-          const formsDesc = c.case_forms.map((f) => f.form_type.toUpperCase()).join(', ') || 'N/A'
+          const formsDesc = c.case_forms.map((f) => f.form_type.toUpperCase()).join(', ') || t.na
 
           return (
             <tr
@@ -52,7 +55,7 @@ export default function RecentCasesTable({ cases }: { cases: CaseRow[] }) {
                 <CaseStatusChip status={c.status} />
               </td>
               <td className="px-4 py-2.5">
-                <p className="text-xs text-fg-secondary">{timeAgo(c.created_at)}</p>
+                <p className="text-xs text-fg-secondary">{formatTimeAgo(c.created_at, lang)}</p>
               </td>
             </tr>
           )

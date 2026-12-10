@@ -22,6 +22,8 @@ export interface CrossSellOpportunity {
   clientId: string
   clientName: string
   triggerLabel: string
+  /** The case status that triggered it; the dashboard card translates the label from this. */
+  trigger: string
   formTypes: string[]
   suggestedServices: { type: ServiceTag; label: string }[]
 }
@@ -63,6 +65,7 @@ export async function getCrossSellOpportunities(): Promise<CrossSellOpportunity[
       clientId: client.id,
       clientName: `${client.first_name} ${client.last_name}`,
       triggerLabel: rule.label,
+      trigger: c.status,
       formTypes: (c.case_forms as any[]).map((f: any) => f.form_type.toUpperCase()),
       suggestedServices,
     })

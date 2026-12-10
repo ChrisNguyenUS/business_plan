@@ -1,7 +1,9 @@
 import { createClient } from '@/lib/supabase/server'
 import { getStaffSession } from '@/lib/auth/session'
 import Link from 'next/link'
-import { timeAgo } from '@/lib/utils'
+import { getLang } from '@/i18n/server'
+import { dictionaryFor } from '@/i18n/dictionaries'
+import { formatTimeAgo } from '@/i18n/format'
 import { Bell } from 'lucide-react'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { EmptyState } from '@/components/ui/empty-state'
@@ -12,6 +14,8 @@ import { notificationHref } from '@/lib/tasks/notification-href'
 export const dynamic = 'force-dynamic'
 
 export default async function NotificationsPage() {
+  const lang = await getLang()
+  const t = dictionaryFor(lang)
   const supabase = await createClient()
   const user = await getStaffSession()
 
@@ -32,12 +36,13 @@ export default async function NotificationsPage() {
     <>
       <PageHeader
         icon={Bell}
-        title="Notifications"
-        actions={<span className="text-xs text-fg-tertiary">{unreadCount > 0 ? `${unreadCount} unread` : 'All caught up'}</span>}
+        title={t.nav.notifications}
+        navLabel={t.shell.breadcrumb}
+        actions={<span className="text-xs text-fg-tertiary">{unreadCount > 0 ? t.notifications.unread(unreadCount) : t.notifications.allCaughtUp}</span>}
       />
       <div className="max-w-3xl">
         {items.length === 0 ? (
-          <EmptyState icon={Bell} title="No notifications yet" />
+          <EmptyState icon={Bell} title={t.notifications.empty} />
         ) : (
           <ul className="divide-y divide-line-light rounded-lg border border-line">
             {items.map((n) => {
@@ -51,12 +56,12 @@ export default async function NotificationsPage() {
                   />
                   <div className="min-w-0">
                     <p className={`text-sm ${n.read ? 'text-fg-secondary' : 'font-medium text-fg'}`}>{n.message}</p>
-                    <p className="mt-0.5 text-xs text-fg-tertiary">{timeAgo(n.created_at)}</p>
+                    <p className="mt-0.5 text-xs text-fg-tertiary">{formatTimeAgo(n.created_at, lang)}</p>
                   </div>
                 </div>
                 {href && (
                   <Button asChild variant="ghost" size="xs">
-                    <Link href={href}>Open</Link>
+                    <Link href={href}>{t.notifications.open}</Link>
                   </Button>
                 )}
               </li>

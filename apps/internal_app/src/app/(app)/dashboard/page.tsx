@@ -10,9 +10,12 @@ import RecentCasesTable from '@/components/dashboard/RecentCasesTable'
 import { MyTasks } from '@/components/tasks/MyTasks'
 import { listMyOpenTasks } from '@/lib/tasks/tasks-db'
 import { todayInTexas } from '@/lib/tasks/dates'
+import { getT } from '@/i18n/server'
 
 export default async function DashboardPage({ searchParams }: { searchParams: Promise<{ add?: string }> }) {
   const { add } = await searchParams
+  const t = await getT()
+  const d = t.dashboard
   const supabase = await createClient()
 
   const monthStart = new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString()
@@ -72,22 +75,23 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
     <>
       <PageHeader
         icon={LayoutDashboard}
-        title="Dashboard"
+        title={t.nav.dashboard}
+        navLabel={t.shell.breadcrumb}
         actions={
           <>
             <Button asChild variant="ghost" size="sm">
-              <Link href="/tracker">View Tracker</Link>
+              <Link href="/tracker">{d.viewTracker}</Link>
             </Button>
             <Button asChild variant="outline" size="sm">
               <Link href="/cases/new">
                 <FolderPlus aria-hidden />
-                New Case
+                {d.newCase}
               </Link>
             </Button>
             <Button asChild size="sm">
               <Link href="/clients/new">
                 <Plus aria-hidden />
-                New Client
+                {d.newClient}
               </Link>
             </Button>
           </>
@@ -99,10 +103,10 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         {/* Active Cases */}
         <Link href="/cases?status=active" className="bg-background p-4 rounded-lg border border-line group hover:border-line-strong transition-colors flex justify-between items-start no-underline cursor-pointer">
           <div>
-            <p className="text-xs text-fg-tertiary mb-1">Active Cases</p>
+            <p className="text-xs text-fg-tertiary mb-1">{d.activeCases}</p>
             <h3 className="text-2xl font-semibold tabular-nums text-brand">{activeCases ?? 0}</h3>
             <p className="text-xs text-fg-tertiary mt-1.5 flex items-center gap-1">
-              <TrendingUp className="size-3.5 text-green-500" aria-hidden /> Tracked
+              <TrendingUp className="size-3.5 text-green-500" aria-hidden /> {d.tracked}
             </p>
           </div>
           <div className="bg-brand-soft p-2 rounded-lg">
@@ -113,10 +117,10 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         {/* Total Clients */}
         <Link href="/clients" className="bg-background p-4 rounded-lg border border-line group hover:border-line-strong transition-colors flex justify-between items-start no-underline cursor-pointer">
           <div>
-            <p className="text-xs text-fg-tertiary mb-1">Total Clients</p>
+            <p className="text-xs text-fg-tertiary mb-1">{d.totalClients}</p>
             <h3 className="text-2xl font-semibold tabular-nums text-amber-600">{clientCount ?? 0}</h3>
             <p className="text-xs text-fg-tertiary mt-1.5 flex items-center gap-1">
-              <Users className="size-3.5 text-amber-500" aria-hidden /> Database size
+              <Users className="size-3.5 text-amber-500" aria-hidden /> {d.databaseSize}
             </p>
           </div>
           <div className="bg-amber-50 p-2 rounded-lg">
@@ -127,13 +131,13 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         {/* USCIS Alerts */}
         <Link href="/tracker" className="bg-background p-4 rounded-lg border border-line group hover:border-line-strong transition-colors flex justify-between items-start no-underline cursor-pointer">
           <div>
-            <p className="text-xs text-fg-tertiary mb-1">USCIS Alerts</p>
+            <p className="text-xs text-fg-tertiary mb-1">{d.uscisAlerts}</p>
             <h3 className="text-2xl font-semibold tabular-nums text-destructive">{rfeCases?.length ?? 0}</h3>
             <p className="text-xs text-fg-tertiary mt-1.5 flex items-center gap-1">
               <CircleAlert className="size-3.5 text-destructive" aria-hidden />
               {(alertsToday ?? 0) > 0
-                ? `${alertsToday} new today (${alertsYesterday ?? 0} yesterday)`
-                : 'No new alerts today'}
+                ? d.newToday(alertsToday ?? 0, alertsYesterday ?? 0)
+                : d.noNewToday}
             </p>
           </div>
           <div className="bg-danger-soft p-2 rounded-lg">
@@ -144,10 +148,10 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         {/* Completed MTD */}
         <Link href="/cases?status=approved" className="bg-background p-4 rounded-lg border border-line group hover:border-line-strong transition-colors flex justify-between items-start no-underline cursor-pointer">
           <div>
-            <p className="text-xs text-fg-tertiary mb-1">Completed MTD</p>
+            <p className="text-xs text-fg-tertiary mb-1">{d.completedMtd}</p>
             <h3 className="text-2xl font-semibold tabular-nums text-green-600">{completedMTD ?? 0}</h3>
             <p className="text-xs text-fg-tertiary mt-1.5 flex items-center gap-1">
-              <CircleCheckBig className="size-3.5 text-green-500" aria-hidden /> On track for goal
+              <CircleCheckBig className="size-3.5 text-green-500" aria-hidden /> {d.onTrack}
             </p>
           </div>
           <div className="bg-green-50 p-2 rounded-lg">
@@ -163,8 +167,8 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         <div className="col-span-12 lg:col-span-7 space-y-6">
           <div className="bg-background rounded-lg p-0 border border-line overflow-hidden">
             <div className="px-4 py-3 flex justify-between items-center border-b border-line">
-              <h3 className="text-sm font-medium text-fg">Recent Cases</h3>
-              <Link href="/cases" className="text-xs text-primary hover:underline">View all</Link>
+              <h3 className="text-sm font-medium text-fg">{d.recentCases}</h3>
+              <Link href="/cases" className="text-xs text-primary hover:underline">{d.viewAll}</Link>
             </div>
             <div className="overflow-x-auto">
               <RecentCasesTable cases={recentCases as any[] ?? []} />

@@ -6,6 +6,7 @@ import { Chip } from '@/components/ui/chip'
 import { useState } from 'react'
 import Link from 'next/link'
 import { createCrossSellJob, type CrossSellOpportunity } from '@/actions/crossSell'
+import { useT } from '@/i18n/client'
 import type { ServiceTag } from '@/types'
 
 export default function CrossSellCard({
@@ -13,17 +14,18 @@ export default function CrossSellCard({
 }: {
   opportunities: CrossSellOpportunity[]
 }) {
+  const t = useT().dashboard.cross
   return (
     <div className="bg-background rounded-lg p-5 border border-line">
       <div className="flex items-center gap-2 mb-4">
         <Sparkles className="size-4 text-brand" aria-hidden />
-        <h3 className="text-sm font-medium text-fg">Cross-Sell Opportunities</h3>
+        <h3 className="text-sm font-medium text-fg">{t.title}</h3>
       </div>
 
       <div className="space-y-3">
         {opportunities.length === 0 ? (
           <div className="p-4 text-center text-sm text-fg-secondary bg-surface-secondary rounded-lg">
-            No cross-sell opportunities at this time.
+            {t.none}
           </div>
         ) : (
           opportunities.map((opp) => (
@@ -36,6 +38,9 @@ export default function CrossSellCard({
 }
 
 function OpportunityItem({ opportunity }: { opportunity: CrossSellOpportunity }) {
+  const t = useT().dashboard.cross
+  const trigger = t.triggers[opportunity.trigger] ?? opportunity.triggerLabel
+  const serviceLabel = (s: { type: string; label: string }) => t.services[s.type] ?? s.label
   const [sentServices, setSentServices] = useState<Set<string>>(new Set())
   const [loading, setLoading] = useState<string | null>(null)
 
@@ -57,17 +62,17 @@ function OpportunityItem({ opportunity }: { opportunity: CrossSellOpportunity })
         <div>
           <p className="text-sm font-medium text-fg">{opportunity.clientName}</p>
           <p className="text-xs text-fg-secondary">
-            {opportunity.formTypes.join(', ')} — {opportunity.triggerLabel}
+            {opportunity.formTypes.join(', ')} — {trigger}
           </p>
         </div>
-        <Chip tone="teal">{opportunity.triggerLabel}</Chip>
+        <Chip tone="teal">{trigger}</Chip>
       </div>
 
       <div className="mt-3 flex items-center gap-2">
-        <span className="text-xs text-fg-tertiary">Suggest</span>
+        <span className="text-xs text-fg-tertiary">{t.suggest}</span>
         <div className="flex gap-1.5 flex-wrap">
           {opportunity.suggestedServices.map((s) => (
-            <Chip key={s.type}>{s.label}</Chip>
+            <Chip key={s.type}>{serviceLabel(s)}</Chip>
           ))}
         </div>
       </div>
@@ -80,7 +85,7 @@ function OpportunityItem({ opportunity }: { opportunity: CrossSellOpportunity })
               className="flex-1 inline-flex h-7 items-center justify-center gap-1 text-xs font-medium text-green-700 bg-green-50 rounded-md"
             >
               <Check className="size-3.5" aria-hidden />
-              Job Created
+              {t.jobCreated}
             </span>
           ) : (
             <Button
@@ -90,12 +95,12 @@ function OpportunityItem({ opportunity }: { opportunity: CrossSellOpportunity })
               onClick={() => handleSendOffer(s.type)}
               disabled={loading !== null}
             >
-              {loading === s.type ? 'Creating...' : `Send ${s.label}`}
+              {loading === s.type ? t.creating : t.send(serviceLabel(s))}
             </Button>
           )
         )}
         <Button asChild variant="outline" size="sm">
-          <Link href={`/clients/${opportunity.clientId}`}>Profile</Link>
+          <Link href={`/clients/${opportunity.clientId}`}>{t.profile}</Link>
         </Button>
       </div>
     </div>

@@ -18,8 +18,6 @@ import { InlineSelect } from './InlineSelect'
 // bind the right rule and action. Each cell is keyed by the server value, so
 // a fresh value from the server remounts it.
 
-const CASE_OPTIONS = CASE_STATUSES.map((value) => ({ value, label: CASE_STATUS_TITLES[value] }))
-
 function chip(value: string) {
   return (
     <Chip>
@@ -59,13 +57,15 @@ export function Eb3FieldCell({ id, field, value }: { id: string; field: Eb3Field
 }
 
 export function CaseStatusCell({ id, status }: { id: string; status: string }) {
-  const t = useT().list.inline
+  const dict = useT()
+  const t = dict.list.inline
+  const options = CASE_STATUSES.map((value) => ({ value, label: dict.statuses.case[value] ?? CASE_STATUS_TITLES[value] }))
   return (
     <InlineSelect
       key={status}
       label={t.status}
       value={status}
-      options={CASE_OPTIONS}
+      options={options}
       render={(v) => <CaseStatusChip status={v} />}
       onSave={(next) => saveCaseStatus(id, next)}
     />
@@ -73,13 +73,14 @@ export function CaseStatusCell({ id, status }: { id: string; status: string }) {
 }
 
 export function Eb3StageCell({ id, stage, path }: { id: string; stage: Eb3Stage; path: Eb3Path }) {
-  const t = useT().list.inline
+  const dict = useT()
+  const t = dict.list.inline
   return (
     <InlineSelect
       key={stage}
       label={t.stage}
       value={stage}
-      options={stagesForPath(path).map((value) => ({ value, label: STAGE_LABELS[value] }))}
+      options={stagesForPath(path).map((value) => ({ value, label: dict.statuses.eb3Stage[value] ?? STAGE_LABELS[value] }))}
       render={(v) => <Eb3StageChip stage={v as Eb3Stage} />}
       onSave={(next) => saveEb3Stage(id, next)}
     />

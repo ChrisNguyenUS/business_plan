@@ -1,6 +1,10 @@
+'use client'
+
 import { ArrowRight } from 'lucide-react'
 import Link from 'next/link'
 import { Chip } from '@/components/ui/chip'
+import { useLang, useT } from '@/i18n/client'
+import { formatDate } from '@/i18n/format'
 
 /** Represents one USCIS status change scraped daily by the backend bot */
 export interface DailyUscisAlert {
@@ -26,13 +30,15 @@ interface Props {
 }
 
 export default function UscisStatusAlertsPanel({ rfeCases, dailyAlerts }: Props) {
+  const t = useT().dashboard.uscis
+  const lang = useLang()
   return (
     <div className="bg-background rounded-lg p-5 border border-line">
       <div className="flex justify-between items-center mb-4">
-        <h3 className="text-sm font-medium text-fg">USCIS Status Alerts</h3>
+        <h3 className="text-sm font-medium text-fg">{t.title}</h3>
         {rfeCases.length > 0 && (
           <Chip tone="red" solid>
-            {rfeCases.length} new
+            {t.newBadge(rfeCases.length)}
           </Chip>
         )}
       </div>
@@ -41,7 +47,7 @@ export default function UscisStatusAlertsPanel({ rfeCases, dailyAlerts }: Props)
       {dailyAlerts.length > 0 && (
         <div className="mb-6">
           <p className="text-xs text-fg-tertiary mb-3">
-            Today&apos;s Status Changes
+            {t.todayChanges}
           </p>
           <div className="space-y-3">
             {dailyAlerts.map((alert) => (
@@ -59,7 +65,7 @@ export default function UscisStatusAlertsPanel({ rfeCases, dailyAlerts }: Props)
                   <span className="font-medium text-primary">{alert.currentStatus}</span>
                 </div>
                 <p className="text-xs text-fg-tertiary mt-1">
-                  {new Date(alert.updatedAt).toLocaleDateString()}
+                  {formatDate(alert.updatedAt, lang)}
                 </p>
               </div>
             ))}
@@ -71,7 +77,7 @@ export default function UscisStatusAlertsPanel({ rfeCases, dailyAlerts }: Props)
       <div className="space-y-4">
         {rfeCases.length === 0 ? (
           <div className="p-4 text-center text-sm text-fg-secondary bg-surface-secondary rounded-lg">
-            No urgent alerts at this time.
+            {t.none}
           </div>
         ) : (
           rfeCases.map((c) => (
@@ -86,14 +92,12 @@ export default function UscisStatusAlertsPanel({ rfeCases, dailyAlerts }: Props)
                 }`}
               />
               <div className="flex-grow pl-3">
-                <p className="text-xs text-fg-tertiary">ID: {c.id.split('-')[0]}</p>
+                <p className="text-xs text-fg-tertiary">{t.id(c.id.split('-')[0])}</p>
                 <p className="text-sm font-medium text-fg">
-                  {c.status === 'rfe_issued'
-                    ? 'Request for Additional Evidence (RFE) Issued'
-                    : 'Status Update Received'}
+                  {c.status === 'rfe_issued' ? t.rfe : t.statusUpdate}
                 </p>
                 <p className="text-xs text-fg-tertiary mt-1 whitespace-nowrap overflow-hidden text-ellipsis">
-                  {new Date(c.created_at).toLocaleDateString()} •{' '}
+                  {formatDate(c.created_at, lang)} •{' '}
                   {c.primary_client?.first_name} {c.primary_client?.last_name}
                 </p>
               </div>
