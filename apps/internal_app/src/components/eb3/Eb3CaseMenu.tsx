@@ -13,6 +13,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { changeEb3Path, removeEb3Case } from '@/actions/eb3'
+import { useT } from '@/i18n/client'
 import { PATH_LABELS, canChangePath, type Eb3Path, type Eb3Stage } from '@/lib/eb3/stages'
 
 export function Eb3CaseMenu({
@@ -26,29 +27,30 @@ export function Eb3CaseMenu({
   stage: Eb3Stage
   isAdmin: boolean
 }) {
+  const dict = useT()
+  const t = dict.eb3.menu
   const [error, setError] = useState<string | null>(null)
   const [pending, startTransition] = useTransition()
   const other: Eb3Path = path === 'vn_consular' ? 'us_aos' : 'vn_consular'
   const movable = canChangePath(stage)
+  const otherName = dict.statuses.eb3Path[other] ?? PATH_LABELS[other]
 
   function changePath() {
-    if (!movable || !window.confirm(`Move this case to ${PATH_LABELS[other]}?`)) return
+    if (!movable || !window.confirm(t.confirmMove(otherName))) return
     setError(null)
     startTransition(async () => {
       try {
         const result = await changeEb3Path(caseId, other)
         if (!result.ok) setError(result.error)
       } catch {
-        setError('Could not change the path. Try again.')
+        setError(t.pathFailed)
       }
     })
   }
 
   function remove() {
     if (
-      !window.confirm(
-        'Permanently delete this EB-3 case, its timeline and its people? Payments stay on record. This cannot be undone.'
-      )
+      !window.confirm(t.confirmDelete)
     ) {
       return
     }
@@ -60,7 +62,7 @@ export function Eb3CaseMenu({
         if (!result.ok) setError(result.error)
       } catch (err) {
         unstable_rethrow(err) // let Next's redirect through
-        setError('Could not delete the case. Try again.')
+        setError(t.deleteFailed)
       }
     })
   }
@@ -69,22 +71,22 @@ export function Eb3CaseMenu({
     <div className="relative">
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" size="icon-sm" aria-label="More actions" disabled={pending}>
+          <Button variant="ghost" size="icon-sm" aria-label={t.moreActions} disabled={pending}>
             <Ellipsis aria-hidden />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="min-w-60">
           <DropdownMenuItem disabled={!movable} onSelect={changePath}>
-            Move to {PATH_LABELS[other]}
+            {t.moveTo(otherName)}
           </DropdownMenuItem>
           {!movable && (
-            <DropdownMenuLabel className="text-xs font-normal text-fg-tertiary">Only before NVC or I-485</DropdownMenuLabel>
+            <DropdownMenuLabel className="text-xs font-normal text-fg-tertiary">{t.onlyBefore}</DropdownMenuLabel>
           )}
           {isAdmin && (
             <>
               <DropdownMenuSeparator />
               <DropdownMenuItem onSelect={remove} className="text-destructive focus:text-destructive">
-                Delete case
+                {t.deleteCase}
               </DropdownMenuItem>
             </>
           )}

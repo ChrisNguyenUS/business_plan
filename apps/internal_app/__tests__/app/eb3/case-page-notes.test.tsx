@@ -5,6 +5,10 @@ const NOTE = 'The client will be able to see this.'
 
 jest.mock('next/link', () => ({ __esModule: true, default: ({ children }: { children: React.ReactNode }) => <a>{children}</a> }))
 jest.mock('next/navigation', () => ({ notFound: jest.fn() }))
+jest.mock('@/i18n/server', () => {
+  const { dictionaryFor } = jest.requireActual('@/i18n/dictionaries')
+  return { getT: async () => dictionaryFor('en'), getLang: async () => 'en' }
+})
 jest.mock('@/actions/eb3', () => ({
   getEb3Case: jest.fn(async () => ({
     id: 'c1', path: 'vn_consular', visa_category: 'eb3', stage: 'screening', priority_date: null,

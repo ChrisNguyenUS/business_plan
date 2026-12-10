@@ -10,9 +10,12 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { changeEb3Stage } from '@/actions/eb3'
+import { useT } from '@/i18n/client'
 import { STAGE_LABELS, stagesForPath, type Eb3Path, type Eb3Stage } from '@/lib/eb3/stages'
 
 export function Eb3StageMenu({ caseId, path, stage }: { caseId: string; path: Eb3Path; stage: Eb3Stage }) {
+  const dict = useT()
+  const t = dict.eb3.menu
   const [error, setError] = useState<string | null>(null)
   const [pending, startTransition] = useTransition()
 
@@ -24,7 +27,7 @@ export function Eb3StageMenu({ caseId, path, stage }: { caseId: string; path: Eb
         const result = await changeEb3Stage(caseId, next)
         if (!result.ok) setError(result.error)
       } catch {
-        setError('Could not change the stage. Try again.')
+        setError(t.stageFailed)
       }
     })
   }
@@ -34,7 +37,7 @@ export function Eb3StageMenu({ caseId, path, stage }: { caseId: string; path: Eb
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button variant="outline" size="sm" disabled={pending}>
-            {pending ? 'Saving…' : 'Change stage'}
+            {pending ? t.saving : t.changeStage}
             <ChevronDown aria-hidden />
           </Button>
         </DropdownMenuTrigger>
@@ -42,7 +45,7 @@ export function Eb3StageMenu({ caseId, path, stage }: { caseId: string; path: Eb
           {stagesForPath(path).map((option) => (
             <DropdownMenuItem key={option} onSelect={() => pick(option)}>
               <Check className={option === stage ? 'text-primary' : 'invisible'} aria-hidden />
-              {STAGE_LABELS[option]}
+              {dict.statuses.eb3Stage[option] ?? STAGE_LABELS[option]}
             </DropdownMenuItem>
           ))}
         </DropdownMenuContent>

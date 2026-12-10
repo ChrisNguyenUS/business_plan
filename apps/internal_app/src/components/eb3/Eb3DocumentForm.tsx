@@ -6,6 +6,7 @@ import { addEb3Document, editEb3Document, recordEb3DocumentFile, reviewEb3Docume
 import { DOCUMENT_STATUS_LABELS, type DocumentCategory, type DocumentRequest, type DocumentStatus } from '@/lib/eb3/documents'
 import { uploadStaffFile } from '@/lib/eb3/document-upload'
 import { createClient } from '@/lib/supabase/client'
+import { useT } from '@/i18n/client'
 import { FIELD } from './Eb3DocumentReview'
 
 export type DocumentFormMode = 'add' | 'send' | 'edit'
@@ -31,6 +32,8 @@ export function Eb3DocumentForm({
   categories: DocumentCategory[]
   onDone: () => void
 }) {
+  const dict = useT()
+  const t = dict.eb3.documentForm
   const [error, setError] = useState<string | null>(null)
   const [pending, startTransition] = useTransition()
   const toClient = mode === 'send' ? false : (request?.direction ?? 'to_client') === 'to_client'
@@ -59,7 +62,7 @@ export function Eb3DocumentForm({
             review.set('internal_note', request.internal_note ?? '')
             const reviewed = await reviewEb3Document(caseId, request.id, review)
             if (!reviewed.ok) {
-              setError(`Saved, but the status did not change: ${reviewed.error}`)
+              setError(t.statusNotChanged(reviewed.error))
               return
             }
           }
@@ -67,7 +70,7 @@ export function Eb3DocumentForm({
           return
         }
         if (mode === 'send' && !(file instanceof File && file.size > 0)) {
-          setError('Choose the file to send.')
+          setError(t.chooseFile)
           return
         }
         const created = await addEb3Document(caseId, mode === 'send' ? 'from_manna' : 'to_client', data)
@@ -78,13 +81,13 @@ export function Eb3DocumentForm({
         if (mode === 'send' && file instanceof File) {
           const uploaded = await uploadStaffFile({ storage: createClient(), record: recordEb3DocumentFile }, caseId, created.value.id, file)
           if (!uploaded.ok) {
-            setError(`The document was created but the file was not sent: ${uploaded.error}`)
+            setError(t.fileNotSent(uploaded.error))
             return
           }
         }
         onDone()
       } catch {
-        setError('Could not save. Try again.')
+        setError(t.saveFailed)
       }
     })
   }
@@ -93,7 +96,7 @@ export function Eb3DocumentForm({
     <form onSubmit={submit} className="space-y-3 rounded-lg bg-muted/40 p-3">
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="space-y-1">
-          <label htmlFor={`person-${key}`} className="text-xs text-fg-secondary">Person</label>
+          <label htmlFor={`person-${key}`} className="text-xs text-fg-secondary">{t.person}</label>
           <select id={`person-${key}`} name="dependent_id" defaultValue={request?.dependent_id ?? ''} className={FIELD}>
             {people.map((p) => (
               <option key={p.id ?? 'principal'} value={p.id ?? ''}>{p.name}</option>
@@ -101,7 +104,7 @@ export function Eb3DocumentForm({
           </select>
         </div>
         <div className="space-y-1">
-          <label htmlFor={`category-${key}`} className="text-xs text-fg-secondary">Category</label>
+          <label htmlFor={`category-${key}`} className="text-xs text-fg-secondary">{t.category}</label>
           <select id={`category-${key}`} name="category_id" defaultValue={request?.category_id ?? offered[0]?.id} className={FIELD}>
             {offered.map((c) => (
               <option key={c.id} value={c.id}>{c.name_en}</option>
@@ -109,24 +112,24 @@ export function Eb3DocumentForm({
           </select>
         </div>
         <div className="space-y-1">
-          <label htmlFor={`title-en-${key}`} className="text-xs text-fg-secondary">Name (English)</label>
+          <label htmlFor={`title-en-${key}`} className="text-xs text-fg-secondary">{t.nameEn}</label>
           <input id={`title-en-${key}`} name="title_en" defaultValue={request?.title_en ?? ''} className={FIELD} />
         </div>
         <div className="space-y-1">
-          <label htmlFor={`title-vi-${key}`} className="text-xs text-fg-secondary">Name (Vietnamese, optional)</label>
+          <label htmlFor={`title-vi-${key}`} className="text-xs text-fg-secondary">{t.nameVi}</label>
           <input id={`title-vi-${key}`} name="title_vi" defaultValue={request?.title_vi ?? ''} className={FIELD} />
         </div>
         {toClient && (
           <>
             <div className="space-y-1">
-              <label htmlFor={`due-${key}`} className="text-xs text-fg-secondary">Due date (optional)</label>
+              <label htmlFor={`due-${key}`} className="text-xs text-fg-secondary">{t.dueDate}</label>
               <input id={`due-${key}`} name="due_on" type="date" defaultValue={request?.due_on ?? ''} className={FIELD} />
             </div>
             <label className="flex items-center gap-2 self-end text-sm text-fg">
-              <input type="checkbox" name="required" defaultChecked={request?.required ?? true} /> Required
+              <input type="checkbox" name="required" defaultChecked={request?.required ?? true} /> {t.required}
             </label>
             <div className="space-y-1">
-              <label htmlFor={`status-${key}`} className="text-xs text-fg-secondary">Status</label>
+              <label htmlFor={`status-${key}`} className="text-xs text-fg-secondary">{t.status}</label>
               <select
                 id={`status-${key}`}
                 name="status"
@@ -134,10 +137,10 @@ export function Eb3DocumentForm({
                 className={FIELD}
               >
                 {request && simpleOf(request.status) === 'keep' && (
-                  <option value="keep">{DOCUMENT_STATUS_LABELS[request.status]}</option>
+                  <option value="keep">{dict.statuses.documentStatus[request.status] ?? DOCUMENT_STATUS_LABELS[request.status]}</option>
                 )}
-                <option value="pending">Pending</option>
-                <option value="done">Done</option>
+                <option value="pending">{t.pending}</option>
+                <option value="done">{t.done}</option>
               </select>
             </div>
           </>
@@ -145,20 +148,20 @@ export function Eb3DocumentForm({
       </div>
       <div className="space-y-1">
         <label htmlFor={`instructions-${key}`} className="text-xs text-fg-secondary">
-          {toClient ? 'Instructions for the client (optional)' : 'Message for the client (optional)'}
+          {toClient ? t.instructionsClient : t.messageClient}
         </label>
         <textarea id={`instructions-${key}`} name="instructions" rows={2} defaultValue={request?.instructions ?? ''} className={FIELD} />
       </div>
       {mode === 'send' && (
         <div className="space-y-1">
-          <label htmlFor={`file-${key}`} className="text-xs text-fg-secondary">File (PDF, JPG or PNG, up to 10 MB)</label>
+          <label htmlFor={`file-${key}`} className="text-xs text-fg-secondary">{t.file}</label>
           <input id={`file-${key}`} name="file" type="file" accept={ACCEPT} className="text-sm" />
         </div>
       )}
       {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
       <div className="flex justify-end gap-2">
-        <Button type="button" variant="ghost" size="sm" onClick={onDone} disabled={pending}>Cancel</Button>
-        <Button type="submit" size="sm" disabled={pending}>{pending ? 'Saving…' : mode === 'send' ? 'Send' : 'Save'}</Button>
+        <Button type="button" variant="ghost" size="sm" onClick={onDone} disabled={pending}>{t.cancel}</Button>
+        <Button type="submit" size="sm" disabled={pending}>{pending ? t.saving : mode === 'send' ? t.send : t.save}</Button>
       </div>
     </form>
   )

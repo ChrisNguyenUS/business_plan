@@ -7,16 +7,20 @@ import { updateEb3Fields } from '@/actions/eb3'
 import type { Eb3FieldName, FieldDef } from '@/lib/eb3/fields'
 import type { Eb3CaseRow, Eb3PortalFields } from '@/lib/eb3/types'
 import type { FieldGroup } from '@/lib/eb3/validation'
-import { formatCurrency, formatDate } from '@/lib/utils'
+import { useLang, useT } from '@/i18n/client'
+import { formatDate } from '@/i18n/format'
+import type { Dictionary } from '@/i18n/dictionaries'
+import type { Lang } from '@/i18n/lang'
+import { formatCurrency } from '@/lib/utils'
 
 const SELECT =
   'h-8 w-full rounded-lg border border-input bg-transparent px-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50'
 
-function show(def: FieldDef, value: string | number | null): React.ReactNode {
+function show(def: FieldDef, value: string | number | null, lang: Lang, t: Dictionary['eb3']['fieldCard']): React.ReactNode {
   if (value === null || value === '') return <span className="text-fg-tertiary">—</span>
-  if (def.kind === 'date') return formatDate(String(value))
+  if (def.kind === 'date') return formatDate(String(value), lang)
   if (def.kind === 'money') return formatCurrency(Number(value))
-  if (def.kind === 'wage_unit') return value === 'hour' ? 'per hour' : 'per year'
+  if (def.kind === 'wage_unit') return value === 'hour' ? t.perHour : t.perYear
   if (def.kind === 'textarea') return <span className="whitespace-pre-wrap">{String(value)}</span>
   return String(value)
 }
@@ -37,6 +41,10 @@ export function Eb3FieldCard({
   fields: FieldDef[]
   values: Partial<Pick<Eb3CaseRow & Eb3PortalFields, Eb3FieldName>>
 }) {
+  const dict = useT()
+  const t = dict.eb3.fieldCard
+  const lang = useLang()
+  const label = (def: FieldDef) => dict.eb3.fields[def.name] ?? def.label
   const [editing, setEditing] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [pending, startTransition] = useTransition()
@@ -51,7 +59,7 @@ export function Eb3FieldCard({
         if (result.ok) setEditing(false)
         else setError(result.error)
       } catch {
-        setError('Could not save. Try again.')
+        setError(t.saveFailed)
       }
     })
   }
@@ -65,7 +73,7 @@ export function Eb3FieldCard({
         </div>
         {!editing && (
           <Button variant="ghost" size="sm" onClick={() => setEditing(true)}>
-            Edit
+            {t.edit}
           </Button>
         )}
       </div>
@@ -77,12 +85,12 @@ export function Eb3FieldCard({
               const value = values[def.name] ?? null
               return (
                 <div key={def.name} className="space-y-1">
-                  <label htmlFor={id} className="text-xs text-fg-secondary">{def.label}</label>
+                  <label htmlFor={id} className="text-xs text-fg-secondary">{label(def)}</label>
                   {def.kind === 'wage_unit' ? (
                     <select id={id} name={def.name} defaultValue={value === null ? '' : String(value)} className={SELECT}>
                       <option value="">—</option>
-                      <option value="hour">per hour</option>
-                      <option value="year">per year</option>
+                      <option value="hour">{t.perHour}</option>
+                      <option value="year">{t.perYear}</option>
                     </select>
                   ) : def.kind === 'textarea' ? (
                     <textarea
@@ -108,10 +116,10 @@ export function Eb3FieldCard({
           {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
           <div className="flex justify-end gap-2">
             <Button type="button" variant="ghost" size="sm" onClick={() => setEditing(false)} disabled={pending}>
-              Cancel
+              {t.cancel}
             </Button>
             <Button type="submit" size="sm" disabled={pending}>
-              {pending ? 'Saving…' : 'Save'}
+              {pending ? t.saving : t.save}
             </Button>
           </div>
         </form>
@@ -119,8 +127,8 @@ export function Eb3FieldCard({
         <dl className="grid gap-x-6 gap-y-2 p-4 text-sm sm:grid-cols-2">
           {fields.map((def) => (
             <div key={def.name} className={`flex justify-between gap-3 sm:block ${def.kind === 'textarea' ? 'sm:col-span-2' : ''}`}>
-              <dt className="text-xs text-fg-tertiary">{def.label}</dt>
-              <dd className="text-fg">{show(def, values[def.name] ?? null)}</dd>
+              <dt className="text-xs text-fg-tertiary">{label(def)}</dt>
+              <dd className="text-fg">{show(def, values[def.name] ?? null, lang, t)}</dd>
             </div>
           ))}
         </dl>

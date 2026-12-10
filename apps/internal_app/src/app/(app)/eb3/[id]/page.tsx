@@ -32,11 +32,15 @@ import { listTasksFor } from '@/lib/tasks/tasks-db'
 import { todayInTexas } from '@/lib/tasks/dates'
 import { RecordVisit } from '@/components/search/RecordVisit'
 import { personName } from '@/lib/search/format'
+import { getLang, getT } from '@/i18n/server'
 
 export const dynamic = 'force-dynamic'
 
 export default async function Eb3CasePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
+  const t = await getT()
+  const lang = await getLang()
+  const d = t.eb3.detail
   const [eb3, bulletin, isAdmin, starred, documents] = await Promise.all([
     getEb3Case(id),
     getLatestBulletin(),
@@ -79,7 +83,8 @@ export default async function Eb3CasePage({ params }: { params: Promise<{ id: st
       <PageHeader
         icon={Plane}
         title={clientName(eb3.client)}
-        breadcrumb={[{ label: 'EB-3', href: '/eb3' }]}
+        breadcrumb={[{ label: t.nav.eb3, href: '/eb3' }]}
+        navLabel={t.shell.breadcrumb}
         actions={
           <>
             <FavoriteButton kind="eb3" target={eb3.id} initial={starred} />
@@ -92,18 +97,18 @@ export default async function Eb3CasePage({ params }: { params: Promise<{ id: st
         <div className="flex flex-wrap items-center gap-2 text-sm text-fg-secondary">
           <Eb3StageChip stage={eb3.stage} />
           <span>
-            {PATH_LABELS[eb3.path]} · {CATEGORY_LABELS[eb3.visa_category]}
+            {t.statuses.eb3Path[eb3.path] ?? PATH_LABELS[eb3.path]} · {t.statuses.eb3Category[eb3.visa_category] ?? CATEGORY_LABELS[eb3.visa_category]}
           </span>
           {eb3.client && (
             <Link href={`/clients/${eb3.client.id}`} className="text-primary hover:underline">
-              Client profile
+              {d.clientProfile}
             </Link>
           )}
         </div>
 
         <div className="flex flex-wrap items-center gap-2 rounded-lg border border-line bg-background px-4 py-3 text-sm">
           <PdBadge result={pd} />
-          <span className="text-fg-secondary">{describePd(pd, eb3.priority_date)}</span>
+          <span className="text-fg-secondary">{describePd(pd, eb3.priority_date, lang)}</span>
         </div>
 
         <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_20rem]">
@@ -111,31 +116,31 @@ export default async function Eb3CasePage({ params }: { params: Promise<{ id: st
             <Eb3FieldCard
               caseId={eb3.id}
               group="dates"
-              title="Dates and numbers"
-              note="The client will be able to see this."
+              title={d.dates}
+              note={d.clientVisible}
               fields={DATES_FIELDS}
               values={eb3}
             />
             <Eb3FieldCard
               caseId={eb3.id}
               group="employer"
-              title="Employer and job"
-              note="The client will be able to see this."
+              title={d.employer}
+              note={d.clientVisible}
               fields={EMPLOYER_FIELDS}
               values={eb3}
             />
             <Eb3FieldCard
               caseId={eb3.id}
               group="job"
-              title="Job details"
-              note="The client will be able to see this."
+              title={d.job}
+              note={d.clientVisible}
               fields={JOB_FIELDS}
               values={eb3}
             />
-            <Eb3FieldCard caseId={eb3.id} group="perm" title="PERM (DOL)" note="The client will be able to see this." fields={PERM_FIELDS} values={eb3} />
-            <Eb3FieldCard caseId={eb3.id} group="uscis" title="USCIS" note="The client will be able to see this." fields={USCIS_FIELDS} values={eb3} />
-            <Eb3FieldCard caseId={eb3.id} group="nvc" title="NVC" note="The client will be able to see this." fields={NVC_FIELDS} values={eb3} />
-            <Eb3FieldCard caseId={eb3.id} group="consular" title="Consular processing" note="The client will be able to see this." fields={CONSULAR_FIELDS} values={eb3} />
+            <Eb3FieldCard caseId={eb3.id} group="perm" title={d.perm} note={d.clientVisible} fields={PERM_FIELDS} values={eb3} />
+            <Eb3FieldCard caseId={eb3.id} group="uscis" title={d.uscis} note={d.clientVisible} fields={USCIS_FIELDS} values={eb3} />
+            <Eb3FieldCard caseId={eb3.id} group="nvc" title={d.nvc} note={d.clientVisible} fields={NVC_FIELDS} values={eb3} />
+            <Eb3FieldCard caseId={eb3.id} group="consular" title={d.consular} note={d.clientVisible} fields={CONSULAR_FIELDS} values={eb3} />
             <Eb3Milestones caseId={eb3.id} path={eb3.path} stage={eb3.stage} milestones={eb3.milestones} />
             <Eb3Documents
               caseId={eb3.id}

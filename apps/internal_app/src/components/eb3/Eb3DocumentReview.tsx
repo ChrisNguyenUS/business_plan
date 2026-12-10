@@ -3,6 +3,7 @@
 import { useState, useTransition } from 'react'
 import { Button } from '@/components/ui/button'
 import type { Result } from '@/lib/jobs/types'
+import { useT } from '@/i18n/client'
 import { DOCUMENT_STATUSES, DOCUMENT_STATUS_LABELS, type DocumentRequest } from '@/lib/eb3/documents'
 
 export const FIELD =
@@ -17,6 +18,8 @@ export function Eb3DocumentReview({
   save: (formData: FormData) => Promise<Result<null>>
   onDone: () => void
 }) {
+  const dict = useT()
+  const t = dict.eb3.documentReview
   const [error, setError] = useState<string | null>(null)
   const [pending, startTransition] = useTransition()
   const key = request.id
@@ -31,7 +34,7 @@ export function Eb3DocumentReview({
         if (result.ok) onDone()
         else setError(result.error)
       } catch {
-        setError('Could not save. Try again.')
+        setError(t.saveFailed)
       }
     })
   }
@@ -39,25 +42,25 @@ export function Eb3DocumentReview({
   return (
     <form onSubmit={submit} className="mt-3 space-y-3 rounded-lg bg-muted/40 p-3">
       <div className="space-y-1">
-        <label htmlFor={`status-${key}`} className="text-xs text-fg-secondary">Status</label>
+        <label htmlFor={`status-${key}`} className="text-xs text-fg-secondary">{t.status}</label>
         <select id={`status-${key}`} name="status" defaultValue={request.status} className={FIELD}>
           {DOCUMENT_STATUSES.map((s) => (
-            <option key={s} value={s}>{DOCUMENT_STATUS_LABELS[s]}</option>
+            <option key={s} value={s}>{dict.statuses.documentStatus[s] ?? DOCUMENT_STATUS_LABELS[s]}</option>
           ))}
         </select>
       </div>
       <div className="space-y-1">
-        <label htmlFor={`review-${key}`} className="text-xs text-fg-secondary">Note for the client (required for Action required)</label>
+        <label htmlFor={`review-${key}`} className="text-xs text-fg-secondary">{t.noteClient}</label>
         <textarea id={`review-${key}`} name="review_note" rows={3} defaultValue={request.review_note ?? ''} className={FIELD} />
       </div>
       <div className="space-y-1">
-        <label htmlFor={`internal-${key}`} className="text-xs text-fg-secondary">Internal note (never shown to the client)</label>
+        <label htmlFor={`internal-${key}`} className="text-xs text-fg-secondary">{t.noteInternal}</label>
         <textarea id={`internal-${key}`} name="internal_note" rows={2} defaultValue={request.internal_note ?? ''} className={FIELD} />
       </div>
       {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
       <div className="flex justify-end gap-2">
-        <Button type="button" variant="ghost" size="sm" onClick={onDone} disabled={pending}>Cancel</Button>
-        <Button type="submit" size="sm" disabled={pending}>{pending ? 'Saving…' : 'Save review'}</Button>
+        <Button type="button" variant="ghost" size="sm" onClick={onDone} disabled={pending}>{t.cancel}</Button>
+        <Button type="submit" size="sm" disabled={pending}>{pending ? t.saving : t.save}</Button>
       </div>
     </form>
   )
