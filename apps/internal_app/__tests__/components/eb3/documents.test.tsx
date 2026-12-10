@@ -89,6 +89,19 @@ it('adds a document with only active categories offered', async () => {
   expect(sent.get('category_id')).toBe(CAT)
 })
 
+it('sends the chosen status when adding a document', async () => {
+  ;(addEb3Document as jest.Mock).mockResolvedValue({ ok: true, value: { id: 'x' } })
+  view([])
+  fireEvent.click(screen.getByRole('button', { name: 'Add document' }))
+  const status = screen.getByLabelText('Status') as HTMLSelectElement
+  expect(status.value).toBe('pending')
+  fireEvent.change(screen.getByLabelText('Name (English)'), { target: { value: 'Passport' } })
+  fireEvent.change(status, { target: { value: 'done' } })
+  await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Save' })))
+  const sent = (addEb3Document as jest.Mock).mock.calls.at(-1)[2] as FormData
+  expect(sent.get('status')).toBe('done')
+})
+
 it('reviews a document and shows a refusal from the server', async () => {
   ;(reviewEb3Document as jest.Mock).mockResolvedValue({ ok: false, error: 'Tell the client what to fix.' })
   view([request({ status: 'uploaded' })])

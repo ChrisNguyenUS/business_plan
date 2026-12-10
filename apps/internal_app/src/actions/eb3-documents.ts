@@ -34,7 +34,14 @@ export async function addEb3Document(caseId: string, direction: string, formData
   if (direction !== 'to_client' && direction !== 'from_manna') return { ok: false, error: 'Unknown direction.' }
   const parsed = parseRequest(formData)
   if (!parsed.ok) return parsed
-  return after(caseId, await docs.insertRequest(await createClient(), caseId, parsed.value, direction))
+  const db = await createClient()
+  const created = await docs.insertRequest(db, caseId, parsed.value, direction)
+  // "Done" on the add form: the document is already in hand, so it starts approved.
+  if (created.ok && direction === 'to_client' && formData.get('status') === 'done') {
+    const approved = await docs.reviewRequest(db, created.value.id, { status: 'approved', reviewNote: null, internalNote: null })
+    if (!approved.ok) return after(caseId, { ok: false, error: `The document was added but not marked done: ${approved.error}` })
+  }
+  return after(caseId, created)
 }
 
 export async function editEb3Document(caseId: string, requestId: string, formData: FormData): Promise<Result<null>> {

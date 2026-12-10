@@ -105,6 +105,15 @@ export function Eb3DocumentForm({
             <label className="flex items-center gap-2 self-end text-sm text-fg">
               <input type="checkbox" name="required" defaultChecked={request?.required ?? true} /> Required
             </label>
+            {mode === 'add' && (
+              <div className="space-y-1">
+                <label htmlFor={`status-${key}`} className="text-xs text-fg-secondary">Status</label>
+                <select id={`status-${key}`} name="status" defaultValue="pending" className={FIELD}>
+                  <option value="pending">Pending</option>
+                  <option value="done">Done</option>
+                </select>
+              </div>
+            )}
           </>
         )}
       </div>
