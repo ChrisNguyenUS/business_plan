@@ -6,6 +6,7 @@ import { X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
 import { addNote, deleteNote } from '@/actions/notes'
+import { useLang, useT } from '@/i18n/client'
 import { formatNoteTime, type NoteRecord, type NoteRow } from '@/lib/notes/types'
 import { parseNoteBody } from '@/lib/notes/validation'
 
@@ -21,6 +22,9 @@ export function NotesPanel({
   legacy: string | null
   isAdmin: boolean
 }) {
+  const dict = useT()
+  const t = dict.notes
+  const lang = useLang()
   const [body, setBody] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [confirm, setConfirm] = useState<string | null>(null)
@@ -31,11 +35,11 @@ export function NotesPanel({
     startTransition(async () => {
       try {
         const result = await action()
-        if (!result.ok) return setError(result.error ?? 'Could not save. Try again.')
+        if (!result.ok) return setError(result.error ?? dict.common.saveFailed)
         onDone?.()
       } catch (err) {
         unstable_rethrow(err)
-        setError('Could not save. Try again.')
+        setError(dict.common.saveFailed)
       }
     })
   }
@@ -48,14 +52,14 @@ export function NotesPanel({
   }
 
   return (
-    <section aria-label="Notes" className="rounded-lg border border-line bg-background">
-      <h2 className="border-b border-line px-4 py-2.5 text-sm font-medium text-fg">Notes</h2>
+    <section aria-label={t.title} className="rounded-lg border border-line bg-background">
+      <h2 className="border-b border-line px-4 py-2.5 text-sm font-medium text-fg">{t.title}</h2>
       <form onSubmit={submit} className="space-y-2 border-b border-line p-3">
         <textarea
-          aria-label="Note"
+          aria-label={t.note}
           rows={2}
           value={body}
-          placeholder="Add a note…"
+          placeholder={t.placeholder}
           onChange={(event) => setBody(event.target.value)}
           className="w-full rounded-lg border border-input bg-transparent px-2.5 py-1.5 text-sm outline-none placeholder:text-fg-tertiary focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
         />
@@ -68,12 +72,12 @@ export function NotesPanel({
             <span />
           )}
           <Button type="submit" size="sm" disabled={pending}>
-            {pending ? 'Saving…' : 'Add note'}
+            {pending ? dict.common.saving : t.add}
           </Button>
         </div>
       </form>
       {notes.length === 0 && !legacy ? (
-        <p className="px-4 py-6 text-center text-sm text-fg-tertiary">No notes yet.</p>
+        <p className="px-4 py-6 text-center text-sm text-fg-tertiary">{t.empty}</p>
       ) : (
         <ol className="divide-y divide-line-light">
           {notes.map((note) => (
@@ -81,11 +85,11 @@ export function NotesPanel({
               <div className="min-w-0 flex-1">
                 <p className="whitespace-pre-wrap text-fg">{note.body}</p>
                 <p className="mt-0.5 text-xs text-fg-tertiary">
-                  {note.author_name ?? 'Someone'} · <time dateTime={note.created_at}>{formatNoteTime(note.created_at)}</time>
+                  {note.author_name ?? t.someone} · <time dateTime={note.created_at}>{formatNoteTime(note.created_at, lang)}</time>
                 </p>
               </div>
               {isAdmin && (
-                <Button type="button" variant="ghost" size="icon-xs" aria-label="Delete note" onClick={() => setConfirm(note.id)}>
+                <Button type="button" variant="ghost" size="icon-xs" aria-label={t.deleteNote} onClick={() => setConfirm(note.id)}>
                   <X aria-hidden />
                 </Button>
               )}
@@ -93,18 +97,18 @@ export function NotesPanel({
           ))}
           {legacy && (
             <li className="px-4 py-2.5 text-sm">
-              <p className="text-xs font-medium text-fg-tertiary">Earlier notes</p>
+              <p className="text-xs font-medium text-fg-tertiary">{t.earlier}</p>
               <p className="whitespace-pre-wrap text-fg-secondary">{legacy}</p>
             </li>
           )}
         </ol>
       )}
       <Dialog open={confirm !== null} onOpenChange={(open) => !open && setConfirm(null)}>
-        <DialogContent title="Delete this note?">
-          <p className="mb-3 text-fg-secondary">This can&apos;t be undone.</p>
+        <DialogContent title={t.deleteTitle}>
+          <p className="mb-3 text-fg-secondary">{t.cannotUndo}</p>
           <div className="flex justify-end gap-2">
             <Button type="button" variant="ghost" size="sm" onClick={() => setConfirm(null)}>
-              Cancel
+              {dict.common.cancel}
             </Button>
             <Button
               type="button"
@@ -116,7 +120,7 @@ export function NotesPanel({
                 if (id) call(() => deleteNote(id))
               }}
             >
-              Delete
+              {dict.common.delete}
             </Button>
           </div>
         </DialogContent>

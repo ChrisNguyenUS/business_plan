@@ -14,9 +14,9 @@ import { deleteTask, setTaskDone, updateTask } from '@/actions/tasks'
 import { dueTone } from '@/lib/tasks/dates'
 import { recordHref, type TaskRow } from '@/lib/tasks/types'
 import { parseDueOn, parseTaskTitle } from '@/lib/tasks/validation'
-import { formatDate } from '@/lib/utils'
+import { useLang, useT } from '@/i18n/client'
+import { formatDate } from '@/i18n/format'
 
-const FAILED = 'Could not save. Try again.'
 const TONE_CLASS = { overdue: 'text-red-600', today: 'text-amber-600' } as const
 
 /** Remount a row whenever the server sends a different version of it. */
@@ -26,6 +26,9 @@ export function taskKey(task: TaskRow): string {
 
 /** One task: tick done (shown at once, put back if refused), edit title/date in place, delete after a confirm. */
 export function TaskItem({ task, today, showRecord = false }: { task: TaskRow; today: string; showRecord?: boolean }) {
+  const dict = useT()
+  const t = dict.tasks
+  const lang = useLang()
   const [done, setDone] = useState(task.done_at !== null)
   const [gone, setGone] = useState(false)
   const [confirming, setConfirming] = useState(false)
@@ -42,7 +45,7 @@ export function TaskItem({ task, today, showRecord = false }: { task: TaskRow; t
       } catch (err) {
         unstable_rethrow(err)
         undo()
-        setFailed(err instanceof Error && err.message ? err.message : FAILED)
+        setFailed(err instanceof Error && err.message ? err.message : dict.common.saveFailed)
       }
     })
   }
@@ -56,7 +59,7 @@ export function TaskItem({ task, today, showRecord = false }: { task: TaskRow; t
         className="mt-1"
         checked={done}
         disabled={pending}
-        aria-label={`Done: ${task.title}`}
+        aria-label={t.done(task.title)}
         onCheckedChange={(value) => {
           const next = value === true
           run(() => setDone(next), () => setDone(!next), () => setTaskDone(task.id, next))
@@ -65,7 +68,7 @@ export function TaskItem({ task, today, showRecord = false }: { task: TaskRow; t
       <div className="min-w-0 flex-1">
         <div className={cn('text-sm', done && 'text-fg-tertiary line-through')}>
           <InlineText
-            label="Title"
+            label={t.titleLabel}
             value={task.title}
             validate={(raw) => parseTaskTitle(raw)}
             onSave={(next) => updateTask(task.id, 'title', next ?? '')}
@@ -74,14 +77,14 @@ export function TaskItem({ task, today, showRecord = false }: { task: TaskRow; t
         <div className="flex flex-wrap items-center gap-x-2 text-xs text-fg-tertiary">
           <span className="w-24">
             <InlineText
-              label="Due date"
+              label={t.dueDate}
               type="date"
               value={task.due_on}
               validate={(raw) => parseDueOn(raw)}
               onSave={(next) => updateTask(task.id, 'due_on', next ?? '')}
               render={(value) => (
                 <span data-tone={tone ?? undefined} className={tone ? TONE_CLASS[tone] : undefined}>
-                  {formatDate(value)}
+                  {formatDate(value, lang)}
                 </span>
               )}
             />
@@ -98,18 +101,18 @@ export function TaskItem({ task, today, showRecord = false }: { task: TaskRow; t
         type="button"
         variant="ghost"
         size="icon-xs"
-        aria-label={`Delete task ${task.title}`}
+        aria-label={t.deleteTask(task.title)}
         disabled={pending}
         onClick={() => setConfirming(true)}
       >
         <X aria-hidden />
       </Button>
       <Dialog open={confirming} onOpenChange={setConfirming}>
-        <DialogContent title="Delete this task?">
-          <p className="mb-3 text-fg-secondary">“{task.title}” will be removed. This can&apos;t be undone.</p>
+        <DialogContent title={t.deleteTitle}>
+          <p className="mb-3 text-fg-secondary">{t.deleteBody(task.title)}</p>
           <div className="flex justify-end gap-2">
             <Button type="button" variant="ghost" size="sm" onClick={() => setConfirming(false)}>
-              Cancel
+              {dict.common.cancel}
             </Button>
             <Button
               type="button"
@@ -120,7 +123,7 @@ export function TaskItem({ task, today, showRecord = false }: { task: TaskRow; t
                 run(() => setGone(true), () => setGone(false), () => deleteTask(task.id))
               }}
             >
-              Delete
+              {dict.common.delete}
             </Button>
           </div>
         </DialogContent>

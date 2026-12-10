@@ -5,12 +5,14 @@ import { unstable_rethrow } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { addTask } from '@/actions/tasks'
+import { useT } from '@/i18n/client'
 import type { TaskLink } from '@/lib/tasks/types'
 import { FOCUS_NEW_TASK_EVENT } from '@/lib/tasks/focus'
 import { parseDueOn, parseTaskTitle } from '@/lib/tasks/validation'
 
 /** Title + optional date; Enter or Add saves. The new task appears when the page refreshes. */
 export function AddTaskRow({ link, autoFocus = false }: { link: TaskLink | null; autoFocus?: boolean }) {
+  const t = useT().tasks
   const titleRef = useRef<HTMLInputElement>(null)
   useEffect(() => {
     if (!autoFocus) return
@@ -39,7 +41,7 @@ export function AddTaskRow({ link, autoFocus = false }: { link: TaskLink | null;
         setDue('')
       } catch (err) {
         unstable_rethrow(err)
-        setError('Could not add the task. Try again.')
+        setError(t.addFailed)
       }
     })
   }
@@ -49,21 +51,21 @@ export function AddTaskRow({ link, autoFocus = false }: { link: TaskLink | null;
       <div className="flex items-center gap-1.5">
         <Input
           ref={titleRef}
-          aria-label="New task"
-          placeholder="Add a task…"
+          aria-label={t.newTask}
+          placeholder={t.addPlaceholder}
           value={title}
           onChange={(event) => setTitle(event.target.value)}
           className="h-7 flex-1 text-sm"
         />
         <Input
-          aria-label="Due date"
+          aria-label={t.dueDate}
           type="date"
           value={due}
           onChange={(event) => setDue(event.target.value)}
           className="h-7 w-32 text-xs"
         />
         <Button type="submit" size="xs" disabled={pending}>
-          Add
+          {t.add}
         </Button>
       </div>
       {error && (
