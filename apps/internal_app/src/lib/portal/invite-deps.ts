@@ -81,6 +81,10 @@ export function buildInviteDeps(db: SupabaseClient, admin: SupabaseClient, actor
       if (error || !data?.length) return fail('unlink client', error)
       return { ok: true, value: null }
     },
+    async allowAutoLink(clientId) {
+      const { error } = await db.from('clients').update({ portal_disconnected_at: null }).eq('id', clientId)
+      return error ? fail('allow auto-link', error) : { ok: true, value: null }
+    },
     closeOpenInvites: (clientId) => closeInvites(admin, clientId, new Date()),
     async recordInvite(row) {
       const { error } = await admin.from('client_portal_invites').insert(row)

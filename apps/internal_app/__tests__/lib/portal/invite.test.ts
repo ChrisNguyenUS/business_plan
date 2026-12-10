@@ -16,6 +16,7 @@ function deps(over: Partial<InviteDeps> = {}) {
     createUser: jest.fn(async (email) => { calls.push(`create ${email}`); return { ok: true as const, value: 'u-new' } }),
     recoveryHash: jest.fn(async () => ({ ok: true as const, value: 'hashed' })),
     linkClient: jest.fn(async (c, u) => { calls.push(`link ${c} ${u}`); return { ok: true as const, value: null } }),
+    allowAutoLink: jest.fn(async () => ({ ok: true as const, value: null })),
     closeOpenInvites: jest.fn(async () => ({ ok: true as const, value: null })),
     recordInvite: jest.fn(async () => ({ ok: true as const, value: null })),
     send: jest.fn(async () => ({ ok: true as const, value: { id: 'm1' } })),
@@ -56,6 +57,8 @@ it('never touches an existing signed-in account: sends a 7-day claim link instea
   expect(d.linkClient).not.toHaveBeenCalled()
   expect(d.recoveryHash).not.toHaveBeenCalled()
   expect(d.closeOpenInvites).toHaveBeenCalledWith('c1')
+  // Undoes an earlier Disconnect so a Google sign-in with this email links too.
+  expect(d.allowAutoLink).toHaveBeenCalledWith('c1')
   expect(d.recordInvite).toHaveBeenCalledWith(expect.objectContaining({
     kind: 'claim', token_hash: hashInviteToken('T'.repeat(43)), expires_at: '2026-12-12T12:00:00.000Z',
   }))

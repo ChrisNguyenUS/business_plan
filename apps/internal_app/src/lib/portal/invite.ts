@@ -23,6 +23,8 @@ export interface InviteDeps {
   recoveryHash(email: string): Promise<Result<string>>
   linkClient(clientId: string, userId: string): Promise<Result<null>>
   unlinkClient(clientId: string): Promise<Result<null>>
+  /** Clears an admin Disconnect so a Google sign-in with this email links again. */
+  allowAutoLink(clientId: string): Promise<Result<null>>
   closeOpenInvites(clientId: string): Promise<Result<null>>
   recordInvite(row: InviteRecord): Promise<Result<null>>
   send: SendEmail
@@ -118,6 +120,10 @@ export async function inviteClientToPortal(given: InviteClient, deps: InviteDeps
   }
 
   const token = deps.newToken()
+  // An invite overrides an earlier admin Disconnect, as linkClient does: the
+  // client may sign in with Google instead of opening the claim link.
+  const allowed = await deps.allowAutoLink(client.id)
+  if (!allowed.ok) return fail(INVITE_MESSAGES.failed)
   const closed = await deps.closeOpenInvites(client.id)
   if (!closed.ok) return fail(INVITE_MESSAGES.failed)
   const recorded = await deps.recordInvite({
