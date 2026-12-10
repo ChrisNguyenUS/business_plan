@@ -28,6 +28,8 @@ export interface DocumentsCopy {
   olderVersions: (n: number) => string;
   uploadedOn: (date: string) => string;
   byManna: string;
+  /** Shown for an approved document with no file: Manna has it, nothing to upload. */
+  noFileNeeded: string;
   byYou: string;
   relation: { principal: string; spouse: string; child: string };
   dialog: {
@@ -86,6 +88,7 @@ const en: DocumentsCopy = {
   olderVersions: (n) => `${n} earlier version${n === 1 ? '' : 's'}`,
   uploadedOn: (date) => `Uploaded ${date}`,
   byManna: 'by Manna',
+  noFileNeeded: 'Manna has this document. No upload needed.',
   byYou: 'by you',
   relation: { principal: 'Main applicant', spouse: 'Spouse', child: 'Child' },
   dialog: {
@@ -153,6 +156,7 @@ const vi: DocumentsCopy = {
   olderVersions: (n) => `${n} bản trước`,
   uploadedOn: (date) => `Tải lên ngày ${date}`,
   byManna: 'Manna gửi',
+  noFileNeeded: 'Manna đã nhận giấy tờ này. Bạn không cần tải lên.',
   byYou: 'bạn tải lên',
   relation: { principal: 'Đương đơn chính', spouse: 'Vợ/chồng', child: 'Con' },
   dialog: {

@@ -77,11 +77,11 @@ export function ReceivedList({
                     )}
                   </div>
                   <p className="text-xs text-muted-foreground">{[person.name || text.relation[person.relation], categoryName(request, locale)].filter(Boolean).join(' · ')}</p>
-                  <p className="text-xs text-muted-foreground">{meta(current)}</p>
+                  <p className="text-xs text-muted-foreground">{current ? meta(current) : text.noFileNeeded}</p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <FileActions file={current} title={title} text={text} onError={() => setError(true)} />
-                  {canUpload(request) && (
+                  {current && <FileActions file={current} title={title} text={text} onError={() => setError(true)} />}
+                  {current && canUpload(request) && (
                     <button
                       type="button"
                       onClick={() => onUpload(request)}

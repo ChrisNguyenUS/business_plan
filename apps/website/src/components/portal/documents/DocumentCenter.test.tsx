@@ -71,6 +71,16 @@ describe('DocumentCenter', () => {
     expect(rows[1].textContent).toContain('1 earlier version');
   });
 
+  it('lists an approved document with no file, with no upload or download', () => {
+    view([req({ id: 'paper', status: 'approved', title_en: 'Passport', files: [] })]);
+    fireEvent.click(screen.getByRole('tab', { name: 'Documents Received' }));
+    const row = screen.getByRole('listitem');
+    expect(row.textContent).toContain('Passport');
+    expect(row.textContent).toContain('Manna has this document. No upload needed.');
+    expect(screen.queryByRole('button', { name: /Download/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Upload new version/ })).toBeNull();
+  });
+
   it('downloads through a signed link in the same tab', async () => {
     const assign = vi.fn();
     vi.stubGlobal('location', { ...window.location, assign });

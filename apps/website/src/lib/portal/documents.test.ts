@@ -119,8 +119,17 @@ describe('toSubmitGroups and receivedItems', () => {
       req({ id: 'b', direction: 'from_manna', status: 'approved', files: [file({ id: 'b1', created_at: '2026-12-09T00:00:00Z' })] }),
       req({ id: 'c' }),
     ]));
-    expect(items.map((i) => i.current.id)).toEqual(['b1', 'a2']);
+    expect(items.map((i) => i.current?.id)).toEqual(['b1', 'a2']);
     expect(items[1].older.map((f) => f.id)).toEqual(['a1']);
+  });
+
+  it('lists an approved document with no file, so the client sees Manna has it', () => {
+    const items = receivedItems(doc([
+      req({ id: 'paper', status: 'approved', client_updated_at: '2026-12-09T00:00:00Z' }),
+      req({ id: 'open' }),
+      req({ id: 'na', status: 'not_applicable' }),
+    ]));
+    expect(items.map((i) => [i.request.id, i.current])).toEqual([['paper', null]]);
   });
 });
 

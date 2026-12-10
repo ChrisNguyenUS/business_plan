@@ -149,13 +149,17 @@ export function toSubmitGroups(doc: PortalCaseDocuments): PersonGroup[] {
     .filter((g) => g.requests.length > 0);
 }
 
-export interface ReceivedItem { request: PortalDocRequest; person: PortalPerson; current: PortalDocFile; older: PortalDocFile[] }
+/** current is null for a document Manna marked approved without a file (received on paper). */
+export interface ReceivedItem { request: PortalDocRequest; person: PortalPerson; current: PortalDocFile | null; older: PortalDocFile[] }
 
+const receivedAt = (i: ReceivedItem) => i.current?.created_at ?? i.request.client_updated_at;
+
+/** Documents with files, plus approved ones with none, newest first. */
 export function receivedItems(doc: PortalCaseDocuments): ReceivedItem[] {
   return doc.requests
-    .filter((r) => r.files.length > 0)
-    .map((r) => ({ request: r, person: personFor(r, doc.people), current: r.files[0], older: r.files.slice(1) }))
-    .sort((a, b) => b.current.created_at.localeCompare(a.current.created_at));
+    .filter((r) => r.files.length > 0 || (r.direction === 'to_client' && r.status === 'approved'))
+    .map((r) => ({ request: r, person: personFor(r, doc.people), current: r.files[0] ?? null, older: r.files.slice(1) }))
+    .sort((a, b) => receivedAt(b).localeCompare(receivedAt(a)));
 }
 
 export interface DocumentAction { request: PortalDocRequest; person: PortalPerson }
