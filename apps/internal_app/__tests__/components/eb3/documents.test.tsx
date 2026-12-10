@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import { Eb3Documents } from '@/components/eb3/Eb3Documents'
 import {
   addEb3Document,
+  editEb3Document,
   generateEb3Checklist,
   openEb3DocumentFile,
   recordEb3DocumentFile,
@@ -100,6 +101,32 @@ it('sends the chosen status when adding a document', async () => {
   await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Save' })))
   const sent = (addEb3Document as jest.Mock).mock.calls.at(-1)[2] as FormData
   expect(sent.get('status')).toBe('done')
+})
+
+it('marks an existing document done and keeps its notes', async () => {
+  ;(editEb3Document as jest.Mock).mockResolvedValue({ ok: true, value: null })
+  ;(reviewEb3Document as jest.Mock).mockResolvedValue({ ok: true, value: null })
+  view([request({ status: 'uploaded', review_note: 'ok', internal_note: 'seen' })])
+  fireEvent.click(screen.getByRole('button', { name: 'Edit Passport' }))
+  const status = screen.getByLabelText('Status') as HTMLSelectElement
+  expect(status.value).toBe('keep')
+  fireEvent.change(status, { target: { value: 'done' } })
+  await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Save' })))
+  const sent = (reviewEb3Document as jest.Mock).mock.calls.at(-1)[2] as FormData
+  expect(sent.get('status')).toBe('approved')
+  expect(sent.get('review_note')).toBe('ok')
+  expect(sent.get('internal_note')).toBe('seen')
+})
+
+it('does not review when the status is left as it was', async () => {
+  ;(editEb3Document as jest.Mock).mockResolvedValue({ ok: true, value: null })
+  ;(reviewEb3Document as jest.Mock).mockClear()
+  view([request({ status: 'required' })])
+  fireEvent.click(screen.getByRole('button', { name: 'Edit Passport' }))
+  expect((screen.getByLabelText('Status') as HTMLSelectElement).value).toBe('pending')
+  await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Save' })))
+  expect(editEb3Document).toHaveBeenCalled()
+  expect(reviewEb3Document).not.toHaveBeenCalled()
 })
 
 it('reviews a document and shows a refusal from the server', async () => {

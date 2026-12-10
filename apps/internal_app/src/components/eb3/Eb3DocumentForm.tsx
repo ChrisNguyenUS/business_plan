@@ -2,13 +2,17 @@
 
 import { useState, useTransition } from 'react'
 import { Button } from '@/components/ui/button'
-import { addEb3Document, editEb3Document, recordEb3DocumentFile } from '@/actions/eb3-documents'
-import type { DocumentCategory, DocumentRequest } from '@/lib/eb3/documents'
+import { addEb3Document, editEb3Document, recordEb3DocumentFile, reviewEb3Document } from '@/actions/eb3-documents'
+import { DOCUMENT_STATUS_LABELS, type DocumentCategory, type DocumentRequest, type DocumentStatus } from '@/lib/eb3/documents'
 import { uploadStaffFile } from '@/lib/eb3/document-upload'
 import { createClient } from '@/lib/supabase/client'
 import { FIELD } from './Eb3DocumentReview'
 
 export type DocumentFormMode = 'add' | 'send' | 'edit'
+
+/** The form's simple status: Pending = required, Done = approved. Any other status is kept as it is. */
+const SIMPLE_STATUS: Record<string, DocumentStatus> = { pending: 'required', done: 'approved' }
+const simpleOf = (status: DocumentStatus) => (status === 'approved' ? 'done' : status === 'required' ? 'pending' : 'keep')
 export const ACCEPT = '.pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png'
 
 /** Add a requested document, send one to the client (with its file), or edit one. */
@@ -42,8 +46,24 @@ export function Eb3DocumentForm({
       try {
         if (mode === 'edit' && request) {
           const result = await editEb3Document(caseId, request.id, data)
-          if (result.ok) onDone()
-          else setError(result.error)
+          if (!result.ok) {
+            setError(result.error)
+            return
+          }
+          // A changed status goes through the review action, keeping the existing notes.
+          const next = SIMPLE_STATUS[String(data.get('status'))]
+          if (next && next !== request.status) {
+            const review = new FormData()
+            review.set('status', next)
+            review.set('review_note', request.review_note ?? '')
+            review.set('internal_note', request.internal_note ?? '')
+            const reviewed = await reviewEb3Document(caseId, request.id, review)
+            if (!reviewed.ok) {
+              setError(`Saved, but the status did not change: ${reviewed.error}`)
+              return
+            }
+          }
+          onDone()
           return
         }
         if (mode === 'send' && !(file instanceof File && file.size > 0)) {
@@ -105,15 +125,21 @@ export function Eb3DocumentForm({
             <label className="flex items-center gap-2 self-end text-sm text-fg">
               <input type="checkbox" name="required" defaultChecked={request?.required ?? true} /> Required
             </label>
-            {mode === 'add' && (
-              <div className="space-y-1">
-                <label htmlFor={`status-${key}`} className="text-xs text-fg-secondary">Status</label>
-                <select id={`status-${key}`} name="status" defaultValue="pending" className={FIELD}>
-                  <option value="pending">Pending</option>
-                  <option value="done">Done</option>
-                </select>
-              </div>
-            )}
+            <div className="space-y-1">
+              <label htmlFor={`status-${key}`} className="text-xs text-fg-secondary">Status</label>
+              <select
+                id={`status-${key}`}
+                name="status"
+                defaultValue={request ? simpleOf(request.status) : 'pending'}
+                className={FIELD}
+              >
+                {request && simpleOf(request.status) === 'keep' && (
+                  <option value="keep">{DOCUMENT_STATUS_LABELS[request.status]}</option>
+                )}
+                <option value="pending">Pending</option>
+                <option value="done">Done</option>
+              </select>
+            </div>
           </>
         )}
       </div>
