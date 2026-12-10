@@ -43,7 +43,7 @@ function parseDate(text: string): Parsed {
   return { ok: false }
 }
 
-function parseValue(field: AiField, text: string): Parsed {
+export function parseValue(field: AiField, text: string): Parsed {
   switch (field.type) {
     case 'phone':
     case 'email':
