@@ -12,6 +12,8 @@ import { countDueTasks } from '@/lib/tasks/tasks-db'
 import { countUnreadClientMessages } from '@/lib/eb3/messages-db'
 import { runDueReminders } from '@/lib/tasks/reminders'
 import { todayInTexas } from '@/lib/tasks/dates'
+import { isAiConfigured } from '@/lib/ai/openrouter'
+import { AssistantProvider } from '@/components/ai/AssistantProvider'
 
 export default async function AppLayout({
   children,
@@ -64,7 +66,7 @@ export default async function AppLayout({
   // The sidebar remembers expanded/collapsed in the shadcn "sidebar_state" cookie.
   const sidebarOpen = (await cookies()).get('sidebar_state')?.value !== 'false'
 
-  return (
+  const shell = (
     <SidebarProvider
       defaultOpen={sidebarOpen}
       className="bg-canvas"
@@ -86,4 +88,7 @@ export default async function AppLayout({
       <CommandMenu isAdmin={isAdmin} favorites={favorites} />
     </SidebarProvider>
   )
+
+  // The assistant exists only where the model is configured (and only for staff: this layout already refuses clients).
+  return isAiConfigured() ? <AssistantProvider>{shell}</AssistantProvider> : shell
 }

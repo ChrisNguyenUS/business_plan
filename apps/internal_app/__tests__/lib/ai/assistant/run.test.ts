@@ -242,7 +242,7 @@ describe('duplicate check for create_client', () => {
 
   it('searches phone, email and full name and lists matching clients once', async () => {
     const hit = { kind: 'client' as const, id: ID, label: 'Nguyen, Lan', sub: 'A# A123456789' }
-    const search = jest.fn(async (_q: string) => ({ ok: true as const, value: hits({ clients: [hit], cases: [{ kind: 'case', id: ID2, label: 'x', sub: null }] }) }))
+    const search = jest.fn<Promise<{ ok: true; value: SearchHits }>, [string]>(async () => ({ ok: true as const, value: hits({ clients: [hit], cases: [{ kind: 'case', id: ID2, label: 'x', sub: null }] }) }))
     const d = deps([{ content: 'ok', toolCalls: [tool('create_client', create)] }], { search })
     const r = await askAssistant(d, [user('x')])
     expect(search.mock.calls.map((c) => c[0]).sort()).toEqual(['713 555 0100', 'Lan Nguyen', 'lan@gmail.com'].sort())

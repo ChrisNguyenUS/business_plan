@@ -2,6 +2,7 @@
 
 import { SidebarTrigger } from '@/components/ui/sidebar'
 import { SearchButton } from '@/components/search/SearchButton'
+import { AskAiButton } from '@/components/ai/AskAiButton'
 
 /**
  * Below md the sidebar is a closed Sheet whose own triggers live inside it,
@@ -12,6 +13,7 @@ export function MobileNavBar() {
     <div className="flex h-11 shrink-0 items-center gap-2 border-b border-line px-2 md:hidden">
       <SidebarTrigger />
       <SearchButton className="w-auto flex-1" />
+      <AskAiButton label="AI Assistant" iconOnly className="size-7 shrink-0 justify-center rounded-md text-fg-tertiary hover:bg-sidebar-accent" />
     </div>
   )
 }

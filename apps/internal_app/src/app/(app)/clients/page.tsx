@@ -20,6 +20,7 @@ import { Chip } from '@/components/ui/chip'
 import { ClientFieldCell } from '@/components/inline/cells'
 import { EmptyState } from '@/components/ui/empty-state'
 import { Button } from '@/components/ui/button'
+import { AskAiButton } from '@/components/ai/AskAiButton'
 
 export const dynamic = 'force-dynamic'
 
@@ -98,6 +99,11 @@ export default async function ClientsPage({
         title="Clients"
         actions={
           <>
+            <AskAiButton
+              label="New client from note"
+              prefill={'Tạo khách mới từ note sau:\n'}
+              className="h-7 rounded-lg border border-border bg-background px-2.5 text-[0.8rem] font-medium hover:bg-muted"
+            />
             <Button asChild variant="outline" size="sm">
               <Link href="/clients/bulk-import">
                 <Upload aria-hidden />

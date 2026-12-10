@@ -27,6 +27,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { SearchButton } from '@/components/search/SearchButton'
+import { AskAiButton } from '@/components/ai/AskAiButton'
 import { buildNav, isNavItemActive, withFavorites, type NavGroup } from '@/components/layout/nav-config'
 import type { FavoriteLink } from '@/lib/views/db'
 
@@ -62,6 +63,10 @@ export default function AppSidebar({ displayName, initials, isAdmin, pendingDele
         </div>
         <div className="group-data-[collapsible=icon]:hidden">
           <SearchButton />
+          <AskAiButton
+            label="AI Assistant"
+            className="h-7 w-full rounded-md px-2 text-sm text-fg-tertiary hover:bg-sidebar-accent"
+          />
         </div>
         <SidebarTrigger className="hidden text-fg-tertiary group-data-[collapsible=icon]:flex" />
       </SidebarHeader>

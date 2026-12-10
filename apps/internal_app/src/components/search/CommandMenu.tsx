@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Dialog as DialogPrimitive } from 'radix-ui'
+import { Sparkles } from 'lucide-react'
+import { useAssistant } from '@/components/ai/assistant-context'
 import { searchRecords } from '@/actions/search'
 import { Command, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command'
 import { NEW_TASK_HREF, buildCommands, filterCommands, type AppCommand } from '@/lib/search/commands'
@@ -50,6 +52,7 @@ function RecordRow({ label, sub }: { label: string; sub?: string | null }) {
 
 export function CommandMenu({ isAdmin, favorites }: { isAdmin: boolean; favorites: FavoriteLink[] }) {
   const router = useRouter()
+  const assistant = useAssistant()
   const [open, setOpen] = useState(false)
   const [term, setTerm] = useState('')
   const [hits, setHits] = useState<SearchHits | null>(null)
@@ -126,6 +129,12 @@ export function CommandMenu({ isAdmin, favorites }: { isAdmin: boolean; favorite
     router.push(href)
   }
 
+  function askAi(text: string) {
+    leaving.current = 'page'
+    show(false)
+    assistant?.openAssistant(text)
+  }
+
   function openRecord(peek: Peek, label: string, inPanel: boolean) {
     pushRecent(window.localStorage, { kind: peek.kind, id: peek.id, label })
     go(inPanel ? peekHref(PEEK_LIST[peek.kind], '', peek) : recordHref(peek))
@@ -147,6 +156,15 @@ export function CommandMenu({ isAdmin, favorites }: { isAdmin: boolean; favorite
   const byGroup = (group: AppCommand['group']) => shown.filter((c) => c.group === group)
   const hitCount = hits ? HIT_GROUPS.reduce((n, [key]) => n + hits[key].length, 0) : 0
   const noMatches = clean.length > 0 && status === 'idle' && shown.length === 0 && hitCount === 0
+
+  const aiItem = assistant ? (
+    <CommandGroup heading="AI">
+      <CommandItem value="ai:ask" onSelect={() => askAi(term.trim())}>
+        <Sparkles aria-hidden />
+        <span className="truncate">{clean ? `Ask AI: ${clean}` : 'Ask AI…'}</span>
+      </CommandItem>
+    </CommandGroup>
+  ) : null
 
   return (
     <DialogPrimitive.Root open={open} onOpenChange={show}>
@@ -200,6 +218,7 @@ export function CommandMenu({ isAdmin, favorites }: { isAdmin: boolean; favorite
                   ))}
                 </CommandGroup>
               )}
+              {clean !== '' && aiItem}
               {hits &&
                 HIT_GROUPS.map(([key, heading]) =>
                   hits[key].length === 0 ? null : (
@@ -223,6 +242,7 @@ export function CommandMenu({ isAdmin, favorites }: { isAdmin: boolean; favorite
                   </CommandGroup>
                 )
               )}
+              {clean === '' && aiItem}
             </CommandList>
           </Command>
         </DialogPrimitive.Content>
