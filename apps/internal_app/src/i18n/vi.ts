@@ -9,7 +9,7 @@ export const vi: Dictionary = {
     clients: 'Khách hàng',
     eb3: 'EB-3',
     clientMessages: 'Tin nhắn khách',
-    jobs: 'Dịch vụ khác',
+    jobs: 'Dịch vụ',
     sales: 'Kinh doanh',
     leads: 'Khách tiềm năng',
     consultations: 'Buổi tư vấn',

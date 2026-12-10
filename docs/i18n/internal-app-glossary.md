@@ -128,7 +128,7 @@ N-400, I-485, I-140, I-130, I-589, DS-260, ETA-9089, PERM, EB-3, NVC, USCIS, RFE
 | Pending / Done | Chờ nộp / Đã xong | |
 | Embassy / consulate | Tổng lãnh sự quán | Visa định cư VN cấp tại TLSQ TP.HCM |
 
-## Khách tiềm năng / Buổi tư vấn / Dịch vụ khác (đợt 4)
+## Khách tiềm năng / Buổi tư vấn / Dịch vụ (đợt 4)
 
 | EN | VI | Ghi chú |
 |---|---|---|
@@ -146,7 +146,7 @@ N-400, I-485, I-140, I-130, I-589, DS-260, ETA-9089, PERM, EB-3, NVC, USCIS, RFE
 | Needs outcome | Cần ghi kết quả | |
 | Outcome | Kết quả | Chốt / Mất / Cần theo dõi lại |
 | Document prep / Interview prep | Chuẩn bị giấy tờ / Chuẩn bị phỏng vấn | |
-| Job (list, title) | Dịch vụ (tiêu đề menu: Dịch vụ khác) | |
+| Job (list, title) | Dịch vụ (cả menu và tiêu đề trang) | |
 | Job status Open / In progress / Complete | Mới mở / Đang làm / Hoàn tất | |
 | Business / Tax / Insurance / Immigration | Doanh nghiệp / Thuế / Bảo hiểm / Di trú | loại dịch vụ |
 | Step: To do / Waiting on client / Done / Skipped | Chưa làm / Chờ khách / Xong / Bỏ qua | |
