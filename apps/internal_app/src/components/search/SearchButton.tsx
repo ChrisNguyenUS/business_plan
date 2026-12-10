@@ -4,6 +4,7 @@ import { useSyncExternalStore } from 'react'
 import { Search } from 'lucide-react'
 import { cn } from 'cn'
 import { openCommandMenu } from './CommandMenu'
+import { useT } from '@/i18n/client'
 
 const noop = () => () => {}
 const isMac = () => /Mac|iPhone|iPad/.test(window.navigator.platform)
@@ -11,6 +12,7 @@ const isMac = () => /Mac|iPhone|iPad/.test(window.navigator.platform)
 /** Replaces the old sidebar search box: opens Cmd+K. */
 export function SearchButton({ className }: { className?: string }) {
   // The server can't know the platform; it renders ⌘K and the client corrects it after hydration.
+  const t = useT()
   const mac = useSyncExternalStore(noop, isMac, () => true)
   return (
     <button
@@ -23,7 +25,7 @@ export function SearchButton({ className }: { className?: string }) {
       )}
     >
       <Search className="size-3.5 shrink-0" aria-hidden />
-      <span className="flex-1 text-left">Search…</span>
+      <span className="flex-1 text-left">{t.shell.search}</span>
       <kbd className="hidden font-mono text-[10px] text-fg-tertiary md:inline">{mac ? '⌘K' : 'Ctrl K'}</kbd>
     </button>
   )

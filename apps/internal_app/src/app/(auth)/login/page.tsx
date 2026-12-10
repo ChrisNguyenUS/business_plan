@@ -5,8 +5,10 @@ import { ArrowRight, ShieldCheck } from 'lucide-react'
 import { Suspense, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useRouter, useSearchParams } from 'next/navigation'
+import { useT } from '@/i18n/client'
 
 function LoginForm() {
+  const t = useT().login
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
@@ -65,10 +67,10 @@ function LoginForm() {
           {/* Welcome Text */}
           <div className="w-full mb-6">
             <h2 className="text-lg font-semibold text-fg mb-1">
-              Welcome Back
+              {t.welcome}
             </h2>
             <p className="text-sm text-fg-secondary">
-              Sign in to your staff account
+              {t.subtitle}
             </p>
           </div>
 
@@ -76,7 +78,7 @@ function LoginForm() {
           {isClientRedirect && (
             <div className="w-full mb-4 p-3 bg-amber-50 border border-amber-200 rounded-lg">
               <p className="text-sm text-amber-700 font-medium">
-                Client accounts sign in at{' '}
+                {t.clientPrefix}{' '}
                 <a
                   href="https://mannaos.com"
                   target="_blank"
@@ -105,7 +107,7 @@ function LoginForm() {
                 className="text-xs font-medium text-fg-secondary"
                 htmlFor="email"
               >
-                Email Address
+                {t.email}
               </label>
               <input
                 id="email"
@@ -126,7 +128,7 @@ function LoginForm() {
                   className="text-xs font-medium text-fg-secondary"
                   htmlFor="password"
                 >
-                  Password
+                  {t.password}
                 </label>
               </div>
               <input
@@ -165,11 +167,11 @@ function LoginForm() {
                         d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
                       />
                     </svg>
-                    <span>Signing in...</span>
+                    <span>{t.signingIn}</span>
                   </>
                 ) : (
                   <>
-                    <span>Sign In</span>
+                    <span>{t.signIn}</span>
                     <ArrowRight className="size-4 group-hover:translate-x-0.5 transition-transform" aria-hidden />
                   </>
                 )}
@@ -182,7 +184,7 @@ function LoginForm() {
             <div className="flex items-center gap-3 p-3 bg-surface-secondary rounded-lg">
               <ShieldCheck className="size-4 text-brand" aria-hidden />
               <p className="text-xs text-fg-secondary leading-relaxed">
-                Internal access only. Use your MOS staff credentials.
+                {t.notice}
               </p>
             </div>
           </div>
@@ -191,7 +193,7 @@ function LoginForm() {
         {/* Footer */}
         <footer className="mt-8 text-center space-y-1">
           <p className="text-xs text-fg-tertiary">
-            Manna One Solution — One Stop, All Solutions.
+            {t.tagline}
           </p>
           <p className="text-xs text-fg-light">
             Houston, TX

@@ -3,7 +3,8 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useState } from 'react'
-import { ChevronDown, ChevronsUpDown, LogOut } from 'lucide-react'
+import { useRouter } from 'next/navigation'
+import { Check, ChevronDown, ChevronsUpDown, Languages, LogOut } from 'lucide-react'
 import {
   Sidebar,
   SidebarContent,
@@ -30,6 +31,9 @@ import { SearchButton } from '@/components/search/SearchButton'
 import { AskAiButton } from '@/components/ai/AskAiButton'
 import { buildNav, isNavItemActive, withFavorites, type NavGroup } from '@/components/layout/nav-config'
 import type { FavoriteLink } from '@/lib/views/db'
+import { useLang, useT } from '@/i18n/client'
+import { setLanguage } from '@/actions/language'
+import { LANGS, type Lang } from '@/i18n/lang'
 
 export interface AppSidebarProps {
   displayName: string
@@ -44,7 +48,16 @@ export interface AppSidebarProps {
 
 export default function AppSidebar({ displayName, initials, isAdmin, pendingDeletions, dueTasks, unreadMessages, favorites }: AppSidebarProps) {
   const pathname = usePathname()
-  const groups = withFavorites(buildNav({ isAdmin, pendingDeletions, dueTasks, unreadMessages }), favorites)
+  const router = useRouter()
+  const t = useT()
+  const lang = useLang()
+  const groups = withFavorites(buildNav({ isAdmin, pendingDeletions, dueTasks, unreadMessages, labels: t.nav }), favorites, t.nav.favorites)
+
+  async function chooseLanguage(next: Lang) {
+    if (next === lang) return
+    await setLanguage(next)
+    router.refresh()
+  }
 
   return (
     <Sidebar variant="inset" collapsible="icon">
@@ -64,7 +77,7 @@ export default function AppSidebar({ displayName, initials, isAdmin, pendingDele
         <div className="group-data-[collapsible=icon]:hidden">
           <SearchButton />
           <AskAiButton
-            label="AI Assistant"
+            label={t.shell.aiAssistant}
             className="h-7 w-full rounded-md px-2 text-sm text-fg-tertiary hover:bg-sidebar-accent"
           />
         </div>
@@ -88,19 +101,30 @@ export default function AppSidebar({ displayName, initials, isAdmin, pendingDele
                 {initials}
               </span>
               <span className="flex-1 truncate text-fg">{displayName}</span>
-              <span className="text-xs text-fg-tertiary">{isAdmin ? 'Admin' : 'Staff'}</span>
+              <span className="text-xs text-fg-tertiary">{isAdmin ? t.shell.roleAdmin : t.shell.roleStaff}</span>
               <ChevronsUpDown className="text-fg-tertiary" aria-hidden />
             </SidebarMenuButton>
           </DropdownMenuTrigger>
           <DropdownMenuContent side="top" align="start" className="w-(--radix-dropdown-menu-trigger-width)">
             <DropdownMenuLabel className="truncate">{displayName}</DropdownMenuLabel>
             <DropdownMenuSeparator />
+            <DropdownMenuLabel className="flex items-center gap-1.5 text-xs font-normal text-fg-tertiary">
+              <Languages className="size-3.5" aria-hidden />
+              {t.language.label}
+            </DropdownMenuLabel>
+            {LANGS.map((code) => (
+              <DropdownMenuItem key={code} onSelect={() => void chooseLanguage(code)}>
+                <span className="flex-1">{t.language[code]}</span>
+                {code === lang && <Check className="size-3.5" aria-hidden />}
+              </DropdownMenuItem>
+            ))}
+            <DropdownMenuSeparator />
             {/* Same POST as before; the item renders the form's submit button. */}
             <form action="/api/auth/signout" method="POST">
               <DropdownMenuItem asChild>
                 <button type="submit" className="w-full">
                   <LogOut aria-hidden />
-                  Sign out
+                  {t.shell.signOut}
                 </button>
               </DropdownMenuItem>
             </form>

@@ -1,4 +1,5 @@
 import { buildNav } from '@/components/layout/nav-config'
+import { en, type Dictionary } from '@/i18n/en'
 
 export interface AppCommand {
   id: string
@@ -9,19 +10,21 @@ export interface AppCommand {
 
 export const NEW_TASK_HREF = '/dashboard?add=task'
 
-const CREATE: AppCommand[] = [
-  { id: 'new-client', label: 'New client', href: '/clients/new', group: 'Create' },
-  { id: 'new-case', label: 'New case', href: '/cases/new', group: 'Create' },
-  { id: 'new-eb3', label: 'New EB-3 case', href: '/eb3/new', group: 'Create' },
-  { id: 'new-task', label: 'New task', href: NEW_TASK_HREF, group: 'Create' },
-]
+function createCommands(t: Dictionary['command']): AppCommand[] {
+  return [
+    { id: 'new-client', label: t.newClient, href: '/clients/new', group: 'Create' },
+    { id: 'new-case', label: t.newCase, href: '/cases/new', group: 'Create' },
+    { id: 'new-eb3', label: t.newEb3, href: '/eb3/new', group: 'Create' },
+    { id: 'new-task', label: t.newTask, href: NEW_TASK_HREF, group: 'Create' },
+  ]
+}
 
 /** The sidebar's pages for this viewer (same role filter) plus the create commands. */
-export function buildCommands({ isAdmin }: { isAdmin: boolean }): AppCommand[] {
-  const pages = buildNav({ isAdmin, pendingDeletions: 0 }).flatMap((group) =>
+export function buildCommands({ isAdmin, t = en }: { isAdmin: boolean; t?: Dictionary }): AppCommand[] {
+  const pages = buildNav({ isAdmin, pendingDeletions: 0, labels: t.nav }).flatMap((group) =>
     group.items.map((item): AppCommand => ({ id: `go:${item.href}`, label: item.label, href: item.href, group: 'Go to' }))
   )
-  return [...pages, ...CREATE]
+  return [...pages, ...createCommands(t.command)]
 }
 
 function fold(text: string): string {

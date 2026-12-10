@@ -5,11 +5,10 @@ import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { applyRecordAIProposal, askRecordAI } from '@/actions/ai-chat'
 import type { ChatProposal } from '@/lib/ai/chat'
+import { useT } from '@/i18n/client'
 
 // Ask about the open record. The conversation lives in this component only
 // (nothing is stored); the panel keys it by record, so another record starts fresh.
-
-const STARTERS = ['Tóm tắt hồ sơ', 'Còn thiếu gì?', 'Việc tiếp theo?']
 
 interface Turn {
   role: 'user' | 'assistant'
@@ -22,6 +21,7 @@ type CardState = { status: 'saved' } | { status: 'dismissed' } | { status: 'erro
 
 export function AiChat({ peek }: { peek: string }) {
   const router = useRouter()
+  const t = useT().peek.chat
   const [turns, setTurns] = useState<Turn[]>([])
   const [text, setText] = useState('')
   const [pending, setPending] = useState(false)
@@ -47,7 +47,7 @@ export function AiChat({ peek }: { peek: string }) {
         setTurns((t) => [...t, { role: 'assistant', content: result.value.reply, proposals: result.value.proposals }])
       }
     } catch {
-      setError('Could not reach the assistant. Try again.')
+      setError(t.unreachable)
     } finally {
       setPending(false)
     }
@@ -64,7 +64,7 @@ export function AiChat({ peek }: { peek: string }) {
         setCards((c) => ({ ...c, [key]: { status: 'error', message: result.error } }))
       }
     } catch {
-      setCards((c) => ({ ...c, [key]: { status: 'error', message: 'Could not save. Try again.' } }))
+      setCards((c) => ({ ...c, [key]: { status: 'error', message: t.saveFailed } }))
     }
   }
 
@@ -80,9 +80,9 @@ export function AiChat({ peek }: { peek: string }) {
       <div className="flex-1 space-y-3">
         {turns.length === 0 && (
           <div className="space-y-2">
-            <p className="text-sm text-fg-tertiary">Ask about this record. Changes are only suggestions until you confirm them.</p>
+            <p className="text-sm text-fg-tertiary">{t.intro}</p>
             <div className="flex flex-wrap gap-1.5">
-              {STARTERS.map((s) => (
+              {t.starters.map((s) => (
                 <Button key={s} type="button" variant="outline" size="sm" onClick={() => void send(s)}>
                   {s}
                 </Button>
@@ -118,7 +118,7 @@ export function AiChat({ peek }: { peek: string }) {
                     <p className="whitespace-pre-wrap text-fg">{p.after}</p>
                   )}
                   {state?.status === 'saved' ? (
-                    <p className="text-xs text-fg-tertiary">Saved</p>
+                    <p className="text-xs text-fg-tertiary">{t.saved}</p>
                   ) : (
                     <>
                       {state?.status === 'error' && (
@@ -128,7 +128,7 @@ export function AiChat({ peek }: { peek: string }) {
                       )}
                       <div className="flex gap-1.5">
                         <Button type="button" size="sm" disabled={state?.status === 'busy'} onClick={() => void confirm(key, p)}>
-                          Confirm
+                          {t.confirm}
                         </Button>
                         <Button
                           type="button"
@@ -137,7 +137,7 @@ export function AiChat({ peek }: { peek: string }) {
                           disabled={state?.status === 'busy'}
                           onClick={() => setCards((c) => ({ ...c, [key]: { status: 'dismissed' } }))}
                         >
-                          Dismiss
+                          {t.dismiss}
                         </Button>
                       </div>
                     </>
@@ -148,7 +148,7 @@ export function AiChat({ peek }: { peek: string }) {
           </div>
         ))}
         {pending && (
-          <p aria-label="Thinking" className="text-sm text-fg-tertiary">
+          <p aria-label={t.thinking} className="text-sm text-fg-tertiary">
             …
           </p>
         )}
@@ -166,17 +166,17 @@ export function AiChat({ peek }: { peek: string }) {
         className="space-y-2"
       >
         <textarea
-          aria-label="Message"
+          aria-label={t.message}
           rows={2}
           maxLength={2000}
           value={text}
-          placeholder="Ask about this record…"
+          placeholder={t.placeholder}
           onChange={(event) => setText(event.target.value)}
           onKeyDown={onKeyDown}
           className="w-full rounded-lg border border-input bg-transparent px-2.5 py-1.5 text-sm outline-none placeholder:text-fg-tertiary focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
         />
         <Button type="submit" size="sm" disabled={pending || text.trim() === ''}>
-          Send
+          {t.send}
         </Button>
       </form>
     </div>

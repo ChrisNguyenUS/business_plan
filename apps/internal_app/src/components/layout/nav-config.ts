@@ -1,6 +1,7 @@
 import type { LucideIcon } from 'lucide-react'
 import type { FavoriteLink } from '@/lib/views/db'
 import type { FavoriteKind } from '@/lib/views/query'
+import { en, type Dictionary } from '@/i18n/en'
 import {
   Bell,
   BriefcaseBusiness,
@@ -31,12 +32,15 @@ export interface NavGroup {
   items: NavItem[]
 }
 
-interface NavItemDef extends NavItem {
+type NavLabels = Dictionary['nav']
+
+interface NavItemDef extends Omit<NavItem, 'label'> {
+  labelKey: keyof NavLabels
   adminOnly?: boolean
 }
 
 interface NavGroupDef {
-  label: string | null
+  labelKey: keyof NavLabels | null
   adminOnly?: boolean
   items: NavItemDef[]
 }
@@ -45,42 +49,42 @@ interface NavGroupDef {
 // nor the Admin group; this list only decides what the menu shows.
 const NAV: NavGroupDef[] = [
   {
-    label: null,
+    labelKey: null,
     items: [
-      { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-      { href: '/notifications', label: 'Notifications', icon: Bell },
+      { href: '/dashboard', labelKey: 'dashboard', icon: LayoutDashboard },
+      { href: '/notifications', labelKey: 'notifications', icon: Bell },
     ],
   },
   {
-    label: 'Records',
+    labelKey: 'records',
     items: [
-      { href: '/cases', label: 'Cases', icon: FolderOpen },
-      { href: '/clients', label: 'Clients', icon: Users },
-      { href: '/eb3', label: 'EB-3', icon: Plane },
-      { href: '/eb3/messages', label: 'Client messages', icon: MessageSquare },
-      { href: '/jobs', label: 'Jobs', icon: BriefcaseBusiness, adminOnly: true },
+      { href: '/cases', labelKey: 'cases', icon: FolderOpen },
+      { href: '/clients', labelKey: 'clients', icon: Users },
+      { href: '/eb3', labelKey: 'eb3', icon: Plane },
+      { href: '/eb3/messages', labelKey: 'clientMessages', icon: MessageSquare },
+      { href: '/jobs', labelKey: 'jobs', icon: BriefcaseBusiness, adminOnly: true },
     ],
   },
   {
-    label: 'Sales',
+    labelKey: 'sales',
     items: [
-      { href: '/leads', label: 'Leads', icon: TrendingUp },
-      { href: '/consultations', label: 'Consultations', icon: Headset },
+      { href: '/leads', labelKey: 'leads', icon: TrendingUp },
+      { href: '/consultations', labelKey: 'consultations', icon: Headset },
     ],
   },
   {
-    label: 'Tools',
+    labelKey: 'tools',
     items: [
-      { href: '/pdf-generator', label: 'PDF Generator', icon: FileText },
-      { href: '/tracker', label: 'USCIS Tracker', icon: ScanSearch },
+      { href: '/pdf-generator', labelKey: 'pdfGenerator', icon: FileText },
+      { href: '/tracker', labelKey: 'uscisTracker', icon: ScanSearch },
     ],
   },
   {
-    label: 'Admin',
+    labelKey: 'admin',
     adminOnly: true,
     items: [
-      { href: '/deletion-requests', label: 'Deletion requests', icon: Trash2 },
-      { href: '/document-categories', label: 'Document categories', icon: Tags },
+      { href: '/deletion-requests', labelKey: 'deletionRequests', icon: Trash2 },
+      { href: '/document-categories', labelKey: 'documentCategories', icon: Tags },
     ],
   },
 ]
@@ -91,19 +95,22 @@ export function buildNav({
   pendingDeletions,
   dueTasks = 0,
   unreadMessages = 0,
+  labels = en.nav,
 }: {
   isAdmin: boolean
   pendingDeletions: number
   dueTasks?: number
   unreadMessages?: number
+  /** The viewer's language (English when omitted). */
+  labels?: NavLabels
 }): NavGroup[] {
   return NAV.filter((group) => isAdmin || !group.adminOnly)
     .map((group) => ({
-      label: group.label,
+      label: group.labelKey ? labels[group.labelKey] : null,
       items: group.items
         .filter((item) => isAdmin || !item.adminOnly)
         .map((item): NavItem => {
-          const entry: NavItem = { href: item.href, label: item.label, icon: item.icon }
+          const entry: NavItem = { href: item.href, label: labels[item.labelKey], icon: item.icon }
           if (item.href === '/deletion-requests' && pendingDeletions > 0) return { ...entry, badge: pendingDeletions }
           if (item.href === '/dashboard' && dueTasks > 0) return { ...entry, badge: dueTasks }
           if (item.href === '/eb3/messages' && unreadMessages > 0) return { ...entry, badge: unreadMessages }
@@ -130,10 +137,10 @@ export const FAVORITE_ICONS: Record<FavoriteKind, LucideIcon> = {
 }
 
 /** The menu with my favorites as a group under Dashboard / Notifications; unchanged when I have none. */
-export function withFavorites(groups: NavGroup[], favorites: readonly FavoriteLink[]): NavGroup[] {
+export function withFavorites(groups: NavGroup[], favorites: readonly FavoriteLink[], heading: string = en.nav.favorites): NavGroup[] {
   if (favorites.length === 0) return groups
   const group: NavGroup = {
-    label: 'Favorites',
+    label: heading,
     items: favorites.map((fav) => ({ href: fav.href, label: fav.label, icon: FAVORITE_ICONS[fav.kind] })),
   }
   return [groups[0], group, ...groups.slice(1)]

@@ -23,12 +23,15 @@ export function PageHeader({
   breadcrumb = [],
   actions,
   flush = false,
+  navLabel = 'Breadcrumb',
 }: {
   icon: LucideIcon
   title: string
   breadcrumb?: Crumb[]
   actions?: React.ReactNode
   flush?: boolean
+  /** Screen-reader name of the breadcrumb; server pages may pass the translated word. */
+  navLabel?: string
 }) {
   return (
     <header
@@ -37,7 +40,7 @@ export function PageHeader({
         flush ? 'mb-0' : 'mb-6'
       )}
     >
-      <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1.5 text-sm">
+      <nav aria-label={navLabel} className="flex min-w-0 items-center gap-1.5 text-sm">
         <Icon className="size-4 shrink-0 text-fg-tertiary" strokeWidth={1.6} aria-hidden />
         {breadcrumb.map((crumb) => (
           <Fragment key={crumb.href}>

@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { Inter } from 'next/font/google'
 import './globals.css'
 import { TooltipProvider } from '@/components/ui/tooltip'
+import { getLang } from '@/i18n/server'
 
 const inter = Inter({
   subsets: ['latin'],
@@ -14,13 +15,13 @@ export const metadata: Metadata = {
   description: 'Internal staff portal for Manna One Solution immigration case management',
 }
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode
 }) {
   return (
-    <html lang="en" className={inter.variable}>
+    <html lang={await getLang()} className={inter.variable}>
       <body>
         <TooltipProvider>{children}</TooltipProvider>
       </body>

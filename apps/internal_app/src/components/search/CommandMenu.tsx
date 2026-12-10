@@ -15,6 +15,7 @@ import { pushRecent, readRecent, type RecentItem } from '@/lib/search/recent'
 import { PEEK_LIST, parsePeek, peekHref, recordHref, type Peek } from '@/lib/peek/param'
 import type { Hit, SearchHits } from '@/lib/search/types'
 import type { FavoriteLink } from '@/lib/views/db'
+import { useT } from '@/i18n/client'
 
 export const OPEN_COMMAND_EVENT = 'mos:open-command'
 
@@ -24,15 +25,7 @@ export function openCommandMenu() {
 }
 
 const SEARCH_DELAY = 250
-const HIT_GROUPS = [
-  ['clients', 'Clients'],
-  ['cases', 'Cases'],
-  ['eb3', 'EB-3'],
-  ['leads', 'Leads'],
-] as const
-
-/** Recent can hold a client, a case and an EB-3 case with the same name. */
-const KIND_LABELS: Record<Peek['kind'], string> = { client: 'Client', case: 'Case', eb3: 'EB-3', lead: 'Lead' }
+const HIT_GROUPS = ['clients', 'cases', 'eb3', 'leads'] as const
 
 const recordValue = (peek: Peek) => `rec:${peek.kind}:${peek.id}`
 
@@ -52,6 +45,8 @@ function RecordRow({ label, sub }: { label: string; sub?: string | null }) {
 
 export function CommandMenu({ isAdmin, favorites }: { isAdmin: boolean; favorites: FavoriteLink[] }) {
   const router = useRouter()
+  const dict = useT()
+  const t = dict.command
   const assistant = useAssistant()
   const [open, setOpen] = useState(false)
   const [term, setTerm] = useState('')
@@ -63,7 +58,7 @@ export function CommandMenu({ isAdmin, favorites }: { isAdmin: boolean; favorite
   // Set by go(): after a navigation, focus belongs to the new page, not the button that opened the menu.
   const leaving = useRef<'page' | 'new-task' | null>(null)
   const request = useRef(0)
-  const commands = useMemo(() => buildCommands({ isAdmin }), [isAdmin])
+  const commands = useMemo(() => buildCommands({ isAdmin, t: dict }), [isAdmin, dict])
 
   const show = useCallback((next: boolean) => {
     if (timer.current) clearTimeout(timer.current)
@@ -140,7 +135,7 @@ export function CommandMenu({ isAdmin, favorites }: { isAdmin: boolean; favorite
     go(inPanel ? peekHref(PEEK_LIST[peek.kind], '', peek) : recordHref(peek))
   }
 
-  const records: (RecentItem | Hit)[] = [...recent, ...(hits ? HIT_GROUPS.flatMap(([key]) => hits[key]) : [])]
+  const records: (RecentItem | Hit)[] = [...recent, ...(hits ? HIT_GROUPS.flatMap((key) => hits[key]) : [])]
   const labels = new Map(records.map((r) => [recordValue(r), r.label]))
 
   function onKeyDown(event: React.KeyboardEvent) {
@@ -148,20 +143,20 @@ export function CommandMenu({ isAdmin, favorites }: { isAdmin: boolean; favorite
     const peek = peekOfValue(selected)
     if (!peek) return
     event.preventDefault()
-    openRecord(peek, labels.get(selected) ?? 'Record', true)
+    openRecord(peek, labels.get(selected) ?? t.record, true)
   }
 
   const clean = cleanSearchTerm(term)
   const shown = filterCommands(commands, clean)
   const byGroup = (group: AppCommand['group']) => shown.filter((c) => c.group === group)
-  const hitCount = hits ? HIT_GROUPS.reduce((n, [key]) => n + hits[key].length, 0) : 0
+  const hitCount = hits ? HIT_GROUPS.reduce((n, key) => n + hits[key].length, 0) : 0
   const noMatches = clean.length > 0 && status === 'idle' && shown.length === 0 && hitCount === 0
 
   const aiItem = assistant ? (
-    <CommandGroup heading="AI">
+    <CommandGroup heading={t.ai}>
       <CommandItem value="ai:ask" onSelect={() => askAi(term.trim())}>
         <Sparkles aria-hidden />
-        <span className="truncate">{clean ? `Ask AI: ${clean}` : 'Ask AI…'}</span>
+        <span className="truncate">{clean ? t.askAi(clean) : t.askAiEmpty}</span>
       </CommandItem>
     </CommandGroup>
   ) : null
@@ -181,36 +176,36 @@ export function CommandMenu({ isAdmin, favorites }: { isAdmin: boolean; favorite
           }}
           className="fixed top-[15vh] left-1/2 z-50 w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 overflow-hidden rounded-lg border border-line bg-popover shadow-lg"
         >
-          <DialogPrimitive.Title className="sr-only">Search</DialogPrimitive.Title>
-          <Command label="Search" shouldFilter={false} value={selected} onValueChange={setSelected} onKeyDown={onKeyDown}>
-            <CommandInput value={term} onValueChange={onTermChange} placeholder="Search records, pages, actions…" />
+          <DialogPrimitive.Title className="sr-only">{t.title}</DialogPrimitive.Title>
+          <Command label={t.title} shouldFilter={false} value={selected} onValueChange={setSelected} onKeyDown={onKeyDown}>
+            <CommandInput value={term} onValueChange={onTermChange} placeholder={t.placeholder} />
             <CommandList>
               {status === 'loading' && (
                 <p role="status" className="px-3 py-2 text-xs text-fg-tertiary">
-                  Searching…
+                  {t.searching}
                 </p>
               )}
               {status === 'error' && (
                 <p role="alert" className="px-3 py-2 text-xs text-red-600">
-                  Search failed. Try again.
+                  {t.failed}
                 </p>
               )}
               {noMatches && (
                 <p role="status" className="px-3 py-6 text-center text-sm text-fg-tertiary">
-                  No matches
+                  {t.noMatches}
                 </p>
               )}
               {!clean && recent.length > 0 && (
-                <CommandGroup heading="Recent">
+                <CommandGroup heading={t.recent}>
                   {recent.map((item) => (
                     <CommandItem key={recordValue(item)} value={recordValue(item)} onSelect={() => openRecord(item, item.label, false)}>
-                      <RecordRow label={item.label} sub={KIND_LABELS[item.kind]} />
+                      <RecordRow label={item.label} sub={t.kinds[item.kind]} />
                     </CommandItem>
                   ))}
                 </CommandGroup>
               )}
               {!clean && favorites.length > 0 && (
-                <CommandGroup heading="Favorites">
+                <CommandGroup heading={t.favorites}>
                   {favorites.map((fav) => (
                     <CommandItem key={fav.id} value={`fav:${fav.id}`} onSelect={() => go(fav.href)}>
                       <RecordRow label={fav.label} />
@@ -220,9 +215,9 @@ export function CommandMenu({ isAdmin, favorites }: { isAdmin: boolean; favorite
               )}
               {clean !== '' && aiItem}
               {hits &&
-                HIT_GROUPS.map(([key, heading]) =>
+                HIT_GROUPS.map((key) =>
                   hits[key].length === 0 ? null : (
-                    <CommandGroup key={key} heading={heading}>
+                    <CommandGroup key={key} heading={t.groups[key]}>
                       {hits[key].map((hit) => (
                         <CommandItem key={recordValue(hit)} value={recordValue(hit)} onSelect={() => openRecord(hit, hit.label, false)}>
                           <RecordRow label={hit.label} sub={hit.sub} />
@@ -233,7 +228,7 @@ export function CommandMenu({ isAdmin, favorites }: { isAdmin: boolean; favorite
                 )}
               {(['Go to', 'Create'] as const).map((group) =>
                 byGroup(group).length === 0 ? null : (
-                  <CommandGroup key={group} heading={group}>
+                  <CommandGroup key={group} heading={group === 'Go to' ? t.goTo : t.create}>
                     {byGroup(group).map((command) => (
                       <CommandItem key={command.id} value={`cmd:${command.id}`} onSelect={() => go(command.href)}>
                         {command.label}

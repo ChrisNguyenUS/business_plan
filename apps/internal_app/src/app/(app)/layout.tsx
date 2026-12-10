@@ -14,6 +14,8 @@ import { runDueReminders } from '@/lib/tasks/reminders'
 import { todayInTexas } from '@/lib/tasks/dates'
 import { isAiConfigured } from '@/lib/ai/openrouter'
 import { AssistantProvider } from '@/components/ai/AssistantProvider'
+import { I18nProvider } from '@/i18n/client'
+import { getLang } from '@/i18n/server'
 
 export default async function AppLayout({
   children,
@@ -64,6 +66,7 @@ export default async function AppLayout({
   ])
 
   // The sidebar remembers expanded/collapsed in the shadcn "sidebar_state" cookie.
+  const lang = await getLang()
   const sidebarOpen = (await cookies()).get('sidebar_state')?.value !== 'false'
 
   const shell = (
@@ -90,5 +93,5 @@ export default async function AppLayout({
   )
 
   // The assistant exists only where the model is configured (and only for staff: this layout already refuses clients).
-  return isAiConfigured() ? <AssistantProvider>{shell}</AssistantProvider> : shell
+  return <I18nProvider lang={lang}>{isAiConfigured() ? <AssistantProvider>{shell}</AssistantProvider> : shell}</I18nProvider>
 }

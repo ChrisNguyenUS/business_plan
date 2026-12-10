@@ -30,10 +30,10 @@ async function send(text: string) {
 it('shows starter chips when empty and sends one on click', async () => {
   ask.mockResolvedValue({ ok: true, value: { reply: 'Summary.', proposals: [] } })
   render(<AiChat peek={PEEK} />)
-  await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Tóm tắt hồ sơ' })))
-  expect(ask).toHaveBeenCalledWith(PEEK, [{ role: 'user', content: 'Tóm tắt hồ sơ' }])
+  await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Summarize this case' })))
+  expect(ask).toHaveBeenCalledWith(PEEK, [{ role: 'user', content: 'Summarize this case' }])
   expect(screen.getByText('Summary.')).toBeInTheDocument()
-  expect(screen.queryByRole('button', { name: 'Còn thiếu gì?' })).toBeNull()
+  expect(screen.queryByRole('button', { name: 'What is missing?' })).toBeNull()
 })
 
 it('sends the history with the new message, shows the reply and clears the box', async () => {
