@@ -128,6 +128,35 @@ N-400, I-485, I-140, I-130, I-589, DS-260, ETA-9089, PERM, EB-3, NVC, USCIS, RFE
 | Pending / Done | Chờ nộp / Đã xong | |
 | Embassy / consulate | Tổng lãnh sự quán | Visa định cư VN cấp tại TLSQ TP.HCM |
 
+## Khách tiềm năng / Buổi tư vấn / Dịch vụ khác (đợt 4)
+
+| EN | VI | Ghi chú |
+|---|---|---|
+| Sales Ready / Hot / Warm / Cold | Sẵn sàng chốt / Nóng / Ấm / Nguội | mức khách tiềm năng; tên email "Sales-Ready" giữ nguyên |
+| Streak | Chuỗi ngày | số ngày học liên tiếp |
+| Journey stage | Giai đoạn (Đang tìm hiểu / Đang chuẩn bị / Đã nộp đơn / Chờ phỏng vấn / Đã có lịch phỏng vấn) | |
+| Convert to Client / View client | Chuyển thành khách hàng / Xem khách hàng | |
+| Hide lead / Unhide | Ẩn khách / Bỏ ẩn | |
+| Profiling questions | Câu hỏi tìm hiểu khách | |
+| Weakest area | Phần yếu nhất | |
+| First touch / Last touch | Lần chạm đầu / Lần chạm gần nhất | nguồn quảng cáo |
+| Attribution | Nguồn khách | |
+| Mock test | Bài thi thử | passed / failed = đậu / rớt |
+| Open / Follow-up / Closed (inbox) | Đang mở / Theo dõi lại / Đã đóng | tab hộp thư tư vấn |
+| Needs outcome | Cần ghi kết quả | |
+| Outcome | Kết quả | Chốt / Mất / Cần theo dõi lại |
+| Document prep / Interview prep | Chuẩn bị giấy tờ / Chuẩn bị phỏng vấn | |
+| Job (list, title) | Dịch vụ (tiêu đề menu: Dịch vụ khác) | |
+| Job status Open / In progress / Complete | Mới mở / Đang làm / Hoàn tất | |
+| Business / Tax / Insurance / Immigration | Doanh nghiệp / Thuế / Bảo hiểm / Di trú | loại dịch vụ |
+| Step: To do / Waiting on client / Done / Skipped | Chưa làm / Chờ khách / Xong / Bỏ qua | |
+| Deadline | Hạn chót | |
+| Pending / Approved / Rejected (deletion) | Đang chờ / Đã duyệt / Bị từ chối | |
+| Check Now (USCIS) | Kiểm tra ngay | |
+| Sidebar | Thanh bên | |
+
 ## Ngày tháng
+
+Ngày giờ lưu (timestamp) hiển thị theo ngày ở Texas (America/Chicago); trường chỉ có ngày giữ nguyên ngày đã lưu. Dạng chữ: `4 thg 12, 2026` (vi) / `Dec 4, 2026` (en).
 
 Tiếng Việt `dd/MM/yyyy`, tiếng Anh `MM/dd/yyyy`. Ngày gõ tay `3/4/1990` đọc là ngày/tháng khi giao diện tiếng Việt (3 tháng 4), tháng/ngày khi tiếng Anh.
