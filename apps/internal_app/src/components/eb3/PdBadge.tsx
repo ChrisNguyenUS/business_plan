@@ -1,21 +1,24 @@
+'use client'
+
 import { Chip } from '@/components/ui/chip'
+import { useT } from '@/i18n/client'
 import type { ChipTone } from '@/lib/ui/chip-tones'
 import type { PdResult } from '@/lib/eb3/priority-date'
 
-const LOOK: Record<PdResult['status'], [ChipTone, string]> = {
-  current: ['green', 'Current'],
-  waiting: ['amber', 'Waiting'],
-  unavailable: ['red', 'Unavailable'],
-  no_pd: ['gray', 'No PD'],
-  no_bulletin: ['gray', 'No bulletin'],
+const TONES: Record<PdResult['status'], ChipTone> = {
+  current: 'green',
+  waiting: 'amber',
+  unavailable: 'red',
+  no_pd: 'gray',
+  no_bulletin: 'gray',
 }
 
 /** Priority date against the latest Visa Bulletin. */
 export function PdBadge({ result }: { result: PdResult }) {
-  const [tone, label] = LOOK[result.status]
+  const labels = useT().statuses.pd
   return (
-    <Chip tone={tone} dot>
-      {label}
+    <Chip tone={TONES[result.status]} dot>
+      {labels[result.status]}
     </Chip>
   )
 }

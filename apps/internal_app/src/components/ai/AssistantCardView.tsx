@@ -21,10 +21,10 @@ const INPUT =
   'w-full rounded-md border border-input bg-background px-2 py-1 text-sm text-fg outline-none placeholder:text-fg-tertiary focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-60'
 const LINK_BTN = 'text-xs font-medium text-primary underline-offset-2 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50'
 
-function optionLabel(key: string, value: string, options: Dictionary['ai']['options']): string {
+function optionLabel(key: string, value: string, options: Dictionary['ai']['options'], statuses: Dictionary['statuses']): string {
   if (options[value] && (key === 'marital_status' || key === 'preferred_language')) return options[value]
-  if (key === 'path') return PATH_LABELS[value as keyof typeof PATH_LABELS] ?? value
-  if (key === 'category') return CATEGORY_LABELS[value as keyof typeof CATEGORY_LABELS] ?? value
+  if (key === 'path') return statuses.eb3Path[value] ?? PATH_LABELS[value as keyof typeof PATH_LABELS] ?? value
+  if (key === 'category') return statuses.eb3Category[value] ?? CATEGORY_LABELS[value as keyof typeof CATEGORY_LABELS] ?? value
   if (key === 'form_type') return value.toUpperCase()
   return value.charAt(0).toUpperCase() + value.slice(1)
 }
@@ -36,8 +36,8 @@ function swapDayMonth(iso: string): string | null {
   return `${m[1]}-${m[3]}-${m[2]}`
 }
 
-function displayValue(field: CardField, value: string, lang: Lang, options: Dictionary['ai']['options']): string {
-  if (field.type === 'enum') return optionLabel(field.key, value, options)
+function displayValue(field: CardField, value: string, lang: Lang, options: Dictionary['ai']['options'], statuses: Dictionary['statuses']): string {
+  if (field.type === 'enum') return optionLabel(field.key, value, options, statuses)
   if (field.type === 'date') return formatDateShort(value, lang)
   return value
 }
@@ -48,7 +48,8 @@ function needsInput(f: CardField): boolean {
 }
 
 function FieldInput({ cardId, field, value, onChange, disabled }: { cardId: string; field: CardField; value: string; onChange: (v: string) => void; disabled: boolean }) {
-  const t = useT().ai
+  const dict = useT()
+  const t = dict.ai
   const lang = useLang()
   const prettyDate = (iso: string) => formatDateShort(iso, lang)
   const id = `${cardId}-${field.key}`
@@ -65,7 +66,7 @@ function FieldInput({ cardId, field, value, onChange, disabled }: { cardId: stri
           <option value="" />
           {field.options?.map((o) => (
             <option key={o} value={o}>
-              {optionLabel(field.key, o, t.options)}
+              {optionLabel(field.key, o, t.options, dict.statuses)}
             </option>
           ))}
         </select>
@@ -105,7 +106,8 @@ export function AssistantCardView({
   onConfirm: () => void
   onDismiss: () => void
 }) {
-  const t = useT().ai
+  const dict = useT()
+  const t = dict.ai
   const lang = useLang()
   const [editing, setEditing] = useState(false)
   const [more, setMore] = useState(false)
@@ -160,7 +162,7 @@ export function AssistantCardView({
             <div key={f.key} className="flex items-baseline gap-2">
               <span className="w-24 shrink-0 text-xs text-fg-tertiary">{t.fields[f.key] ?? f.label}</span>
               <span className="min-w-0 flex-1 break-words whitespace-pre-wrap text-fg">
-                {displayValue(f, valueOf(f), lang, t.options)}
+                {displayValue(f, valueOf(f), lang, t.options, dict.statuses)}
                 {f.before !== undefined && f.before !== '' && <span className="text-xs text-fg-tertiary">{t.card.beforeInline(f.before)}</span>}
               </span>
             </div>
