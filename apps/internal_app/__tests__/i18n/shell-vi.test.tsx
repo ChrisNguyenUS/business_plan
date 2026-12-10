@@ -25,3 +25,11 @@ describe('shell in Vietnamese', () => {
     expect(filterCommands(commands, 'khach hang moi').map((c) => c.id)).toContain('new-client')
   })
 })
+
+describe('AI card labels in Vietnamese', () => {
+  it('resolve by key, so server-side English labels are only a fallback', () => {
+    expect(vi.ai.fields.date_of_birth).toBe('Ngày sinh')
+    expect(vi.ai.titles.create_client).toBe('Khách hàng mới')
+    expect(vi.ai.card.checkDate('4 thg 3, 1990')).toContain('4 thg 3, 1990')
+  })
+})

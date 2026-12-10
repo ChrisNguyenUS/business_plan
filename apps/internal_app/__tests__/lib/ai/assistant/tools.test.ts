@@ -200,3 +200,15 @@ describe('evaluateCard (server side re-check of what the browser sends)', () => 
     expect(evaluateCard('change_status' as never, values({}), null)).toMatchObject({ ok: false })
   })
 })
+
+describe('toCard date order', () => {
+  const args = { first_name: 'John', last_name: 'Doe', date_of_birth: '2/3/1943' }
+  it('reads day/month for Vietnamese staff and keeps the check flag', () => {
+    const card = toCard(call('create_client', args), () => 'c', 'DMY')!
+    expect(field(card, 'date_of_birth')).toMatchObject({ value: '1943-03-02', flag: 'check' })
+  })
+  it('keeps month/day for English', () => {
+    const card = toCard(call('create_client', args), () => 'c', 'MDY')!
+    expect(field(card, 'date_of_birth')).toMatchObject({ value: '1943-02-03', flag: 'check' })
+  })
+})

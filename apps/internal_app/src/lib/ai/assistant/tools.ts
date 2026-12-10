@@ -6,6 +6,7 @@ import { parseDueOn, parseTaskTitle } from '@/lib/tasks/validation'
 import { CLIENT_AI_FIELDS, type AiField } from '../fields'
 import { parseValue } from '../validate'
 import type { ToolDefinition } from '../openrouter'
+import type { DateOrder } from '@/i18n/format'
 
 // The assistant's tools, as pure data. Read tools are run by the server loop.
 // Write tools are NEVER run there: each call becomes a card (title + editable
@@ -123,7 +124,7 @@ const REF_KINDS: Record<CardType, readonly RecordKind[] | null> = {
 
 type Checked = { ok: true; value: string; check?: boolean } | { ok: false }
 
-function checkValue(type: CardType, spec: FieldSpec, text: string): Checked {
+function checkValue(type: CardType, spec: FieldSpec, text: string, order: DateOrder): Checked {
   if (type === 'add_task' && spec.key === 'title') {
     const r = parseTaskTitle(text)
     return r.ok ? { ok: true, value: r.value } : { ok: false }
@@ -138,14 +139,14 @@ function checkValue(type: CardType, spec: FieldSpec, text: string): Checked {
   }
   if (spec.key === 'employer_name') return text.length > 120 ? { ok: false } : { ok: true, value: text }
   if (spec.type === 'textarea') return { ok: false }
-  const parsed = parseValue({ key: spec.key, label: spec.label, hint: spec.hint, type: spec.type, options: spec.options }, text)
+  const parsed = parseValue({ key: spec.key, label: spec.label, hint: spec.hint, type: spec.type, options: spec.options }, text, order)
   return parsed.ok ? { ok: true, value: parsed.value, check: parsed.ambiguous } : { ok: false }
 }
 
 const asText = (v: unknown): string =>
   typeof v === 'string' ? v.trim() : typeof v === 'number' && Number.isFinite(v) ? String(v) : ''
 
-function evaluate(type: CardType, input: Record<string, unknown>, specs: FieldSpec[]): { fields: CardField[]; problems: string[] } {
+function evaluate(type: CardType, input: Record<string, unknown>, specs: FieldSpec[], order: DateOrder = 'MDY'): { fields: CardField[]; problems: string[] } {
   const fields: CardField[] = []
   const problems: string[] = []
   for (const spec of specs) {
@@ -156,7 +157,7 @@ function evaluate(type: CardType, input: Record<string, unknown>, specs: FieldSp
     if (text === '') {
       if (spec.required) problems.push(`${spec.label} is required.`)
     } else {
-      const r = checkValue(type, spec, text)
+      const r = checkValue(type, spec, text, order)
       if (r.ok) {
         base.value = r.value
         if (r.check) base.flag = 'check'
@@ -194,7 +195,7 @@ function refFromArgs(type: CardType, args: Record<string, unknown>): RecordRef |
  * tool, bad ids, nothing to do). Bad values do not drop the card: they stay blank
  * and flagged so staff can type them in.
  */
-export function toCard(call: { id: string; name: string; arguments: unknown }, newId: () => string): AssistantCard | null {
+export function toCard(call: { id: string; name: string; arguments: unknown }, newId: () => string, order: DateOrder = 'MDY'): AssistantCard | null {
   if (!isWriteTool(call.name) || !isObject(call.arguments)) return null
   const type = call.name
   const args = call.arguments
@@ -209,7 +210,7 @@ export function toCard(call: { id: string; name: string; arguments: unknown }, n
     specs = specs.filter((s) => asText(input[s.key]) !== '')
     if (specs.length === 0) return null
   }
-  const { fields } = evaluate(type, input, specs)
+  const { fields } = evaluate(type, input, specs, order)
   const card: AssistantCard = { id: newId(), type, title: TITLES[type], fields }
   if (ref) card.recordRef = ref
   return card

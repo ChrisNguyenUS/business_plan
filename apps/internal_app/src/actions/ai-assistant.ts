@@ -15,11 +15,14 @@ import { addNote } from '@/actions/notes'
 import { loadPeek } from '@/lib/peek/load'
 import { todayInTexas } from '@/lib/tasks/dates'
 import type { Result } from '@/lib/jobs/types'
+import { getLang } from '@/i18n/server'
 
 // Thin wrapper: the logic lives in lib/ai/assistant/. Reads use the signed-in
 // user's session only (never the service-role client).
 
 export async function askAssistant(messages: AssistantMessage[]): Promise<Result<AssistantAnswer>> {
+  // The language comes from the cookie on the server, not from anything the browser sends.
+  const lang = await getLang()
   return runAssistant(
     {
       session: getAiStaff,
@@ -33,6 +36,7 @@ export async function askAssistant(messages: AssistantMessage[]): Promise<Result
       now: () => Date.now(),
       newId: () => randomUUID(),
       today: () => todayInTexas(new Date()),
+      staffLang: () => lang,
     },
     messages
   )

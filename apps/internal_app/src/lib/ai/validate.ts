@@ -1,5 +1,6 @@
 import { parseField } from '@/lib/inline/fields'
 import type { AiField } from './fields'
+import type { DateOrder } from '@/i18n/format'
 
 export interface Proposal {
   field: string
@@ -26,7 +27,7 @@ function realDate(y: number, m: number, d: number): string | null {
   return `${String(y).padStart(4, '0')}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`
 }
 
-function parseDate(text: string): Parsed {
+function parseDate(text: string, order: DateOrder): Parsed {
   const iso = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text)
   if (iso) {
     const v = realDate(+iso[1], +iso[2], +iso[3])
@@ -34,8 +35,9 @@ function parseDate(text: string): Parsed {
   }
   const us = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(text)
   if (us) {
-    const m = +us[1]
-    const d = +us[2]
+    // Typed dates: month first (English UI) or day first (Vietnamese UI).
+    const m = order === 'DMY' ? +us[2] : +us[1]
+    const d = order === 'DMY' ? +us[1] : +us[2]
     const v = realDate(+us[3], m, d)
     if (!v) return { ok: false }
     return { ok: true, value: v, ambiguous: m <= 12 && d <= 12 && m !== d }
@@ -43,7 +45,7 @@ function parseDate(text: string): Parsed {
   return { ok: false }
 }
 
-export function parseValue(field: AiField, text: string): Parsed {
+export function parseValue(field: AiField, text: string, order: DateOrder = 'MDY'): Parsed {
   switch (field.type) {
     case 'phone':
     case 'email':
@@ -52,7 +54,7 @@ export function parseValue(field: AiField, text: string): Parsed {
       return r.ok && r.value ? { ok: true, value: r.value } : { ok: false }
     }
     case 'date':
-      return parseDate(text)
+      return parseDate(text, order)
     case 'enum': {
       const hit = field.options?.find((o) => o.toLowerCase() === text.toLowerCase())
       return hit ? { ok: true, value: hit } : { ok: false }
@@ -69,7 +71,8 @@ const same = (field: AiField, a: string, b: string) =>
 export function validateProposals(
   fields: readonly AiField[],
   raw: unknown,
-  current: Record<string, string | null | undefined>
+  current: Record<string, string | null | undefined>,
+  order: DateOrder = 'MDY'
 ): ValidatedProposals {
   const out: ValidatedProposals = { proposals: [], unreadable: [] }
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out
@@ -80,7 +83,7 @@ export function validateProposals(
     if (typeof v !== 'string') continue
     const text = v.trim()
     if (text === '') continue
-    const parsed = parseValue(field, text)
+    const parsed = parseValue(field, text, order)
     if (!parsed.ok) {
       out.unreadable.push({ field: field.key, label: field.label, raw: text })
       continue

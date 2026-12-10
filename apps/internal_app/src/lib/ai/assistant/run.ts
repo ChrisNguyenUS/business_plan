@@ -5,6 +5,8 @@ import type { SearchHits } from '@/lib/search/types'
 import { buildRecordContext } from '../chat-context'
 import type { ToolCall, ToolChatMessage, ToolCompletion, ToolDefinition } from '../openrouter'
 import { assistantSystemPrompt } from './prompt'
+import { dateOrderFor } from '@/i18n/format'
+import type { Lang } from '@/i18n/lang'
 import { NOTE_STEPS_TOOL, TOOL_DEFINITIONS, isMetaTool, isReadTool, isWriteTool, toCard, type AssistantCard, type CardDuplicate } from './tools'
 
 // The server loop of the global assistant, every dependency injected. Reads run
@@ -41,6 +43,8 @@ export interface AssistantDeps {
   now: () => number
   newId: () => string
   today: () => string
+  /** The staff member's UI language, from the server-side cookie (never from the browser's request). English when omitted. */
+  staffLang?: () => Lang
 }
 
 const FAILED = 'The assistant could not answer right now. Try again.'
@@ -153,7 +157,9 @@ export async function askAssistant(deps: AssistantDeps, raw: AssistantMessage[])
   if (!deps.allow(session.id)) return { ok: false, error: 'Daily AI limit reached. Try again tomorrow.' }
 
   const started = deps.now()
-  const system = assistantSystemPrompt(deps.today())
+  const lang = deps.staffLang?.() ?? 'en'
+  const order = dateOrderFor(lang)
+  const system = assistantSystemPrompt(deps.today(), lang)
   const messages: ToolChatMessage[] = [...turns]
   const toolNames: string[] = []
   let tokens = 0
@@ -185,7 +191,7 @@ export async function askAssistant(deps: AssistantDeps, raw: AssistantMessage[])
       const cards: AssistantCard[] = []
       let dropped = toolCalls.filter((c) => !isMetaTool(c.name)).length - writes.length - reads.length
       for (const call of writes.slice(0, MAX_CARDS)) {
-        const base = toCard(call, deps.newId)
+        const base = toCard(call, deps.newId, order)
         const card = base ? await finishCard(deps, session, base) : null
         if (card) cards.push(card)
         else dropped++

@@ -82,3 +82,28 @@ it('trims text and rejects over 120 chars', () => {
 it('ignores non-string values', () => {
   expect(run({ first_name: 5, phone: {} }).proposals).toEqual([])
 })
+
+describe('date order (staff language)', () => {
+  const dob = (order?: 'DMY' | 'MDY', text = '3/4/1990') =>
+    validateProposals(F, { date_of_birth: text }, {}, order).proposals.find((p) => p.field === 'date_of_birth')
+
+  it('reads 3/4/1990 as March 4 by default and in English', () => {
+    expect(dob()).toMatchObject({ value: '1990-03-04', status: 'check' })
+    expect(dob('MDY')).toMatchObject({ value: '1990-03-04', status: 'check' })
+  })
+  it('reads 3/4/1990 as April 3 for Vietnamese staff, still flagged to check', () => {
+    expect(dob('DMY')).toMatchObject({ value: '1990-04-03', status: 'check' })
+  })
+  it('a day above 12 is not ambiguous in either order', () => {
+    expect(dob('DMY', '25/12/1990')).toMatchObject({ value: '1990-12-25', status: 'new' })
+    expect(dob('MDY', '12/25/1990')).toMatchObject({ value: '1990-12-25', status: 'new' })
+  })
+  it('rejects a date that does not exist in the chosen order', () => {
+    const r = validateProposals(F, { date_of_birth: '12/25/1990' }, {}, 'DMY')
+    expect(r.proposals).toEqual([])
+    expect(r.unreadable).toHaveLength(1)
+  })
+  it('ISO dates are the same in both orders', () => {
+    expect(dob('DMY', '1990-03-04')).toMatchObject({ value: '1990-03-04', status: 'new' })
+  })
+})

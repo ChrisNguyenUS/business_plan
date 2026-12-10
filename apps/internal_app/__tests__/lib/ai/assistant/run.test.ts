@@ -319,3 +319,19 @@ describe('logging', () => {
     expect(lines).not.toMatch(/SECRET|0199/)
   })
 })
+
+describe('askAssistant staff language', () => {
+  const createCall = tool('create_client', { first_name: 'A', last_name: 'B', date_of_birth: '2/3/1943' })
+
+  it('reads typed dates day/month when the server says the staff language is Vietnamese', async () => {
+    const d = deps([{ content: null, toolCalls: [createCall] }], { staffLang: () => 'vi' })
+    const r = await askAssistant(d, [user('x')])
+    expect(r.ok && r.value.cards[0].fields.find((f) => f.key === 'date_of_birth')).toMatchObject({ value: '1943-03-02', flag: 'check' })
+    expect(d.complete.mock.calls[0][0].system).toMatch(/Vietnamese/)
+    expect(d.complete.mock.calls[0][0].system).toMatch(/day\/month/)
+  })
+  it('keeps month/day without a language (English)', async () => {
+    const r = await askAssistant(deps([{ content: null, toolCalls: [createCall] }]), [user('x')])
+    expect(r.ok && r.value.cards[0].fields.find((f) => f.key === 'date_of_birth')).toMatchObject({ value: '1943-02-03' })
+  })
+})

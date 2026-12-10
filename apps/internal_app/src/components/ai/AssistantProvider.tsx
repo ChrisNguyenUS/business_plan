@@ -7,6 +7,7 @@ import { continueMessage, shouldAutoContinue } from '@/lib/ai/assistant/continue
 import type { AssistantCard } from '@/lib/ai/assistant/tools'
 import { AssistantContext, type AssistantApi, type ChatTurn, type CardState } from './assistant-context'
 import { AssistantChat } from './AssistantChat'
+import { useT } from '@/i18n/client'
 
 // One assistant for the whole app. The conversation lives here (not in the
 // sheet), so closing and reopening the panel keeps it; a reload or "New chat"
@@ -14,6 +15,7 @@ import { AssistantChat } from './AssistantChat'
 
 export function AssistantProvider({ children, initialOpen = false }: { children: React.ReactNode; initialOpen?: boolean }) {
   const router = useRouter()
+  const t = useT().ai.chat
   const [open, setOpen] = useState(initialOpen)
   const [turns, setTurns] = useState<ChatTurn[]>([])
   const [draft, setDraft] = useState('')
@@ -63,12 +65,12 @@ export function AssistantProvider({ children, initialOpen = false }: { children:
         commit((t) => [...t, { id: nextId(), role: 'assistant', content: reply, cards, remaining }])
       }
     } catch {
-      setError('Could not reach the assistant. Try again.')
+      setError(t.unreachable)
     } finally {
       pendingRef.current = false
       setPending(false)
     }
-  }, [commit])
+  }, [commit, t])
 
   const send = useCallback(
     async (text: string) => {
@@ -107,7 +109,7 @@ export function AssistantProvider({ children, initialOpen = false }: { children:
           setCardStates((s) => ({ ...s, [card.id]: { status: 'error', message: result.error } }))
         }
       } catch {
-        setCardStates((s) => ({ ...s, [card.id]: { status: 'error', message: 'Could not save. Try again.' } }))
+        setCardStates((s) => ({ ...s, [card.id]: { status: 'error', message: t.saveFailed } }))
       }
       if (saved === null) return
       const summary: string = saved
@@ -125,7 +127,7 @@ export function AssistantProvider({ children, initialOpen = false }: { children:
         await ask()
       }
     },
-    [edits, cardStates, note, router, ask, commit]
+    [edits, cardStates, note, router, ask, commit, t]
   )
 
   const dismiss = useCallback(

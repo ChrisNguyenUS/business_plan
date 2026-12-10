@@ -2,6 +2,7 @@ import type { Result } from '@/lib/jobs/types'
 import { CLIENT_AI_FIELDS, buildJsonSchema } from './fields'
 import { validateProposals, type ValidatedProposals } from './validate'
 import type { JsonCompletion } from './openrouter'
+import type { DateOrder } from '@/i18n/format'
 
 // Orchestration for "fill from note", with every dependency injected so it is
 // unit-tested without a server, a session or the network.
@@ -16,6 +17,8 @@ export interface ProposeDeps {
   model: () => string
   log: (line: string) => void
   now: () => number
+  /** How typed dates are read (from the server-side language cookie). Month/day when omitted. */
+  dateOrder?: DateOrder
 }
 
 export const NOTE_SYSTEM_PROMPT = [
@@ -59,7 +62,7 @@ export async function proposeFromNote(
       if (typeof v === 'string') safeCurrent[f.key] = v
     }
   }
-  const result = validateProposals(CLIENT_AI_FIELDS, done.value.data, safeCurrent)
+  const result = validateProposals(CLIENT_AI_FIELDS, done.value.data, safeCurrent, deps.dateOrder ?? 'MDY')
   deps.log(
     `ai.fill user=${session.id} model=${deps.model()} ok=true tokens=${done.value.totalTokens ?? 'n/a'} ms=${deps.now() - started} proposals=${result.proposals.length}`
   )

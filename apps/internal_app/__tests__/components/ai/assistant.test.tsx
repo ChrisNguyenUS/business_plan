@@ -56,7 +56,7 @@ it('send → card → edit a field → Create sends the edited value and shows C
   expect(card).toHaveTextContent('Check this date')
   expect(card).toHaveTextContent('Could not read “call me”')
 
-  fireEvent.click(screen.getByRole('button', { name: 'Sửa' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Edit' }))
   fireEvent.change(screen.getByLabelText(/^First name/), { target: { value: 'Lanh' } })
   fireEvent.change(screen.getByLabelText('Phone'), { target: { value: '713 555 0100' } })
   await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Create' })))
@@ -68,7 +68,7 @@ it('send → card → edit a field → Create sends the edited value and shows C
   expect(sent.fields.find((f: { key: string }) => f.key === 'phone').value).toBe('713 555 0100')
   expect(sent.recordRef).toBeUndefined()
   expect(JSON.stringify(sent)).not.toMatch(/label|flag|raw/)
-  expect(screen.getByRole('link', { name: 'Mở ↗' })).toHaveAttribute('href', `/clients/${NEW}`)
+  expect(screen.getByRole('link', { name: 'Open ↗' })).toHaveAttribute('href', `/clients/${NEW}`)
   expect(screen.queryByRole('button', { name: 'Create' })).toBeNull()
   expect(refresh).toHaveBeenCalled()
 
@@ -106,7 +106,7 @@ it('a refused Create keeps the card open with the reason; Cancel hides the card'
   await send('x')
   await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Create' })))
   expect(screen.getByRole('alert')).toHaveTextContent('Phone looks invalid.')
-  fireEvent.click(screen.getByRole('button', { name: 'Hủy' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
   expect(screen.queryByRole('region', { name: 'New client' })).toBeNull()
 })
 
@@ -114,7 +114,7 @@ it('Create stays disabled while a required field is blank', async () => {
   ask.mockResolvedValue(answer())
   open()
   await send('x')
-  fireEvent.click(screen.getByRole('button', { name: 'Sửa' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Edit' }))
   fireEvent.change(screen.getByLabelText(/^Last name/), { target: { value: '' } })
   expect(screen.getByRole('button', { name: 'Create' })).toBeDisabled()
 })
@@ -123,8 +123,8 @@ it('duplicates are listed with Open links and the button says Create anyway', as
   ask.mockResolvedValue(answer([{ ...clientCard, duplicates: [{ id: CLIENT, label: 'Nguyen, Lan', sub: 'A# A123456789' }] }]))
   open()
   await send('x')
-  expect(screen.getByText('Có thể trùng:')).toBeInTheDocument()
-  expect(screen.getByRole('link', { name: 'Mở' })).toHaveAttribute('href', `/clients/${CLIENT}`)
+  expect(screen.getByText('Possible duplicates:')).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: 'Open' })).toHaveAttribute('href', `/clients/${CLIENT}`)
   expect(screen.getByRole('button', { name: 'Create anyway' })).toBeInTheDocument()
 })
 
@@ -140,13 +140,13 @@ it('the card is compact: filled fields are rows, flagged/missing ones are inputs
   const dob = screen.getByLabelText(/^Date of birth/) as HTMLInputElement
   expect(dob.type).toBe('date')
   expect(dob.value).toBe('1990-03-04')
-  expect(card).toHaveTextContent('Kiểm tra ngày: đọc là 4 Mar 1990')
-  fireEvent.click(screen.getByRole('button', { name: 'Đổi thành 3 Apr 1990' }))
+  expect(card).toHaveTextContent('Check this date: read as 4 Mar 1990')
+  fireEvent.click(screen.getByRole('button', { name: 'Change to 3 Apr 1990' }))
   expect(dob.value).toBe('1990-04-03')
-  expect(card).not.toHaveTextContent('Kiểm tra ngày')
+  expect(card).not.toHaveTextContent('Check this date')
   // empty optional fields hidden until asked for
   expect(screen.queryByLabelText('Marital status')).toBeNull()
-  fireEvent.click(screen.getByRole('button', { name: 'Thêm thông tin (1)' }))
+  fireEvent.click(screen.getByRole('button', { name: 'More fields (1)' }))
   expect(screen.getByLabelText('Marital status')).toBeInTheDocument()
   await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Create' })))
   expect(confirm.mock.calls[0][0].fields.find((f: { key: string }) => f.key === 'date_of_birth').value).toBe('1990-04-03')
@@ -157,9 +157,9 @@ it('messenger window: dialog, launcher when minimized, Esc minimizes, composer i
   ask.mockReturnValue(new Promise((r) => (release = r)))
   render(<AssistantProvider>{null}</AssistantProvider>)
   expect(screen.queryByRole('dialog')).toBeNull()
-  fireEvent.click(screen.getByRole('button', { name: 'Mở AI Assistant' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Open AI Assistant' }))
   expect(screen.getByRole('dialog', { name: 'AI Assistant' })).toBeInTheDocument()
-  expect(screen.getByText('Đang hoạt động')).toBeInTheDocument()
+  expect(screen.getByText('Active now')).toBeInTheDocument()
   expect(box()).toHaveFocus()
   fireEvent.change(box(), { target: { value: 'hi' } })
   await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Send' })))
@@ -169,7 +169,7 @@ it('messenger window: dialog, launcher when minimized, Esc minimizes, composer i
   expect(screen.queryByRole('status', { name: 'Thinking' })).toBeNull()
   fireEvent.keyDown(box(), { key: 'Escape' })
   expect(screen.queryByRole('dialog')).toBeNull()
-  fireEvent.click(screen.getByRole('button', { name: 'Mở AI Assistant' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Open AI Assistant' }))
   expect(screen.getByText('hello back')).toBeInTheDocument()
   fireEvent.click(screen.getByRole('button', { name: 'Minimize' }))
   expect(screen.queryByRole('dialog')).toBeNull()
@@ -218,17 +218,17 @@ it('AskAiButton opens with the prefilled text; without the provider it renders n
   unmount()
   render(
     <AssistantProvider>
-      <AskAiButton label="New client from note" prefill={'Tạo khách mới từ note sau:\n'} />
+      <AskAiButton label="New client from note" prefill={'Create a new client from this note:\n'} />
     </AssistantProvider>
   )
   fireEvent.click(screen.getByRole('button', { name: 'New client from note' }))
-  expect(box()).toHaveValue('Tạo khách mới từ note sau:\n')
+  expect(box()).toHaveValue('Create a new client from this note:\n')
 })
 
 it('starter chips fill the box instead of sending', () => {
   open()
-  fireEvent.click(screen.getByRole('button', { name: 'Tạo khách mới từ note' }))
-  expect(box()).toHaveValue('Tạo khách mới từ note sau:\n')
+  fireEvent.click(screen.getByRole('button', { name: 'Create client from note' }))
+  expect(box()).toHaveValue('Create a new client from this note:\n')
   expect(ask).not.toHaveBeenCalled()
 })
 
@@ -301,7 +301,7 @@ describe('auto-continue after Create', () => {
     confirm.mockResolvedValue(saved)
     open()
     await send('x')
-    fireEvent.click(screen.getByRole('button', { name: 'Hủy' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
     expect(ask).toHaveBeenCalledTimes(1)
 
     // fresh chat: every reply keeps asking for more, the loop must stop at 3

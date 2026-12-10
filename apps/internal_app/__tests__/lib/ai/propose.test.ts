@@ -71,3 +71,21 @@ it('passes through a completion failure as an error', async () => {
     error: 'Could not read the note right now. Try again, or fill the form by hand.',
   })
 })
+
+it('reads typed dates in the staff order the server provides', async () => {
+  const mk = (dateOrder?: 'DMY' | 'MDY') =>
+    ({
+      session: async () => ({ id: 'u1' }),
+      configured: () => true,
+      allow: () => true,
+      complete: async () => ({ ok: true as const, value: { data: { date_of_birth: '3/4/1990' }, totalTokens: 1 } }),
+      model: () => 'm',
+      log: () => {},
+      now: () => 0,
+      dateOrder,
+    }) as never
+  const vi = await proposeFromNote(mk('DMY'), 'n', {})
+  const en = await proposeFromNote(mk(), 'n', {})
+  expect(vi.ok && vi.value.proposals[0]).toMatchObject({ value: '1990-04-03', status: 'check' })
+  expect(en.ok && en.value.proposals[0]).toMatchObject({ value: '1990-03-04', status: 'check' })
+})
