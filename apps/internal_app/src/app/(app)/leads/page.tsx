@@ -20,6 +20,10 @@ import { MutedText, NameCell } from '@/components/ui/cells'
 import { Chip } from '@/components/ui/chip'
 import { EmptyState } from '@/components/ui/empty-state'
 import { Button } from '@/components/ui/button'
+import { getLang } from '@/i18n/server'
+import { dictionaryFor, type Dictionary } from '@/i18n/dictionaries'
+import { formatDay } from '@/i18n/format'
+import type { Lang } from '@/i18n/lang'
 
 export const dynamic = 'force-dynamic'
 
@@ -33,14 +37,16 @@ const STATUS_LABELS: Record<LeadStatus, string> = {
   cold: 'Cold',
 }
 
-const COLUMNS: DataColumn[] = [
-  { key: 'lead', label: 'Lead', icon: User, className: 'w-80' },
-  { key: 'score', label: 'Score', icon: Gauge },
-  { key: 'stage', label: 'Stage', icon: Milestone },
-  { key: 'streak', label: 'Streak', icon: Flame },
-  { key: 'active', label: 'Last active', icon: Activity },
-  { key: 'interview', label: 'Interview', icon: CalendarDays },
-]
+function columns(c: Dictionary['leads']['list']['columns']): DataColumn[] {
+  return [
+    { key: 'lead', label: c.lead, icon: User, className: 'w-80' },
+    { key: 'score', label: c.score, icon: Gauge },
+    { key: 'stage', label: c.stage, icon: Milestone },
+    { key: 'streak', label: c.streak, icon: Flame },
+    { key: 'active', label: c.active, icon: Activity },
+    { key: 'interview', label: c.interview, icon: CalendarDays },
+  ]
+}
 
 function initialsOf(name: string | null, email: string | null): string {
   const source = name?.trim() || email?.split('@')[0] || '?'
@@ -53,13 +59,9 @@ function initialsOf(name: string | null, email: string | null): string {
     .slice(0, 2)
 }
 
-function formatDate(value: string | null): string {
-  if (!value) return '—'
-  return new Date(value).toLocaleDateString('en-US', {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-  })
+// last_activity_date and interview_date are plain dates, shown as stored.
+function formatDate(value: string | null, lang: Lang): string {
+  return value ? formatDay(value, lang) : '—'
 }
 
 export default async function LeadsPage({
@@ -68,6 +70,10 @@ export default async function LeadsPage({
   searchParams: Promise<{ q?: string; status?: string; page?: string; hidden?: string; peek?: string | string[] }>
 }) {
   const params = await searchParams
+  const lang = await getLang()
+  const t = dictionaryFor(lang)
+  const l = t.leads.list
+  const stageLabel = (stage: string) => t.leads.stages[stage] ?? stage.replace(/_/g, ' ')
   const requestedPage = Number(params.page ?? '1') || 1
   // Only admins can hide leads, so only they get the Hidden view.
   const isAdmin = await isCurrentUserAdmin()
@@ -80,7 +86,7 @@ export default async function LeadsPage({
   ])
 
   const totalPages = Math.max(1, Math.ceil(total / LEADS_PAGE_SIZE))
-  const leadLabel = (lead: (typeof leads)[number]) => lead.full_name || lead.email || 'Unnamed lead'
+  const leadLabel = (lead: (typeof leads)[number]) => lead.full_name || lead.email || t.leads.unnamedLead
   const bulkRows: BulkRow[] = leads.map((lead) => ({
     id: lead.user_id,
     label: leadLabel(lead),
@@ -88,8 +94,8 @@ export default async function LeadsPage({
       lead.full_name ?? '',
       lead.email ?? '',
       String(lead.effective_score),
-      STATUS_LABELS[lead.effective_status] ?? lead.effective_status,
-      lead.journey_stage ? lead.journey_stage.replace(/_/g, ' ') : '',
+      t.leads.statuses[lead.effective_status] ?? STATUS_LABELS[lead.effective_status] ?? lead.effective_status,
+      lead.journey_stage ? stageLabel(lead.journey_stage) : '',
       String(lead.current_streak ?? 0),
       csvDate(lead.last_activity_date),
       csvDate(lead.interview_date),
@@ -98,10 +104,10 @@ export default async function LeadsPage({
   }))
   const bulk: BulkConfig = {
     page: 'leads',
-    noun: ['lead', 'leads'],
+    noun: l.noun,
     hide: isAdmin ? !showHidden : undefined,
     remove: isAdmin ? undefined : { mode: 'request', kind: 'lead' },
-    csvColumns: ['Name', 'Email', 'Score', 'Status', 'Stage', 'Streak', 'Last active', 'Interview', 'ID'],
+    csvColumns: l.csv,
   }
   const hasFilters = Boolean(params.q || params.status || showHidden)
 
@@ -121,9 +127,9 @@ export default async function LeadsPage({
   }
 
   const views = [
-    { label: 'All leads', href: linkFor({ status: undefined, page: undefined }), active: !params.status },
+    { label: l.allLeads, href: linkFor({ status: undefined, page: undefined }), active: !params.status },
     ...(Object.keys(STATUS_LABELS) as LeadStatus[]).map((value) => ({
-      label: STATUS_LABELS[value],
+      label: t.leads.statuses[value] ?? STATUS_LABELS[value],
       href: linkFor({ status: value, page: undefined }),
       active: params.status === value,
     })),
@@ -132,10 +138,10 @@ export default async function LeadsPage({
   const filters = isAdmin
     ? [
         {
-          label: 'Visibility',
+          label: l.visibility,
           options: [
-            { label: 'Active leads', href: linkFor({ hidden: undefined, page: undefined }), active: !showHidden },
-            { label: 'Hidden leads', href: linkFor({ hidden: '1', page: undefined }), active: showHidden },
+            { label: l.activeLeads, href: linkFor({ hidden: undefined, page: undefined }), active: !showHidden },
+            { label: l.hiddenLeads, href: linkFor({ hidden: '1', page: undefined }), active: showHidden },
           ],
         },
       ]
@@ -143,7 +149,7 @@ export default async function LeadsPage({
 
   return (
     <>
-      <PageHeader flush icon={TrendingUp} title={showHidden ? 'Leads · Hidden' : 'Leads'} />
+      <PageHeader flush icon={TrendingUp} title={showHidden ? l.titleHidden : l.title} navLabel={t.shell.breadcrumb} />
       <div className="-mx-6 -mb-6">
         <ViewBar
           views={views}
@@ -151,7 +157,7 @@ export default async function LeadsPage({
           saved={saved}
           search={{
             name: 'q',
-            placeholder: 'Search name or email…',
+            placeholder: l.searchPlaceholder,
             defaultValue: params.q,
             keep: { status: params.status, hidden: showHidden ? '1' : undefined },
             clearHref: linkFor({ q: undefined, page: undefined }),
@@ -162,37 +168,37 @@ export default async function LeadsPage({
           total === 0 ? (
             <EmptyState
               icon={TrendingUp}
-              title={hasFilters ? 'No leads match these filters' : 'No leads yet'}
-              action={hasFilters ? { label: 'Clear filters', href: '/leads' } : undefined}
+              title={hasFilters ? l.emptyFiltered : l.emptyNone}
+              action={hasFilters ? { label: l.clearFilters, href: '/leads' } : undefined}
             />
           ) : (
             <EmptyState
               icon={TrendingUp}
-              title="That page is past the end of the list."
-              action={{ label: 'Back to the first page', href: linkFor({ page: undefined }) }}
+              title={l.pastEnd}
+              action={{ label: l.backToFirst, href: linkFor({ page: undefined }) }}
             />
           )
         ) : (
           <BulkTable key={`${normalizeQuery('leads', params)}|${page}`} rows={bulkRows} config={bulk}>
           <DataTable
             selectable
-            columns={COLUMNS}
+            columns={columns(l.columns)}
             footer={
               <div className="flex w-full items-center justify-between">
                 <span>
-                  {total} {showHidden ? 'hidden' : 'N400Ready'} {total === 1 ? 'lead' : 'leads'}, highest score first
-                  {totalPages > 1 && ` · page ${page} of ${totalPages}`}
+                  {l.footer(total, showHidden)}
+                  {totalPages > 1 && l.pageOf(page, totalPages)}
                 </span>
                 {totalPages > 1 && (
                   <span className="flex gap-1">
                     {page > 1 && (
                       <Button asChild variant="outline" size="xs">
-                        <Link href={linkFor({ page: String(page - 1) })}>Previous</Link>
+                        <Link href={linkFor({ page: String(page - 1) })}>{l.previous}</Link>
                       </Button>
                     )}
                     {page < totalPages && (
                       <Button asChild variant="outline" size="xs">
-                        <Link href={linkFor({ page: String(page + 1) })}>Next</Link>
+                        <Link href={linkFor({ page: String(page + 1) })}>{l.next}</Link>
                       </Button>
                     )}
                   </span>
@@ -209,13 +215,13 @@ export default async function LeadsPage({
                       href={`/leads/${lead.user_id}`}
                       peek={{ kind: 'lead', id: lead.user_id }}
                       initials={initialsOf(lead.full_name, lead.email)}
-                      name={lead.full_name || 'Unnamed'}
+                      name={lead.full_name || t.leads.unnamed}
                       sub={lead.email ?? undefined}
                     />
                     {convertedClientIds[lead.user_id] && (
                       <Chip tone="teal">
                         <BadgeCheck className="size-3" aria-hidden />
-                        Client
+                        {l.clientChip}
                       </Chip>
                     )}
                   </span>
@@ -226,12 +232,12 @@ export default async function LeadsPage({
                     <LeadStatusBadge status={lead.effective_status} />
                   </span>
                 </DataCell>
-                <DataCell className="capitalize">
-                  {lead.journey_stage ? lead.journey_stage.replace(/_/g, ' ') : <MutedText>—</MutedText>}
+                <DataCell className={lang === 'en' ? 'capitalize' : undefined}>
+                  {lead.journey_stage ? stageLabel(lead.journey_stage) : <MutedText>—</MutedText>}
                 </DataCell>
                 <DataCell className="tabular-nums">{lead.current_streak ?? 0}</DataCell>
-                <DataCell className="text-fg-secondary">{formatDate(lead.last_activity_date)}</DataCell>
-                <DataCell className="text-fg-secondary">{formatDate(lead.interview_date)}</DataCell>
+                <DataCell className="text-fg-secondary">{formatDate(lead.last_activity_date, lang)}</DataCell>
+                <DataCell className="text-fg-secondary">{formatDate(lead.interview_date, lang)}</DataCell>
               </DataRow>
             ))}
           </DataTable>

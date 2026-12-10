@@ -26,6 +26,9 @@ import { isCurrentUserAdmin } from '@/lib/auth/is-admin'
 import { groupTimeline, summarizeActivity } from '@/lib/n400/activity'
 import { answersFromLead, describeProfiling, questionsOf } from '@/lib/n400/profiling-status'
 import { RecordVisit } from '@/components/search/RecordVisit'
+import { getLang } from '@/i18n/server'
+import { dictionaryFor } from '@/i18n/dictionaries'
+import { formatStamp } from '@/i18n/format'
 
 export const dynamic = 'force-dynamic'
 
@@ -35,6 +38,8 @@ export default async function LeadDetailPage({
   params: Promise<{ userId: string }>
 }) {
   const { userId } = await params
+  const lang = await getLang()
+  const t = dictionaryFor(lang).leads
 
   const lead = await getLead(userId)
   // Missing row and RLS-filtered row are the same thing from here.
@@ -53,16 +58,17 @@ export default async function LeadDetailPage({
 
   const summary = summarizeActivity(timeline.events)
   const days = groupTimeline(timeline.events)
-  const profilingRows = describeProfiling(profiling.definitions, profiling.states, answersFromLead(lead))
+  const profilingRows = describeProfiling(profiling.definitions, profiling.states, answersFromLead(lead), lang)
   const questions = new Map(questionsOf(profiling.definitions).map((d) => [d.question_key, d]))
 
   return (
     <>
-      <RecordVisit kind="lead" id={userId} label={lead.full_name || lead.email || 'Unnamed'} />
+      <RecordVisit kind="lead" id={userId} label={lead.full_name || lead.email || t.unnamed} />
       <PageHeader
         icon={TrendingUp}
-        title={lead.full_name || 'Unnamed lead'}
-        breadcrumb={[{ label: 'Leads', href: '/leads' }]}
+        navLabel={dictionaryFor(lang).shell.breadcrumb}
+        title={lead.full_name || t.unnamedLead}
+        breadcrumb={[{ label: t.detail.breadcrumb, href: '/leads' }]}
         actions={
           <>
             <FavoriteButton kind="lead" target={lead.user_id} initial={starred} />
@@ -82,14 +88,14 @@ export default async function LeadDetailPage({
               <Button asChild variant="outline" size="sm">
                 <Link href={`/clients/${clientId}`}>
                   <BadgeCheck aria-hidden />
-                  View client
+                  {t.viewClient}
                 </Link>
               </Button>
             ) : (
               <Button asChild size="sm">
                 <Link href={`/clients/new?fromLead=${lead.user_id}`}>
                   <UserPlus aria-hidden />
-                  Convert to Client
+                  {t.convertToClient}
                 </Link>
               </Button>
             )}
@@ -101,13 +107,7 @@ export default async function LeadDetailPage({
         <div className="flex items-center gap-2 p-4 rounded-lg bg-amber-50 text-sm text-amber-800">
           <EyeOff className="size-3.5" aria-hidden />
           <span>
-            Hidden from the Leads list and the Sales-Ready email since{' '}
-            {new Date(hiddenAt).toLocaleDateString('en-US', {
-              month: 'short',
-              day: 'numeric',
-              year: 'numeric',
-            })}
-            .
+            {t.detail.hiddenSince(formatStamp(hiddenAt, lang))}
           </span>
         </div>
       )}

@@ -1,5 +1,7 @@
 import type { GrowthEventType } from '@mannaos/n400-growth'
 import type { PromptDefinitionRow } from '@/lib/n400/profiling-status'
+import { dictionaryFor } from '@/i18n/dictionaries'
+import type { Lang } from '@/i18n/lang'
 
 /** One rendered row of the lead timeline. */
 export interface TimelineEntry {
@@ -24,9 +26,9 @@ function num(payload: Record<string, unknown>, key: string): number | null {
 
 /** 's6_speaking_help' → 'Speaking help'. The sN_ scenario prefix is an
  *  internal ordering tag, not something staff need to read. */
-function ctaName(payload: Record<string, unknown>): string {
+function ctaName(payload: Record<string, unknown>, unknown: string): string {
   const id = str(payload, 'cta_id')
-  if (!id) return 'unknown'
+  if (!id) return unknown
   const words = id.replace(/^s\d+_/, '').replace(/_/g, ' ')
   return words.charAt(0).toUpperCase() + words.slice(1)
 }
@@ -36,12 +38,12 @@ function joinDot(parts: (string | null)[]): string | null {
   return kept.length > 0 ? kept.join(' · ') : null
 }
 
-function attemptDetail(payload: Record<string, unknown>): string | null {
+function attemptDetail(payload: Record<string, unknown>, e: { passed: string; failed: string }): string | null {
   const score = num(payload, 'score')
   const total = num(payload, 'total')
   if (score === null || total === null) return null
   const passed = payload['passed']
-  const verdict = typeof passed === 'boolean' ? (passed ? 'passed' : 'failed') : null
+  const verdict = typeof passed === 'boolean' ? (passed ? e.passed : e.failed) : null
   return joinDot([`${score}/${total}`, verdict])
 }
 
@@ -59,9 +61,12 @@ export function describeEvent(
   payload: Record<string, unknown>,
   /** Profiling definitions by question_key; without them prompts show raw keys. */
   questions?: ReadonlyMap<string, PromptDefinitionRow>,
+  /** Wording of the titles; the stored question and answer text stays as saved. */
+  lang: Lang = 'en',
 ): TimelineEntry {
+  const e = dictionaryFor(lang).leads.events
   const key = str(payload, 'question_key')
-  const question = (key && questions?.get(key)?.text_en) ?? key ?? 'unknown'
+  const question = (key && questions?.get(key)?.text_en) ?? key ?? e.unknown
   const rawAnswer = str(payload, 'answer')
   const answer =
     (key && rawAnswer && questions?.get(key)?.options.find((o) => o.value === rawAnswer)?.label_en) ??
@@ -69,15 +74,15 @@ export function describeEvent(
 
   switch (type) {
     case 'account_created':
-      return { icon: 'person_add', title: 'Signed up', detail: null }
+      return { icon: 'person_add', title: e.signedUp, detail: null }
 
     case 'onboarding_completed':
-      return { icon: 'task_alt', title: 'Completed onboarding', detail: null }
+      return { icon: 'task_alt', title: e.onboarding, detail: null }
 
     case 'address_entered':
       return {
         icon: 'home_pin',
-        title: 'Entered address',
+        title: e.address,
         detail: joinDot([str(payload, 'city'), str(payload, 'state')])?.replace(' · ', ', ') ?? null,
       }
 
@@ -85,76 +90,76 @@ export function describeEvent(
     case 'practice_completed':
       return {
         icon: 'school',
-        title: 'Practice question graded',
-        detail: attemptDetail(payload),
+        title: e.practice,
+        detail: attemptDetail(payload, e),
       }
 
     case 'mock_completed':
       return {
         icon: 'quiz',
-        title: 'Mock test completed',
-        detail: attemptDetail(payload),
+        title: e.mock,
+        detail: attemptDetail(payload, e),
       }
 
     case 'prompt_shown':
       return {
         icon: 'help',
-        title: `Asked: ${question}`,
+        title: e.asked(question),
         detail: str(payload, 'surface'),
       }
 
     case 'prompt_answered':
       return {
         icon: 'check_circle',
-        title: `Answered: ${question}`,
+        title: e.answered(question),
         detail: joinDot([answer, str(payload, 'surface')]),
       }
 
     case 'prompt_skipped':
       return {
         icon: 'cancel',
-        title: `Skipped: ${question}`,
+        title: e.skipped(question),
         detail: str(payload, 'surface'),
       }
 
     case 'cta_shown':
       return {
         icon: 'campaign',
-        title: `CTA shown: ${ctaName(payload)}`,
+        title: e.ctaShown(ctaName(payload, e.unknown)),
         detail: str(payload, 'surface'),
       }
 
     case 'cta_clicked':
       return {
         icon: 'ads_click',
-        title: `CTA clicked: ${ctaName(payload)}`,
+        title: e.ctaClicked(ctaName(payload, e.unknown)),
         detail: str(payload, 'surface'),
       }
 
     case 'cta_dismissed':
       return {
         icon: 'do_not_disturb_on',
-        title: `CTA dismissed: ${ctaName(payload)}`,
+        title: e.ctaDismissed(ctaName(payload, e.unknown)),
         detail: str(payload, 'surface'),
       }
 
     case 'consultation_form_opened':
-      return { icon: 'event', title: 'Opened the consultation form', detail: null }
+      return { icon: 'event', title: e.consultationForm, detail: null }
 
     // Reserved in the taxonomy, not emitted yet. Mapped so they render sensibly
     // if they ever start firing.
     case 'section_completed':
-      return { icon: 'done_all', title: 'Section completed', detail: null }
+      return { icon: 'done_all', title: e.sectionCompleted, detail: null }
     case 'readiness_snapshot':
-      return { icon: 'insights', title: 'Readiness snapshot', detail: null }
+      return { icon: 'insights', title: e.readiness, detail: null }
     case 'app_shared':
-      return { icon: 'share', title: 'Shared the app', detail: null }
+      return { icon: 'share', title: e.shared, detail: null }
     case 'review_left':
-      return { icon: 'star', title: 'Left a review', detail: null }
+      return { icon: 'star', title: e.review, detail: null }
     case 'friend_invited':
-      return { icon: 'group_add', title: 'Invited a friend', detail: null }
+      return { icon: 'group_add', title: e.invited, detail: null }
     case 'push_disabled':
-      return { icon: 'notifications_off', title: 'Disabled push', detail: null }
+      return { icon: 'notifications_off', title: e.pushOff, detail: null }
 
     default: {
       // Compile-time exhaustiveness: if a member of GrowthEventType has no

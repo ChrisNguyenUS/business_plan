@@ -1,3 +1,7 @@
+import { dictionaryFor } from '@/i18n/dictionaries'
+import { formatDateShort } from '@/i18n/format'
+import type { Lang } from '@/i18n/lang'
+
 // Where a lead stands on each progressive-profiling question ("Have you filed
 // your N-400?" …). Pure: the page loads n400_prompt_definitions,
 // n400_profile_prompts and the lead row, this decides what each one means.
@@ -74,8 +78,9 @@ export interface ProfilingRow {
   note: string | null
 }
 
-function labelFor(def: PromptDefinitionRow | undefined, value: string): string {
+function labelFor(def: PromptDefinitionRow | undefined, value: string, lang: Lang): string {
   if (/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    if (lang === 'vi') return formatDateShort(value, lang)
     return new Date(`${value}T00:00:00Z`).toLocaleDateString('en-US', {
       timeZone: 'UTC',
       month: 'short',
@@ -86,19 +91,16 @@ function labelFor(def: PromptDefinitionRow | undefined, value: string): string {
   return def?.options.find((o) => o.value === value)?.label_en ?? value
 }
 
-function triggerNote(trigger: Record<string, unknown>): string {
+function triggerNote(trigger: Record<string, unknown>, lang: Lang): string {
+  const t = dictionaryFor(lang).leads.profiling
   const days = trigger['distinct_practice_days']
-  if (typeof days === 'number') return `Asked after ${days} practice days`
-  if (typeof trigger['immediately_after'] === 'string') return 'Asked right after the question above'
+  if (typeof days === 'number') return t.afterDays(days)
+  if (typeof trigger['immediately_after'] === 'string') return t.rightAfter
   const after = trigger['after_event']
   const count = typeof trigger['min_count'] === 'number' ? trigger['min_count'] : 1
-  if (after === 'practice_completed') {
-    return count === 1 ? 'Asked after the first practice question' : `Asked after ${count} practice questions`
-  }
-  if (after === 'mock_completed') {
-    return count === 1 ? 'Asked after the first mock test' : `Asked after ${count} mock tests`
-  }
-  return 'Not asked yet'
+  if (after === 'practice_completed') return count === 1 ? t.afterFirstPractice : t.afterPractice(count)
+  if (after === 'mock_completed') return count === 1 ? t.afterFirstMock : t.afterMocks(count)
+  return t.notAskedYet
 }
 
 /** One definition per question_key — variants differ only in wording. */
@@ -114,7 +116,10 @@ export function describeProfiling(
   defs: PromptDefinitionRow[],
   states: PromptStateRow[],
   answers: Record<string, string>,
+  /** Wording of the notes; question text and option labels stay as stored. */
+  lang: Lang = 'en',
 ): ProfilingRow[] {
+  const t = dictionaryFor(lang).leads.profiling
   const questions = questionsOf(defs)
   const defByKey = new Map(questions.map((d) => [d.question_key, d]))
   const stateByKey = new Map(states.map((s) => [s.question_key, s]))
@@ -140,7 +145,7 @@ export function describeProfiling(
       return {
         ...base,
         status: 'answered' as const,
-        answer: labelFor(def, value),
+        answer: labelFor(def, value, lang),
         at: st?.answered_at ?? null,
       }
     }
@@ -152,8 +157,8 @@ export function describeProfiling(
         return { ...base, status: 'not_applicable' as const }
       }
       if (gate === undefined) {
-        const need = labelFor(defByKey.get(def.depends_on.question_key), def.depends_on.answer)
-        return { ...base, status: 'locked' as const, note: `Only if "${need}" above` }
+        const need = labelFor(defByKey.get(def.depends_on.question_key), def.depends_on.answer, lang)
+        return { ...base, status: 'locked' as const, note: t.onlyIf(need) }
       }
     }
 
@@ -161,6 +166,6 @@ export function describeProfiling(
     if (st && st.shown_count > 0) {
       return { ...base, status: 'ignored' as const, at: st.last_shown_at }
     }
-    return { ...base, status: 'not_asked' as const, note: triggerNote(def.trigger) }
+    return { ...base, status: 'not_asked' as const, note: triggerNote(def.trigger, lang) }
   })
 }

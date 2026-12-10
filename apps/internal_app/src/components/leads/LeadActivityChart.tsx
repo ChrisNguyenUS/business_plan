@@ -1,19 +1,18 @@
+'use client'
+
 import type { ActivitySummary } from '@/lib/n400/activity'
+import { useLang, useT } from '@/i18n/client'
+import { formatMonthDay } from '@/i18n/format'
 
 const CHART_HEIGHT = 96
-
-function label(day: string): string {
-  // day is a calendar date already; render it in UTC so it doesn't shift.
-  return new Date(`${day}T00:00:00Z`).toLocaleDateString('en-US', {
-    timeZone: 'UTC',
-    month: 'short',
-    day: 'numeric',
-  })
-}
 
 /** Questions answered per day over the last 30 days. One series, so the
  *  title names it and there is no legend. */
 export default function LeadActivityChart({ daily }: { daily: ActivitySummary['daily'] }) {
+  const t = useT().leads.chart
+  const lang = useLang()
+  // day is a calendar date already, so it is formatted as is and cannot shift.
+  const label = (day: string) => formatMonthDay(day, lang)
   const peak = Math.max(0, ...daily.map((d) => d.questions))
   const max = Math.max(1, peak)
   const total = daily.reduce((sum, d) => sum + d.questions, 0)
@@ -24,10 +23,10 @@ export default function LeadActivityChart({ daily }: { daily: ActivitySummary['d
     >
       <div className="flex items-baseline justify-between mb-4">
         <h3 className="text-sm font-medium text-fg">
-          Questions per day
+          {t.title}
         </h3>
         <span className="text-[11px] text-fg-tertiary">
-          {total} in the last 30 days · peak {peak}
+          {t.summary(total, peak)}
         </span>
       </div>
 
@@ -46,7 +45,7 @@ export default function LeadActivityChart({ daily }: { daily: ActivitySummary['d
                 style={{ height: h }}
               />
               <div className="pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-1 hidden group-hover:block whitespace-nowrap rounded-md bg-fg px-2 py-1 text-[11px] text-white z-10">
-                {label(d.day)}: {d.questions} {d.questions === 1 ? 'question' : 'questions'}
+                {t.day(label(d.day), d.questions)}
               </div>
             </div>
           )
@@ -55,7 +54,7 @@ export default function LeadActivityChart({ daily }: { daily: ActivitySummary['d
 
       <div className="flex justify-between mt-1.5 text-[11px] text-fg-tertiary">
         <span>{label(daily[0].day)}</span>
-        <span>Today</span>
+        <span>{t.today}</span>
       </div>
 
       {/* Table view for screen readers — the bars above are aria-hidden. */}
@@ -64,7 +63,7 @@ export default function LeadActivityChart({ daily }: { daily: ActivitySummary['d
           .filter((d) => d.questions > 0)
           .map((d) => (
             <li key={d.day}>
-              {label(d.day)}: {d.questions} questions
+              {t.srDay(label(d.day), d.questions)}
             </li>
           ))}
       </ul>

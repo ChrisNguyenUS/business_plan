@@ -1,13 +1,8 @@
-import { LEAD_TIME_ZONE, type ActivitySummary } from '@/lib/n400/activity'
+'use client'
 
-function formatDay(value: string | null): string {
-  if (!value) return 'never'
-  return new Date(value).toLocaleDateString('en-US', {
-    timeZone: LEAD_TIME_ZONE,
-    month: 'short',
-    day: 'numeric',
-  })
-}
+import { dayKey, type ActivitySummary } from '@/lib/n400/activity'
+import { useLang, useT } from '@/i18n/client'
+import { formatMonthDay } from '@/i18n/format'
 
 function Tile({ label, value, sub }: { label: string; value: string; sub: string }) {
   return (
@@ -24,24 +19,27 @@ function Tile({ label, value, sub }: { label: string; value: string; sub: string
 }
 
 export default function LeadKpis({ summary }: { summary: ActivitySummary }) {
+  const t = useT().leads.kpis
+  const lang = useLang()
   const { practiced, practiceCorrect, accuracyPct, mocksTaken, mocksPassed } = summary
+  const last = summary.lastActiveAt ? formatMonthDay(dayKey(summary.lastActiveAt), lang) : t.never
   return (
     <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-      <Tile label="Questions practiced" value={String(practiced)} sub="graded practice" />
+      <Tile label={t.practiced} value={String(practiced)} sub={t.gradedPractice} />
       <Tile
-        label="Accuracy"
+        label={t.accuracy}
         value={accuracyPct === null ? '—' : `${accuracyPct}%`}
-        sub={practiced > 0 ? `${practiceCorrect} of ${practiced} correct` : 'no practice yet'}
+        sub={practiced > 0 ? t.correctOf(practiceCorrect, practiced) : t.noPractice}
       />
       <Tile
-        label="Mock tests"
+        label={t.mocks}
         value={String(mocksTaken)}
-        sub={mocksTaken > 0 ? `${mocksPassed} passed` : 'none yet'}
+        sub={mocksTaken > 0 ? t.mocksPassed(mocksPassed) : t.none}
       />
       <Tile
-        label="Active days"
+        label={t.activeDays}
         value={String(summary.activeDays)}
-        sub={`last 30 days · last ${formatDay(summary.lastActiveAt)}`}
+        sub={t.last30(last)}
       />
     </div>
   )

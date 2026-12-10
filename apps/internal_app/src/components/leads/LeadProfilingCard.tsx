@@ -1,5 +1,9 @@
+'use client'
+
 import { CircleCheck, CircleMinus, Clock, Eye, Lock, SkipForward, type LucideIcon } from 'lucide-react'
-import { LEAD_TIME_ZONE } from '@/lib/n400/activity'
+import { dayKey } from '@/lib/n400/activity'
+import { useLang, useT } from '@/i18n/client'
+import { formatMonthDay } from '@/i18n/format'
 import type { ProfilingRow, ProfilingStatus } from '@/lib/n400/profiling-status'
 
 // Icon + words for every status, so state never rides on colour alone.
@@ -12,17 +16,10 @@ const STATUS_STYLE: Record<ProfilingStatus, { icon: LucideIcon; color: string }>
   not_applicable: { icon: CircleMinus, color: 'text-fg-light' },
 }
 
-function formatDay(value: string | null): string | null {
-  if (!value) return null
-  return new Date(value).toLocaleDateString('en-US', {
-    timeZone: LEAD_TIME_ZONE,
-    month: 'short',
-    day: 'numeric',
-  })
-}
-
 function StatusText({ row }: { row: ProfilingRow }) {
-  const day = formatDay(row.at)
+  const t = useT().leads.profiling
+  const lang = useLang()
+  const day = row.at ? formatMonthDay(dayKey(row.at), lang) : null
   switch (row.status) {
     case 'answered':
       return (
@@ -34,19 +31,24 @@ function StatusText({ row }: { row: ProfilingRow }) {
     case 'ignored':
       return (
         <span className="text-amber-700">
-          Shown {row.shownCount}×, no answer{day ? ` · last ${day}` : ''}
+          {t.shown(row.shownCount)}
+          {day ? t.lastShown(day) : ''}
         </span>
       )
     case 'skipped':
-      return <span className="text-fg-secondary">Skipped{day ? ` · ${day}` : ''}</span>
+      return <span className="text-fg-secondary">
+          {t.skipped}
+          {day ? ` · ${day}` : ''}
+        </span>
     case 'not_applicable':
-      return <span className="text-fg-tertiary">Not applicable</span>
+      return <span className="text-fg-tertiary">{t.notApplicable}</span>
     default:
       return <span className="text-fg-tertiary">{row.note}</span>
   }
 }
 
 export default function LeadProfilingCard({ rows }: { rows: ProfilingRow[] }) {
+  const t = useT().leads.profiling
   if (rows.length === 0) return null
   const applicable = rows.filter((r) => r.status !== 'not_applicable')
   const answered = applicable.filter((r) => r.status === 'answered').length
@@ -57,10 +59,10 @@ export default function LeadProfilingCard({ rows }: { rows: ProfilingRow[] }) {
     >
       <div className="flex items-baseline justify-between mb-2">
         <h3 className="text-sm font-medium text-fg">
-          Profiling questions
+          {t.title}
         </h3>
         <span className="text-[11px] text-fg-tertiary">
-          {answered} of {applicable.length} answered
+          {t.answered(answered, applicable.length)}
         </span>
       </div>
 
