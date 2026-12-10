@@ -13,6 +13,7 @@ import {
   type StepStatus,
 } from '@/lib/jobs/progress'
 import type { JobStepRow } from '@/lib/jobs/types'
+import { useLang, useT } from '@/i18n/client'
 
 const STATUS_DOT: Record<StepStatus, string> = {
   todo: 'bg-line-strong',
@@ -31,6 +32,9 @@ const OWNER_TONE: Record<JobStepRow['owner'], ChipTone> = {
 type Message = { kind: 'ok' | 'error'; text: string } | null
 
 function StepRow({ step, clientEmail }: { step: JobStepRow; clientEmail: string | null }) {
+  const t = useT().jobs.steps
+  const labels = useT().jobs
+  const lang = useLang()
   const [status, setStatus] = useState<StepStatus>(step.status)
   const [clientNote, setClientNote] = useState(step.client_note ?? '')
   const [internalNote, setInternalNote] = useState(step.internal_note ?? '')
@@ -66,15 +70,15 @@ function StepRow({ step, clientEmail }: { step: JobStepRow; clientEmail: string 
       }
       setSaved({ status, clientNote, internalNote })
       if (!emailClient) {
-        setMessage({ kind: 'ok', text: 'Saved' })
+        setMessage({ kind: 'ok', text: t.saved })
         return
       }
       // The step is saved either way; only the email can still fail.
       const mail = await emailStepUpdate(step.id)
       setMessage(
         mail.ok
-          ? { kind: 'ok', text: `Saved and emailed ${mail.value.to}` }
-          : { kind: 'error', text: `Saved. Email not sent: ${mail.error}` }
+          ? { kind: 'ok', text: t.savedEmailed(mail.value.to) }
+          : { kind: 'error', text: t.savedNotEmailed(mail.error) }
       )
     })
   }
@@ -92,7 +96,7 @@ function StepRow({ step, clientEmail }: { step: JobStepRow; clientEmail: string 
               <p className="text-sm font-medium text-fg">
                 {step.position}. {step.title_en}{' '}
                 <Chip tone={OWNER_TONE[step.owner]} className="align-middle">
-                  {STEP_OWNER_LABELS[step.owner].en}
+                  {labels.stepOwners[step.owner] ?? STEP_OWNER_LABELS[step.owner][lang]}
                 </Chip>
               </p>
               <p className="text-xs text-fg-tertiary">{step.title_vi}</p>
@@ -104,7 +108,7 @@ function StepRow({ step, clientEmail }: { step: JobStepRow; clientEmail: string 
               )}
             </div>
             <select
-              aria-label={`Status of step ${step.position}`}
+              aria-label={t.statusOf(step.position)}
               value={status}
               onChange={(e) => setStatus(e.target.value as StepStatus)}
               disabled={pending}
@@ -112,7 +116,7 @@ function StepRow({ step, clientEmail }: { step: JobStepRow; clientEmail: string 
             >
               {STEP_STATUSES.map((s) => (
                 <option key={s} value={s}>
-                  {STEP_STATUS_LABELS[s].en}
+                  {labels.stepStatuses[s] ?? STEP_STATUS_LABELS[s][lang]}
                 </option>
               ))}
             </select>
@@ -121,7 +125,7 @@ function StepRow({ step, clientEmail }: { step: JobStepRow; clientEmail: string 
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
             <label className="block">
               <span className="mb-1 block text-xs font-medium text-fg-secondary">
-                Client note (shown to the client in the portal)
+                {t.clientNote}
               </span>
               <textarea
                 value={clientNote}
@@ -133,7 +137,7 @@ function StepRow({ step, clientEmail }: { step: JobStepRow; clientEmail: string 
             </label>
             <label className="block">
               <span className="mb-1 block text-xs font-medium text-fg-secondary">
-                Internal note (staff only)
+                {t.internalNote}
               </span>
               <textarea
                 value={internalNote}
@@ -151,7 +155,7 @@ function StepRow({ step, clientEmail }: { step: JobStepRow; clientEmail: string 
               onClick={() => save(false)}
               disabled={!dirty || pending}
             >
-              {pending ? 'Saving…' : 'Save'}
+              {pending ? t.saving : t.save}
             </Button>
             {canEmail && (
               <Button variant="outline" size="sm"
@@ -159,14 +163,12 @@ function StepRow({ step, clientEmail }: { step: JobStepRow; clientEmail: string 
                 onClick={() => save(true)}
                 disabled={!clientEmail || pending}
               >
-                Save &amp; email
+                {t.saveEmail}
               </Button>
             )}
             {canEmail && (
               <span className="text-xs text-fg-secondary">
-                {clientEmail
-                  ? `Save & email will write to ${clientEmail}`
-                  : 'This client has no email on file, so it cannot be emailed.'}
+                {clientEmail ? t.willEmail(clientEmail) : t.noEmail}
               </span>
             )}
             {message && (

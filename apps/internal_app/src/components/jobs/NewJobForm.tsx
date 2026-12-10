@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation'
 import { createJobFromTemplate } from '@/actions/jobs'
 import ClientLookup from '@/components/clients/ClientLookup'
 import type { JobTemplateSummary } from '@/lib/jobs/types'
-
+import { useT } from '@/i18n/client'
 
 export default function NewJobForm({
   templates,
@@ -15,6 +15,7 @@ export default function NewJobForm({
   templates: JobTemplateSummary[]
   initialClient: { id: string; name: string } | null
 }) {
+  const t = useT().jobs.form
   const router = useRouter()
   const [clientId, setClientId] = useState(initialClient?.id ?? '')
   const [templateKey, setTemplateKey] = useState('')
@@ -31,11 +32,11 @@ export default function NewJobForm({
     e.preventDefault()
     setError(null)
     if (!clientId) {
-      setError('Choose a client.')
+      setError(t.chooseClient)
       return
     }
     if (!templateKey) {
-      setError('Choose a service template.')
+      setError(t.chooseTemplate)
       return
     }
     startTransition(async () => {
@@ -59,7 +60,7 @@ export default function NewJobForm({
     <form onSubmit={submit} className="space-y-8 max-w-3xl">
       <div className="bg-background rounded-lg p-6 border border-line">
         <h3 className="text-sm font-medium text-fg mb-4 pb-3 border-b border-line">
-          Client
+          {t.client}
         </h3>
         <ClientLookup
           value={clientId}
@@ -70,31 +71,31 @@ export default function NewJobForm({
 
       <div className="bg-background rounded-lg p-6 border border-line">
         <h3 className="text-sm font-medium text-fg mb-4 pb-3 border-b border-line">
-          Service
+          {t.service}
         </h3>
         {templates.length === 0 ? (
-          <p className="text-sm text-fg-tertiary">No service templates are available.</p>
+          <p className="text-sm text-fg-tertiary">{t.noTemplates}</p>
         ) : (
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-3" role="radiogroup" aria-label="Service template">
-            {templates.map((t) => {
-              const selected = templateKey === t.key
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-3" role="radiogroup" aria-label={t.templateLabel}>
+            {templates.map((tpl) => {
+              const selected = templateKey === tpl.key
               return (
                 <button
-                  key={t.key}
+                  key={tpl.key}
                   type="button"
                   role="radio"
                   aria-checked={selected}
-                  onClick={() => setTemplateKey(t.key)}
+                  onClick={() => setTemplateKey(tpl.key)}
                   className={`text-left rounded-lg border p-4 transition-colors ${
                     selected
                       ? 'border-brand bg-brand-soft'
                       : 'border-line hover:bg-surface-secondary'
                   }`}
                 >
-                  <p className="text-sm font-medium text-fg">{t.title_en}</p>
-                  <p className="text-xs text-fg-tertiary">{t.title_vi}</p>
-                  <p className="mt-2 text-xs text-fg-secondary">{t.description_en}</p>
-                  <p className="mt-2 text-xs text-fg-tertiary">{t.step_count} steps</p>
+                  <p className="text-sm font-medium text-fg">{tpl.title_en}</p>
+                  <p className="text-xs text-fg-tertiary">{tpl.title_vi}</p>
+                  <p className="mt-2 text-xs text-fg-secondary">{tpl.description_en}</p>
+                  <p className="mt-2 text-xs text-fg-tertiary">{t.steps(tpl.step_count)}</p>
                 </button>
               )
             })}
@@ -104,12 +105,12 @@ export default function NewJobForm({
 
       <div className="bg-background rounded-lg p-6 border border-line">
         <h3 className="text-sm font-medium text-fg mb-4 pb-3 border-b border-line">
-          Details
+          {t.details}
         </h3>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <label className="block">
             <span className="mb-1 block text-xs font-medium text-fg-secondary">
-              Fee (USD, optional)
+              {t.fee}
             </span>
             <input
               value={fee}
@@ -121,7 +122,7 @@ export default function NewJobForm({
           </label>
           <label className="block">
             <span className="mb-1 block text-xs font-medium text-fg-secondary">
-              Deadline (optional)
+              {t.deadline}
             </span>
             <input
               type="date"
@@ -132,7 +133,7 @@ export default function NewJobForm({
           </label>
           <label className="block md:col-span-2">
             <span className="mb-1 block text-xs font-medium text-fg-secondary">
-              Notes (staff only, optional)
+              {t.notes}
             </span>
             <textarea
               value={notes}
@@ -155,13 +156,13 @@ export default function NewJobForm({
           type="submit"
           disabled={pending || created}
         >
-          {pending || created ? 'Creating…' : 'Create job'}
+          {pending || created ? t.creating : t.create}
         </Button>
         <Button variant="outline"
           type="button"
           onClick={() => router.back()}
         >
-          Cancel
+          {t.cancel}
         </Button>
       </div>
     </form>

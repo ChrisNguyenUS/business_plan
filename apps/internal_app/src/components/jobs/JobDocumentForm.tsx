@@ -8,6 +8,7 @@ import { jobStoragePath, type JobDocumentRequest } from '@/lib/jobs/documents'
 import { createClient } from '@/lib/supabase/client'
 import { ACCEPT } from '@/components/eb3/Eb3DocumentForm'
 import { FIELD } from '@/components/eb3/Eb3DocumentReview'
+import { useT } from '@/i18n/client'
 
 export type JobDocumentFormMode = 'add' | 'send' | 'edit'
 
@@ -28,6 +29,7 @@ export function JobDocumentForm({
   request?: JobDocumentRequest
   onDone: () => void
 }) {
+  const t = useT().eb3.documentForm
   const [error, setError] = useState<string | null>(null)
   const [pending, startTransition] = useTransition()
   const toClient = mode === 'send' ? false : (request?.direction ?? 'to_client') === 'to_client'
@@ -47,7 +49,7 @@ export function JobDocumentForm({
           return
         }
         if (mode === 'send' && !(file instanceof File && file.size > 0)) {
-          setError('Choose the file to send.')
+          setError(t.chooseFile)
           return
         }
         const created = await addJobDocument(jobId, mode === 'send' ? 'from_manna' : 'to_client', data)
@@ -58,13 +60,13 @@ export function JobDocumentForm({
         if (mode === 'send' && file instanceof File) {
           const uploaded = await uploadJobFile(jobId, created.value.id, file)
           if (!uploaded.ok) {
-            setError(`The document was created but the file was not sent: ${uploaded.error}`)
+            setError(t.fileNotSent(uploaded.error))
             return
           }
         }
         onDone()
       } catch {
-        setError('Could not save. Try again.')
+        setError(t.saveFailed)
       }
     })
   }
@@ -73,36 +75,36 @@ export function JobDocumentForm({
     <form onSubmit={submit} className="space-y-3 rounded-lg bg-muted/40 p-3">
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="space-y-1">
-          <label htmlFor={`job-title-en-${key}`} className="text-xs text-fg-secondary">Name (English)</label>
+          <label htmlFor={`job-title-en-${key}`} className="text-xs text-fg-secondary">{t.nameEn}</label>
           <input id={`job-title-en-${key}`} name="title_en" defaultValue={request?.title_en ?? ''} className={FIELD} />
         </div>
         <div className="space-y-1">
-          <label htmlFor={`job-title-vi-${key}`} className="text-xs text-fg-secondary">Name (Vietnamese, optional)</label>
+          <label htmlFor={`job-title-vi-${key}`} className="text-xs text-fg-secondary">{t.nameVi}</label>
           <input id={`job-title-vi-${key}`} name="title_vi" defaultValue={request?.title_vi ?? ''} className={FIELD} />
         </div>
         {toClient && (
           <div className="space-y-1">
-            <label htmlFor={`job-due-${key}`} className="text-xs text-fg-secondary">Due date (optional)</label>
+            <label htmlFor={`job-due-${key}`} className="text-xs text-fg-secondary">{t.dueDate}</label>
             <input id={`job-due-${key}`} name="due_on" type="date" defaultValue={request?.due_on ?? ''} className={FIELD} />
           </div>
         )}
       </div>
       <div className="space-y-1">
         <label htmlFor={`job-instructions-${key}`} className="text-xs text-fg-secondary">
-          {toClient ? 'Instructions for the client (optional)' : 'Message for the client (optional)'}
+          {toClient ? t.instructionsClient : t.messageClient}
         </label>
         <textarea id={`job-instructions-${key}`} name="instructions" rows={2} defaultValue={request?.instructions ?? ''} className={FIELD} />
       </div>
       {mode === 'send' && (
         <div className="space-y-1">
-          <label htmlFor={`job-file-${key}`} className="text-xs text-fg-secondary">File (PDF, JPG or PNG, up to 10 MB)</label>
+          <label htmlFor={`job-file-${key}`} className="text-xs text-fg-secondary">{t.file}</label>
           <input id={`job-file-${key}`} name="file" type="file" accept={ACCEPT} className="text-sm" />
         </div>
       )}
       {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
       <div className="flex justify-end gap-2">
-        <Button type="button" variant="ghost" size="sm" onClick={onDone} disabled={pending}>Cancel</Button>
-        <Button type="submit" size="sm" disabled={pending}>{pending ? 'Saving…' : mode === 'send' ? 'Send' : 'Save'}</Button>
+        <Button type="button" variant="ghost" size="sm" onClick={onDone} disabled={pending}>{t.cancel}</Button>
+        <Button type="submit" size="sm" disabled={pending}>{pending ? t.saving : mode === 'send' ? t.send : t.save}</Button>
       </div>
     </form>
   )

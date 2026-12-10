@@ -15,7 +15,10 @@ import JobProgressBar from '@/components/jobs/JobProgressBar'
 import JobStatusBadge from '@/components/jobs/JobStatusBadge'
 import JobStepList from '@/components/jobs/JobStepList'
 import { deriveProgress } from '@/lib/jobs/progress'
-import { formatCurrency, formatDate } from '@/lib/utils'
+import { formatCurrency } from '@/lib/utils'
+import { getLang } from '@/i18n/server'
+import { dictionaryFor } from '@/i18n/dictionaries'
+import { formatDate } from '@/i18n/format'
 
 export const dynamic = 'force-dynamic'
 
@@ -25,6 +28,9 @@ export default async function JobDetailPage({
   params: Promise<{ id: string }>
 }) {
   const { id } = await params
+  const lang = await getLang()
+  const t = dictionaryFor(lang)
+  const d = t.jobs.detail
 
   const [job, notifications, starred, messages, documents, reminder] = await Promise.all([
     getJob(id),
@@ -49,8 +55,9 @@ export default async function JobDetailPage({
     <>
       <PageHeader
         icon={BriefcaseBusiness}
-        title={job.description || 'Untitled job'}
-        breadcrumb={[{ label: 'Jobs', href: '/jobs' }]}
+        title={job.description || t.jobs.untitled}
+        breadcrumb={[{ label: t.nav.jobs, href: '/jobs' }]}
+        navLabel={t.shell.breadcrumb}
         actions={<FavoriteButton kind="job" target={id} initial={starred} />}
       />
     <div className="space-y-6 max-w-4xl">
@@ -66,7 +73,7 @@ export default async function JobDetailPage({
           )}
           {' · '}
           {formatCurrency(job.fee)}
-          {job.deadline && ` · due ${formatDate(job.deadline)}`}
+          {job.deadline && d.due(formatDate(job.deadline, lang))}
         </span>
       </div>
 
@@ -77,7 +84,7 @@ export default async function JobDetailPage({
       {job.notes && (
         <div className="bg-background rounded-lg p-6 border border-line">
           <p className="text-xs text-fg-tertiary mb-2">
-            Job notes (staff only)
+            {d.notes}
           </p>
           <p className="text-sm text-fg-secondary whitespace-pre-wrap">{job.notes}</p>
         </div>
@@ -85,11 +92,11 @@ export default async function JobDetailPage({
 
       <div className="bg-background rounded-lg p-6 border border-line">
         <h3 className="text-sm font-medium text-fg mb-4 pb-3 border-b border-line">
-          Steps
+          {d.steps}
         </h3>
         {job.steps.length === 0 ? (
           <p className="text-sm text-fg-tertiary py-4 text-center">
-            This job has no steps. It was created without a template, so its status is set by hand.
+            {d.noSteps}
           </p>
         ) : (
           <JobStepList steps={job.steps} clientEmail={job.client?.email ?? null} />
@@ -97,17 +104,17 @@ export default async function JobDetailPage({
       </div>
 
       {documents === null ? (
-        <p role="alert" className="text-sm text-red-600">Could not load documents. Reload the page.</p>
+        <p role="alert" className="text-sm text-red-600">{d.documentsFailed}</p>
       ) : (
         <JobDocuments jobId={id} requests={documents} reminder={reminder} />
       )}
       {messages === null ? (
-        <p role="alert" className="text-sm text-red-600">Could not load messages. Reload the page.</p>
+        <p role="alert" className="text-sm text-red-600">{d.messagesFailed}</p>
       ) : (
         <Eb3Messages
           threadId={id}
           kind="job"
-          clientName={job.client ? `${job.client.last_name}, ${job.client.first_name}` : 'Client'}
+          clientName={job.client ? `${job.client.last_name}, ${job.client.first_name}` : d.clientFallback}
           messages={messages}
         />
       )}

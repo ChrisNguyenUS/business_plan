@@ -16,7 +16,10 @@ import {
   type JobFilters,
 } from '@/lib/jobs/filters'
 import { deriveProgress } from '@/lib/jobs/progress'
-import { formatCurrency, formatDate } from '@/lib/utils'
+import { formatCurrency } from '@/lib/utils'
+import { getLang } from '@/i18n/server'
+import { dictionaryFor, type Dictionary } from '@/i18n/dictionaries'
+import { formatDate } from '@/i18n/format'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { ViewBar } from '@/components/ui/view-bar'
 import { DataCell, DataRow, DataSelectCell, DataTable, type DataColumn } from '@/components/ui/data-table'
@@ -28,26 +31,25 @@ import { Button } from '@/components/ui/button'
 
 export const dynamic = 'force-dynamic'
 
-const STATUS_VIEWS: Array<{ label: string; value: JobFilters['status'] }> = [
-  { label: 'All jobs', value: undefined },
-  { label: 'Open', value: 'open' },
-  { label: 'In progress', value: 'in_progress' },
-  { label: 'Complete', value: 'complete' },
-]
+function statusViews(l: Dictionary['jobs']['list']): Array<{ label: string; value: JobFilters['status'] }> {
+  return [
+    { label: l.allJobs, value: undefined },
+    { label: l.open, value: 'open' },
+    { label: l.inProgress, value: 'in_progress' },
+    { label: l.complete, value: 'complete' },
+  ]
+}
 
-const SERVICE_OPTIONS: Array<{ label: string; value: JobFilters['service'] }> = [
-  { label: 'All services', value: undefined },
-  ...JOB_SERVICE_TYPES.map((value) => ({ label: SERVICE_LABELS[value], value })),
-]
-
-const COLUMNS: DataColumn[] = [
-  { key: 'client', label: 'Client', icon: User, className: 'w-56' },
-  { key: 'job', label: 'Job', icon: BriefcaseBusiness },
-  { key: 'progress', label: 'Progress', icon: ListChecks, className: 'w-56' },
-  { key: 'fee', label: 'Fee', icon: DollarSign },
-  { key: 'status', label: 'Status', icon: CircleDot },
-  { key: 'deadline', label: 'Deadline', icon: CalendarClock },
-]
+function columns(c: Dictionary['jobs']['list']['columns']): DataColumn[] {
+  return [
+    { key: 'client', label: c.client, icon: User, className: 'w-56' },
+    { key: 'job', label: c.job, icon: BriefcaseBusiness },
+    { key: 'progress', label: c.progress, icon: ListChecks, className: 'w-56' },
+    { key: 'fee', label: c.fee, icon: DollarSign },
+    { key: 'status', label: c.status, icon: CircleDot },
+    { key: 'deadline', label: c.deadline, icon: CalendarClock },
+  ]
+}
 
 export default async function JobsPage({
   searchParams,
@@ -55,6 +57,14 @@ export default async function JobsPage({
   searchParams: Promise<{ status?: string | string[]; service?: string | string[] }>
 }) {
   const raw = await searchParams
+  const lang = await getLang()
+  const t = dictionaryFor(lang)
+  const l = t.jobs.list
+  const serviceLabel = (type: keyof typeof SERVICE_LABELS) => t.jobs.services[type] ?? SERVICE_LABELS[type]
+  const serviceOptions: Array<{ label: string; value: JobFilters['service'] }> = [
+    { label: l.allServices, value: undefined },
+    ...JOB_SERVICE_TYPES.map((value) => ({ label: serviceLabel(value), value })),
+  ]
   const filters = parseJobFilters(raw)
   const hasFilters = Boolean(filters.status || filters.service)
   const [jobs, saved] = await Promise.all([getJobs(filters), getSavedViewState('jobs', raw)])
@@ -62,11 +72,11 @@ export default async function JobsPage({
     job.client ? `${job.client.last_name}, ${job.client.first_name}` : ''
   const bulkRows: BulkRow[] = jobs.map((job) => ({
     id: job.id,
-    label: job.description || 'Untitled job',
+    label: job.description || t.jobs.untitled,
     csv: [
       jobClient(job),
       job.description,
-      SERVICE_LABELS[job.service_type],
+      serviceLabel(job.service_type),
       String(job.fee),
       job.status,
       csvDate(job.deadline),
@@ -75,8 +85,8 @@ export default async function JobsPage({
   }))
   const bulk: BulkConfig = {
     page: 'jobs',
-    noun: ['job', 'jobs'],
-    csvColumns: ['Client', 'Description', 'Service', 'Fee', 'Status', 'Deadline', 'ID'],
+    noun: l.noun,
+    csvColumns: l.csv,
   }
 
   return (
@@ -84,19 +94,20 @@ export default async function JobsPage({
       <PageHeader
         flush
         icon={BriefcaseBusiness}
-        title="Jobs"
+        title={t.nav.jobs}
+        navLabel={t.shell.breadcrumb}
         actions={
           <Button asChild size="sm">
             <Link href="/jobs/new">
               <Plus aria-hidden />
-              New Job
+              {l.newJob}
             </Link>
           </Button>
         }
       />
       <div className="-mx-6 -mb-6">
         <ViewBar
-          views={STATUS_VIEWS.map((view) => ({
+          views={statusViews(l).map((view) => ({
             label: view.label,
             href: buildJobsHref({ ...filters, status: view.value }),
             active: filters.status === view.value,
@@ -105,8 +116,8 @@ export default async function JobsPage({
           saved={saved}
           filters={[
             {
-              label: 'Service',
-              options: SERVICE_OPTIONS.map((option) => ({
+              label: l.service,
+              options: serviceOptions.map((option) => ({
                 label: option.label,
                 href: buildJobsHref({ ...filters, service: option.value }),
                 active: filters.service === option.value,
@@ -117,24 +128,24 @@ export default async function JobsPage({
         {jobs.length === 0 ? (
           <EmptyState
             icon={BriefcaseBusiness}
-            title={hasFilters ? 'No jobs match these filters.' : 'No jobs yet'}
-            action={hasFilters ? { label: 'Clear filters', href: '/jobs' } : { label: 'New Job', href: '/jobs/new' }}
+            title={hasFilters ? l.emptyFiltered : l.emptyNone}
+            action={hasFilters ? { label: l.clearFilters, href: '/jobs' } : { label: l.newJob, href: '/jobs/new' }}
           />
         ) : (
           <BulkTable key={normalizeQuery('jobs', raw)} rows={bulkRows} config={bulk}>
-          <DataTable selectable columns={COLUMNS} footer={`${jobs.length} job${jobs.length !== 1 ? 's' : ''}`}>
+          <DataTable selectable columns={columns(l.columns)} footer={l.count(jobs.length)}>
             {jobs.map((job) => (
               <DataRow key={job.id}>
-                <DataSelectCell id={job.id} label={job.description || 'Untitled job'} />
+                <DataSelectCell id={job.id} label={job.description || t.jobs.untitled} />
                 <DataCell className="font-medium">
                   {job.client ? `${job.client.last_name}, ${job.client.first_name}` : <MutedText>—</MutedText>}
                 </DataCell>
                 <DataCell>
                   <span className="flex items-center gap-2">
                     <Link href={`/jobs/${job.id}`} prefetch={false} className="truncate font-medium hover:underline">
-                      {job.description || 'Untitled job'}
+                      {job.description || t.jobs.untitled}
                     </Link>
-                    <Chip>{SERVICE_LABELS[job.service_type]}</Chip>
+                    <Chip>{serviceLabel(job.service_type)}</Chip>
                     <NewDocumentsChip documents={job.documents} />
                   </span>
                 </DataCell>
@@ -145,7 +156,7 @@ export default async function JobsPage({
                 <DataCell>
                   <JobStatusBadge status={job.status} />
                 </DataCell>
-                <DataCell className="text-fg-secondary">{formatDate(job.deadline) || <MutedText>—</MutedText>}</DataCell>
+                <DataCell className="text-fg-secondary">{job.deadline ? formatDate(job.deadline, lang) : <MutedText>—</MutedText>}</DataCell>
               </DataRow>
             ))}
           </DataTable>

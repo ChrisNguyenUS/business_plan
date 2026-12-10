@@ -2,6 +2,7 @@ import { BriefcaseBusiness } from 'lucide-react'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { getClientBrief, getJobTemplates } from '@/actions/jobs'
 import NewJobForm from '@/components/jobs/NewJobForm'
+import { getT } from '@/i18n/server'
 
 export const dynamic = 'force-dynamic'
 
@@ -11,6 +12,7 @@ export default async function NewJobPage({
   searchParams: Promise<{ client_id?: string }>
 }) {
   const { client_id } = await searchParams
+  const t = await getT()
   const templates = await getJobTemplates()
 
   // ?client_id= pre-selects a client (the "New Job" link on a client's page).
@@ -25,11 +27,12 @@ export default async function NewJobPage({
     <>
       <PageHeader
         icon={BriefcaseBusiness}
-        title="New job"
-        breadcrumb={[{ label: 'Jobs', href: '/jobs' }]}
+        title={t.jobs.newPage.title}
+        breadcrumb={[{ label: t.nav.jobs, href: '/jobs' }]}
+        navLabel={t.shell.breadcrumb}
         actions={
           <span className="text-xs text-fg-tertiary">
-            Pick a client and a service. The steps are copied from the template.
+            {t.jobs.newPage.hint}
           </span>
         }
       />

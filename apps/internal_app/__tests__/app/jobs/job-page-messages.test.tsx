@@ -6,6 +6,10 @@ import { getJobDocuments } from '@/actions/job-documents'
 
 jest.mock('next/link', () => ({ __esModule: true, default: ({ children }: { children: React.ReactNode }) => <a>{children}</a> }))
 jest.mock('@/components/layout/PageHeader', () => ({ PageHeader: () => null }))
+jest.mock('@/i18n/server', () => {
+  const { dictionaryFor } = jest.requireActual('@/i18n/dictionaries')
+  return { getT: async () => dictionaryFor('en'), getLang: async () => 'en' }
+})
 jest.mock('@/actions/jobs', () => ({ getJob: jest.fn(), getJobNotifications: jest.fn(async () => []) }))
 jest.mock('@/actions/views', () => ({ getIsFavorite: jest.fn(async () => false) }))
 jest.mock('@/actions/eb3-messages', () => ({ getJobMessages: jest.fn(async () => []) }))
