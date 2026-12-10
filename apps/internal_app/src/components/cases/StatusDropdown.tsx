@@ -6,6 +6,7 @@ import { useState, useRef, useEffect } from 'react'
 import { updateCaseStatus } from '@/actions/cases'
 import { CASE_STATUSES, CASE_STATUS_LABELS, type CaseStatus } from '@/types'
 import CaseStatusChip from '@/components/cases/CaseStatusChip'
+import { useLang, useT } from '@/i18n/client'
 
 export default function StatusDropdown({
   caseId,
@@ -14,6 +15,8 @@ export default function StatusDropdown({
   caseId: string
   currentStatus: CaseStatus
 }) {
+  const t = useT()
+  const lang = useLang()
   const [open, setOpen] = useState(false)
   const [status, setStatus] = useState(currentStatus)
   const [loading, setLoading] = useState(false)
@@ -37,7 +40,7 @@ export default function StatusDropdown({
       setStatus(newStatus)
     } catch {
       // Next hides server error text in production, so say it plainly.
-      setError('Could not change the status. Try again.')
+      setError(t.cases.statusDropdown.failed)
     }
     setLoading(false)
     setOpen(false)
@@ -52,7 +55,7 @@ export default function StatusDropdown({
         disabled={loading}
       >
         <span className={`w-2 h-2 rounded-full ${dotColor}`} />
-        <span>{loading ? 'Saving...' : CASE_STATUS_LABELS[status] ?? status}</span>
+        <span>{loading ? t.cases.statusDropdown.saving : (lang === 'en' ? CASE_STATUS_LABELS[status] : t.statuses.case[status]) ?? status}</span>
         <ChevronDown className="size-3.5" aria-hidden />
       </Button>
       {open && (

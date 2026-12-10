@@ -4,6 +4,7 @@ import { FolderOpen } from 'lucide-react'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { getForm } from '@/lib/forms'
 import { CopyPasteScreen } from '@/components/filing/CopyPasteScreen'
+import { getT } from '@/i18n/server'
 
 export const dynamic = 'force-dynamic'
 
@@ -13,6 +14,7 @@ export default async function FilingScreenPage({
   params: Promise<{ id: string; formId: string }>
 }) {
   const { id: caseId, formId } = await params
+  const t = await getT()
   const supabase = await createClient()
 
   // Get case form
@@ -37,7 +39,7 @@ export default async function FilingScreenPage({
   if (!formDef) {
     return (
       <div className="p-8 text-center text-fg-secondary">
-        No filing definition found for form type: {caseForm.form_type}
+        {t.cases.filing.noDefinition(caseForm.form_type)}
       </div>
     )
   }
@@ -46,11 +48,12 @@ export default async function FilingScreenPage({
     <>
       <PageHeader
         icon={FolderOpen}
-        title={`Form ${caseForm.form_type?.toUpperCase()}`}
+        title={t.cases.filing.title(caseForm.form_type?.toUpperCase())}
         breadcrumb={[
-          { label: 'Cases', href: '/cases' },
+          { label: t.nav.cases, href: '/cases' },
           { label: `${client.first_name} ${client.last_name}`, href: `/cases/${caseId}` },
         ]}
+        navLabel={t.shell.breadcrumb}
       />
       <div className="flex flex-col">
         <CopyPasteScreen formDef={formDef} client={client} caseId={caseId} />

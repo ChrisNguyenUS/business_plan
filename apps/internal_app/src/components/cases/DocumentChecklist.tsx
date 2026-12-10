@@ -5,6 +5,7 @@ import { Chip } from '@/components/ui/chip'
 import { Circle, CircleCheck, CirclePlus, Download, Eye, TriangleAlert } from 'lucide-react'
 import { useState } from 'react'
 import { toggleDocumentReceived } from '@/actions/cases'
+import { useT } from '@/i18n/client'
 
 interface DocItem {
   id: string
@@ -32,6 +33,7 @@ export default function DocumentChecklist({
   totalDocs: number
   receivedDocs: number
 }) {
+  const t = useT().cases.checklist
   const [docs, setDocs] = useState(documents)
   const [loading, setLoading] = useState<string | null>(null)
   const receivedDocs = docs.filter((d) => d.received).length
@@ -48,9 +50,9 @@ export default function DocumentChecklist({
 
   const groupOrder = forms
     .filter((f) => grouped.has(f.id))
-    .map((f) => ({ key: f.id, label: `${f.form_type.toUpperCase()} Documents` }))
+    .map((f) => ({ key: f.id, label: t.groupForm(f.form_type.toUpperCase()) }))
   if (grouped.has('__general__')) {
-    groupOrder.push({ key: '__general__', label: 'General Documents' })
+    groupOrder.push({ key: '__general__', label: t.groupGeneral })
   }
 
   async function handleToggle(docId: string, newReceived: boolean) {
@@ -70,7 +72,7 @@ export default function DocumentChecklist({
       <div className="bg-background border border-line p-5 rounded-lg flex flex-wrap md:flex-nowrap items-center justify-between gap-4">
         <div className="flex-grow md:mr-12 w-full">
           <div className="flex justify-between items-center mb-2">
-            <span className="text-sm font-medium text-fg">Overall Completion</span>
+            <span className="text-sm font-medium text-fg">{t.overall}</span>
             <span className="text-sm font-medium text-primary">{progressPercent}%</span>
           </div>
           <div className="w-full h-2 bg-surface-secondary rounded-full overflow-hidden">
@@ -80,13 +82,13 @@ export default function DocumentChecklist({
             />
           </div>
           <p className="text-xs text-fg-secondary mt-2">
-            {receivedDocs} of {totalDocs} documents received and verified.
+            {t.received(receivedDocs, totalDocs)}
           </p>
         </div>
         {receivedDocs > 0 && (
           <Button size="sm" className="shrink-0 w-full md:w-auto">
             <Download aria-hidden />
-            Download All as ZIP
+            {t.downloadZip}
           </Button>
         )}
       </div>
@@ -102,9 +104,9 @@ export default function DocumentChecklist({
             <div className="flex items-center justify-between mb-2 px-1">
               <h4 className="text-xs font-medium text-fg-tertiary">{label}</h4>
               {groupMissing > 0 ? (
-                <span className="text-xs font-medium text-destructive">Missing {groupMissing} items</span>
+                <span className="text-xs font-medium text-destructive">{t.missingItems(groupMissing)}</span>
               ) : (
-                <span className="text-xs text-fg-secondary">{groupReceived} of {groupDocs.length} Completed</span>
+                <span className="text-xs text-fg-secondary">{t.completed(groupReceived, groupDocs.length)}</span>
               )}
             </div>
             <div className="bg-background rounded-lg overflow-hidden border border-line">
@@ -132,8 +134,8 @@ export default function DocumentChecklist({
                   <div className="flex items-center space-x-4 mt-2 sm:mt-0 ml-10 sm:ml-0">
                     {doc.received ? (
                       <>
-                        <span className="text-xs text-fg-secondary font-medium">Uploaded</span>
-                        <Button variant="ghost" size="icon-sm" aria-label="View document">
+                        <span className="text-xs text-fg-secondary font-medium">{t.uploaded}</span>
+                        <Button variant="ghost" size="icon-sm" aria-label={t.viewDocument}>
                           <Eye aria-hidden />
                         </Button>
                       </>
@@ -142,11 +144,11 @@ export default function DocumentChecklist({
                         {doc.required && (
                           <Chip tone="red">
                             <TriangleAlert className="size-3" aria-hidden />
-                            Missing
+                            {t.missing}
                           </Chip>
                         )}
                         <Button variant="outline" size="xs">
-                          Upload
+                          {t.upload}
                         </Button>
                       </>
                     )}
@@ -160,14 +162,14 @@ export default function DocumentChecklist({
 
       {docs.length === 0 && (
         <div className="p-8 text-center text-sm text-fg-secondary bg-background rounded-lg border border-line">
-          No checklist items yet.
+          {t.empty}
         </div>
       )}
 
       <div className="flex justify-center pt-4">
         <Button variant="ghost" size="sm">
           <CirclePlus aria-hidden />
-          Add Custom Item
+          {t.addCustom}
         </Button>
       </div>
     </div>

@@ -7,6 +7,8 @@ import { getCase } from '@/actions/cases'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { CASE_STATUS_LABELS, type CaseStatus } from '@/types'
+import { getLang, getT } from '@/i18n/server'
+import { formatDate, toAppDate } from '@/i18n/format'
 import StatusDropdown from '@/components/cases/StatusDropdown'
 import DocumentChecklist from '@/components/cases/DocumentChecklist'
 import ReceiptNumberForm from '@/components/cases/ReceiptNumberForm'
@@ -32,6 +34,9 @@ export default async function CaseDetailPage({
   params: Promise<{ id: string }>
 }) {
   const { id } = await params
+  const t = await getT()
+  const lang = await getLang()
+  const d = t.cases.detail
   const caseData = await getCase(id).catch(() => null)
   if (!caseData) notFound()
   const [isAdmin, pendingRequest, starred] = await Promise.all([
@@ -61,6 +66,12 @@ export default async function CaseDetailPage({
   const totalDocs = documents.length
 
   const caseStatus = c.status as CaseStatus
+  const packageName: string | null = c.package_type
+    ? (t.cases.packages[c.package_type] ?? c.package_type.replace(/_/g, ' ').replace(/\b\w/g, (l: string) => l.toUpperCase()))
+    : null
+  const filingText = (mode: string) => d.filing(t.cases.filingModes[mode] ?? mode)
+  const daysSince = Math.floor((Date.now() - new Date(c.created_at).getTime()) / (1000 * 60 * 60 * 24))
+  const estCompletion = formatDate(toAppDate(new Date(new Date().setMonth(new Date().getMonth() + 6)).toISOString()), lang)
 
   return (
     <>
@@ -68,7 +79,8 @@ export default async function CaseDetailPage({
       <PageHeader
         icon={FolderOpen}
         title={primaryClient ? `${primaryClient.first_name} ${primaryClient.last_name}` : `MOS-${id.split('-')[0].toUpperCase()}`}
-        breadcrumb={[{ label: 'Cases', href: '/cases' }]}
+        breadcrumb={[{ label: t.nav.cases, href: '/cases' }]}
+        navLabel={t.shell.breadcrumb}
         actions={
           <>
             <FavoriteButton kind="case" target={id} initial={starred} />
@@ -91,7 +103,7 @@ export default async function CaseDetailPage({
       )}
 
       <h2 className="text-lg font-semibold text-fg">
-        {c.package_type ? c.package_type.replace(/_/g, ' ').replace(/\b\w/g, (l: string) => l.toUpperCase()) : c.case_type.toUpperCase()}
+        {packageName ?? c.case_type.toUpperCase()}
       </h2>
 
       {/* Case Header Card */}
@@ -101,29 +113,29 @@ export default async function CaseDetailPage({
             <div className="flex flex-wrap items-center gap-3 mb-2">
               <h3 className="text-lg font-semibold text-fg">MOS-{id.split('-')[0].toUpperCase()}</h3>
               <Chip tone="teal">
-                {c.package_type ? `Package — ${c.package_type.replace(/_/g, ' ')}` : c.case_type}
+                {packageName ? d.packageChip(packageName.toLowerCase()) : (t.cases.types[c.case_type] ?? c.case_type)}
               </Chip>
             </div>
-            <p className="text-sm text-fg-secondary font-medium">Created: <span className="text-fg">{new Date(c.created_at).toLocaleDateString()}</span></p>
-            <p className="text-sm text-fg-secondary font-medium mt-1">Status: <span className="text-fg">{CASE_STATUS_LABELS[caseStatus] ?? caseStatus}</span></p>
+            <p className="text-sm text-fg-secondary font-medium">{d.created} <span className="text-fg">{formatDate(toAppDate(c.created_at), lang)}</span></p>
+            <p className="text-sm text-fg-secondary font-medium mt-1">{d.status} <span className="text-fg">{(lang === 'en' ? CASE_STATUS_LABELS[caseStatus] : t.statuses.case[caseStatus]) ?? caseStatus}</span></p>
           </div>
           <div className="col-span-12 lg:col-span-8 flex justify-start lg:justify-end space-x-12 lg:border-l border-line lg:pl-12">
             {primaryClient && (
               <div className="flex flex-col justify-center">
-                <p className="text-xs text-fg-tertiary mb-1">{c.case_type === 'package' ? 'Petitioner' : 'Client'}</p>
+                <p className="text-xs text-fg-tertiary mb-1">{c.case_type === 'package' ? d.petitioner : d.client}</p>
                 <Link className="text-primary font-medium hover:underline" href={`/clients/${primaryClient.id}`}>
                   {primaryClient.last_name}, {primaryClient.first_name}
                 </Link>
-                {c.case_type === 'package' && <p className="text-xs text-fg-secondary mt-1">Beneficiary Spouse</p>}
+                {c.case_type === 'package' && <p className="text-xs text-fg-secondary mt-1">{d.beneficiarySpouse}</p>}
               </div>
             )}
             {secondaryClient && (
               <div className="flex flex-col justify-center">
-                <p className="text-xs text-fg-tertiary mb-1">Beneficiary</p>
+                <p className="text-xs text-fg-tertiary mb-1">{d.beneficiary}</p>
                 <Link className="text-primary font-medium hover:underline" href={`/clients/${secondaryClient.id}`}>
                   {secondaryClient.last_name}, {secondaryClient.first_name}
                 </Link>
-                <p className="text-xs text-fg-secondary mt-1">Foreign Spouse</p>
+                <p className="text-xs text-fg-secondary mt-1">{d.foreignSpouse}</p>
               </div>
             )}
           </div>
@@ -157,27 +169,27 @@ export default async function CaseDetailPage({
 
           {/* Filing Assistant Section */}
           <section>
-            <h4 className="text-xs font-medium text-fg-tertiary mb-3">Filing Assistant</h4>
+            <h4 className="text-xs font-medium text-fg-tertiary mb-3">{d.filingAssistant}</h4>
             <div className="grid grid-cols-1 gap-3">
               {forms.length === 0 ? (
                 <div className="p-4 bg-background rounded-lg border border-dashed border-line text-center text-sm text-fg-secondary">
-                  No forms added to this case.
+                  {d.noForms}
                 </div>
               ) : (
                 forms.map((form: any) => (
                   <div key={form.id} className="bg-background p-4 rounded-lg flex items-center justify-between border border-line hover:border-brand transition-all">
                     <div>
-                      <h5 className="text-sm font-bold text-fg">Form {form.form_type?.toUpperCase()}</h5>
-                      <p className="text-[10px] text-fg-secondary">{form.filing_mode} filing</p>
+                      <h5 className="text-sm font-bold text-fg">{d.form(form.form_type?.toUpperCase())}</h5>
+                      <p className="text-[10px] text-fg-secondary">{filingText(form.filing_mode)}</p>
                     </div>
                     {form.filing_mode === 'online' ? (
                       <Link href={`/cases/${id}/filing/${form.id}`} className="text-primary text-xs font-bold flex items-center hover:opacity-80">
-                        Open Filing
+                        {d.openFiling}
                         <ArrowUpRight className="size-3 ml-1" aria-hidden />
                       </Link>
                     ) : (
                       <Link href={`/cases/${id}/pdf/${form.id}`} className="text-primary text-xs font-bold flex items-center hover:opacity-80">
-                        Generate PDF
+                        {d.generatePdf}
                         <FileText className="size-3 ml-1" aria-hidden />
                       </Link>
                     )}
@@ -200,7 +212,7 @@ export default async function CaseDetailPage({
           {/* Case Timeline */}
           <section className="text-white p-6 rounded-lg relative overflow-hidden bg-primary">
             <div className="relative z-10">
-              <p className="text-xs font-medium opacity-80 mb-4">Case Timeline</p>
+              <p className="text-xs font-medium opacity-80 mb-4">{d.timeline}</p>
               <div className="flex items-end justify-between space-x-1 h-12 mb-4">
                 <div className="w-full bg-background/20 h-4 rounded-t-sm"></div>
                 <div className="w-full bg-background/40 h-8 rounded-t-sm"></div>
@@ -208,8 +220,8 @@ export default async function CaseDetailPage({
                 <div className="w-full bg-background/80 h-10 rounded-t-sm"></div>
                 <div className="w-full bg-background h-12 rounded-t-sm"></div>
               </div>
-              <p className="text-sm font-bold">{Math.floor((Date.now() - new Date(c.created_at).getTime()) / (1000 * 60 * 60 * 24))} Days Since Filing</p>
-              <p className="text-xs opacity-80">Est. completion: {new Date(new Date().setMonth(new Date().getMonth() + 6)).toLocaleDateString()}</p>
+              <p className="text-sm font-bold">{d.daysSince(daysSince)}</p>
+              <p className="text-xs opacity-80">{d.estCompletion(estCompletion)}</p>
             </div>
             <div className="absolute right-0 bottom-0 opacity-10 pointer-events-none">
               <ChartColumn className="size-4" aria-hidden />

@@ -3,9 +3,11 @@
 import { Button } from '@/components/ui/button'
 import { useState, useTransition } from 'react'
 import { approveDeletionRequest, rejectDeletionRequest } from '@/actions/deletion-requests'
+import { useT } from '@/i18n/client'
 
 /** Admin: approve (runs the delete/hide) or reject a pending request. */
 export default function DecisionButtons({ requestId, action }: { requestId: string; action: string }) {
+  const t = useT().deletion.decision
   const [rejecting, setRejecting] = useState(false)
   const [note, setNote] = useState('')
   const [message, setMessage] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null)
@@ -22,13 +24,13 @@ export default function DecisionButtons({ requestId, action }: { requestId: stri
       // The row moves to History on revalidate and this component unmounts,
       // so an inline message would never be seen.
       if (result.value.emailError) {
-        window.alert(`Done. The staff member was not emailed: ${result.value.emailError}`)
+        window.alert(t.notEmailed(result.value.emailError))
       }
     })
   }
 
   function approve() {
-    if (!window.confirm(`${action}? This cannot be undone.`)) return
+    if (!window.confirm(t.confirm(action))) return
     run(() => approveDeletionRequest(requestId))
   }
 
@@ -41,14 +43,14 @@ export default function DecisionButtons({ requestId, action }: { requestId: stri
             onClick={() => setRejecting(true)}
             disabled={pending}
           >
-            Reject
+            {t.reject}
           </Button>
           <Button variant="destructive" size="sm"
             type="button"
             onClick={approve}
             disabled={pending}
           >
-            {pending ? 'Working…' : 'Approve'}
+            {pending ? t.working : t.approve}
           </Button>
         </div>
       ) : (
@@ -58,7 +60,7 @@ export default function DecisionButtons({ requestId, action }: { requestId: stri
             onChange={(e) => setNote(e.target.value)}
             maxLength={500}
             rows={2}
-            placeholder="Optional note for the staff member"
+            placeholder={t.notePlaceholder}
             className="w-full rounded-md border border-line bg-background px-2.5 py-2 text-sm text-fg outline-none placeholder:text-fg-tertiary focus-visible:border-brand focus-visible:ring-2 focus-visible:ring-ring/30"
           />
           <div className="flex justify-end gap-2">
@@ -67,14 +69,14 @@ export default function DecisionButtons({ requestId, action }: { requestId: stri
               onClick={() => setRejecting(false)}
               disabled={pending}
             >
-              Cancel
+              {t.cancel}
             </Button>
             <Button size="sm"
               type="button"
               onClick={() => run(() => rejectDeletionRequest(requestId, note))}
               disabled={pending}
             >
-              {pending ? 'Working…' : 'Reject request'}
+              {pending ? t.working : t.rejectRequest}
             </Button>
           </div>
         </div>

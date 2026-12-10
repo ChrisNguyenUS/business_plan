@@ -7,18 +7,23 @@ import { Dialog, DialogContent } from '@/components/ui/dialog'
 import { getReminderDraft, sendReminder } from '@/actions/document-reminders'
 import type { ReminderKind, ReminderLanguage } from '@/lib/documents/reminder'
 import type { ReminderDraft, ReminderLog, ReminderPanel } from '@/lib/documents/reminder-db'
-import { formatDate } from '@/lib/utils'
+import { useLang, useT } from '@/i18n/client'
+import { formatDate } from '@/i18n/format'
+import type { Lang } from '@/i18n/lang'
 import { todayInTexas } from '@/lib/tasks/dates'
 
-const LANGUAGES: { value: ReminderLanguage; label: string; name: string }[] = [
-  { value: 'vi', label: 'Tiếng Việt', name: 'Vietnamese' },
-  { value: 'en', label: 'English', name: 'English' },
+// The buttons name each template in its own language; only the confirm text follows the UI language.
+const LANGUAGES: { value: ReminderLanguage; label: string }[] = [
+  { value: 'vi', label: 'Tiếng Việt' },
+  { value: 'en', label: 'English' },
 ]
-const day = (iso: string) => formatDate(todayInTexas(new Date(iso)))
-const by = (r: ReminderLog) => r.author_name ?? 'someone'
+const day = (iso: string, lang: Lang) => formatDate(todayInTexas(new Date(iso)), lang)
 
 /** "Email client about documents": a pre-filled, fully editable reminder, plus what was sent before. */
 export function DocumentReminder({ kind, id, panel }: { kind: ReminderKind; id: string; panel: ReminderPanel }) {
+  const t = useT().documents.reminder
+  const lang = useLang()
+  const by = (r: ReminderLog) => r.author_name ?? t.someone
   const [open, setOpen] = useState(false)
   const [language, setLanguage] = useState<ReminderLanguage>('vi')
   const [draft, setDraft] = useState<ReminderDraft | null>(null)
@@ -53,8 +58,8 @@ export function DocumentReminder({ kind, id, panel }: { kind: ReminderKind; id: 
 
   function switchTo(next: ReminderLanguage) {
     if (next === language || pending) return
-    const name = LANGUAGES.find((l) => l.value === next)?.name
-    if (edited && !window.confirm(`Replace your edits with the ${name} template?`)) return
+    const name = t.languageNames[next]
+    if (edited && !window.confirm(t.confirmReplace(name))) return
     load(next)
   }
 
@@ -75,7 +80,7 @@ export function DocumentReminder({ kind, id, panel }: { kind: ReminderKind; id: 
           return
         }
         setOpen(false)
-        setNotice(`Reminder sent to ${result.value.to}.`)
+        setNotice(t.sent(result.value.to))
       })
     })
   }
@@ -85,13 +90,12 @@ export function DocumentReminder({ kind, id, panel }: { kind: ReminderKind; id: 
   return (
     <div className="flex flex-col items-end gap-1 text-right">
       <Button variant="ghost" size="sm" onClick={start} disabled={panel.problem !== null}>
-        Email client about documents
+        {t.emailClient}
       </Button>
       {panel.problem && <p className="text-xs text-fg-tertiary">{panel.problem}</p>}
       {last && (
         <p className="text-xs text-fg-tertiary">
-          Last reminder: {day(last.created_at)} by {by(last)}
-          {last.status === 'failed' ? ' (failed)' : ''}
+          {t.last(day(last.created_at, lang), by(last), last.status === 'failed')}
         </p>
       )}
       {notice && (
@@ -101,15 +105,15 @@ export function DocumentReminder({ kind, id, panel }: { kind: ReminderKind; id: 
       )}
       {panel.reminders.length > 0 && (
         <details className="w-full max-w-md text-left text-xs text-fg-tertiary">
-          <summary className="cursor-pointer text-right">History ({panel.reminders.length})</summary>
+          <summary className="cursor-pointer text-right">{t.history(panel.reminders.length)}</summary>
           <ul className="mt-1 space-y-1">
             {panel.reminders.map((r) => (
               <li key={r.id}>
                 <details>
                   <summary className="cursor-pointer">
-                    {day(r.created_at)} · {by(r)} · {r.status} · {r.subject}
+                    {day(r.created_at, lang)} · {by(r)} · {t.statuses[r.status] ?? r.status} · {r.subject}
                   </summary>
-                  <p className="mt-1 text-fg-secondary">To {r.to_email}</p>
+                  <p className="mt-1 text-fg-secondary">{t.to} {r.to_email}</p>
                   <p className="mt-1 whitespace-pre-line text-fg-secondary">{r.body}</p>
                   {r.error && <p className="mt-1 text-red-600">{r.error}</p>}
                 </details>
@@ -120,12 +124,12 @@ export function DocumentReminder({ kind, id, panel }: { kind: ReminderKind; id: 
       )}
 
       <Dialog open={open} onOpenChange={(next) => !pending && setOpen(next)}>
-        <DialogContent title="Email client about documents" className="max-w-xl text-left">
+        <DialogContent title={t.emailClient} className="max-w-xl text-left">
           {!draft ? (
             error ? (
               <p role="alert" className="text-sm text-red-600">{error}</p>
             ) : (
-              <p className="text-sm text-fg-tertiary">Preparing the email…</p>
+              <p className="text-sm text-fg-tertiary">{t.preparing}</p>
             )
           ) : (
             <form
@@ -136,9 +140,9 @@ export function DocumentReminder({ kind, id, panel }: { kind: ReminderKind; id: 
               }}
             >
               <p className="text-sm text-fg-secondary">
-                To: <span className="text-fg">{draft.to}</span>
+                {t.toLine} <span className="text-fg">{draft.to}</span>
               </p>
-              <div role="group" aria-label="Language" className="flex gap-1">
+              <div role="group" aria-label={t.language} className="flex gap-1">
                 {LANGUAGES.map((l) => (
                   <Button
                     key={l.value}
@@ -154,11 +158,11 @@ export function DocumentReminder({ kind, id, panel }: { kind: ReminderKind; id: 
                 ))}
               </div>
               <label className="block space-y-1">
-                <span className="text-xs text-fg-secondary">Subject</span>
+                <span className="text-xs text-fg-secondary">{t.subject}</span>
                 <Input value={draft.subject} maxLength={200} onChange={(e) => edit('subject', e.target.value)} />
               </label>
               <label className="block space-y-1">
-                <span className="text-xs text-fg-secondary">Message</span>
+                <span className="text-xs text-fg-secondary">{t.message}</span>
                 <textarea
                   value={draft.body}
                   maxLength={10000}
@@ -167,14 +171,14 @@ export function DocumentReminder({ kind, id, panel }: { kind: ReminderKind; id: 
                   className="w-full rounded-md border border-line bg-background px-3 py-2 text-sm"
                 />
               </label>
-              <p className="text-xs text-fg-tertiary">A button to the client portal is added under the message.</p>
+              <p className="text-xs text-fg-tertiary">{t.portalButton}</p>
               {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
               <div className="flex justify-end gap-2">
                 <Button type="button" variant="ghost" onClick={() => setOpen(false)} disabled={pending}>
-                  Cancel
+                  {t.cancel}
                 </Button>
                 <Button type="submit" disabled={pending || blank}>
-                  {pending ? 'Working…' : 'Send'}
+                  {pending ? t.working : t.send}
                 </Button>
               </div>
             </form>

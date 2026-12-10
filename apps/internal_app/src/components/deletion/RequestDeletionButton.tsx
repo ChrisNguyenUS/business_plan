@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button'
 import { EyeOff, Trash2 } from 'lucide-react'
 import { useState, useTransition } from 'react'
 import { requestDeletion } from '@/actions/deletion-requests'
+import { useT } from '@/i18n/client'
 import { actionLabel, type EntityType } from '@/lib/deletion/requests'
 
 /** Staff: ask an admin to delete (or, for a lead, hide) this item. */
@@ -17,11 +18,12 @@ export default function RequestDeletionButton({
   /** Stays mounted while pending so its "sent" message survives the page refresh. */
   alreadyPending: boolean
 }) {
+  const t = useT().deletion
   const [open, setOpen] = useState(false)
   const [reason, setReason] = useState('')
   const [message, setMessage] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null)
   const [pending, startTransition] = useTransition()
-  const label = entityType === 'lead' ? 'Request hide' : 'Request deletion'
+  const label = entityType === 'lead' ? t.request.requestHide : t.request.requestDeletion
 
   function submit() {
     setMessage(null)
@@ -36,8 +38,8 @@ export default function RequestDeletionButton({
       setMessage({
         kind: 'ok',
         text: result.value.emailError
-          ? `Request saved. The admin email was not sent: ${result.value.emailError}`
-          : 'Request sent to an admin.',
+          ? t.request.saved(result.value.emailError)
+          : t.request.sent,
       })
     })
   }
@@ -62,7 +64,7 @@ export default function RequestDeletionButton({
       {open && (
         <div className="absolute right-0 top-full z-50 mt-1 w-80 bg-background rounded-lg border border-line p-3 space-y-2 shadow-lg">
           <p className="text-xs font-semibold text-fg-secondary">
-            {actionLabel(entityType)} — why? An admin will review it.
+            {t.request.why(t.actions[entityType] ?? actionLabel(entityType))}
           </p>
           <textarea
             value={reason}
@@ -70,7 +72,7 @@ export default function RequestDeletionButton({
             maxLength={500}
             rows={3}
             className="w-full rounded-md border border-line bg-background px-2.5 py-2 text-sm text-fg outline-none placeholder:text-fg-tertiary focus-visible:border-brand focus-visible:ring-2 focus-visible:ring-ring/30"
-            placeholder="e.g. Duplicate of another record"
+            placeholder={t.request.placeholder}
           />
           <div className="flex justify-end gap-2">
             <Button variant="ghost" size="sm"
@@ -78,14 +80,14 @@ export default function RequestDeletionButton({
               onClick={() => setOpen(false)}
               disabled={pending}
             >
-              Cancel
+              {t.request.cancel}
             </Button>
             <Button size="sm"
               type="button"
               onClick={submit}
               disabled={pending || !reason.trim()}
             >
-              {pending ? 'Sending…' : 'Send request'}
+              {pending ? t.request.sending : t.request.send}
             </Button>
           </div>
         </div>

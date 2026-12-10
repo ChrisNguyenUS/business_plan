@@ -11,6 +11,8 @@ import { csvDate } from '@/lib/bulk/csv'
 import type { BulkConfig, BulkRow } from '@/lib/bulk/types'
 import { BulkTable } from '@/components/bulk/BulkTable'
 import { CASE_STATUSES, CASE_STATUS_TITLES, type CaseStatus } from '@/types'
+import { getT } from '@/i18n/server'
+import type { Dictionary } from '@/i18n/dictionaries'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { ViewBar } from '@/components/ui/view-bar'
 import { DataCell, DataRow, DataSelectCell, DataTable, type DataColumn } from '@/components/ui/data-table'
@@ -22,13 +24,15 @@ import { CaseStatusCell, ReceiptCell } from '@/components/inline/cells'
 
 export const dynamic = 'force-dynamic'
 
-const COLUMNS: DataColumn[] = [
-  { key: 'client', label: 'Client', icon: User, className: 'w-64' },
-  { key: 'forms', label: 'Case type / Forms', icon: FileText },
-  { key: 'status', label: 'Status', icon: CircleDot },
-  { key: 'receipt', label: 'Receipt #', icon: Hash },
-  { key: 'created', label: 'Created', icon: CalendarClock },
-]
+function columns(c: Dictionary['cases']['list']['columns']): DataColumn[] {
+  return [
+    { key: 'client', label: c.client, icon: User, className: 'w-64' },
+    { key: 'forms', label: c.forms, icon: FileText },
+    { key: 'status', label: c.status, icon: CircleDot },
+    { key: 'receipt', label: c.receipt, icon: Hash },
+    { key: 'created', label: c.created, icon: CalendarClock },
+  ]
+}
 
 interface CaseListItem {
   id: string
@@ -39,20 +43,20 @@ interface CaseListItem {
   case_forms: { id: string; form_type: string; receipt_number: string | null }[] | null
 }
 
-const caseLabel = (c: CaseListItem) =>
-  c.primary_client ? `${c.primary_client.last_name}, ${c.primary_client.first_name}` : 'Unknown'
+const caseLabel = (c: CaseListItem, unknown: string) =>
+  c.primary_client ? `${c.primary_client.last_name}, ${c.primary_client.first_name}` : unknown
 
-function caseBulkRows(cases: CaseListItem[]): BulkRow[] {
+function caseBulkRows(cases: CaseListItem[], t: Dictionary): BulkRow[] {
   return cases.map((c) => {
     const forms = c.case_forms ?? []
     return {
       id: c.id,
-      label: caseLabel(c),
+      label: caseLabel(c, t.cases.list.unknown),
       csv: [
-        caseLabel(c),
+        caseLabel(c, t.cases.list.unknown),
         c.case_type ?? '',
         forms.map((f) => f.form_type.toUpperCase()).join(' '),
-        CASE_STATUS_TITLES[c.status] ?? c.status,
+        t.statuses.case[c.status] ?? CASE_STATUS_TITLES[c.status] ?? c.status,
         forms.map((f) => f.receipt_number).filter(Boolean).join(' '),
         csvDate(c.created_at),
         c.id,
@@ -67,6 +71,8 @@ export default async function CasesPage({
   searchParams: Promise<{ status?: string; peek?: string | string[] }>
 }) {
   const params = await searchParams
+  const t = await getT()
+  const l = t.cases.list
   const status = params.status as CaseStatus | undefined
 
   const peek = parsePeek(params.peek)
@@ -79,20 +85,20 @@ export default async function CasesPage({
   ])
   const bulk: BulkConfig = {
     page: 'cases',
-    noun: ['case', 'cases'],
+    noun: l.noun,
     status: {
       kind: 'case',
-      label: 'Change status',
-      options: CASE_STATUSES.map((value) => ({ value, label: CASE_STATUS_TITLES[value] })),
+      label: l.changeStatus,
+      options: CASE_STATUSES.map((value) => ({ value, label: t.statuses.case[value] ?? CASE_STATUS_TITLES[value] })),
     },
     remove: isAdmin ? { mode: 'delete', kind: 'case' } : { mode: 'request', kind: 'case' },
-    csvColumns: ['Client', 'Case type', 'Forms', 'Status', 'Receipt #', 'Created', 'ID'],
+    csvColumns: l.csv,
   }
 
   const views = [
-    { label: 'All Cases', href: '/cases', active: !status },
+    { label: l.allCases, href: '/cases', active: !status },
     ...CASE_STATUSES.map((value) => ({
-      label: CASE_STATUS_TITLES[value],
+      label: t.statuses.case[value] ?? CASE_STATUS_TITLES[value],
       href: `/cases?status=${value}`,
       active: value === status,
     })),
@@ -103,12 +109,13 @@ export default async function CasesPage({
       <PageHeader
         flush
         icon={FolderOpen}
-        title="Cases"
+        title={t.nav.cases}
+        navLabel={t.shell.breadcrumb}
         actions={
           <Button asChild size="sm">
             <Link href="/cases/new">
               <FolderPlus aria-hidden />
-              New Case
+              {l.newCase}
             </Link>
           </Button>
         }
@@ -118,12 +125,12 @@ export default async function CasesPage({
         {cases.length === 0 ? (
           <EmptyState
             icon={FolderOpen}
-            title={status ? 'No cases with this status' : 'No cases yet'}
-            action={status ? { label: 'Show all cases', href: '/cases' } : { label: 'Create new case', href: '/cases/new' }}
+            title={status ? l.emptyStatus : l.emptyNone}
+            action={status ? { label: l.showAll, href: '/cases' } : { label: l.createNew, href: '/cases/new' }}
           />
         ) : (
-          <BulkTable key={normalizeQuery('cases', params)} rows={caseBulkRows(cases as unknown as CaseListItem[])} config={bulk}>
-          <DataTable selectable columns={COLUMNS} footer={`${cases.length} case${cases.length !== 1 ? 's' : ''}`}>
+          <BulkTable key={normalizeQuery('cases', params)} rows={caseBulkRows(cases as unknown as CaseListItem[], t)} config={bulk}>
+          <DataTable selectable columns={columns(l.columns)} footer={l.count(cases.length)}>
             {cases.map((c: any) => {
               const client = c.primary_client
               const forms = c.case_forms ?? []
@@ -133,19 +140,19 @@ export default async function CasesPage({
 
               return (
                 <DataRow key={c.id}>
-                  <DataSelectCell id={c.id} label={caseLabel(c)} />
+                  <DataSelectCell id={c.id} label={caseLabel(c, l.unknown)} />
                   <DataCell>
                     <NameCell
                       href={`/cases/${c.id}`}
                       peek={{ kind: 'case', id: c.id }}
                       initials={initials}
-                      name={client ? `${client.last_name}, ${client.first_name}` : 'Unknown'}
+                      name={client ? `${client.last_name}, ${client.first_name}` : l.unknown}
                       sub={client?.a_number ? `A# ${client.a_number}` : `#${c.id.slice(0, 8).toUpperCase()}`}
                     />
                   </DataCell>
                   <DataCell>
                     <span className="flex items-center gap-1">
-                      <span className="mr-1 text-fg-secondary capitalize">{c.case_type}</span>
+                      <span className="mr-1 text-fg-secondary capitalize">{t.cases.types[c.case_type] ?? c.case_type}</span>
                       {forms.map((f: any) => (
                         <Chip key={f.id} className="uppercase">
                           {f.form_type}

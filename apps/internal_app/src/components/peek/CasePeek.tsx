@@ -1,13 +1,17 @@
+'use client'
+
 import Link from 'next/link'
 import { CaseStatusCell, ReceiptCell } from '@/components/inline/cells'
 import { TasksPanel } from '@/components/tasks/TasksPanel'
 import { NotesPanel } from '@/components/notes/NotesPanel'
 import { RecordVisit } from '@/components/search/RecordVisit'
 import type { CasePeekData } from '@/lib/peek/types'
+import { useT } from '@/i18n/client'
 import { PeekHeader } from './PeekHeader'
 import { PeekFields } from './parts'
 
 export function CasePeek({ data }: { data: CasePeekData }) {
+  const t = useT().cases.peek
   return (
     <>
       <RecordVisit kind="case" id={data.id} label={data.name} />
@@ -20,10 +24,10 @@ export function CasePeek({ data }: { data: CasePeekData }) {
       <div className="space-y-5 p-4">
         <PeekFields
           rows={[
-            ['Status', <CaseStatusCell key="status" id={data.id} status={data.status} />],
-            ['Receipt #', <ReceiptCell key="receipt" caseId={data.id} forms={data.forms} />],
+            [t.status, <CaseStatusCell key="status" id={data.id} status={data.status} />],
+            [t.receipt, <ReceiptCell key="receipt" caseId={data.id} forms={data.forms} />],
             [
-              'Client',
+              t.client,
               data.clientId ? (
                 <Link key="client" href={`/clients/${data.clientId}`} className="hover:underline">
                   {data.name}

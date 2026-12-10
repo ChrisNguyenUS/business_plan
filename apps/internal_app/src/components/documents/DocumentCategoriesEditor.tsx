@@ -3,12 +3,14 @@
 import { useState, useTransition } from 'react'
 import { Button } from '@/components/ui/button'
 import { archiveDocumentCategory, saveDocumentCategory } from '@/actions/document-categories'
+import { useT } from '@/i18n/client'
 import type { DocumentCategory } from '@/lib/eb3/documents'
 
 const FIELD =
   'w-full rounded-lg border border-input bg-transparent px-2 py-1.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50'
 
 function CategoryForm({ category, onDone }: { category: DocumentCategory | null; onDone: () => void }) {
+  const t = useT().documents.categories
   const [error, setError] = useState<string | null>(null)
   const [pending, startTransition] = useTransition()
   const key = category?.id ?? 'new'
@@ -27,18 +29,18 @@ function CategoryForm({ category, onDone }: { category: DocumentCategory | null;
   return (
     <form onSubmit={submit} className="grid gap-2 sm:grid-cols-[1fr_1fr_6rem_auto] sm:items-end">
       <div className="space-y-1">
-        <label htmlFor={`en-${key}`} className="text-xs text-fg-secondary">English name</label>
+        <label htmlFor={`en-${key}`} className="text-xs text-fg-secondary">{t.englishName}</label>
         <input id={`en-${key}`} name="name_en" defaultValue={category?.name_en ?? ''} className={FIELD} />
       </div>
       <div className="space-y-1">
-        <label htmlFor={`vi-${key}`} className="text-xs text-fg-secondary">Vietnamese name</label>
+        <label htmlFor={`vi-${key}`} className="text-xs text-fg-secondary">{t.vietnameseName}</label>
         <input id={`vi-${key}`} name="name_vi" defaultValue={category?.name_vi ?? ''} className={FIELD} />
       </div>
       <div className="space-y-1">
-        <label htmlFor={`pos-${key}`} className="text-xs text-fg-secondary">Order</label>
+        <label htmlFor={`pos-${key}`} className="text-xs text-fg-secondary">{t.order}</label>
         <input id={`pos-${key}`} name="position" inputMode="numeric" defaultValue={category ? String(category.position) : ''} className={FIELD} />
       </div>
-      <Button type="submit" size="sm" disabled={pending}>{category ? 'Save' : 'Add category'}</Button>
+      <Button type="submit" size="sm" disabled={pending}>{category ? t.save : t.add}</Button>
       {error && <p role="alert" className="text-sm text-red-600 sm:col-span-4">{error}</p>}
     </form>
   )
@@ -46,6 +48,7 @@ function CategoryForm({ category, onDone }: { category: DocumentCategory | null;
 
 /** Admins rename, reorder and archive categories; none is ever deleted (requests point at them). */
 export function DocumentCategoriesEditor({ categories }: { categories: DocumentCategory[] }) {
+  const t = useT().documents.categories
   const [editing, setEditing] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [pending, startTransition] = useTransition()
@@ -60,7 +63,7 @@ export function DocumentCategoriesEditor({ categories }: { categories: DocumentC
 
   return (
     <div className="space-y-4">
-      <section aria-label="New category" className="rounded-lg border border-line bg-background p-4">
+      <section aria-label={t.newCategory} className="rounded-lg border border-line bg-background p-4">
         <CategoryForm category={null} onDone={() => undefined} />
       </section>
       {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
@@ -72,19 +75,19 @@ export function DocumentCategoriesEditor({ categories }: { categories: DocumentC
                 <p className="text-fg">{c.name_en}</p>
                 <p className="text-xs text-fg-tertiary">
                   <span>{c.name_vi}</span>
-                  {[`Order ${c.position}`, c.system_key ? 'Used by the system' : null, c.archived ? 'Archived' : null]
+                  {[t.orderOf(c.position), c.system_key ? t.usedBySystem : null, c.archived ? t.archived : null]
                     .filter(Boolean)
                     .map((part) => ` · ${part}`)
                     .join('')}
                 </p>
               </div>
               <div className="flex gap-1">
-                <Button variant="ghost" size="sm" aria-label={`Edit ${c.name_en}`} onClick={() => setEditing(editing === c.id ? null : c.id)}>
-                  {editing === c.id ? 'Close' : 'Edit'}
+                <Button variant="ghost" size="sm" aria-label={t.edit(c.name_en)} onClick={() => setEditing(editing === c.id ? null : c.id)}>
+                  {editing === c.id ? t.close : t.editShort}
                 </Button>
                 {!c.system_key && (
-                  <Button variant="ghost" size="sm" aria-label={`${c.archived ? 'Restore' : 'Archive'} ${c.name_en}`} onClick={() => toggle(c)} disabled={pending}>
-                    {c.archived ? 'Restore' : 'Archive'}
+                  <Button variant="ghost" size="sm" aria-label={c.archived ? t.restoreNamed(c.name_en) : t.archiveNamed(c.name_en)} onClick={() => toggle(c)} disabled={pending}>
+                    {c.archived ? t.restore : t.archive}
                   </Button>
                 )}
               </div>

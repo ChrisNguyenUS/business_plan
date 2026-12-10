@@ -7,42 +7,31 @@ import { useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { createCase } from '@/actions/cases'
 import ClientLookup from '@/components/clients/ClientLookup'
+import { useT } from '@/i18n/client'
 import type { FormType } from '@/types'
 
-const FORM_OPTIONS: Array<{
-  id: FormType
-  name: string
-  category: string
-  description: string
-}> = [
-  { id: 'n400', name: 'N-400', category: 'Citizenship', description: 'Application for Naturalization' },
-  { id: 'i485', name: 'I-485', category: 'Green Card', description: 'Adjustment of Status' },
-  { id: 'i130', name: 'I-130', category: 'Family', description: 'Petition for Alien Relative' },
-  { id: 'i765', name: 'I-765', category: 'Work', description: 'Employment Authorization' },
-  { id: 'i131', name: 'I-131', category: 'Travel', description: 'Application for Travel Document' },
-  { id: 'i864', name: 'I-864', category: 'Support', description: 'Affidavit of Support' },
-  { id: 'i693', name: 'I-693', category: 'Medical', description: 'Medical Examination' },
+const FORM_OPTIONS: Array<{ id: FormType; name: string }> = [
+  { id: 'n400', name: 'N-400' },
+  { id: 'i485', name: 'I-485' },
+  { id: 'i130', name: 'I-130' },
+  { id: 'i765', name: 'I-765' },
+  { id: 'i131', name: 'I-131' },
+  { id: 'i864', name: 'I-864' },
+  { id: 'i693', name: 'I-693' },
 ]
 
 const PACKAGE_TEMPLATES: Array<{
   id: string
-  name: string
   formIds: FormType[]
 }> = [
-  {
-    id: 'marriage_greencard',
-    name: 'Marriage-Based Green Card',
-    formIds: ['i130', 'i485', 'i765', 'i131', 'i864', 'i693'],
-  },
-  {
-    id: 'parent_greencard',
-    name: 'Parent-Sponsored Green Card',
-    formIds: ['i130', 'i485', 'i765', 'i131', 'i864', 'i693'],
-  },
+  { id: 'marriage_greencard', formIds: ['i130', 'i485', 'i765', 'i131', 'i864', 'i693'] },
+  { id: 'parent_greencard', formIds: ['i130', 'i485', 'i765', 'i131', 'i864', 'i693'] },
 ]
 
 export default function NewCasePage() {
   const router = useRouter()
+  const t = useT()
+  const n = t.cases.new
   const searchParams = useSearchParams()
   const prefillClientId = searchParams.get('clientId') ?? ''
 
@@ -72,11 +61,11 @@ export default function NewCasePage() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     if (!primaryClientId.trim()) {
-      setError('Please enter a primary client ID')
+      setError(n.needClient)
       return
     }
     if (selectedForms.length === 0) {
-      setError('Please select at least one form')
+      setError(n.needForm)
       return
     }
 
@@ -95,7 +84,7 @@ export default function NewCasePage() {
       const caseId = await createCase(formData)
       router.push(`/cases/${caseId}`)
     } catch (err: any) {
-      setError(err.message ?? 'Failed to create case')
+      setError(err.message ?? n.createFailed)
       setSaving(false)
     }
   }
@@ -104,9 +93,10 @@ export default function NewCasePage() {
     <>
       <PageHeader
         icon={FolderOpen}
-        title="New case"
-        breadcrumb={[{ label: 'Cases', href: '/cases' }]}
-        actions={<span className="text-xs text-fg-tertiary">Open a new immigration case</span>}
+        title={n.title}
+        breadcrumb={[{ label: t.nav.cases, href: '/cases' }]}
+        navLabel={t.shell.breadcrumb}
+        actions={<span className="text-xs text-fg-tertiary">{n.subtitle}</span>}
       />
     <div className="space-y-6 max-w-3xl">
 
@@ -120,12 +110,12 @@ export default function NewCasePage() {
         {/* Case Type */}
         <div className="bg-background rounded-lg p-6 border border-line">
           <h3 className="text-sm font-medium text-fg mb-4 pb-3 border-b border-line">
-            Case Type
+            {n.caseType}
           </h3>
           <div className="grid grid-cols-2 gap-3">
             {[
-              { value: 'simple', label: 'Simple Case', desc: 'One client, one or more forms', icon: User },
-              { value: 'package', label: 'Package Case', desc: 'Petitioner + beneficiary, bundled forms', icon: Users },
+              { value: 'simple', label: n.simple, desc: n.simpleDesc, icon: User },
+              { value: 'package', label: n.package, desc: n.packageDesc, icon: Users },
             ].map((type) => (
               <button
                 key={type.value}
@@ -154,19 +144,19 @@ export default function NewCasePage() {
         {/* Clients */}
         <div className="bg-background rounded-lg p-6 border border-line">
           <h3 className="text-sm font-medium text-fg mb-4 pb-3 border-b border-line">
-            {caseType === 'package' ? 'Clients (Petitioner + Beneficiary)' : 'Client'}
+            {caseType === 'package' ? n.clientsPackage : n.client}
           </h3>
           <div className="space-y-4">
             <ClientLookup
-              title="Identify the Client"
-              description="Search for an existing client in the MOS database or create a new profile to continue."
+              title={n.lookupTitle}
+              description={n.lookupDescription}
               value={primaryClientId}
               onChange={(id: string) => setPrimaryClientId(id)}
             />
             {caseType === 'package' && (
               <ClientLookup
-                title="Identify the Client"
-                description="Search for an existing client in the MOS database or create a new profile to continue."
+                title={n.lookupTitle}
+                description={n.lookupDescription}
                 value={secondaryClientId}
                 onChange={(id: string) => setSecondaryClientId(id)}
               />
@@ -177,13 +167,13 @@ export default function NewCasePage() {
         {/* Forms */}
         <div className="bg-background rounded-lg p-6 border border-line">
           <h3 className="text-sm font-medium text-fg mb-4 pb-3 border-b border-line">
-            Form Selection
+            {n.formSelection}
           </h3>
 
           {caseType === 'package' && (
             <div className="mb-5">
               <p className="text-xs font-medium text-fg-secondary mb-3">
-                Package Templates
+                {n.packageTemplates}
               </p>
               <div className="flex gap-2 flex-wrap">
                 {PACKAGE_TEMPLATES.map((pkg) => (
@@ -195,7 +185,7 @@ export default function NewCasePage() {
                       packageType === pkg.id ? 'border-brand bg-brand-soft text-primary' : 'border-line text-fg-secondary'
                     }`}
                   >
-                    {pkg.name}
+                    {n.packageNames[pkg.id] ?? pkg.id}
                   </button>
                 ))}
               </div>
@@ -203,7 +193,7 @@ export default function NewCasePage() {
           )}
 
           <p className="text-xs font-medium text-fg-secondary mb-3">
-            Individual Forms
+            {n.individualForms}
           </p>
           <div className="grid grid-cols-2 gap-2">
             {FORM_OPTIONS.map((form) => {
@@ -228,7 +218,7 @@ export default function NewCasePage() {
                   </div>
                   <div>
                     <p className="text-sm font-semibold text-fg">{form.name}</p>
-                    <p className="text-[11px] text-fg-tertiary">{form.description}</p>
+                    <p className="text-[11px] text-fg-tertiary">{n.formDescriptions[form.id] ?? ''}</p>
                   </div>
                 </button>
               )
@@ -236,8 +226,7 @@ export default function NewCasePage() {
           </div>
           {selectedForms.length > 0 && (
             <p className="mt-3 text-xs text-primary font-semibold">
-              {selectedForms.length} form{selectedForms.length !== 1 ? 's' : ''} selected:{' '}
-              {selectedForms.map((f) => f.toUpperCase()).join(', ')}
+              {n.selected(selectedForms.length, selectedForms.map((f) => f.toUpperCase()).join(', '))}
             </p>
           )}
         </div>
@@ -245,13 +234,13 @@ export default function NewCasePage() {
         {/* Notes */}
         <div className="bg-background rounded-lg p-6 border border-line">
           <h3 className="text-sm font-medium text-fg mb-4 pb-3 border-b border-line">
-            Notes
+            {n.notes}
           </h3>
           <textarea
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             rows={3}
-            placeholder="Any initial notes about this case..."
+            placeholder={n.notesPlaceholder}
             className="w-full rounded-md border border-line bg-background px-2.5 py-2 text-sm text-fg outline-none placeholder:text-fg-tertiary focus-visible:border-brand focus-visible:ring-2 focus-visible:ring-ring/30 resize-none"
           />
         </div>
@@ -265,17 +254,17 @@ export default function NewCasePage() {
                   <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
                   <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
                 </svg>
-                Creating...
+                {n.creating}
               </>
             ) : (
               <>
                 <FolderPlus className="size-4" aria-hidden />
-                Create Case
+                {n.create}
               </>
             )}
           </Button>
           <Button type="button" variant="outline" onClick={() => router.back()}>
-            Cancel
+            {n.cancel}
           </Button>
         </div>
       </form>
