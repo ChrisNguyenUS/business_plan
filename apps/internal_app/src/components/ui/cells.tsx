@@ -1,5 +1,8 @@
+'use client'
+
 import Link from 'next/link'
-import { timeAgo } from '@/lib/utils'
+import { useLang } from '@/i18n/client'
+import { formatTimeAgo } from '@/i18n/format'
 import { PeekLink } from '@/components/peek/PeekLink'
 import type { Peek } from '@/lib/peek/param'
 
@@ -44,10 +47,11 @@ export function NameCell({
 
 /** "3d ago" in muted text; an em dash when there is no date. */
 export function DateCell({ value }: { value: string | null | undefined }) {
+  const lang = useLang()
   if (!value) return <MutedText>—</MutedText>
   return (
-    <time dateTime={value} title={new Date(value).toLocaleString('en-US')} className="text-fg-tertiary">
-      {timeAgo(value)}
+    <time dateTime={value} title={new Date(value).toLocaleString(lang === 'vi' ? 'vi-VN' : 'en-US')} className="text-fg-tertiary">
+      {formatTimeAgo(value, lang)}
     </time>
   )
 }

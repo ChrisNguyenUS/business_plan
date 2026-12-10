@@ -4,6 +4,7 @@ import { useState, useTransition } from 'react'
 import { unstable_rethrow } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
+import { useT } from '@/i18n/client'
 
 export function ViewNameDialog({
   open,
@@ -38,6 +39,7 @@ function NameForm({
   onSubmit: (name: string) => Promise<string | null>
   onCancel: () => void
 }) {
+  const t = useT()
   const [name, setName] = useState(initialName)
   const [error, setError] = useState<string | null>(null)
   const [pending, startTransition] = useTransition()
@@ -53,7 +55,7 @@ function NameForm({
         if (message) setError(message)
       } catch (err) {
         unstable_rethrow(err)
-        setError('Could not save. Try again.')
+        setError(t.common.saveFailed)
       }
     })
   }
@@ -61,7 +63,7 @@ function NameForm({
   return (
     <form onSubmit={submit} className="space-y-3">
       <label className="block space-y-1">
-        <span className="text-xs text-fg-secondary">View name</span>
+        <span className="text-xs text-fg-secondary">{t.list.views.nameLabel}</span>
         <input
           autoFocus
           value={name}
@@ -76,10 +78,10 @@ function NameForm({
       )}
       <div className="flex justify-end gap-2">
         <Button type="button" variant="ghost" size="sm" onClick={onCancel}>
-          Cancel
+          {t.common.cancel}
         </Button>
         <Button type="submit" size="sm" disabled={!clean || pending}>
-          {pending ? 'Saving…' : 'Save'}
+          {pending ? t.common.saving : t.common.save}
         </Button>
       </div>
     </form>

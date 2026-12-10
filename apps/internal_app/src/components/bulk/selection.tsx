@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useMemo, useState } from 'react'
 import { Checkbox } from '@/components/ui/checkbox'
+import { useT } from '@/i18n/client'
 
 interface SelectionValue {
   /** The rows on screen, in table order. */
@@ -48,11 +49,13 @@ export function SelectionProvider({ ids, children }: { ids: readonly string[]; c
 
 export function RowCheckbox({ id, label }: { id: string; label: string }) {
   const { selected, toggle } = useSelection()
-  return <Checkbox checked={selected.has(id)} onCheckedChange={() => toggle(id)} aria-label={`Select ${label}`} />
+  const t = useT().list.selection
+  return <Checkbox checked={selected.has(id)} onCheckedChange={() => toggle(id)} aria-label={t.row(label)} />
 }
 
 export function SelectAllCheckbox() {
   const { ids, selected, setAll } = useSelection()
+  const t = useT().list.selection
   const state = selected.size === 0 ? false : selected.size === ids.length ? true : 'indeterminate'
-  return <Checkbox checked={state} onCheckedChange={() => setAll(state !== true)} aria-label="Select all rows" />
+  return <Checkbox checked={state} onCheckedChange={() => setAll(state !== true)} aria-label={t.all} />
 }

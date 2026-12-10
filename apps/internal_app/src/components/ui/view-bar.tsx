@@ -1,3 +1,5 @@
+'use client'
+
 import Link from 'next/link'
 import { ListFilter, Search, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -8,6 +10,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { LinkMenuItems, type LinkOption, type LinkOptionGroup } from '@/components/ui/link-menu'
 import { ViewMenu } from '@/components/views/ViewMenu'
+import { useT } from '@/i18n/client'
 import type { SavedViewState } from '@/lib/views/query'
 
 export interface ViewBarSearch {
@@ -40,6 +43,7 @@ export function ViewBar({
   /** Team saved views of this page; leave out on pages without them. */
   saved?: SavedViewState | null
 }) {
+  const t = useT().list
   const activeFilters = (filters ?? []).filter((group) =>
     group.options.some((option, index) => option.active && index > 0)
   ).length
@@ -69,7 +73,7 @@ export function ViewBar({
             {search.defaultValue && search.clearHref && (
               <Link
                 href={search.clearHref}
-                aria-label="Clear search"
+                aria-label={t.clearSearch}
                 className="absolute top-1/2 right-2 -translate-y-1/2 text-fg-tertiary hover:text-fg"
               >
                 <X className="size-3.5" aria-hidden />
@@ -82,7 +86,7 @@ export function ViewBar({
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" size="sm" className="text-fg-secondary">
                 <ListFilter aria-hidden />
-                Filter
+                {t.filter}
                 {activeFilters > 0 && (
                   <span className="rounded-sm bg-brand-soft px-1 text-xs text-primary">{activeFilters}</span>
                 )}

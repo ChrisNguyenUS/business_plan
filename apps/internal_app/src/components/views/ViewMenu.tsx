@@ -13,6 +13,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { LinkMenuItems, type LinkOption, type LinkOptionGroup } from '@/components/ui/link-menu'
 import { ViewNameDialog } from '@/components/views/ViewNameDialog'
+import { useT } from '@/i18n/client'
 import { deleteSavedView, renameSavedView, saveView, toggleFavorite } from '@/actions/views'
 import type { SavedViewState } from '@/lib/views/query'
 
@@ -22,6 +23,7 @@ import type { SavedViewState } from '@/lib/views/query'
  */
 export function ViewMenu({ views, count, saved }: { views: LinkOption[]; count: number; saved?: SavedViewState | null }) {
   const router = useRouter()
+  const t = useT().list.views
   const [dialog, setDialog] = useState<'save' | 'rename' | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [pending, startTransition] = useTransition()
@@ -31,7 +33,7 @@ export function ViewMenu({ views, count, saved }: { views: LinkOption[]; count: 
   const groups: LinkOptionGroup[] = [{ options: views }]
   if (saved && saved.views.length > 0) {
     groups.push({
-      label: 'Saved',
+      label: t.saved,
       options: saved.views.map((view) => ({ label: view.name, href: view.href, active: view.id === current?.id })),
     })
   }
@@ -72,13 +74,13 @@ export function ViewMenu({ views, count, saved }: { views: LinkOption[]; count: 
 
   function flipFavorite() {
     if (!saved || !current) return
-    run(() => toggleFavorite('view', current.id, !saved.isFavorite), 'Could not update favorites.')
+    run(() => toggleFavorite('view', current.id, !saved.isFavorite), t.favoriteFailed)
   }
 
   function remove() {
     if (!saved || !current) return
-    if (!window.confirm(`Delete the view "${current.name}" for everyone?`)) return
-    run(() => deleteSavedView(current.id), 'Could not delete the view. Try again.', () => router.push(`/${saved.page}`))
+    if (!window.confirm(t.confirmDelete(current.name))) return
+    run(() => deleteSavedView(current.id), t.deleteFailed, () => router.push(`/${saved.page}`))
   }
 
   return (
@@ -97,17 +99,17 @@ export function ViewMenu({ views, count, saved }: { views: LinkOption[]; count: 
           {saved && (
             <>
               <DropdownMenuSeparator />
-              {!current && <DropdownMenuItem onSelect={openDialog('save')}>Save current view…</DropdownMenuItem>}
+              {!current && <DropdownMenuItem onSelect={openDialog('save')}>{t.saveCurrent}</DropdownMenuItem>}
               {current && (
                 <DropdownMenuItem onSelect={flipFavorite}>
-                  {saved.isFavorite ? 'Remove from favorites' : 'Add to favorites'}
+                  {saved.isFavorite ? t.removeFavorite : t.addFavorite}
                 </DropdownMenuItem>
               )}
               {current && saved.canEdit && (
                 <>
-                  <DropdownMenuItem onSelect={openDialog('rename')}>Rename…</DropdownMenuItem>
+                  <DropdownMenuItem onSelect={openDialog('rename')}>{t.rename}</DropdownMenuItem>
                   <DropdownMenuItem onSelect={remove} className="text-destructive focus:text-destructive">
-                    Delete view
+                    {t.delete}
                   </DropdownMenuItem>
                 </>
               )}
@@ -120,13 +122,13 @@ export function ViewMenu({ views, count, saved }: { views: LinkOption[]; count: 
           <ViewNameDialog
             open={dialog === 'save'}
             onOpenChange={(open) => setDialog(open ? 'save' : null)}
-            title="Save view"
+            title={t.saveTitle}
             onSubmit={save}
           />
           <ViewNameDialog
             open={dialog === 'rename'}
             onOpenChange={(open) => setDialog(open ? 'rename' : null)}
-            title="Rename view"
+            title={t.renameTitle}
             initialName={current?.name ?? ''}
             onSubmit={rename}
           />

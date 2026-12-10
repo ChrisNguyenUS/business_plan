@@ -3,10 +3,9 @@
 import { useState, useTransition } from 'react'
 import { unstable_rethrow } from 'next/navigation'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
+import { useT } from '@/i18n/client'
 import type { Result } from '@/lib/jobs/types'
 import { SaveWarning } from './save-warning'
-
-const FAILED = 'Could not save. Try again.'
 
 /** A chip that opens a menu; picking saves at once and goes back if refused. Key it by the server value. */
 export function InlineSelect({
@@ -22,6 +21,7 @@ export function InlineSelect({
   render: (value: string) => React.ReactNode
   onSave: (value: string) => Promise<Result<unknown>>
 }) {
+  const t = useT()
   const [shown, setShown] = useState(value)
   const [failed, setFailed] = useState<string | null>(null)
   const [pending, startTransition] = useTransition()
@@ -38,7 +38,7 @@ export function InlineSelect({
       } catch (err) {
         unstable_rethrow(err)
         setShown(before)
-        setFailed(err instanceof Error && err.message ? err.message : FAILED)
+        setFailed(err instanceof Error && err.message ? err.message : t.common.saveFailed)
       }
     })
   }
@@ -49,7 +49,7 @@ export function InlineSelect({
         <DropdownMenuTrigger asChild>
           <button
             type="button"
-            aria-label={`Change ${label}`}
+            aria-label={t.list.inline.change(label)}
             disabled={pending}
             className="max-w-full rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
           >

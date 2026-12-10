@@ -6,10 +6,11 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import CaseStatusChip from '@/components/cases/CaseStatusChip'
 import { Eb3StageChip } from '@/components/eb3/Eb3StageChip'
 import { saveCaseStatus, saveClientField, saveEb3Field, saveEb3Stage, saveReceiptNumber } from '@/actions/inline'
-import { FIELD_LABELS, parseField, type ClientField, type Eb3Field } from '@/lib/inline/fields'
+import { parseField, type ClientField, type Eb3Field } from '@/lib/inline/fields'
 import { CASE_STATUSES, CASE_STATUS_TITLES } from '@/types'
 import { STAGE_LABELS, stagesForPath, type Eb3Path, type Eb3Stage } from '@/lib/eb3/stages'
-import { formatDate } from '@/lib/utils'
+import { useLang, useT } from '@/i18n/client'
+import { formatDate } from '@/i18n/format'
 import { InlineText } from './InlineText'
 import { InlineSelect } from './InlineSelect'
 
@@ -28,10 +29,11 @@ function chip(value: string) {
 }
 
 export function ClientFieldCell({ id, field, value }: { id: string; field: ClientField; value: string | null }) {
+  const t = useT().list.inline
   return (
     <InlineText
       key={value ?? ''}
-      label={FIELD_LABELS[field]}
+      label={t.fields[field]}
       value={value}
       validate={(raw) => parseField(field, raw)}
       onSave={(next) => saveClientField(id, field, next)}
@@ -41,24 +43,27 @@ export function ClientFieldCell({ id, field, value }: { id: string; field: Clien
 }
 
 export function Eb3FieldCell({ id, field, value }: { id: string; field: Eb3Field; value: string | null }) {
+  const t = useT().list.inline
+  const lang = useLang()
   return (
     <InlineText
       key={value ?? ''}
-      label={FIELD_LABELS[field]}
+      label={t.fields[field]}
       value={value}
       type={field === 'priority_date' ? 'date' : 'text'}
       validate={(raw) => parseField(field, raw)}
       onSave={(next) => saveEb3Field(id, field, next)}
-      render={field === 'priority_date' ? (v) => formatDate(v) : undefined}
+      render={field === 'priority_date' ? (v) => formatDate(v, lang) : undefined}
     />
   )
 }
 
 export function CaseStatusCell({ id, status }: { id: string; status: string }) {
+  const t = useT().list.inline
   return (
     <InlineSelect
       key={status}
-      label="status"
+      label={t.status}
       value={status}
       options={CASE_OPTIONS}
       render={(v) => <CaseStatusChip status={v} />}
@@ -68,10 +73,11 @@ export function CaseStatusCell({ id, status }: { id: string; status: string }) {
 }
 
 export function Eb3StageCell({ id, stage, path }: { id: string; stage: Eb3Stage; path: Eb3Path }) {
+  const t = useT().list.inline
   return (
     <InlineSelect
       key={stage}
-      label="stage"
+      label={t.stage}
       value={stage}
       options={stagesForPath(path).map((value) => ({ value, label: STAGE_LABELS[value] }))}
       render={(v) => <Eb3StageChip stage={v as Eb3Stage} />}
@@ -87,14 +93,15 @@ export function ReceiptCell({
   caseId: string
   forms: { id: string; formType: string; receipt: string | null }[]
 }) {
-  if (forms.length === 0) return <MutedText>No forms</MutedText>
+  const t = useT().list.inline
+  if (forms.length === 0) return <MutedText>{t.noForms}</MutedText>
   const receipts = forms.map((form) => form.receipt).filter((r): r is string => Boolean(r))
   return (
     <Popover>
       <PopoverTrigger asChild>
         <button
           type="button"
-          aria-label="Edit receipt numbers"
+          aria-label={t.editReceipts}
           className="max-w-full cursor-text truncate rounded-sm px-0.5 text-left font-mono text-xs outline-none hover:ring-1 hover:ring-line focus-visible:ring-2 focus-visible:ring-ring"
         >
           {receipts.length > 0 ? receipts.slice(0, 2).join(', ') : <span className="text-fg-tertiary">—</span>}
@@ -108,7 +115,7 @@ export function ReceiptCell({
           if (active instanceof HTMLElement) active.blur()
         }}
       >
-        <p className="mb-2 text-xs font-medium text-fg-secondary">Receipt numbers</p>
+        <p className="mb-2 text-xs font-medium text-fg-secondary">{t.receiptNumbers}</p>
         <ul className="space-y-1.5">
           {forms.map((form) => {
             const name = form.formType.toUpperCase()
@@ -117,7 +124,7 @@ export function ReceiptCell({
                 <span className="w-16 shrink-0 text-xs text-fg-secondary">{name}</span>
                 <InlineText
                   key={form.receipt ?? ''}
-                  label={`${name} receipt`}
+                  label={t.receiptOf(name)}
                   value={form.receipt}
                   className="font-mono text-xs"
                   validate={(raw) => parseField('receipt_number', raw)}

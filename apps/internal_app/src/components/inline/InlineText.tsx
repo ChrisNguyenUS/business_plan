@@ -3,10 +3,9 @@
 import { useRef, useState, useTransition } from 'react'
 import { unstable_rethrow } from 'next/navigation'
 import { cn } from 'cn'
+import { useT } from '@/i18n/client'
 import type { Result } from '@/lib/jobs/types'
 import { SaveWarning } from './save-warning'
-
-const FAILED = 'Could not save. Try again.'
 
 /**
  * A table cell staff can edit in place: click (or Enter), type, Enter or
@@ -31,6 +30,7 @@ export function InlineText({
   render?: (value: string) => React.ReactNode
   className?: string
 }) {
+  const t = useT()
   const [shown, setShown] = useState(value)
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState('')
@@ -60,7 +60,7 @@ export function InlineText({
     if (!open.current) return
     // An unfinished date reads as '' (badInput); never let that clear the stored date.
     if (field.current?.validity?.badInput) {
-      setFormatError('Finish the date or clear it.')
+      setFormatError(t.list.inline.finishDate)
       return
     }
     const parsed = validate(draft)
@@ -81,7 +81,7 @@ export function InlineText({
       } catch (err) {
         unstable_rethrow(err)
         setShown(before)
-        setFailed(err instanceof Error && err.message ? err.message : FAILED)
+        setFailed(err instanceof Error && err.message ? err.message : t.common.saveFailed)
       }
     })
   }
@@ -131,7 +131,7 @@ export function InlineText({
         ref={button}
         type="button"
         onClick={start}
-        aria-label={`Edit ${label}`}
+        aria-label={t.list.inline.edit(label)}
         title={shown ?? undefined}
         className={cn(
           'min-w-0 flex-1 cursor-text truncate rounded-sm px-0.5 text-left outline-none hover:ring-1 hover:ring-line focus-visible:ring-2 focus-visible:ring-ring',

@@ -3,10 +3,9 @@
 import { useState, useTransition } from 'react'
 import { Star } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { useT } from '@/i18n/client'
 import { toggleFavorite } from '@/actions/views'
 import type { FavoriteKind } from '@/lib/views/query'
-
-const FAILED = 'Could not update favorites.'
 
 /** The star in a record page header: flips at once, goes back if saving fails. */
 export function FavoriteButton({
@@ -18,6 +17,7 @@ export function FavoriteButton({
   target: string
   initial: boolean
 }) {
+  const t = useT().list.views
   const [on, setOn] = useState(initial)
   const [failed, setFailed] = useState(false)
   const [pending, startTransition] = useTransition()
@@ -42,7 +42,7 @@ export function FavoriteButton({
     <span className="flex items-center gap-1">
       {failed && (
         <span role="alert" className="text-xs text-red-600">
-          {FAILED}
+          {t.favoriteFailed}
         </span>
       )}
       <Button
@@ -51,8 +51,8 @@ export function FavoriteButton({
         onClick={click}
         disabled={pending}
         aria-pressed={on}
-        aria-label={on ? 'Remove from favorites' : 'Add to favorites'}
-        title={failed ? FAILED : undefined}
+        aria-label={on ? t.removeFavorite : t.addFavorite}
+        title={failed ? t.favoriteFailed : undefined}
       >
         <Star aria-hidden className={on ? 'fill-amber-400 text-amber-500' : 'text-fg-tertiary'} />
       </Button>

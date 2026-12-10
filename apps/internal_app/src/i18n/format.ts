@@ -1,3 +1,4 @@
+import { dictionaryFor } from './dictionaries'
 import type { Lang } from './lang'
 
 export type DateOrder = 'DMY' | 'MDY'
@@ -27,4 +28,20 @@ export function formatDateShort(iso: string, lang: Lang): string {
 /** How a typed "3/4/1990" is read: Vietnamese staff write day first, English UI keeps month first. */
 export function dateOrderFor(lang: Lang): DateOrder {
   return lang === 'vi' ? 'DMY' : 'MDY'
+}
+
+/** "just now" / "5m ago" / "3d ago", then "Dec 4" / "4 thg 12" after a week. `now` is for tests. */
+export function formatTimeAgo(dateString: string, lang: Lang, now: Date = new Date()): string {
+  const t = dictionaryFor(lang).list.time
+  const date = new Date(dateString)
+  const seconds = Math.floor((now.getTime() - date.getTime()) / 1000)
+  if (seconds < 60) return t.justNow
+  const minutes = Math.floor(seconds / 60)
+  if (minutes < 60) return t.minutes(minutes)
+  const hours = Math.floor(minutes / 60)
+  if (hours < 24) return t.hours(hours)
+  const days = Math.floor(hours / 24)
+  if (days < 7) return t.days(days)
+  if (lang === 'vi') return `${date.getDate()} ${SHORT_MONTHS.vi[date.getMonth()]}`
+  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
 }
