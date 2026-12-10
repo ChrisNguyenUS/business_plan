@@ -4,6 +4,7 @@ import { PeekLink } from '@/components/peek/PeekLink'
 import { useState, useTransition } from 'react'
 import { cn } from 'cn'
 import { changeEb3Stage } from '@/actions/eb3'
+import { useT } from '@/i18n/client'
 import { Eb3StageChip } from '@/components/eb3/Eb3StageChip'
 import { PdBadge } from '@/components/eb3/PdBadge'
 import { STAGE_LABELS, isStageAllowed, type Eb3Path, type Eb3Stage } from '@/lib/eb3/stages'
@@ -30,6 +31,8 @@ export const EB3_DRAG_TYPE = 'application/x-eb3-case'
 export function Eb3Kanban({ cards, columns }: { cards: KanbanCard[]; columns: Eb3Stage[] }) {
   // A drag shows its stage only while the server still reports the stage the
   // card had when it was dragged; once fresh data arrives, the server wins.
+  const dict = useT()
+  const t = dict.eb3.kanban
   const [moved, setMoved] = useState<Record<string, { stage: Eb3Stage; from: Eb3Stage }>>({})
   const [over, setOver] = useState<Eb3Stage | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -54,7 +57,7 @@ export function Eb3Kanban({ cards, columns }: { cards: KanbanCard[]; columns: Eb
         const result = await changeEb3Stage(card.id, stage)
         if (!result.ok) message = result.error
       } catch {
-        message = 'Try again.'
+        message = t.tryAgain
       }
       if (message) {
         // Undo only this drag: a later drag of the same card keeps its own entry.
@@ -64,7 +67,7 @@ export function Eb3Kanban({ cards, columns }: { cards: KanbanCard[]; columns: Eb
           delete rest[card.id]
           return rest
         })
-        setError(`Could not move ${card.name}: ${message}`)
+        setError(t.moveFailed(card.name, message))
       }
     })
   }
@@ -82,7 +85,7 @@ export function Eb3Kanban({ cards, columns }: { cards: KanbanCard[]; columns: Eb
           return (
             <section
               key={stage}
-              aria-label={STAGE_LABELS[stage]}
+              aria-label={dict.statuses.eb3Stage[stage] ?? STAGE_LABELS[stage]}
               onDragOver={(event) => {
                 event.preventDefault()
                 setOver(stage)
@@ -120,10 +123,10 @@ export function Eb3Kanban({ cards, columns }: { cards: KanbanCard[]; columns: Eb
                     >
                       {card.name}
                     </PeekLink>
-                    <p className="truncate text-xs text-fg-tertiary">{card.employer ?? 'No employer yet'}</p>
+                    <p className="truncate text-xs text-fg-tertiary">{card.employer ?? t.noEmployer}</p>
                     <div className="mt-1.5 flex items-center justify-between">
                       <PdBadge result={card.pd} />
-                      <span className="text-xs text-fg-tertiary tabular-nums" title="Days in this stage">
+                      <span className="text-xs text-fg-tertiary tabular-nums" title={t.daysInStage}>
                         {card.daysInStage}d
                       </span>
                     </div>

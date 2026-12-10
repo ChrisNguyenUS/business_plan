@@ -25,19 +25,23 @@ import { checkPriorityDate, type BulletinSnapshot } from '@/lib/eb3/priority-dat
 import { EB3_STAGES, PATH_SHORT, STAGE_LABELS, kanbanStages } from '@/lib/eb3/stages'
 import type { Eb3ListRow } from '@/lib/eb3/types'
 import { formatCurrency, getInitials } from '@/lib/utils'
+import { getT } from '@/i18n/server'
+import type { Dictionary } from '@/i18n/dictionaries'
 
 export const dynamic = 'force-dynamic'
 
-const COLUMNS: DataColumn[] = [
-  { key: 'client', label: 'Client', icon: User, className: 'w-64' },
-  { key: 'stage', label: 'Stage', icon: Flag },
-  { key: 'path', label: 'Path', icon: Route, className: 'w-16' },
-  { key: 'employer', label: 'Employer', icon: Building2 },
-  { key: 'pd', label: 'Priority date', icon: CalendarClock },
-  { key: 'turn', label: 'Bulletin', icon: Plane },
-  { key: 'due', label: 'Balance', icon: Banknote },
-  { key: 'updated', label: 'Updated', icon: Clock },
-]
+function columns(c: Dictionary['eb3']['list']['columns']): DataColumn[] {
+  return [
+    { key: 'client', label: c.client, icon: User, className: 'w-64' },
+    { key: 'stage', label: c.stage, icon: Flag },
+    { key: 'path', label: c.path, icon: Route, className: 'w-16' },
+    { key: 'employer', label: c.employer, icon: Building2 },
+    { key: 'pd', label: c.pd, icon: CalendarClock },
+    { key: 'turn', label: c.bulletin, icon: Plane },
+    { key: 'due', label: c.balance, icon: Banknote },
+    { key: 'updated', label: c.updated, icon: Clock },
+  ]
+}
 
 const pdOf = (row: Eb3ListRow, bulletin: BulletinSnapshot | null) =>
   checkPriorityDate({ priorityDate: row.priority_date, path: row.path, category: row.visa_category, bulletin })
@@ -48,6 +52,9 @@ export default async function Eb3Page({
   searchParams: Promise<Record<string, string | undefined>>
 }) {
   const raw = await searchParams
+  const t = await getT()
+  const l = t.eb3.list
+  const stageName = (stage: keyof typeof STAGE_LABELS) => t.statuses.eb3Stage[stage] ?? STAGE_LABELS[stage]
   const params = parseListParams(raw)
   const peek = parsePeek(raw.peek)
   const adminCheck = isCurrentUserAdmin()
@@ -67,7 +74,7 @@ export default async function Eb3Page({
       label: clientName(row.client),
       csv: [
         clientName(row.client),
-        STAGE_LABELS[row.stage],
+        stageName(row.stage),
         PATH_SHORT[row.path],
         row.employer_name ?? '',
         csvDate(row.priority_date),
@@ -79,44 +86,44 @@ export default async function Eb3Page({
   })
   const bulk: BulkConfig = {
     page: 'eb3',
-    noun: ['EB-3 case', 'EB-3 cases'],
+    noun: l.noun,
     status: {
       kind: 'eb3',
-      label: 'Change stage',
-      options: EB3_STAGES.map((value) => ({ value, label: STAGE_LABELS[value] })),
+      label: l.changeStage,
+      options: EB3_STAGES.map((value) => ({ value, label: stageName(value) })),
     },
     remove: isAdmin ? { mode: 'delete', kind: 'eb3' } : undefined,
-    csvColumns: ['Client', 'Stage', 'Path', 'Employer', 'Priority date', 'Balance', 'Updated', 'ID'],
+    csvColumns: l.csv,
   }
 
   const views = [
-    { label: 'Table', href: listHref(params, { view: 'table' }), active: !isKanban },
-    { label: 'Kanban', href: listHref(params, { view: 'kanban' }), active: isKanban },
+    { label: l.table, href: listHref(params, { view: 'table' }), active: !isKanban },
+    { label: l.kanban, href: listHref(params, { view: 'kanban' }), active: isKanban },
   ]
   const filters = isKanban
     ? [
         {
-          label: 'Path',
+          label: l.pathFilter,
           options: [
-            { label: 'Consular (VN)', href: listHref(params, { branch: 'vn' }), active: params.branch === 'vn' },
-            { label: 'Adjustment (US)', href: listHref(params, { branch: 'us' }), active: params.branch === 'us' },
+            { label: l.consular, href: listHref(params, { branch: 'vn' }), active: params.branch === 'vn' },
+            { label: l.adjustment, href: listHref(params, { branch: 'us' }), active: params.branch === 'us' },
           ],
         },
         {
-          label: 'On hold / Cancelled',
+          label: l.sideFilter,
           options: [
-            { label: 'Hidden', href: listHref(params, { showSide: false }), active: !params.showSide },
-            { label: 'Shown', href: listHref(params, { showSide: true }), active: params.showSide },
+            { label: l.hidden, href: listHref(params, { showSide: false }), active: !params.showSide },
+            { label: l.shown, href: listHref(params, { showSide: true }), active: params.showSide },
           ],
         },
       ]
     : [
         {
-          label: 'Stage',
+          label: l.stageFilter,
           options: [
-            { label: 'All stages', href: listHref(params, { stage: null }), active: params.stage === null },
+            { label: l.allStages, href: listHref(params, { stage: null }), active: params.stage === null },
             ...EB3_STAGES.map((stage) => ({
-              label: STAGE_LABELS[stage],
+              label: stageName(stage),
               href: listHref(params, { stage }),
               active: params.stage === stage,
             })),
@@ -129,12 +136,13 @@ export default async function Eb3Page({
       <PageHeader
         flush
         icon={Plane}
-        title="EB-3"
+        title={t.nav.eb3}
+        navLabel={t.shell.breadcrumb}
         actions={
           <Button asChild size="sm">
             <Link href="/eb3/new">
               <Plus aria-hidden />
-              New EB-3 case
+              {l.newCase}
             </Link>
           </Button>
         }
@@ -147,7 +155,7 @@ export default async function Eb3Page({
           filters={filters}
           search={{
             name: 'q',
-            placeholder: 'Search client name…',
+            placeholder: l.searchPlaceholder,
             defaultValue: params.q || undefined,
             keep: {
               view: isKanban ? 'kanban' : undefined,
@@ -159,9 +167,9 @@ export default async function Eb3Page({
           }}
         />
         {cases.length === 0 ? (
-          <EmptyState icon={Plane} title="No EB-3 cases yet" action={{ label: 'Create the first one', href: '/eb3/new' }} />
+          <EmptyState icon={Plane} title={l.emptyNone} action={{ label: l.createFirst, href: '/eb3/new' }} />
         ) : shown.length === 0 && !isKanban ? (
-          <EmptyState icon={Plane} title="No EB-3 cases match" action={{ label: 'Clear filters', href: '/eb3' }} />
+          <EmptyState icon={Plane} title={l.emptyMatch} action={{ label: l.clearFilters, href: '/eb3' }} />
         ) : isKanban ? (
           <Eb3Kanban
             columns={kanbanStages(branchPath(params.branch), params.showSide)}
@@ -177,7 +185,7 @@ export default async function Eb3Page({
           />
         ) : (
           <BulkTable key={normalizeQuery('eb3', raw)} rows={bulkRows} config={bulk}>
-          <DataTable selectable columns={COLUMNS} footer={`${shown.length} EB-3 case${shown.length !== 1 ? 's' : ''}`}>
+          <DataTable selectable columns={columns(l.columns)} footer={l.count(shown.length)}>
             {shown.map((row) => {
               const due = balanceDue(row.fee_total, [{ amount: row.paid }])
               return (
