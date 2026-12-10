@@ -126,9 +126,17 @@ describe('import graph', () => {
     [...fs.readFileSync(file, 'utf8').matchAll(/(?:from|import)\s+['"]([^'"]+)['"]/g)].map((m) => m[1])
 
   it('the AI feature never reaches the service-role client', () => {
+    const tsFiles = (dir: string): string[] =>
+      fs.existsSync(dir)
+        ? fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
+            e.isDirectory() ? tsFiles(path.join(dir, e.name)) : /\.tsx?$/.test(e.name) ? [path.join(dir, e.name)] : []
+          )
+        : []
     const roots = [
       path.join(SRC, 'actions/ai-chat.ts'),
-      ...fs.readdirSync(path.join(SRC, 'lib/ai')).filter((f) => f.endsWith('.ts')).map((f) => path.join(SRC, 'lib/ai', f)),
+      path.join(SRC, 'actions/ai-assistant.ts'),
+      ...tsFiles(path.join(SRC, 'lib/ai')),
+      ...tsFiles(path.join(SRC, 'components/ai')),
     ]
     const seen = new Set<string>()
     const stack = [...roots]
