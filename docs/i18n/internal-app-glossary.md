@@ -110,6 +110,24 @@ N-400, I-485, I-140, I-130, I-589, DS-260, ETA-9089, PERM, EB-3, NVC, USCIS, RFE
 | Preferred language | Ngôn ngữ ưa dùng |
 | Street address / City / State / ZIP | Địa chỉ / Thành phố / Bang / Mã ZIP |
 
+## Hồ sơ / EB-3 (đợt 3)
+
+| EN | VI | Ghi chú |
+|---|---|---|
+| Package Case / Simple Case | Hồ sơ trọn gói / Hồ sơ đơn lẻ | bộ lọc ngắn: Trọn gói / Đơn lẻ |
+| Category | Diện | |
+| Path | Diện xử lý | Lãnh sự (VN) / Điều chỉnh (Mỹ) |
+| Balance | Còn nợ | |
+| Milestones | Các mốc | |
+| Documents | Giấy tờ | |
+| Family | Gia đình | |
+| Included / Follow-to-join | Đi cùng / Đi sau (follow-to-join) | |
+| Waiting for government | Chờ cơ quan chính phủ | |
+| Action required | Cần xử lý | |
+| Required (document) | Cần nộp | |
+| Pending / Done | Chờ nộp / Đã xong | |
+| Embassy / consulate | Tổng lãnh sự quán | Visa định cư VN cấp tại TLSQ TP.HCM |
+
 ## Ngày tháng
 
 Tiếng Việt `dd/MM/yyyy`, tiếng Anh `MM/dd/yyyy`. Ngày gõ tay `3/4/1990` đọc là ngày/tháng khi giao diện tiếng Việt (3 tháng 4), tháng/ngày khi tiếng Anh.
