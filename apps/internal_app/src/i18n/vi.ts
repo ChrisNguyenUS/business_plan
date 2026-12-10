@@ -28,6 +28,9 @@ export const vi: Dictionary = {
     roleStaff: 'Nhân viên',
     signOut: 'Đăng xuất',
     breadcrumb: 'Đường dẫn',
+    toggleSidebar: 'Bật/tắt thanh bên',
+    sidebar: 'Thanh bên',
+    sidebarHint: 'Hiện thanh bên trên điện thoại.',
   },
   command: {
     title: 'Tìm kiếm',
@@ -196,6 +199,7 @@ export const vi: Dictionary = {
     edit: 'Sửa',
     none: 'Chưa có',
     close: 'Đóng',
+    loading: 'Đang tải',
   },
   list: {
     filter: 'Lọc',
@@ -665,6 +669,19 @@ export const vi: Dictionary = {
       notEmailed: (error: string) => `Xong. Chưa gửi được email cho nhân viên: ${error}`,
       confirm: (action: string) => `${action}? Làm rồi không hoàn tác được.`,
     },
+    page: {
+      waiting: (n: number) => `${n} yêu cầu đang chờ bạn duyệt`,
+      staffHint: 'Các yêu cầu của bạn: xóa hồ sơ hoặc khách hàng, hoặc ẩn khách tiềm năng',
+      pending: 'Đang chờ',
+      nothingWaiting: 'Không có yêu cầu nào đang chờ.',
+      history: 'Lịch sử',
+      noDecisions: 'Chưa có quyết định nào.',
+      unknownPerson: 'Không rõ',
+      requestedBy: (who: string, date: string) => `Người yêu cầu: ${who} · ${date}`,
+      decidedBy: (who: string, date: string) => ` · người quyết định: ${who} · ${date}`,
+      note: (text: string) => `Ghi chú: ${text}`,
+      statuses: { pending: 'Đang chờ', approved: 'Đã duyệt', rejected: 'Bị từ chối' } as Record<string, string>,
+    },
   },
   documents: {
     reminder: {
@@ -704,6 +721,7 @@ export const vi: Dictionary = {
       archive: 'Lưu trữ',
       restoreNamed: (name: string) => `Khôi phục ${name}`,
       archiveNamed: (name: string) => `Lưu trữ ${name}`,
+      hint: 'Khách hàng thấy các tên này trong cổng khách hàng. Loại đã lưu trữ sẽ không hiện khi tạo giấy tờ mới; giấy tờ cũ vẫn giữ loại của nó.',
     },
   },
   eb3: {
@@ -1352,6 +1370,24 @@ export const vi: Dictionary = {
       stepRemoved: ' · bước đã bị xóa',
     },
     documents: { fromClient: 'Từ khách', fromManna: 'Từ Manna' },
+  },
+  tracker: {
+    clientColumn: 'Khách hàng',
+    form: 'Mẫu đơn',
+    receiptNumber: 'Số receipt',
+    uscisStatus: 'Trạng thái USCIS',
+    action: 'Thao tác',
+    save: 'Lưu',
+    unknown: 'Không rõ',
+    neverChecked: 'Chưa kiểm tra lần nào',
+    checkNow: 'Kiểm tra ngay',
+    empty: 'Chưa có hồ sơ nào. Hãy tạo hồ sơ trước.',
+  },
+  pdfGenerator: {
+    hint: 'Chọn một hồ sơ và mẫu đơn gần đây để tạo file PDF điền sẵn theo mẫu USCIS (ACROForm).',
+    recent: 'Mẫu đơn của các hồ sơ gần đây',
+    meta: (id: string, date: string) => `Mã hồ sơ: ${id} • Thêm ngày ${date}`,
+    empty: 'Chưa có mẫu đơn nào để tạo PDF.',
   },
   notifications: {
     open: 'Mở',

@@ -3,10 +3,15 @@ import { createClient } from '@/lib/supabase/server'
 import Link from 'next/link'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { Button } from '@/components/ui/button'
+import { getLang } from '@/i18n/server'
+import { dictionaryFor } from '@/i18n/dictionaries'
+import { formatDate, toAppDate } from '@/i18n/format'
 
 export const dynamic = 'force-dynamic'
 
 export default async function GlobalPDFGeneratorPage() {
+  const lang = await getLang()
+  const t = dictionaryFor(lang)
   const supabase = await createClient()
 
   // Fetch recent cases with their forms
@@ -20,10 +25,11 @@ export default async function GlobalPDFGeneratorPage() {
     <>
       <PageHeader
         icon={FileText}
-        title="PDF Generator"
+        title={t.nav.pdfGenerator}
+        navLabel={t.shell.breadcrumb}
         actions={
           <span className="text-xs text-fg-tertiary">
-            Select a recent case and form to generate a native USCIS ACROForm.
+            {t.pdfGenerator.hint}
           </span>
         }
       />
@@ -31,7 +37,7 @@ export default async function GlobalPDFGeneratorPage() {
 
       <div className="bg-background rounded-lg overflow-hidden border border-line">
         <div className="px-4 py-3 border-b border-line">
-          <h2 className="text-sm font-medium text-fg">Recent Case Forms</h2>
+          <h2 className="text-sm font-medium text-fg">{t.pdfGenerator.recent}</h2>
         </div>
         
         <div className="divide-y divide-line-light">
@@ -49,17 +55,17 @@ export default async function GlobalPDFGeneratorPage() {
                   </div>
                   <div>
                     <p className="text-sm font-medium text-fg">
-                      Form {form.form_type.toUpperCase()}
+                      {t.cases.detail.form(form.form_type.toUpperCase())}
                       <span className="mx-2 text-fg-light">|</span>
                       <span className="font-medium text-fg-secondary">{clientName}</span>
                     </p>
-                    <p className="text-xs text-fg-tertiary mt-0.5">Case ID: {c.id.split('-')[0]} • Added {new Date(form.created_at).toLocaleDateString()}</p>
+                    <p className="text-xs text-fg-tertiary mt-0.5">{t.pdfGenerator.meta(c.id.split('-')[0], formatDate(toAppDate(form.created_at), lang))}</p>
                   </div>
                 </div>
                 
                 <Button asChild size="sm">
                   <Link href={`/cases/${c.id}/pdf/${form.id}`}>
-                    Generate PDF
+                    {t.cases.detail.generatePdf}
                     <ArrowRight aria-hidden />
                   </Link>
                 </Button>
@@ -70,7 +76,7 @@ export default async function GlobalPDFGeneratorPage() {
           {(!recentCases || recentCases.length === 0) && (
             <div className="px-6 py-12 text-center">
               <Inbox className="mx-auto size-8 text-fg-light mb-3" strokeWidth={1.6} aria-hidden />
-              <p className="text-fg-secondary font-medium">No forms available for generation.</p>
+              <p className="text-fg-secondary font-medium">{t.pdfGenerator.empty}</p>
             </div>
           )}
         </div>

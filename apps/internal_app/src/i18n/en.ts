@@ -30,6 +30,9 @@ export const en = {
     roleStaff: 'Staff',
     signOut: 'Sign out',
     breadcrumb: 'Breadcrumb',
+    toggleSidebar: 'Toggle sidebar',
+    sidebar: 'Sidebar',
+    sidebarHint: 'Displays the mobile sidebar.',
   },
   command: {
     title: 'Search',
@@ -198,6 +201,7 @@ export const en = {
     edit: 'Edit',
     none: 'None',
     close: 'Close',
+    loading: 'Loading',
   },
   list: {
     filter: 'Filter',
@@ -667,6 +671,19 @@ export const en = {
       notEmailed: (error: string) => `Done. The staff member was not emailed: ${error}`,
       confirm: (action: string) => `${action}? This cannot be undone.`,
     },
+    page: {
+      waiting: (n: number) => `${n} waiting for you`,
+      staffHint: 'Your requests to delete a case or client, or hide a lead',
+      pending: 'Pending',
+      nothingWaiting: 'Nothing waiting.',
+      history: 'History',
+      noDecisions: 'No decisions yet.',
+      unknownPerson: 'Unknown',
+      requestedBy: (who: string, date: string) => `Asked by ${who} · ${date}`,
+      decidedBy: (who: string, date: string) => ` · decided by ${who} · ${date}`,
+      note: (text: string) => `Note: ${text}`,
+      statuses: { pending: 'Pending', approved: 'Approved', rejected: 'Rejected' } as Record<string, string>,
+    },
   },
   documents: {
     reminder: {
@@ -706,6 +723,7 @@ export const en = {
       archive: 'Archive',
       restoreNamed: (name: string) => `Restore ${name}`,
       archiveNamed: (name: string) => `Archive ${name}`,
+      hint: 'Clients see these names in the portal. Archived categories are hidden from new documents; existing documents keep theirs.',
     },
   },
   eb3: {
@@ -1355,6 +1373,24 @@ export const en = {
       stepRemoved: ' · step removed',
     },
     documents: { fromClient: 'From client', fromManna: 'From Manna' },
+  },
+  tracker: {
+    clientColumn: 'Client',
+    form: 'Form',
+    receiptNumber: 'Receipt Number',
+    uscisStatus: 'USCIS Status',
+    action: 'Action',
+    save: 'Save',
+    unknown: 'Unknown',
+    neverChecked: 'Never checked',
+    checkNow: 'Check Now',
+    empty: 'No cases found. Create a case first.',
+  },
+  pdfGenerator: {
+    hint: 'Select a recent case and form to generate a native USCIS ACROForm.',
+    recent: 'Recent Case Forms',
+    meta: (id: string, date: string) => `Case ID: ${id} • Added ${date}`,
+    empty: 'No forms available for generation.',
   },
   notifications: {
     open: 'Open',

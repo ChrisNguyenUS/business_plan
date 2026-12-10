@@ -4,10 +4,16 @@ import Link from 'next/link'
 import { ScanSearch } from 'lucide-react'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { Button } from '@/components/ui/button'
+import { getLang } from '@/i18n/server'
+import { dictionaryFor } from '@/i18n/dictionaries'
+import { formatDate, toAppDate } from '@/i18n/format'
 
 export default async function TrackerPage() {
+  const lang = await getLang()
+  const dict = dictionaryFor(lang)
+  const t = dict.tracker
   const supabase = await createClient()
-  
+
   // Get all case forms that have a case attached
   const { data: forms } = await supabase
     .from('case_forms')
@@ -23,16 +29,16 @@ export default async function TrackerPage() {
 
   return (
     <>
-      <PageHeader icon={ScanSearch} title="USCIS Tracker" />
+      <PageHeader icon={ScanSearch} title={dict.nav.uscisTracker} navLabel={dict.shell.breadcrumb} />
       <div className="overflow-x-auto rounded-lg border border-line bg-background">
         <table className="w-full text-left text-sm text-fg">
           <thead className="text-xs text-fg-tertiary border-b border-line">
             <tr>
-              <th className="px-3 py-2 font-normal">Client</th>
-              <th className="px-3 py-2 font-normal">Form</th>
-              <th className="px-3 py-2 font-normal">Receipt Number</th>
-              <th className="px-3 py-2 font-normal">USCIS Status</th>
-              <th className="px-3 py-2 font-normal">Action</th>
+              <th className="px-3 py-2 font-normal">{t.clientColumn}</th>
+              <th className="px-3 py-2 font-normal">{t.form}</th>
+              <th className="px-3 py-2 font-normal">{t.receiptNumber}</th>
+              <th className="px-3 py-2 font-normal">{t.uscisStatus}</th>
+              <th className="px-3 py-2 font-normal">{t.action}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-line-light">
@@ -51,13 +57,13 @@ export default async function TrackerPage() {
                   }} className="flex max-w-[200px]">
                     <input name="receipt" defaultValue={f.receipt_number ?? ''} placeholder="IOE..."
                       className="h-7 w-full rounded-md border border-line bg-background px-2.5 text-sm text-fg outline-none placeholder:text-fg-tertiary focus-visible:border-brand focus-visible:ring-2 focus-visible:ring-ring/30 font-mono" />
-                    <Button type="submit" variant="outline" size="sm" className="ml-1.5">Save</Button>
+                    <Button type="submit" variant="outline" size="sm" className="ml-1.5">{t.save}</Button>
                   </form>
                 </td>
                 <td className="px-3 py-2">
-                  <p className="font-medium">{f.current_uscis_status ?? 'Unknown'}</p>
+                  <p className="font-medium">{f.current_uscis_status ?? t.unknown}</p>
                   <p className="text-xs text-fg-tertiary">
-                    {f.last_checked_at ? new Date(f.last_checked_at).toLocaleDateString() : 'Never checked'}
+                    {f.last_checked_at ? formatDate(toAppDate(f.last_checked_at), lang) : t.neverChecked}
                   </p>
                 </td>
                 <td className="px-3 py-2">
@@ -66,7 +72,7 @@ export default async function TrackerPage() {
                     await checkCaseStatus(f.id)
                   }}>
                     <Button type="submit" size="sm" disabled={!f.receipt_number}>
-                      Check Now
+                      {t.checkNow}
                     </Button>
                   </form>
                 </td>
@@ -75,7 +81,7 @@ export default async function TrackerPage() {
             {(!forms || forms.length === 0) && (
               <tr>
                 <td colSpan={5} className="p-6 text-center text-fg-tertiary">
-                  No cases found. Create a case first.
+                  {t.empty}
                 </td>
               </tr>
             )}
