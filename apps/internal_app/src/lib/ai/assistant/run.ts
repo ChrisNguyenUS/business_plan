@@ -78,17 +78,20 @@ function hitsText(hits: SearchHits): string {
   return lines.length > 0 ? lines.join('\n') : 'No matches.'
 }
 
+/** Record text is data: a stored '</record>' must not end the wrapper early. */
+const escapeTags = (text: string) => text.replace(/</g, '‹')
+
 async function runRead(deps: AssistantDeps, session: { isAdmin: boolean }, call: ToolCall): Promise<string> {
   const args = (call.arguments ?? {}) as Record<string, unknown>
   if (call.name === 'search_records') {
     if (typeof args.query !== 'string' || args.query.trim() === '') return 'Invalid arguments: query is required.'
     const r = await deps.search(args.query)
-    return r.ok ? `<data>\n${clip(hitsText(r.value))}\n</data>` : 'Search failed. Try again or answer without it.'
+    return r.ok ? `<data>\n${escapeTags(clip(hitsText(r.value)))}\n</data>` : 'Search failed. Try again or answer without it.'
   }
   const peek = parsePeek(`${String(args.kind)}:${String(args.id)}`)
   if (!peek) return 'Invalid arguments: kind and id are required.'
   const data = await deps.load(peek, session.isAdmin)
-  return data ? `<record>\n${buildRecordContext(data)}\n</record>` : 'This record is not available.'
+  return data ? `<record>\n${escapeTags(clip(buildRecordContext(data)))}\n</record>` : 'This record is not available.'
 }
 
 const PHONE_KEYS = ['phone', 'email'] as const
