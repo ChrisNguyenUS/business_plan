@@ -144,6 +144,11 @@ describe('parsePayment', () => {
     })
   })
 
+  it('accepts a bank transfer', () => {
+    const result = parsePayment(form({ ...good, method: 'bank_transfer' }))
+    expect(result.ok && result.value.method).toBe('bank_transfer')
+  })
+
   it('refuses zero, a missing date and an unknown method', () => {
     expect(parsePayment(form({ ...good, amount: '0' }))).toEqual({ ok: false, error: 'Amount must be more than $0.' })
     expect(parsePayment(form({ ...good, amount: '' }))).toEqual({ ok: false, error: 'Amount must be more than $0.' })

@@ -9,7 +9,7 @@ import type { Eb3Payment } from '@/lib/eb3/types'
 import { PAYMENT_METHODS } from '@/lib/eb3/validation'
 import { formatCurrency, formatDate } from '@/lib/utils'
 
-const METHOD_LABELS = { cash: 'Cash', check: 'Check', card: 'Card', zelle: 'Zelle' } as const
+const METHOD_LABELS = { cash: 'Cash', check: 'Check', card: 'Card', zelle: 'Zelle', bank_transfer: 'Bank transfer' } as const
 const SELECT =
   'h-8 w-full rounded-lg border border-input bg-transparent px-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50'
 

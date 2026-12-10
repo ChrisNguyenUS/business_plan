@@ -5,7 +5,7 @@ import { APPLICANT_STATUSES, normalizePassportNumber, PASSPORT_RE, type Applican
 import { isEb3Category, isEb3Path, type Eb3Category, type Eb3Path } from './stages'
 
 export const MAX_NOTE_LENGTH = 5000
-export const PAYMENT_METHODS = ['cash', 'check', 'card', 'zelle'] as const
+export const PAYMENT_METHODS = ['cash', 'check', 'card', 'zelle', 'bank_transfer'] as const
 export type PaymentMethod = (typeof PAYMENT_METHODS)[number]
 
 export const FIELD_GROUPS = ['dates', 'employer', 'fees', 'job', 'perm', 'uscis', 'nvc', 'consular'] as const
