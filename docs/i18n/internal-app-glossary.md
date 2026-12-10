@@ -160,3 +160,7 @@ N-400, I-485, I-140, I-130, I-589, DS-260, ETA-9089, PERM, EB-3, NVC, USCIS, RFE
 Ngày giờ lưu (timestamp) hiển thị theo ngày ở Texas (America/Chicago); trường chỉ có ngày giữ nguyên ngày đã lưu. Dạng chữ: `4 thg 12, 2026` (vi) / `Dec 4, 2026` (en).
 
 Tiếng Việt `dd/MM/yyyy`, tiếng Anh `MM/dd/yyyy`. Ngày gõ tay `3/4/1990` đọc là ngày/tháng khi giao diện tiếng Việt (3 tháng 4), tháng/ngày khi tiếng Anh.
+
+## Thông báo lỗi (đợt 5)
+
+Bảng dịch nằm ở `apps/internal_app/src/i18n/message-catalog.ts`. Quy ước: lỗi nhập liệu nói thẳng việc cần làm ("Hãy chọn khách hàng."), lỗi không tìm thấy dùng "Không tìm thấy X này.", lỗi quyền dùng "Chỉ quản trị viên mới ...". Tên trường trong câu giữ theo bảng thuật ngữ trên (Số điện thoại, Ngày nộp PERM...). Receipt #, A-Number, Priority date giữ nguyên tiếng Anh.

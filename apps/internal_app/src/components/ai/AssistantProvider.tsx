@@ -71,7 +71,7 @@ export function AssistantProvider({ children, initialOpen = false }: { children:
       pendingRef.current = false
       setPending(false)
     }
-  }, [commit, t])
+  }, [commit, t, tr])
 
   const send = useCallback(
     async (text: string) => {
@@ -128,7 +128,7 @@ export function AssistantProvider({ children, initialOpen = false }: { children:
         await ask()
       }
     },
-    [edits, cardStates, note, router, ask, commit, t]
+    [edits, cardStates, note, router, ask, commit, t, tr]
   )
 
   const dismiss = useCallback(

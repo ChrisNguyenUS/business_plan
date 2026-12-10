@@ -10,6 +10,7 @@ import { parseTaskTitle, parseDueOn } from '@/lib/tasks/validation'
 import { parseNoteBody } from '@/lib/notes/validation'
 import { parseFee } from '@/lib/jobs/validation'
 import { parseFieldGroup, parsePayment } from '@/lib/eb3/validation'
+import { INVITE_MESSAGES, NOT_SET_UP } from '@/lib/portal/invite'
 import { clientDeleteBlocker } from '@/lib/clients/delete-guard'
 
 const slots = (text: string) => [...text.matchAll(/\{(\d+)/g)].map((m) => m[1])
@@ -63,6 +64,10 @@ describe('message catalog', () => {
     expect(vi.err(clientDeleteBlocker({ cases: 1, jobs: 0 })!)).toBe('Khách hàng này vẫn còn 1 hồ sơ. Hãy xóa chúng trước.')
   })
 
+  it('covers the portal invite messages', () => {
+    for (const message of [...Object.values(INVITE_MESSAGES), NOT_SET_UP]) expect(vi.err(message)).not.toBe(message)
+  })
+
   it('covers what the shared parsers return', () => {
     const errors: string[] = []
     const take = (r: { ok: boolean; error?: string }) => {
@@ -89,6 +94,8 @@ const LEFT_ENGLISH = new Set<string>([
   'Cannot check status without receipt number',
   'Not authenticated',
   'empty',
+  // Artifact of the sample word used for ${label}: the real messages are 'Enter a first name.' and 'Enter a last name.'.
+  'Enter a Phone.',
   // Which step of the portal invite failed; the action shows INVITE_MESSAGES.failed instead.
   'find user', 'find user by id', 'latest invite', 'close invites', 'create user', 'recovery link', 'link client', 'unlink client', 'allow auto-link', 'record invite',
 ])
@@ -116,6 +123,15 @@ describe('message coverage', () => {
       for (const m of text.matchAll(/^\s*(?:export )?const [A-Z_]+ = (?:'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)")/gm)) {
         const value = (m[1] ?? m[2]).replace(/\\'/g, "'")
         if (/^[A-Z][a-z].*[.!]$/.test(value) || /\s/.test(value) && /^(Unknown|Only|Could|Task|Note|View|Name|A view|That|This|Search|Portal|Nothing|Client|No email|The assistant)/.test(value)) found.push(value)
+      }
+    }
+    // Messages built with ${...}: fill the holes with a sample word and check the shape is known.
+    const built = /(?:error:\s*|fail\(\s*)`((?:[^`\\]|\\.)*)`/g
+    for (const file of [...sources(path.join(root, 'actions')), ...sources(path.join(root, 'lib'))]) {
+      const text = fs.readFileSync(file, 'utf8')
+      for (const m of text.matchAll(built)) {
+        if (/^\$\{[^}]*\}$/.test(m[1])) continue
+        found.push(m[1].replace(/\$\{[^}]*\}/g, 'Phone'))
       }
     }
     const missing = [...new Set(found)].filter(
