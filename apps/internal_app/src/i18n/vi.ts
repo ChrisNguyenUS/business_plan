@@ -1,6 +1,8 @@
 import type { Dictionary } from './en'
+import { translateMessage } from './message-catalog'
 
 export const vi: Dictionary = {
+  err: translateMessage,
   nav: {
     dashboard: 'Tổng quan',
     notifications: 'Thông báo',

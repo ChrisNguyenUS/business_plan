@@ -3,6 +3,8 @@
 // plurals and parameters. Official names (N-400, I-485, PERM, USCIS...) stay English.
 
 export const en = {
+  /** A message the server or a parser returned in `error`/`reason`, in this language (English: as it is). */
+  err: (message: string): string => message,
   nav: {
     dashboard: 'Dashboard',
     notifications: 'Notifications',
