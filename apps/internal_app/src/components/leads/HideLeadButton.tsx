@@ -4,7 +4,7 @@ import { Eye, EyeOff } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useState, useTransition } from 'react'
 import { setLeadHidden } from '@/actions/leads'
-import { useT } from '@/i18n/client'
+import { useT, useErr } from '@/i18n/client'
 
 /** Admin-only toggle on the lead page. Hiding keeps the N400Ready account. */
 export default function HideLeadButton({
@@ -15,6 +15,7 @@ export default function HideLeadButton({
   hidden: boolean
 }) {
   const t = useT().leads.detail
+  const tr = useErr()
   const [error, setError] = useState<string | null>(null)
   const [pending, startTransition] = useTransition()
 
@@ -28,7 +29,7 @@ export default function HideLeadButton({
     setError(null)
     startTransition(async () => {
       const result = await setLeadHidden(userId, !hidden)
-      if (!result.ok) setError(result.error)
+      if (!result.ok) setError(tr(result.error))
     })
   }
 

@@ -3,7 +3,7 @@
 import { useState, useTransition } from 'react'
 import { Button } from '@/components/ui/button'
 import { archiveDocumentCategory, saveDocumentCategory } from '@/actions/document-categories'
-import { useT } from '@/i18n/client'
+import { useT, useErr } from '@/i18n/client'
 import type { DocumentCategory } from '@/lib/eb3/documents'
 
 const FIELD =
@@ -11,6 +11,7 @@ const FIELD =
 
 function CategoryForm({ category, onDone }: { category: DocumentCategory | null; onDone: () => void }) {
   const t = useT().documents.categories
+  const tr = useErr()
   const [error, setError] = useState<string | null>(null)
   const [pending, startTransition] = useTransition()
   const key = category?.id ?? 'new'
@@ -21,7 +22,7 @@ function CategoryForm({ category, onDone }: { category: DocumentCategory | null;
     setError(null)
     startTransition(async () => {
       const result = await saveDocumentCategory(category?.id ?? null, data)
-      if (!result.ok) return setError(result.error)
+      if (!result.ok) return setError(tr(result.error))
       if (!category) form.reset()
       onDone()
     })
@@ -49,6 +50,7 @@ function CategoryForm({ category, onDone }: { category: DocumentCategory | null;
 /** Admins rename, reorder and archive categories; none is ever deleted (requests point at them). */
 export function DocumentCategoriesEditor({ categories }: { categories: DocumentCategory[] }) {
   const t = useT().documents.categories
+  const tr = useErr()
   const [editing, setEditing] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [pending, startTransition] = useTransition()
@@ -57,7 +59,7 @@ export function DocumentCategoriesEditor({ categories }: { categories: DocumentC
     setError(null)
     startTransition(async () => {
       const result = await archiveDocumentCategory(c.id, !c.archived)
-      if (!result.ok) setError(result.error)
+      if (!result.ok) setError(tr(result.error))
     })
   }
 

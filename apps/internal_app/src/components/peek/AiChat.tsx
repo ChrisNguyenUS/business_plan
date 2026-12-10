@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { applyRecordAIProposal, askRecordAI } from '@/actions/ai-chat'
 import type { ChatProposal } from '@/lib/ai/chat'
-import { useT } from '@/i18n/client'
+import { useT, useErr } from '@/i18n/client'
 
 // Ask about the open record. The conversation lives in this component only
 // (nothing is stored); the panel keys it by record, so another record starts fresh.
@@ -22,6 +22,7 @@ type CardState = { status: 'saved' } | { status: 'dismissed' } | { status: 'erro
 export function AiChat({ peek }: { peek: string }) {
   const router = useRouter()
   const t = useT().peek.chat
+  const tr = useErr()
   const [turns, setTurns] = useState<Turn[]>([])
   const [text, setText] = useState('')
   const [pending, setPending] = useState(false)
@@ -42,7 +43,7 @@ export function AiChat({ peek }: { peek: string }) {
         next.map(({ role, content: c }) => ({ role, content: c }))
       )
       if (!result.ok) {
-        setError(result.error)
+        setError(tr(result.error))
       } else {
         setTurns((t) => [...t, { role: 'assistant', content: result.value.reply, proposals: result.value.proposals }])
       }
@@ -61,7 +62,7 @@ export function AiChat({ peek }: { peek: string }) {
         setCards((c) => ({ ...c, [key]: { status: 'saved' } }))
         router.refresh()
       } else {
-        setCards((c) => ({ ...c, [key]: { status: 'error', message: result.error } }))
+        setCards((c) => ({ ...c, [key]: { status: 'error', message: tr(result.error) } }))
       }
     } catch {
       setCards((c) => ({ ...c, [key]: { status: 'error', message: t.saveFailed } }))

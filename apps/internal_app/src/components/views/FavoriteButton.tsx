@@ -3,7 +3,7 @@
 import { useState, useTransition } from 'react'
 import { Star } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { useT } from '@/i18n/client'
+import { useT, useErr } from '@/i18n/client'
 import { toggleFavorite } from '@/actions/views'
 import type { FavoriteKind } from '@/lib/views/query'
 
@@ -18,6 +18,7 @@ export function FavoriteButton({
   initial: boolean
 }) {
   const t = useT().list.views
+  const tr = useErr()
   const [on, setOn] = useState(initial)
   const [failed, setFailed] = useState(false)
   const [pending, startTransition] = useTransition()
@@ -30,7 +31,7 @@ export function FavoriteButton({
     startTransition(async () => {
       try {
         const result = await toggleFavorite(kind, target, next)
-        if (!result.ok) throw new Error(result.error)
+        if (!result.ok) throw new Error(tr(result.error))
       } catch {
         setOn(!next)
         setFailed(true)

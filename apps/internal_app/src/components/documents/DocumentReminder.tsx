@@ -7,7 +7,7 @@ import { Dialog, DialogContent } from '@/components/ui/dialog'
 import { getReminderDraft, sendReminder } from '@/actions/document-reminders'
 import type { ReminderKind, ReminderLanguage } from '@/lib/documents/reminder'
 import type { ReminderDraft, ReminderLog, ReminderPanel } from '@/lib/documents/reminder-db'
-import { useLang, useT } from '@/i18n/client'
+import { useLang, useT, useErr } from '@/i18n/client'
 import { formatDate } from '@/i18n/format'
 import type { Lang } from '@/i18n/lang'
 import { todayInTexas } from '@/lib/tasks/dates'
@@ -22,6 +22,7 @@ const day = (iso: string, lang: Lang) => formatDate(todayInTexas(new Date(iso)),
 /** "Email client about documents": a pre-filled, fully editable reminder, plus what was sent before. */
 export function DocumentReminder({ kind, id, panel }: { kind: ReminderKind; id: string; panel: ReminderPanel }) {
   const t = useT().documents.reminder
+  const tr = useErr()
   const lang = useLang()
   const by = (r: ReminderLog) => r.author_name ?? t.someone
   const [open, setOpen] = useState(false)
@@ -39,7 +40,7 @@ export function DocumentReminder({ kind, id, panel }: { kind: ReminderKind; id: 
       const result = await getReminderDraft(kind, id, next)
       startTransition(() => {
         if (!result.ok) {
-          setError(result.error)
+          setError(tr(result.error))
           return
         }
         setLanguage(next)
@@ -76,7 +77,7 @@ export function DocumentReminder({ kind, id, panel }: { kind: ReminderKind; id: 
       const result = await sendReminder(kind, id, { language, subject: draft.subject, body: draft.body })
       startTransition(() => {
         if (!result.ok) {
-          setError(result.error)
+          setError(tr(result.error))
           return
         }
         setOpen(false)

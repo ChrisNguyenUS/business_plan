@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button'
 import { EyeOff, Trash2 } from 'lucide-react'
 import { useState, useTransition } from 'react'
 import { requestDeletion } from '@/actions/deletion-requests'
-import { useT } from '@/i18n/client'
+import { useT, useErr } from '@/i18n/client'
 import { actionLabel, type EntityType } from '@/lib/deletion/requests'
 
 /** Staff: ask an admin to delete (or, for a lead, hide) this item. */
@@ -19,6 +19,7 @@ export default function RequestDeletionButton({
   alreadyPending: boolean
 }) {
   const t = useT().deletion
+  const tr = useErr()
   const [open, setOpen] = useState(false)
   const [reason, setReason] = useState('')
   const [message, setMessage] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null)
@@ -30,7 +31,7 @@ export default function RequestDeletionButton({
     startTransition(async () => {
       const result = await requestDeletion({ entityType, entityId, reason })
       if (!result.ok) {
-        setMessage({ kind: 'error', text: result.error })
+        setMessage({ kind: 'error', text: tr(result.error) })
         return
       }
       setOpen(false)

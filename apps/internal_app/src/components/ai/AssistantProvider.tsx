@@ -7,7 +7,7 @@ import { continueMessage, shouldAutoContinue } from '@/lib/ai/assistant/continue
 import type { AssistantCard } from '@/lib/ai/assistant/tools'
 import { AssistantContext, type AssistantApi, type ChatTurn, type CardState } from './assistant-context'
 import { AssistantChat } from './AssistantChat'
-import { useT } from '@/i18n/client'
+import { useT, useErr } from '@/i18n/client'
 
 // One assistant for the whole app. The conversation lives here (not in the
 // sheet), so closing and reopening the panel keeps it; a reload or "New chat"
@@ -16,6 +16,7 @@ import { useT } from '@/i18n/client'
 export function AssistantProvider({ children, initialOpen = false }: { children: React.ReactNode; initialOpen?: boolean }) {
   const router = useRouter()
   const t = useT().ai.chat
+  const tr = useErr()
   const [open, setOpen] = useState(initialOpen)
   const [turns, setTurns] = useState<ChatTurn[]>([])
   const [draft, setDraft] = useState('')
@@ -59,7 +60,7 @@ export function AssistantProvider({ children, initialOpen = false }: { children:
     pendingRef.current = true
     try {
       const result = await askAssistant(turnsRef.current.map(({ role, content }) => ({ role, content })))
-      if (!result.ok) setError(result.error)
+      if (!result.ok) setError(tr(result.error))
       else {
         const { reply, cards, remaining } = result.value
         commit((t) => [...t, { id: nextId(), role: 'assistant', content: reply, cards, remaining }])
@@ -106,7 +107,7 @@ export function AssistantProvider({ children, initialOpen = false }: { children:
           router.refresh()
           saved = result.value.summary
         } else {
-          setCardStates((s) => ({ ...s, [card.id]: { status: 'error', message: result.error } }))
+          setCardStates((s) => ({ ...s, [card.id]: { status: 'error', message: tr(result.error) } }))
         }
       } catch {
         setCardStates((s) => ({ ...s, [card.id]: { status: 'error', message: t.saveFailed } }))

@@ -10,7 +10,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { bulkDelete, bulkRequestDeletion, bulkSetCaseStatus, bulkSetEb3Stage, bulkSetLeadHidden } from '@/actions/bulk'
 import type { Result } from '@/lib/jobs/types'
 import type { BulkOutcome } from '@/lib/bulk/run'
-import { useT } from '@/i18n/client'
+import { useT, useErr } from '@/i18n/client'
 import { csvFileName, toCsv } from '@/lib/bulk/csv'
 import type { BulkConfig, BulkRow } from '@/lib/bulk/types'
 import { useSelection } from './selection'
@@ -34,6 +34,7 @@ function download(name: string, text: string) {
 export function BulkBar({ rows, config }: { rows: readonly BulkRow[]; config: BulkConfig }) {
   const { selected, setAll, replace } = useSelection()
   const dict = useT()
+  const tr = useErr()
   const t = dict.list.bulk
   const router = useRouter()
   const [pending, startTransition] = useTransition()
@@ -52,14 +53,14 @@ export function BulkBar({ rows, config }: { rows: readonly BulkRow[]; config: Bu
       try {
         const result = await call()
         if (!result.ok) {
-          setReport({ message: result.error, error: true, skipped: [] })
+          setReport({ message: tr(result.error), error: true, skipped: [] })
           return
         }
         const labels = new Map(rows.map((row) => [row.id, row.label]))
         replace(result.value.skipped.map((skip) => skip.id))
         const summary = t.outcome(verb, result.value.done.length, result.value.skipped.length)
         setReport({
-          message: result.value.notice ? `${summary} · ${result.value.notice}` : summary,
+          message: result.value.notice ? `${summary} · ${tr(result.value.notice)}` : summary,
           error: false,
           skipped: result.value.skipped.map((skip) => ({ ...skip, label: labels.get(skip.id) ?? skip.id })),
         })
@@ -162,7 +163,7 @@ export function BulkBar({ rows, config }: { rows: readonly BulkRow[]; config: Bu
             <ul className="mt-1 max-h-40 space-y-0.5 overflow-auto">
               {report.skipped.map((skip) => (
                 <li key={skip.id}>
-                  {skip.label}: {skip.reason}
+                  {skip.label}: {tr(skip.reason)}
                 </li>
               ))}
             </ul>

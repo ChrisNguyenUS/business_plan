@@ -13,7 +13,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { LinkMenuItems, type LinkOption, type LinkOptionGroup } from '@/components/ui/link-menu'
 import { ViewNameDialog } from '@/components/views/ViewNameDialog'
-import { useT } from '@/i18n/client'
+import { useT, useErr } from '@/i18n/client'
 import { deleteSavedView, renameSavedView, saveView, toggleFavorite } from '@/actions/views'
 import type { SavedViewState } from '@/lib/views/query'
 
@@ -24,6 +24,7 @@ import type { SavedViewState } from '@/lib/views/query'
 export function ViewMenu({ views, count, saved }: { views: LinkOption[]; count: number; saved?: SavedViewState | null }) {
   const router = useRouter()
   const t = useT().list.views
+  const tr = useErr()
   const [dialog, setDialog] = useState<'save' | 'rename' | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [pending, startTransition] = useTransition()
@@ -41,7 +42,7 @@ export function ViewMenu({ views, count, saved }: { views: LinkOption[]; count: 
   async function save(name: string): Promise<string | null> {
     if (!saved) return null
     const result = await saveView(saved.page, saved.search, name)
-    if (!result.ok) return result.error
+    if (!result.ok) return tr(result.error)
     setDialog(null)
     router.push(result.value.href)
     return null
@@ -50,7 +51,7 @@ export function ViewMenu({ views, count, saved }: { views: LinkOption[]; count: 
   async function rename(name: string): Promise<string | null> {
     if (!current) return null
     const result = await renameSavedView(current.id, name)
-    if (!result.ok) return result.error
+    if (!result.ok) return tr(result.error)
     setDialog(null)
     return null
   }
@@ -60,7 +61,7 @@ export function ViewMenu({ views, count, saved }: { views: LinkOption[]; count: 
     startTransition(async () => {
       try {
         const result = await task()
-        if (!result.ok) setError(result.error ?? fallback)
+        if (!result.ok) setError(result.error ? tr(result.error) : fallback)
         else onDone?.()
       } catch {
         setError(fallback)

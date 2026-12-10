@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
-import { useLang, useT } from '@/i18n/client'
+import { useLang, useT, useErr } from '@/i18n/client'
 import { formatStamp } from '@/i18n/format'
 import { updateConsultation } from '@/actions/consultations'
 import {
@@ -36,6 +36,7 @@ export default function ConsultationCard({
 }) {
   const router = useRouter()
   const dict = useT()
+  const tr = useErr()
   const t = dict.consultations
   const c = t.card
   const lang = useLang()
@@ -66,7 +67,7 @@ export default function ConsultationCard({
     const result = await updateConsultation(row.id, new FormData(e.currentTarget))
     setSaving(false)
     if (!result.ok) {
-      setError(result.error)
+      setError(tr(result.error))
       return
     }
     setSaved(true)
