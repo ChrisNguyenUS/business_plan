@@ -45,3 +45,10 @@ export function formatTimeAgo(dateString: string, lang: Lang, now: Date = new Da
   if (lang === 'vi') return `${date.getDate()} ${SHORT_MONTHS.vi[date.getMonth()]}`
   return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
 }
+
+/** Calendar date (YYYY-MM-DD) of a timestamp in Texas time, so evening rows don't show tomorrow's UTC date. */
+export function toAppDate(timestamp: string): string {
+  const d = new Date(timestamp)
+  if (Number.isNaN(d.getTime())) return timestamp
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d)
+}

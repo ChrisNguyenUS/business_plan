@@ -4,7 +4,7 @@ import { ArrowRight } from 'lucide-react'
 import Link from 'next/link'
 import { Chip } from '@/components/ui/chip'
 import { useLang, useT } from '@/i18n/client'
-import { formatDate } from '@/i18n/format'
+import { formatDate, toAppDate } from '@/i18n/format'
 
 /** Represents one USCIS status change scraped daily by the backend bot */
 export interface DailyUscisAlert {
@@ -65,7 +65,7 @@ export default function UscisStatusAlertsPanel({ rfeCases, dailyAlerts }: Props)
                   <span className="font-medium text-primary">{alert.currentStatus}</span>
                 </div>
                 <p className="text-xs text-fg-tertiary mt-1">
-                  {formatDate(alert.updatedAt, lang)}
+                  {formatDate(toAppDate(alert.updatedAt), lang)}
                 </p>
               </div>
             ))}
@@ -97,7 +97,7 @@ export default function UscisStatusAlertsPanel({ rfeCases, dailyAlerts }: Props)
                   {c.status === 'rfe_issued' ? t.rfe : t.statusUpdate}
                 </p>
                 <p className="text-xs text-fg-tertiary mt-1 whitespace-nowrap overflow-hidden text-ellipsis">
-                  {formatDate(c.created_at, lang)} •{' '}
+                  {formatDate(toAppDate(c.created_at), lang)} •{' '}
                   {c.primary_client?.first_name} {c.primary_client?.last_name}
                 </p>
               </div>

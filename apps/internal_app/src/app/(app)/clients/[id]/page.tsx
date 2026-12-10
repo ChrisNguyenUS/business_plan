@@ -17,7 +17,7 @@ import Link from 'next/link'
 import { getInitials } from '@/lib/utils'
 import { getLang } from '@/i18n/server'
 import { dictionaryFor } from '@/i18n/dictionaries'
-import { formatDate, formatDateShort, formatTimeAgo } from '@/i18n/format'
+import { formatDate, formatDateShort, formatTimeAgo, toAppDate } from '@/i18n/format'
 import type { ServiceTag } from '@/types'
 import { getJobsForClient } from '@/actions/jobs'
 import JobProgressBar from '@/components/jobs/JobProgressBar'
@@ -280,7 +280,7 @@ export default async function ClientProfilePage({
                       </p>
                       <p className="text-[11px] text-fg-tertiary">
                         #{c.id.slice(0, 8).toUpperCase()} ·{' '}
-                        {formatDateShort(c.created_at, lang)}
+                        {formatDateShort(toAppDate(c.created_at), lang)}
                       </p>
                     </div>
                   </div>

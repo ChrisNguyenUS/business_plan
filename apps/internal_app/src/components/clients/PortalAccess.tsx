@@ -6,7 +6,7 @@ import { disconnectPortal, inviteToPortal } from '@/actions/portal'
 import type { Result } from '@/lib/jobs/types'
 import type { PortalStatus } from '@/lib/portal/status'
 import { useLang, useT } from '@/i18n/client'
-import { formatDate } from '@/i18n/format'
+import { formatDate, toAppDate } from '@/i18n/format'
 
 export function PortalAccess({ clientId, status, isAdmin }: { clientId: string; status: Result<PortalStatus>; isAdmin: boolean }) {
   const t = useT().clients.portal
@@ -37,7 +37,7 @@ export function PortalAccess({ clientId, status, isAdmin }: { clientId: string; 
           <span className="text-sm font-medium text-fg">
             {status.value.state === 'none' && t.notInvited}
             {status.value.state === 'invited' &&
-              t.invited(status.value.since ? formatDate(status.value.since, lang) : null)}
+              t.invited(status.value.since ? formatDate(toAppDate(status.value.since), lang) : null)}
             {status.value.state === 'connected' && t.connected}
           </span>
           {status.value.state === 'none' && (

@@ -13,7 +13,7 @@ describe('clients in Vietnamese', () => {
   it('portal access', () => {
     render(
       <I18nProvider lang="vi">
-        <PortalAccess clientId="c" status={{ ok: true, value: { state: 'invited', since: '2026-12-04T00:00:00Z' } }} isAdmin={false} />
+        <PortalAccess clientId="c" status={{ ok: true, value: { state: 'invited', since: '2026-12-04T18:00:00Z' } }} isAdmin={false} />
       </I18nProvider>
     )
     expect(screen.getByText('Đã mời 04/12/2026')).toBeInTheDocument()
