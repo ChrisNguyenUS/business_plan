@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation'
 import { askAssistant, confirmAssistantCard } from '@/actions/ai-assistant'
 import type { AssistantCard } from '@/lib/ai/assistant/tools'
 import { AssistantContext, type AssistantApi, type ChatTurn, type CardState } from './assistant-context'
-import { AssistantSheet } from './AssistantSheet'
+import { AssistantChat } from './AssistantChat'
 
 // One assistant for the whole app. The conversation lives here (not in the
 // sheet), so closing and reopening the panel keeps it; a reload or "New chat"
@@ -125,7 +125,7 @@ export function AssistantProvider({ children, initialOpen = false }: { children:
   return (
     <AssistantContext.Provider value={api}>
       {children}
-      <AssistantSheet />
+      <AssistantChat />
     </AssistantContext.Provider>
   )
 }

@@ -56,6 +56,7 @@ it('send → card → edit a field → Create sends the edited value and shows C
   expect(card).toHaveTextContent('Check this date')
   expect(card).toHaveTextContent('Could not read “call me”')
 
+  fireEvent.click(screen.getByRole('button', { name: 'Sửa' }))
   fireEvent.change(screen.getByLabelText(/^First name/), { target: { value: 'Lanh' } })
   fireEvent.change(screen.getByLabelText('Phone'), { target: { value: '713 555 0100' } })
   await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Create' })))
@@ -67,7 +68,7 @@ it('send → card → edit a field → Create sends the edited value and shows C
   expect(sent.fields.find((f: { key: string }) => f.key === 'phone').value).toBe('713 555 0100')
   expect(sent.recordRef).toBeUndefined()
   expect(JSON.stringify(sent)).not.toMatch(/label|flag|raw/)
-  expect(screen.getByRole('link', { name: 'Open ↗' })).toHaveAttribute('href', `/clients/${NEW}`)
+  expect(screen.getByRole('link', { name: 'Mở ↗' })).toHaveAttribute('href', `/clients/${NEW}`)
   expect(screen.queryByRole('button', { name: 'Create' })).toBeNull()
   expect(refresh).toHaveBeenCalled()
 
@@ -105,7 +106,7 @@ it('a refused Create keeps the card open with the reason; Cancel hides the card'
   await send('x')
   await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Create' })))
   expect(screen.getByRole('alert')).toHaveTextContent('Phone looks invalid.')
-  fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Hủy' }))
   expect(screen.queryByRole('region', { name: 'New client' })).toBeNull()
 })
 
@@ -113,6 +114,7 @@ it('Create stays disabled while a required field is blank', async () => {
   ask.mockResolvedValue(answer())
   open()
   await send('x')
+  fireEvent.click(screen.getByRole('button', { name: 'Sửa' }))
   fireEvent.change(screen.getByLabelText(/^Last name/), { target: { value: '' } })
   expect(screen.getByRole('button', { name: 'Create' })).toBeDisabled()
 })
@@ -122,8 +124,55 @@ it('duplicates are listed with Open links and the button says Create anyway', as
   open()
   await send('x')
   expect(screen.getByText('Có thể trùng:')).toBeInTheDocument()
-  expect(screen.getByRole('link', { name: 'Open' })).toHaveAttribute('href', `/clients/${CLIENT}`)
+  expect(screen.getByRole('link', { name: 'Mở' })).toHaveAttribute('href', `/clients/${CLIENT}`)
   expect(screen.getByRole('button', { name: 'Create anyway' })).toBeInTheDocument()
+})
+
+it('the card is compact: filled fields are rows, flagged/missing ones are inputs, empty optional ones are behind a toggle', async () => {
+  ask.mockResolvedValue(answer())
+  open()
+  await send('x')
+  const card = screen.getByRole('region', { name: 'New client' })
+  // filled + clean: plain text, no input
+  expect(screen.queryByLabelText(/^First name/)).toBeNull()
+  expect(card).toHaveTextContent('Lan')
+  // the date is a real, editable ISO value (not an empty-looking placeholder) with an amber hint and a swap
+  const dob = screen.getByLabelText(/^Date of birth/) as HTMLInputElement
+  expect(dob.type).toBe('date')
+  expect(dob.value).toBe('1990-03-04')
+  expect(card).toHaveTextContent('Kiểm tra ngày: đọc là 4 Mar 1990')
+  fireEvent.click(screen.getByRole('button', { name: 'Đổi thành 3 Apr 1990' }))
+  expect(dob.value).toBe('1990-04-03')
+  expect(card).not.toHaveTextContent('Kiểm tra ngày')
+  // empty optional fields hidden until asked for
+  expect(screen.queryByLabelText('Marital status')).toBeNull()
+  fireEvent.click(screen.getByRole('button', { name: 'Thêm thông tin (1)' }))
+  expect(screen.getByLabelText('Marital status')).toBeInTheDocument()
+  await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Create' })))
+  expect(confirm.mock.calls[0][0].fields.find((f: { key: string }) => f.key === 'date_of_birth').value).toBe('1990-04-03')
+})
+
+it('messenger window: dialog, launcher when minimized, Esc minimizes, composer is focused, typing dots while waiting', async () => {
+  let release: (v: unknown) => void = () => {}
+  ask.mockReturnValue(new Promise((r) => (release = r)))
+  render(<AssistantProvider>{null}</AssistantProvider>)
+  expect(screen.queryByRole('dialog')).toBeNull()
+  fireEvent.click(screen.getByRole('button', { name: 'Mở AI Assistant' }))
+  expect(screen.getByRole('dialog', { name: 'AI Assistant' })).toBeInTheDocument()
+  expect(screen.getByText('Đang hoạt động')).toBeInTheDocument()
+  expect(box()).toHaveFocus()
+  fireEvent.change(box(), { target: { value: 'hi' } })
+  await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Send' })))
+  expect(screen.getByRole('status', { name: 'Thinking' })).toBeInTheDocument()
+  expect(Element.prototype.scrollIntoView).toHaveBeenCalled()
+  await act(async () => release(answer([], 'hello back')))
+  expect(screen.queryByRole('status', { name: 'Thinking' })).toBeNull()
+  fireEvent.keyDown(box(), { key: 'Escape' })
+  expect(screen.queryByRole('dialog')).toBeNull()
+  fireEvent.click(screen.getByRole('button', { name: 'Mở AI Assistant' }))
+  expect(screen.getByText('hello back')).toBeInTheDocument()
+  fireEvent.click(screen.getByRole('button', { name: 'Minimize' }))
+  expect(screen.queryByRole('dialog')).toBeNull()
 })
 
 it('shows a server error and clears the box on send; Enter sends, Shift+Enter does not', async () => {
