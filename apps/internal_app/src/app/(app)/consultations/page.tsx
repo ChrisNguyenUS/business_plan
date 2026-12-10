@@ -4,6 +4,7 @@ import ConsultationCard from '@/components/consultations/ConsultationCard'
 import { Headset } from 'lucide-react'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { EmptyState } from '@/components/ui/empty-state'
+import { getT } from '@/i18n/server'
 import { isUuid } from '@/lib/n400/lead-prefill'
 import {
   INBOX_TABS,
@@ -15,18 +16,14 @@ import {
 
 export const dynamic = 'force-dynamic'
 
-const TAB_LABELS: Record<InboxTab, string> = {
-  open: 'Open',
-  follow_up: 'Follow-up',
-  closed: 'Closed',
-}
-
 export default async function ConsultationsPage({
   searchParams,
 }: {
   searchParams: Promise<{ tab?: string; lead?: string }>
 }) {
   const params = await searchParams
+  const t = await getT()
+  const c = t.consultations
   const lead = isUuid(params.lead) ? params.lead : null
 
   const { rows: allRows, closedCapped, convertedClientIds } = await getConsultations(lead ?? undefined)
@@ -45,8 +42,8 @@ export default async function ConsultationsPage({
   const waiting = rows.filter((r) => r.status === 'new').length
   const visible = sortForTab(byTab[tab], tab)
   const leadQuery = lead ? `lead=${lead}` : ''
-  const tabHref = (t: InboxTab) => {
-    const q = [t === 'open' && !lead ? '' : `tab=${t}`, leadQuery].filter(Boolean).join('&')
+  const tabHref = (tabKey: InboxTab) => {
+    const q = [tabKey === 'open' && !lead ? '' : `tab=${tabKey}`, leadQuery].filter(Boolean).join('&')
     return q ? `/consultations?${q}` : '/consultations'
   }
 
@@ -54,50 +51,51 @@ export default async function ConsultationsPage({
     <>
       <PageHeader
         icon={Headset}
-        title="Consultations"
+        title={c.title}
+        navLabel={t.shell.breadcrumb}
         actions={
           <span className="text-xs text-fg-tertiary">
             {waiting === 0
               ? lead
-                ? 'Nothing waiting from this lead'
-                : 'Nobody waiting for a call'
+                ? c.waiting.noneLead
+                : c.waiting.none
               : lead
-                ? `${waiting} waiting for a call from this lead`
-                : `${waiting} waiting for a call`}
-            {closedCapped && tab === 'closed' && ' · Closed shows the 500 most recently updated'}
+                ? c.waiting.leadCount(waiting)
+                : c.waiting.count(waiting)}
+            {closedCapped && tab === 'closed' && c.waiting.closedCapped}
           </span>
         }
       />
       <div className="max-w-4xl space-y-4">
       {lead && (
         <p className="text-sm text-fg-secondary">
-          Showing requests from this lead ·{' '}
+          {c.showingLead}
           <Link
             href={tab === 'open' ? '/consultations' : `/consultations?tab=${tab}`}
             className="font-medium text-primary hover:underline"
           >
-            Show all
+            {c.showAll}
           </Link>
         </p>
       )}
 
-      <nav className="-mx-6 flex gap-4 border-b border-line px-6" aria-label="Inbox tabs">
-        {INBOX_TABS.map((t) => (
+      <nav className="-mx-6 flex gap-4 border-b border-line px-6" aria-label={c.tabsLabel}>
+        {INBOX_TABS.map((tabKey) => (
           <Link
-            key={t}
-            href={tabHref(t)}
-            aria-current={t === tab ? 'page' : undefined}
+            key={tabKey}
+            href={tabHref(tabKey)}
+            aria-current={tabKey === tab ? 'page' : undefined}
             className={`-mb-px border-b-2 py-2 text-sm transition-colors ${
-              t === tab ? 'border-fg font-medium text-fg' : 'border-transparent text-fg-tertiary hover:text-fg-secondary'
+              tabKey === tab ? 'border-fg font-medium text-fg' : 'border-transparent text-fg-tertiary hover:text-fg-secondary'
             }`}
           >
-            {TAB_LABELS[t]} <span className="text-fg-tertiary">{byTab[t].length}</span>
+            {c.tabs[tabKey]} <span className="text-fg-tertiary">{byTab[tabKey].length}</span>
           </Link>
         ))}
       </nav>
 
       {visible.length === 0 ? (
-        <EmptyState icon={Headset} title={`No ${TAB_LABELS[tab].toLowerCase()} requests`} />
+        <EmptyState icon={Headset} title={c.empty[tab]} />
       ) : (
         <div className="space-y-3">
           {visible.map((row) => (

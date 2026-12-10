@@ -5,6 +5,8 @@ import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
+import { useLang, useT } from '@/i18n/client'
+import { formatStamp } from '@/i18n/format'
 import { updateConsultation } from '@/actions/consultations'
 import {
   CONSULTATION_OUTCOMES,
@@ -12,7 +14,6 @@ import {
   OUTCOME_LABELS,
   STATUS_LABELS,
   daysSince,
-  updatedAgoLabel,
   topicLabel,
   type ConsultationOutcome,
   type ConsultationRow,
@@ -21,15 +22,6 @@ import {
 
 const fieldClass =
   'w-full rounded-md border border-line bg-background px-2.5 py-1.5 text-sm text-fg outline-none placeholder:text-fg-tertiary focus-visible:border-brand focus-visible:ring-2 focus-visible:ring-ring/30 disabled:opacity-50'
-
-function formatDate(value: string): string {
-  return new Date(value).toLocaleDateString('en-US', {
-    timeZone: 'America/Chicago',
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-  })
-}
 
 export default function ConsultationCard({
   row,
@@ -43,6 +35,10 @@ export default function ConsultationCard({
   showAge: boolean
 }) {
   const router = useRouter()
+  const dict = useT()
+  const t = dict.consultations
+  const c = t.card
+  const lang = useLang()
   const [status, setStatus] = useState(row.status)
   const [outcome, setOutcome] = useState(row.outcome ?? '')
   const [saving, setSaving] = useState(false)
@@ -93,7 +89,7 @@ export default function ConsultationCard({
             href={`/leads/${row.user_id}`}
             className="text-sm font-medium text-fg hover:underline"
           >
-            {row.name || 'Unnamed'}
+            {row.name || dict.leads.unnamed}
           </Link>
           <p className="text-xs text-fg-secondary mt-0.5">
             {row.phone ? (
@@ -101,17 +97,17 @@ export default function ConsultationCard({
                 {row.phone}
               </a>
             ) : (
-              'No phone'
+              c.noPhone
             )}
             {' · '}
-            {topicLabel(row.topic)}
-            {row.preferred_time ? ` · prefers ${row.preferred_time}` : ''}
+            {row.topic ? (t.topics[row.topic] ?? topicLabel(row.topic)) : topicLabel(row.topic)}
+            {row.preferred_time ? c.prefers(row.preferred_time) : ''}
           </p>
           <p className="text-[11px] text-fg-tertiary mt-0.5">
-            Requested {formatDate(row.created_at)}
-            {showAge && ` · ${updatedAgoLabel(daysSince(row.updated_at))}`}
+            {c.requested(formatStamp(row.created_at, lang))}
+            {showAge && ` · ${c.updatedAgo(daysSince(row.updated_at))}`}
             {needsOutcome && (
-              <span className="ml-1 font-semibold text-amber-700">· needs outcome</span>
+              <span className="ml-1 font-semibold text-amber-700">{c.needsOutcome}</span>
             )}
           </p>
         </div>
@@ -120,14 +116,14 @@ export default function ConsultationCard({
             <Button asChild variant="outline" size="sm" className="shrink-0">
               <Link href={`/clients/${clientId}`}>
                 <BadgeCheck aria-hidden />
-                View client
+                {dict.leads.viewClient}
               </Link>
             </Button>
           ) : (
             <Button asChild size="sm" className="shrink-0">
               <Link href={`/clients/new?fromLead=${row.user_id}`}>
                 <UserPlus aria-hidden />
-                Convert to Client
+                {dict.leads.convertToClient}
               </Link>
             </Button>
           ))}
@@ -135,7 +131,7 @@ export default function ConsultationCard({
 
       <div className="grid grid-cols-2 gap-3">
         <label className="text-xs text-fg-tertiary">
-          Status
+          {c.status}
           <select
             name="status"
             value={status}
@@ -147,13 +143,13 @@ export default function ConsultationCard({
           >
             {CONSULTATION_STATUSES.map((s: ConsultationStatus) => (
               <option key={s} value={s}>
-                {STATUS_LABELS[s]}
+                {t.statuses[s] ?? STATUS_LABELS[s]}
               </option>
             ))}
           </select>
         </label>
         <label className="text-xs text-fg-tertiary">
-          Outcome {!isDone && <span className="normal-case">(after Done)</span>}
+          {c.outcome} {!isDone && <span className="normal-case">{c.afterDone}</span>}
           <select
             name="outcome"
             value={outcome}
@@ -164,7 +160,7 @@ export default function ConsultationCard({
             <option value="">—</option>
             {CONSULTATION_OUTCOMES.map((o: ConsultationOutcome) => (
               <option key={o} value={o}>
-                {OUTCOME_LABELS[o]}
+                {t.outcomes[o] ?? OUTCOME_LABELS[o]}
               </option>
             ))}
           </select>
@@ -176,7 +172,7 @@ export default function ConsultationCard({
         name="note"
         defaultValue={row.note ?? ''}
         rows={2}
-        placeholder="Note (what was discussed, when to call back…)"
+        placeholder={c.notePlaceholder}
         className={fieldClass}
       />
       {isDone && outcome && (
@@ -185,7 +181,7 @@ export default function ConsultationCard({
           name="outcome_note"
           defaultValue={row.outcome_note ?? ''}
           rows={2}
-          placeholder="Outcome note"
+          placeholder={c.outcomeNote}
           className={fieldClass}
         />
       )}
@@ -193,12 +189,12 @@ export default function ConsultationCard({
       <div className="flex items-center justify-end gap-3">
         {saved && (
           <p role="status" className="text-xs text-emerald-700 font-medium">
-            Saved
+            {c.saved}
           </p>
         )}
         {error && <p className="text-xs text-red-600 font-medium">{error}</p>}
         <Button type="submit" size="sm" disabled={saving}>
-          {saving ? 'Saving…' : 'Save'}
+          {saving ? c.saving : c.save}
         </Button>
       </div>
     </form>
