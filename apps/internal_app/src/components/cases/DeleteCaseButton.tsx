@@ -4,12 +4,13 @@ import { Button } from '@/components/ui/button'
 import { Trash2 } from 'lucide-react'
 import { useState, useTransition } from 'react'
 import { deleteCase } from '@/actions/cases'
-import { useT } from '@/i18n/client'
+import { useT, useErr } from '@/i18n/client'
 
 
 /** Admin-only. Deleting a case also deletes its forms, documents and status history. */
 export default function DeleteCaseButton({ id }: { id: string }) {
   const t = useT()
+  const tr = useErr()
   const [error, setError] = useState<string | null>(null)
   const [pending, startTransition] = useTransition()
 
@@ -23,7 +24,7 @@ export default function DeleteCaseButton({ id }: { id: string }) {
     startTransition(async () => {
       // On success the action redirects to /cases and never returns.
       const result = await deleteCase(id)
-      if (!result.ok) setError(result.error)
+      if (!result.ok) setError(tr(result.error))
     })
   }
 

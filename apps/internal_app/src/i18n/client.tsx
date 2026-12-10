@@ -19,3 +19,8 @@ export function useLang(): Lang {
 export function useT() {
   return dictionaryFor(useLang())
 }
+
+/** Translates a message the server or a parser returned in `error` (see message-catalog.ts). */
+export function useErr() {
+  return useT().err
+}

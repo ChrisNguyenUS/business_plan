@@ -3,7 +3,7 @@
 import { useRef, useState, useTransition } from 'react'
 import { unstable_rethrow } from 'next/navigation'
 import { cn } from 'cn'
-import { useT } from '@/i18n/client'
+import { useT, useErr } from '@/i18n/client'
 import type { Result } from '@/lib/jobs/types'
 import { SaveWarning } from './save-warning'
 
@@ -31,6 +31,7 @@ export function InlineText({
   className?: string
 }) {
   const t = useT()
+  const tr = useErr()
   const [shown, setShown] = useState(value)
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState('')
@@ -65,7 +66,7 @@ export function InlineText({
     }
     const parsed = validate(draft)
     if (!parsed.ok) {
-      setFormatError(parsed.error)
+      setFormatError(tr(parsed.error))
       return
     }
     close(refocus)
@@ -76,7 +77,7 @@ export function InlineText({
     startTransition(async () => {
       try {
         const result = await onSave(parsed.value)
-        if (!result.ok) throw new Error(result.error)
+        if (!result.ok) throw new Error(tr(result.error))
         setShown(result.value.value)
       } catch (err) {
         unstable_rethrow(err)

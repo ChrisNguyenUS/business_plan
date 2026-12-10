@@ -14,7 +14,7 @@ import { deleteTask, setTaskDone, updateTask } from '@/actions/tasks'
 import { dueTone } from '@/lib/tasks/dates'
 import { recordHref, type TaskRow } from '@/lib/tasks/types'
 import { parseDueOn, parseTaskTitle } from '@/lib/tasks/validation'
-import { useLang, useT } from '@/i18n/client'
+import { useLang, useT, useErr } from '@/i18n/client'
 import { formatDate } from '@/i18n/format'
 
 const TONE_CLASS = { overdue: 'text-red-600', today: 'text-amber-600' } as const
@@ -27,6 +27,7 @@ export function taskKey(task: TaskRow): string {
 /** One task: tick done (shown at once, put back if refused), edit title/date in place, delete after a confirm. */
 export function TaskItem({ task, today, showRecord = false }: { task: TaskRow; today: string; showRecord?: boolean }) {
   const dict = useT()
+  const tr = useErr()
   const t = dict.tasks
   const lang = useLang()
   const [done, setDone] = useState(task.done_at !== null)
@@ -41,7 +42,7 @@ export function TaskItem({ task, today, showRecord = false }: { task: TaskRow; t
     startTransition(async () => {
       try {
         const result = await call()
-        if (!result.ok) throw new Error(result.error)
+        if (!result.ok) throw new Error(tr(result.error ?? ''))
       } catch (err) {
         unstable_rethrow(err)
         undo()

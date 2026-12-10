@@ -10,7 +10,7 @@ import { proposeClientFieldsFromNote } from '@/actions/ai'
 import { CLIENT_AI_FIELDS } from '@/lib/ai/fields'
 import { MAX_NOTE_CHARS } from '@/lib/ai/propose'
 import type { ValidatedProposals } from '@/lib/ai/validate'
-import { useT } from '@/i18n/client'
+import { useT, useErr } from '@/i18n/client'
 
 type Control = HTMLInputElement | HTMLSelectElement
 
@@ -27,6 +27,7 @@ interface Props {
 
 export function FillFromNote({ formRef, onAbroad }: Props) {
   const t = useT().ai
+  const tr = useErr()
   const fill = t.fill
   const [open, setOpen] = useState(false)
   const [note, setNote] = useState('')
@@ -46,7 +47,7 @@ export function FillFromNote({ formRef, onAbroad }: Props) {
     try {
       const res = await proposeClientFieldsFromNote(note, current)
       if (!res.ok) {
-        setError(res.error)
+        setError(tr(res.error))
         return
       }
       setResult(res.value)

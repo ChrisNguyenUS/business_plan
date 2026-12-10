@@ -3,7 +3,7 @@
 import { useState, useTransition } from 'react'
 import { unstable_rethrow } from 'next/navigation'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
-import { useT } from '@/i18n/client'
+import { useT, useErr } from '@/i18n/client'
 import type { Result } from '@/lib/jobs/types'
 import { SaveWarning } from './save-warning'
 
@@ -22,6 +22,7 @@ export function InlineSelect({
   onSave: (value: string) => Promise<Result<unknown>>
 }) {
   const t = useT()
+  const tr = useErr()
   const [shown, setShown] = useState(value)
   const [failed, setFailed] = useState<string | null>(null)
   const [pending, startTransition] = useTransition()
@@ -34,7 +35,7 @@ export function InlineSelect({
     startTransition(async () => {
       try {
         const result = await onSave(next)
-        if (!result.ok) throw new Error(result.error)
+        if (!result.ok) throw new Error(tr(result.error))
       } catch (err) {
         unstable_rethrow(err)
         setShown(before)

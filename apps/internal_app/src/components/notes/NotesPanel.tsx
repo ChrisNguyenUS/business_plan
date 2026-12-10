@@ -6,7 +6,7 @@ import { X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
 import { addNote, deleteNote } from '@/actions/notes'
-import { useLang, useT } from '@/i18n/client'
+import { useLang, useT, useErr } from '@/i18n/client'
 import { formatNoteTime, type NoteRecord, type NoteRow } from '@/lib/notes/types'
 import { parseNoteBody } from '@/lib/notes/validation'
 
@@ -23,6 +23,7 @@ export function NotesPanel({
   isAdmin: boolean
 }) {
   const dict = useT()
+  const tr = useErr()
   const t = dict.notes
   const lang = useLang()
   const [body, setBody] = useState('')
@@ -35,7 +36,7 @@ export function NotesPanel({
     startTransition(async () => {
       try {
         const result = await action()
-        if (!result.ok) return setError(result.error ?? dict.common.saveFailed)
+        if (!result.ok) return setError(result.error ? tr(result.error) : dict.common.saveFailed)
         onDone?.()
       } catch (err) {
         unstable_rethrow(err)
@@ -47,7 +48,7 @@ export function NotesPanel({
   function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const parsed = parseNoteBody(body)
-    if (!parsed.ok) return setError(parsed.error)
+    if (!parsed.ok) return setError(tr(parsed.error))
     call(() => addNote(record, parsed.value), () => setBody(''))
   }
 

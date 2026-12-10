@@ -4,11 +4,12 @@ import { Button } from '@/components/ui/button'
 import { Trash2 } from 'lucide-react'
 import { useState, useTransition } from 'react'
 import { deleteClient } from '@/actions/clients'
-import { useT } from '@/i18n/client'
+import { useT, useErr } from '@/i18n/client'
 
 /** Admin-only. The server refuses while the client still has cases or jobs. */
 export default function DeleteClientButton({ id, name }: { id: string; name: string }) {
   const t = useT()
+  const tr = useErr()
   const [error, setError] = useState<string | null>(null)
   const [pending, startTransition] = useTransition()
 
@@ -18,7 +19,7 @@ export default function DeleteClientButton({ id, name }: { id: string; name: str
     startTransition(async () => {
       // On success the action redirects to /clients and never returns.
       const result = await deleteClient(id)
-      if (!result.ok) setError(result.error)
+      if (!result.ok) setError(tr(result.error))
     })
   }
 

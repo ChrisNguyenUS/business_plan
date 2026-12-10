@@ -5,7 +5,7 @@ import { unstable_rethrow } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { addTask } from '@/actions/tasks'
-import { useT } from '@/i18n/client'
+import { useT, useErr } from '@/i18n/client'
 import type { TaskLink } from '@/lib/tasks/types'
 import { FOCUS_NEW_TASK_EVENT } from '@/lib/tasks/focus'
 import { parseDueOn, parseTaskTitle } from '@/lib/tasks/validation'
@@ -13,6 +13,7 @@ import { parseDueOn, parseTaskTitle } from '@/lib/tasks/validation'
 /** Title + optional date; Enter or Add saves. The new task appears when the page refreshes. */
 export function AddTaskRow({ link, autoFocus = false }: { link: TaskLink | null; autoFocus?: boolean }) {
   const t = useT().tasks
+  const tr = useErr()
   const titleRef = useRef<HTMLInputElement>(null)
   useEffect(() => {
     if (!autoFocus) return
@@ -29,14 +30,14 @@ export function AddTaskRow({ link, autoFocus = false }: { link: TaskLink | null;
   function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const parsedTitle = parseTaskTitle(title)
-    if (!parsedTitle.ok) return setError(parsedTitle.error)
+    if (!parsedTitle.ok) return setError(tr(parsedTitle.error))
     const parsedDue = parseDueOn(due)
-    if (!parsedDue.ok) return setError(parsedDue.error)
+    if (!parsedDue.ok) return setError(tr(parsedDue.error))
     setError(null)
     startTransition(async () => {
       try {
         const result = await addTask({ title: parsedTitle.value, due_on: parsedDue.value ?? '', link })
-        if (!result.ok) return setError(result.error)
+        if (!result.ok) return setError(tr(result.error))
         setTitle('')
         setDue('')
       } catch (err) {
