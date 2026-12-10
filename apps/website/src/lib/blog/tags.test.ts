@@ -65,12 +65,14 @@ describe("tax hashtags", () => {
 describe("documents hashtags", () => {
   it("lists the documents hashtags in registry order", () => {
     expect(tagsInCategory("documents").map((t) => t.key)).toEqual([
-      "ssn-and-id", "birth-and-newborn", "passport", "banking-and-credit",
+      "ssn-and-id", "birth-and-newborn", "passport", "banking-and-credit", "drivers-license", "notary-and-translation",
     ]);
   });
 
   it("builds localized paths for them", () => {
     expect(tagPath("vi", "passport")).toBe("/vi/blog/chu-de/ho-chieu");
+    expect(tagPath("vi", "drivers-license")).toBe("/vi/blog/chu-de/bang-lai-xe");
+    expect(tagBySlug("en", "notary-and-translation")?.category).toBe("documents");
     expect(tagPath("en", "ssn-and-id")).toBe("/en/blog/topics/ssn-and-id");
     expect(tagBySlug("vi", "ngan-hang-tin-dung")?.key).toBe("banking-and-credit");
   });
