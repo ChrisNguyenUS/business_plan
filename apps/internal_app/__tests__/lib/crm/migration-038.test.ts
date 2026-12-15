@@ -93,4 +93,15 @@ describe('migration 038 access', () => {
   it('refuses to delete a client that a prospect was converted into', () => {
     expect(sql).toMatch(/converted_client_id\s+uuid UNIQUE REFERENCES public\.clients\(id\) ON DELETE RESTRICT/)
   })
+
+  it('indexes last_contacted_at', () => {
+    expect(sql).toMatch(/CREATE INDEX crm_prospects_last_contacted_idx ON public\.crm_prospects \(last_contacted_at\);/)
+  })
+
+  it('clears the conversion link when an admin unsigns a prospect', () => {
+    const guard = /CREATE FUNCTION public\.crm_guard_stage\(\)[\s\S]*?\$\$;/.exec(sql)
+    expect(guard).not.toBeNull()
+    expect(guard![0]).toMatch(/NEW\.converted_client_id := NULL;/)
+    expect(guard![0]).toMatch(/NEW\.converted_eb3_case_id := NULL;/)
+  })
 })

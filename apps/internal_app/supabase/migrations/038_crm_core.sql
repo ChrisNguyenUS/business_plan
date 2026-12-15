@@ -65,6 +65,7 @@ CREATE INDEX crm_prospects_created_by_idx     ON public.crm_prospects (created_b
 CREATE INDEX crm_prospects_phone_norm_idx     ON public.crm_prospects (phone_normalized);
 CREATE INDEX crm_prospects_facebook_url_idx   ON public.crm_prospects (facebook_url);
 CREATE INDEX crm_prospects_eb3_case_idx       ON public.crm_prospects (converted_eb3_case_id);
+CREATE INDEX crm_prospects_last_contacted_idx ON public.crm_prospects (last_contacted_at);
 
 CREATE TABLE public.crm_interactions (
   id                  uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -142,6 +143,11 @@ BEGIN
     END IF;
     IF OLD.stage = 'signed' AND NOT public.is_admin() THEN
       RAISE EXCEPTION 'crm_unsign_admin_only' USING ERRCODE = 'check_violation';
+    END IF;
+    IF OLD.stage = 'signed' THEN
+      -- Admin unsign: drop the link so the client can be deleted (RESTRICT) and re-converted later.
+      NEW.converted_client_id := NULL;
+      NEW.converted_eb3_case_id := NULL;
     END IF;
     NEW.stage_changed_at := now();
   END IF;
