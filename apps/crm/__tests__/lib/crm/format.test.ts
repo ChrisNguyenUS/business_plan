@@ -1,7 +1,10 @@
 // apps/crm/__tests__/lib/crm/format.test.ts
-import { chicagoInputValue, formatChicago, formatChicagoDate, fromChicagoInput } from '@/lib/crm/format'
+import { chicagoInputValue, formatChicagoDayLong, formatChicago, formatChicagoDate, fromChicagoInput } from '@/lib/crm/format'
 
 describe('format', () => {
+  it('writes the Today chip in Chicago time', () => {
+    expect(formatChicagoDayLong(new Date('2026-01-14T18:00:00Z'))).toBe('Thứ Tư, 14/01/2026 (Chicago)')
+  })
   it('shows Chicago wall time, day first', () => {
     expect(formatChicago('2026-12-15T05:30:00Z')).toBe('14/12 23:30')
     expect(formatChicagoDate('2026-12-15T05:30:00Z')).toBe('14/12/2026')

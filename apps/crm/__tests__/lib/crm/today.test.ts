@@ -1,5 +1,5 @@
 // apps/crm/__tests__/lib/crm/today.test.ts
-import { buildToday } from '@/lib/crm/today'
+import { buildToday, todayKpis } from '@/lib/crm/today'
 import { ME, NOW, OTHER, daysAgo, prospect } from './fixtures'
 
 describe('buildToday', () => {
@@ -40,5 +40,25 @@ describe('buildToday', () => {
   it('is empty when everyone is fine or closed', () => {
     const s = buildToday([fine, lost], new Map(), NOW, null)
     expect(s).toEqual({ appointments: [], unclaimed: [], overdue: [], due: [] })
+  })
+})
+
+describe('todayKpis', () => {
+  const hot = prospect({ stage: 'hot', last_contacted_at: daysAgo(6) })
+  const othersHot = prospect({ stage: 'hot', owner_id: OTHER, last_contacted_at: daysAgo(1) })
+  const unclaimed = prospect({ stage: 'new', owner_id: null, created_at: daysAgo(2) })
+  const callToday = prospect({ stage: 'consulting', last_contacted_at: daysAgo(1), next_follow_up_on: '2026-12-15' })
+  const callLate = prospect({ stage: 'consulting', last_contacted_at: daysAgo(1), next_follow_up_on: '2026-12-13' })
+  const appt = prospect({ stage: 'appointment', appointment_at: '2026-12-15T21:00:00Z' })
+  const all = [hot, othersHot, unclaimed, callToday, callLate, appt]
+
+  it('counts the queue, callbacks, appointments and open hot prospects', () => {
+    const s = buildToday(all, new Map(), NOW, null)
+    expect(todayKpis(s, all, null)).toEqual({ needsAction: 4, callBack: 2, appointments: 1, hot: 2 })
+  })
+
+  it('hot follows the "mine" scope', () => {
+    const s = buildToday(all, new Map(), NOW, ME)
+    expect(todayKpis(s, all, ME).hot).toBe(1)
   })
 })

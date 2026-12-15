@@ -13,6 +13,13 @@ export function formatChicagoDate(iso: string): string {
   return DATE.format(new Date(iso))
 }
 
+const WEEKDAY = new Intl.DateTimeFormat('vi-VN', { timeZone: TZ, weekday: 'long' })
+
+/** "Thứ Ba, 14/01/2026 (Chicago)": the chip on the Today page. */
+export function formatChicagoDayLong(d: Date): string {
+  return `${WEEKDAY.format(d)}, ${DATE.format(d)} (Chicago)`
+}
+
 const PARTS = new Intl.DateTimeFormat('en-US', {
   timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23',
 })

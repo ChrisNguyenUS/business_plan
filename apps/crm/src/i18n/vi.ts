@@ -32,6 +32,9 @@ export const vi = {
   outcome: { reached: 'Nói chuyện được', no_answer: 'Không bắt máy / chưa trả lời', callback: 'Khách hẹn gọi lại' },
   today: {
     title: 'Hôm nay',
+    subtitle: 'Công việc cần xử lý hôm nay · Giờ: America/Chicago',
+    kpiNeeds: 'Cần xử lý', kpiCallBack: 'Cần gọi lại', kpiAppointments: 'Có lịch hẹn', kpiHot: 'Quan tâm cao',
+    todoCol: 'Việc cần làm',
     mine: 'Của tôi',
     all: 'Tất cả',
     appointments: 'Lịch hẹn hôm nay',
@@ -44,11 +47,14 @@ export const vi = {
     lastAttempt: (when: string) => `Liên lạc lần cuối ${when} (chưa nói chuyện được)`,
   },
   list: {
-    title: 'Khách',
+    title: 'Danh sách khách hàng',
+    subtitle: 'Quản lý toàn bộ khách hàng tiềm năng',
+    add: '+ Thêm khách',
+    shown: (n: number) => `Hiển thị ${n} khách`,
     search: 'Tìm tên, số điện thoại, tên Facebook',
-    allStages: 'Mọi bước', allOwners: 'Mọi người', me: 'Của tôi', noOwner: 'Chưa ai nhận',
-    allColors: 'Mọi màu', allSources: 'Mọi nguồn', empty: 'Không có khách nào khớp bộ lọc.',
-    lastContact: 'Nói chuyện lần cuối', owner: 'Phụ trách', stageCol: 'Bước', name: 'Tên',
+    allStages: 'Bước: Tất cả', allOwners: 'Người phụ trách: Tất cả', me: 'Của tôi', noOwner: 'Chưa ai nhận',
+    allColors: 'Màu: Tất cả', allSources: 'Nguồn: Tất cả', colorLabel: 'Màu', sourceCol: 'Nguồn', followCol: 'Theo dõi', empty: 'Không có khách nào khớp bộ lọc.',
+    lastContact: 'Nói chuyện lần cuối', owner: 'Người phụ trách', stageCol: 'Bước', name: 'Khách hàng',
     truncated: 'Đang hiện 2000 khách đầu tiên. Báo admin để dọn bớt khách cũ.',
   },
   form: {

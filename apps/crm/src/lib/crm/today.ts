@@ -2,6 +2,8 @@
 import { followUpStatus, type FollowUp } from '@/lib/followup/status'
 import type { Prospect } from './types'
 
+export type TodayKpis = { needsAction: number; callBack: number; appointments: number; hot: number }
+
 export type TodayRow = { prospect: Prospect; follow: FollowUp; lastQuestion: string | null }
 export type TodaySections = { appointments: TodayRow[]; unclaimed: TodayRow[]; overdue: TodayRow[]; due: TodayRow[] }
 
@@ -27,4 +29,15 @@ export function buildToday(prospects: Prospect[], lastQuestions: Map<string, str
   const due = rest.filter((r) => r.follow.level === 'yellow').sort(oldestFirst)
 
   return { appointments, unclaimed, overdue, due }
+}
+
+/** The four KPI cards, from data already loaded (no extra query). `hot` = open hot prospects in the same scope as the queue. */
+export function todayKpis(s: TodaySections, prospects: Prospect[], mineOnly: string | null): TodayKpis {
+  const queue = [...s.appointments, ...s.unclaimed, ...s.overdue, ...s.due]
+  return {
+    needsAction: s.overdue.length + s.due.length + s.unclaimed.length,
+    callBack: queue.filter((r) => r.follow.reason === 'follow_up_today' || r.follow.reason === 'follow_up_overdue').length,
+    appointments: s.appointments.length,
+    hot: prospects.filter((p) => p.stage === 'hot' && (mineOnly === null || p.owner_id === mineOnly || p.owner_id === null)).length,
+  }
 }
