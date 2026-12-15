@@ -9,12 +9,15 @@ import { CallButton } from './CallButton'
 import { StagePill } from './StagePill'
 import { OwnerControl } from './OwnerControl'
 import { LogInteractionSheet } from './LogInteractionSheet'
+import { ConvertDialog } from './ConvertDialog'
+import { UnsignButton } from './UnsignButton'
 import { ConvertOpenContext } from './PipelineCard'
 import { vi } from '@/i18n/vi'
 
 /** Header plus the page body (children), so cards in the body can open the convert dialog. */
 export function ProspectHeader({ prospect: p, team, isAdmin, children }: { prospect: Prospect; team: TeamMember[]; isAdmin: boolean; children?: React.ReactNode }) {
   const [convertOpen, setConvertOpen] = useState(false)
+  const [reused, setReused] = useState(false)
   return (
     <ConvertOpenContext.Provider value={() => setConvertOpen(true)}>
       <header className="flex flex-col gap-3">
@@ -42,8 +45,22 @@ export function ProspectHeader({ prospect: p, team, isAdmin, children }: { prosp
             {p.stage !== 'signed' && <LogInteractionSheet prospectId={p.id} stage={p.stage} onPickSigned={() => setConvertOpen(true)} />}
           </div>
         </div>
-        {/* Task 10 renders the ConvertDialog / converted banner here, using convertOpen, setConvertOpen and isAdmin. */}
-        <span hidden data-convert-open={convertOpen} data-admin={isAdmin} />
+        {p.converted_client_id !== null ? (
+          <div className="flex flex-wrap items-center gap-3 rounded-xl border border-violet-200 bg-violet-50 p-3 text-sm text-violet-900">
+            <span>{vi.detail.converted}</span>
+            {reused && <span>{vi.convert.reused}</span>}
+            {isAdmin && (p.converted_eb3_case_id ? (
+              <a href={`https://app.mannaos.com/eb3/${p.converted_eb3_case_id}`} target="_blank" rel="noopener noreferrer" className="underline">
+                {vi.detail.openEb3}
+              </a>
+            ) : (
+              <span>{vi.detail.eb3Missing}</span>
+            ))}
+            {isAdmin && <UnsignButton prospectId={p.id} />}
+          </div>
+        ) : (
+          <ConvertDialog prospect={p} open={convertOpen} onOpenChange={setConvertOpen} onConverted={(r) => setReused(r.already)} />
+        )}
       </header>
       {children}
     </ConvertOpenContext.Provider>

@@ -97,6 +97,8 @@ export const vi = {
     help: 'Tạo client + hồ sơ EB-3 trong app nội bộ. Người nộp kèm được ghi vào ghi chú của hồ sơ.',
     fullNameHint: (name: string) => `Họ tên đã ghi: ${name}. Tách Họ và Tên đúng như trên giấy tờ.`,
     reused: 'Dùng lại client và hồ sơ EB-3 đã có của khách này.',
+    applicant: 'Thông tin người nộp chính',
+    info: 'Thông tin này sẽ được tạo trong hồ sơ client và EB-3 case.',
   },
   errors: {
     generic: 'Có lỗi, thử lại.',
