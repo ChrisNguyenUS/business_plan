@@ -1,7 +1,7 @@
 # Manna CRM — CRM bán hàng EB-3 cho sale
 
 > PRD + kiến trúc (L0–L3). L4 ở file riêng: `crm-L4.md` (cùng thư mục).
-> Ngày: 2026-12-14 · Trạng thái: chờ owner duyệt · App mới: `apps/crm` (crm.mannaos.com) · Database: dùng chung Supabase với website + internal_app.
+> Ngày: 2026-12-14 · Trạng thái: owner đã duyệt; sửa lần 2 ngày 2026-12-15 theo review Plan 2 (xem §11) · App mới: `apps/crm` (crm.mannaos.com) · Database: dùng chung Supabase với website + internal_app.
 
 ---
 
@@ -53,7 +53,7 @@
 
 ### Story 1: Sale bắt đầu ngày làm việc
 - **Vai trò:** sale.
-- **Luồng:** mở crm.mannaos.com → trang **Hôm nay**: (1) lịch hẹn hôm nay, (2) khách mới chưa ai nhận, (3) cần follow-up đỏ trước vàng sau. Mỗi dòng có tên, bước, "X ngày chưa nói chuyện", câu "khách hỏi gì" gần nhất, nút 📞 (`tel:`).
+- **Luồng:** mở crm.mannaos.com → trang **Hôm nay** là hàng việc cần làm: (1) lịch hẹn hôm nay, (2) khách mới chưa ai nhận, (3) quá hạn (đỏ: trễ hẹn, quá ngày hẹn gọi lại, quá mốc đỏ), (4) đến hạn hôm nay (vàng: ngày hẹn gọi lại là hôm nay, tới mốc vàng). Mỗi dòng có tên, bước, "X ngày chưa nói chuyện", câu "khách hỏi gì" gần nhất, nút 📞 (`tel:`).
 - **Chấp nhận khi:**
   - Màu tính theo giờ hiện tại lúc tải trang (không cần cron).
   - Bộ chọn **Của tôi / Tất cả**, mặc định là Của tôi.
@@ -62,9 +62,10 @@
 
 ### Story 2: Ghi lần nói chuyện
 - **Vai trò:** sale, ngay sau cuộc gọi.
-- **Luồng:** chi tiết khách → nút cố định **"+ Ghi lần nói chuyện"** → khung trượt: lúc nào (mặc định bây giờ), bao lâu, kênh (4 nút), nhãn (chạm chọn), **Khách hỏi gì**, **Cần lưu ý**, đổi bước (tùy chọn; bước Hẹn gặp hiện ô ngày giờ hẹn, bước Không tiếp tục bắt buộc chọn lý do) → Lưu.
+- **Luồng:** chi tiết khách → nút cố định **"+ Ghi lần nói chuyện"** → khung trượt: **kết quả** (Nói chuyện được / Không bắt máy – chưa trả lời / Khách hẹn gọi lại; mặc định Nói chuyện được), lúc nào (mặc định bây giờ, giờ Chicago), bao lâu, kênh (4 nút), nhãn (chạm chọn), **Khách hỏi gì**, **Cần lưu ý**, **Hẹn gọi lại ngày** (tùy chọn; bắt buộc khi kết quả là "Khách hẹn gọi lại"), đổi bước (tùy chọn; bước Hẹn gặp hiện ô ngày giờ hẹn, bước Không tiếp tục bắt buộc chọn lý do) → Lưu.
 - **Chấp nhận khi:**
-  - Lưu xong thì `last_contacted_at` cập nhật (trigger) và màu về ⚪.
+  - Lưu xong với kết quả "Nói chuyện được" thì `last_contacted_at` cập nhật (trigger) và màu về ⚪. Kết quả "Không bắt máy" hoặc "Hẹn gọi lại" chỉ cập nhật `last_attempt_at`, **không** làm màu về ⚪ (khách vẫn chưa được nói chuyện).
+  - Mỗi lần ghi thay `next_follow_up_on` bằng ngày sale vừa chọn (để trống thì xóa ngày cũ, vì lần liên lạc này đã xử lý lời hẹn trước).
   - Đổi bước + lần nói chuyện lưu trong **một transaction**; lỗi một phần thì không lưu gì.
   - `occurred_at` trong tương lai bị từ chối (cho lệch tối đa 5 phút vì đồng hồ máy).
   - Lỗi hiện bằng tiếng Việt.
@@ -72,6 +73,7 @@
 ### Story 3: Thêm khách mới
 - **Luồng:** Danh sách → **Thêm khách** → họ tên (bắt buộc), số điện thoại, tên/link Facebook, nguồn, người phụ trách (mặc định là mình) → Lưu → mở trang chi tiết.
 - **Chấp nhận khi:**
+  - Sale chỉ chọn được "Mình" hoặc "Chưa ai nhận"; admin chọn được bất kỳ ai trong đội (luật người phụ trách ở §6).
   - Số điện thoại (đã chuẩn hóa) hoặc link Facebook trùng với khách có sẵn thì cảnh báo "Khách này có thể đã tồn tại → xem", vẫn cho lưu nếu sale xác nhận (vợ chồng có thể dùng chung số).
 
 ### Story 4: Khách ký → chuyển thành client
@@ -79,7 +81,9 @@
 - **Chấp nhận khi:**
   - Một lần gọi RPC tạo `clients` + `eb3_cases` (stage `screening`), gắn `source_prospect_id`, đặt prospect thành `signed`, ghi `converted_*`. Tất cả hoặc không gì cả.
   - Bấm lại (hoặc mạng gửi lại) thì trả về đúng client/case cũ, không tạo bản thứ hai.
-  - Sale thấy "✅ Đã chuyển thành client", **không** có link sang internal_app. Admin thấy link "Mở hồ sơ EB-3".
+  - Sale thấy "✅ Đã chuyển thành client", **không** có link sang internal_app. Admin thấy link "Mở hồ sơ EB-3" (nếu hồ sơ đã bị xóa trong internal_app thì hiện "Hồ sơ EB-3 không còn") và nút **"Đưa khỏi Đã ký"**.
+  - Form **không** đoán Họ/Tên từ họ tên đầy đủ: hai ô để trống, hiện họ tên đầy đủ để sale tự tách.
+  - Nếu khách từng được chuyển rồi bị admin đưa khỏi Đã ký, lần chuyển lại dùng lại client + hồ sơ EB-3 cũ và báo rõ "Dùng lại client và hồ sơ EB-3 đã có".
   - Sau khi chuyển, sale vẫn không SELECT được `clients`/`eb3_cases`.
 
 ### Story 5 (giai đoạn 5): Tin nhắn ChatbotX vào CRM
@@ -100,7 +104,7 @@
 | Hôm nay | Hẹn hôm nay, chưa ai nhận, đỏ/vàng | Must | Bảng |
 | Danh sách khách | Tìm, lọc (bước/người phụ trách/màu/nguồn), sắp gấp nhất | Must | Bảng |
 | Thêm/sửa khách | Form nhanh + cảnh báo trùng | Must | Bảng |
-| Chi tiết khách | Thông tin, gia đình (cảnh báo con ≥ 21), ghi chú chung, dòng thời gian | Must | Bảng |
+| Chi tiết khách | Thông tin, gia đình (con từ 17 tuổi: "cần kiểm tra nguy cơ Age-Out / CSPA"), ghi chú chung, dòng thời gian | Must | Bảng |
 | Ghi lần nói chuyện | Khung trượt + đổi bước trong cùng form | Must | Bảng |
 | Màu follow-up | Hàm thuần `followUpStatus` | Must | — |
 | Chuyển thành client | RPC + form | Must | Bảng |
@@ -123,6 +127,10 @@ Key (code + DB) và nhãn tiếng Việt:
 
 Quy tắc đếm "X ngày" theo **ngày lịch giờ America/Chicago**, không theo 24 giờ. Mốc đặt trong `src/lib/followup/thresholds.ts`, đổi không cần migration. Bước `appointment` không có ngày hẹn thì áp mốc của `hot`.
 
+**Ngày hẹn gọi lại (`next_follow_up_on`, date, migration 040)** đứng trước mốc theo bước: ngày đó sau hôm nay → ⚪ (sale đã hẹn, không nhắc); đúng hôm nay → 🟡 "Hẹn gọi lại hôm nay"; đã qua → 🔴 "Quá hẹn gọi lại". Lịch hẹn của bước `appointment` vẫn xét trước ngày hẹn gọi lại.
+
+**Kết quả lần liên lạc (`crm_interactions.outcome`, migration 040):** `reached` (Nói chuyện được), `no_answer` (Không bắt máy / chưa trả lời), `callback` (Khách hẹn gọi lại). Chỉ `reached` tính vào `last_contacted_at`; mọi kết quả tính vào `last_attempt_at` (hiện "Liên lạc lần cuối" trên thẻ khách).
+
 ### Nhãn khách hỏi (`topics`)
 `cost` Chi phí · `wait_time` Thời gian chờ · `documents` Giấy tờ · `employer` Công việc/chủ lao động · `location` Bang/nơi làm · `dependents` Người nộp kèm · `visa_bulletin` Visa Bulletin · `other` Khác.
 
@@ -137,7 +145,7 @@ Quy tắc đếm "X ngày" theo **ngày lịch giờ America/Chicago**, không t
 ```
 /login
 /today                      Hôm nay (trang mặc định sau đăng nhập)
-/prospects                  Danh sách (?stage=&owner=&color=&source=&q=)
+/prospects                  Danh sách (?stage=&owner=&color=&source=; ô tìm kiếm chỉ lọc trên máy, không lên URL)
 /prospects/new              Thêm khách
 /prospects/[id]             Chi tiết + khung trượt "Ghi lần nói chuyện" + form "Chuyển thành client"
 ```
@@ -357,6 +365,10 @@ L4 bắt buộc (webhook, retry, idempotency, ghi đồng thời): xem `crm-L4.m
 - **internal_app `src/proxy.ts`:** đổi từ "chặn `client`" sang "chỉ cho `admin`,`staff`"; vai trò khác thì về `/login?error=not_staff`.
 - **crm `src/proxy.ts`:** chỉ cho `admin`,`sales`; khác thì về `/login?error=not_crm`.
 - **website proxy:** đã là danh sách cho phép theo từng khu (admin → admin; portal/N400 → client|admin), nên `sales` bị chặn mọi khu có bảo vệ. Không cần sửa, nhưng thêm test xác nhận.
+- **Người phụ trách (`owner_id`, migration 040):** mọi admin + sale xem được mọi khách, ghi lần nói chuyện, sửa thông tin và đổi bước cho bất kỳ khách nào (đội nhỏ, hay gọi thay nhau). Riêng `owner_id`:
+  - sale chỉ được **nhận** khách đang chưa ai nhận (NULL → chính mình), qua RPC `crm_claim_prospect` (một câu `UPDATE … WHERE owner_id IS NULL`, hai người bấm cùng lúc thì người sau nhận lỗi "vừa được người khác nhận");
+  - khi tạo khách, sale chỉ đặt được mình hoặc NULL;
+  - đổi sang người khác, bỏ nhận, giao lại: **chỉ admin**. Trigger `crm_guard_owner` chặn ở DB (`crm_owner_admin_only`), app chỉ ẩn nút cho đẹp.
 
 ### Bảng (migration 038)
 
@@ -429,7 +441,16 @@ Mọi policy `TO authenticated`, gọi helper dạng `(SELECT public.is_crm_user
 ### RPC
 - `crm_log_interaction(p_prospect_id uuid, p_interaction jsonb, p_stage jsonb DEFAULT NULL) RETURNS uuid`: **SECURITY INVOKER**, gói insert + đổi bước trong một transaction. Không cho đặt `signed` (phải qua convert).
 - `crm_convert_prospect(p_prospect_id uuid, p_first_name text, p_last_name text, p_dob date, p_path text) RETURNS jsonb`: **SECURITY DEFINER**, kiểm tra `is_crm_user()` ngay dòng đầu, khóa dòng, idempotent (xem L4 §B). `REVOKE FROM PUBLIC, anon`; GRANT authenticated.
-- `crm_ingest_message(p jsonb) RETURNS jsonb` (GĐ 5): **SECURITY DEFINER**, `REVOKE FROM PUBLIC, anon, authenticated`; GRANT service_role.
+- `crm_ingest_message(p jsonb) RETURNS jsonb` (GĐ 5, migration 041): **SECURITY DEFINER**, `REVOKE FROM PUBLIC, anon, authenticated`; GRANT service_role.
+
+### Migration 040 (Plan 2.1, chạy trước khi dựng app)
+- `crm_interactions.outcome` text NOT NULL default `'reached'` CHECK IN (`reached`,`no_answer`,`callback`); GRANT INSERT/UPDATE cột này cho authenticated.
+- `crm_prospects.next_follow_up_on` date (nhập tay, GRANT INSERT/UPDATE); `crm_prospects.last_attempt_at` timestamptz (cột hệ thống, không GRANT ghi).
+- `crm_touch_last_contacted` viết lại: `last_contacted_at` = max `occurred_at` của lần `reached`; `last_attempt_at` = max của mọi lần. Trigger chạy cả khi đổi `outcome`.
+- `crm_log_interaction` viết lại (cùng chữ ký): đọc `outcome`, `next_follow_up_on` từ `p_interaction`; luôn ghi `next_follow_up_on` vào khách; đổi bước như cũ.
+- Trigger `crm_guard_owner` (BEFORE INSERT / UPDATE OF owner_id): luật người phụ trách ở trên. Bỏ qua khi `auth.uid()` NULL (SQL editor, service_role).
+- RPC `crm_claim_prospect(p_prospect_id uuid) RETURNS void`, **SECURITY INVOKER**: lỗi `crm_already_claimed` / `crm_not_found`.
+- View `crm_last_questions` (`security_invoker = true`): câu "khách hỏi gì" mới nhất của mỗi khách (DISTINCT ON), GRANT SELECT authenticated, không cho anon.
 
 ### Cấu trúc code `apps/crm/src`
 
@@ -444,7 +465,7 @@ actions/convert.ts           convertProspect
 lib/crm/stages.ts            key + nhãn bước, nguồn, nhãn hỏi, lý do (khớp DB, có test)
 lib/crm/validate.ts          kiểm tra form (khớp CHECK của DB)
 lib/crm/phone.ts             chuẩn hóa số điện thoại
-lib/crm/family.ts            tổng người nộp, con ≥ 21
+lib/crm/family.ts            tổng người nộp, con từ 17 tuổi cần kiểm tra Age-Out / CSPA
 lib/followup/thresholds.ts   mốc vàng/đỏ
 lib/followup/status.ts       followUpStatus() — hàm thuần
 lib/ingest/                  GĐ 5: signature.ts, inbound.ts, adapters/
@@ -495,7 +516,9 @@ Tách lớp: component chỉ hiển thị; `actions/` là nơi duy nhất gọi 
 | 2 | Dựng `apps/crm`: proxy, login, layout, deploy | Owner: Vercel project + DNS `crm` + env; đăng nhập được bằng admin và sales |
 | 3 | Hôm nay, Danh sách, Thêm khách, Chi tiết, Ghi lần nói chuyện, follow-up | Sale dùng thật trên điện thoại; chụp màn hình 375/1280 |
 | 4 | Migration 039: `crm_convert_prospect` + form | Chuyển thử một khách test → client + case xuất hiện trong internal_app; bấm hai lần không trùng; dọn dữ liệu test |
-| 5 | Migration 040: `crm_messages` + `crm_ingest_message`; route ingest; adapter | Sau khi owner chốt nguồn ChatbotX |
+| 3a | Migration 040 (Plan 2.1): `outcome`, `next_follow_up_on`, `last_attempt_at`, luật người phụ trách, `crm_claim_prospect`, view `crm_last_questions` | Ma trận quyền sạch trên prod, trước khi dựng app |
+| 5 | Migration 041: `crm_messages` + `crm_ingest_message`; route ingest; adapter | Sau khi owner chốt nguồn ChatbotX |
+| 5b | Người nộp kèm có cấu trúc trong form Chuyển thành client → `eb3_dependents` (họ tên bắt buộc, quan hệ vợ/chồng/con) | Sau khi sale dùng app vài tuần |
 | 6 | Báo cáo | Sau vài tuần dữ liệu |
 
 Mỗi giai đoạn: một hoặc vài commit nhỏ đúng một việc; cập nhật `docs/ROADMAP.md` khi xong.
@@ -506,3 +529,11 @@ Mỗi giai đoạn: một hoặc vài commit nhỏ đúng một việc; cập nh
 - [ ] ChatbotX gửi dữ liệu ra theo định dạng nào, có webhook không (bản mua) — cần trước GĐ 5.
 - [ ] Tên miền: mặc định `crm.mannaos.com`.
 - [ ] Mốc vàng/đỏ: dùng mặc định §3, chỉnh sau khi dùng thật 2 tuần.
+
+## 11. Thay đổi 2026-12-15 (review Plan 2 → Plan 2.1)
+Owner duyệt ba quyết định sau khi đọc review Plan 2:
+1. **Người phụ trách:** sale xem, ghi, sửa, đổi bước cho mọi khách; chỉ admin đổi/bỏ người phụ trách; sale chỉ nhận khách chưa ai nhận, nhận nguyên tử (§6, migration 040).
+2. **Follow-up tối thiểu trong MVP:** kết quả lần liên lạc (`outcome`) + ngày hẹn gọi lại (`next_follow_up_on`); "Không bắt máy" không làm màu về ⚪ (§2 Story 2, §3).
+3. **Không dựng Supabase staging lúc này:** thử giao diện trên Vercel Preview nối DB prod; dữ liệu thử ghi lại bằng UUID và dọn bằng UUID, chạy với quyền admin (claims JWT) trong SQL editor để trigger tự gỡ liên kết, **không** tắt trigger; hỏi owner trước khi xóa.
+
+Kèm theo: ô tìm kiếm không đưa chữ lên URL; câu cảnh báo con lớn đổi thành "cần kiểm tra nguy cơ Age-Out / CSPA" từ 17 tuổi (không kết luận "không đi kèm được"); form Chuyển thành client không đoán Họ/Tên; ô ngày giờ luôn hiểu theo giờ Chicago; Hôm nay thành hàng việc (hẹn, chưa nhận, quá hạn, đến hạn); admin có nút đưa khách khỏi Đã ký; ChatbotX dời sang migration 041.
