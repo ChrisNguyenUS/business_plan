@@ -67,8 +67,8 @@ export const vi = {
   },
   detail: {
     lastContact: (n: number | null) => (n === null ? 'Chưa nói chuyện lần nào' : n === 0 ? 'Nói chuyện hôm nay' : `Nói chuyện lần cuối cách đây ${n} ngày`),
-    info: 'Thông tin', family: 'Gia đình', notes: 'Ghi chú chung', timeline: 'Lịch sử', edit: 'Sửa',
-    applicants: (n: number) => `${n} người nộp`,
+    info: 'Thông tin cơ bản', family: 'Gia đình', notes: 'Ghi chú chung', timeline: 'Lịch sử trao đổi', edit: 'Sửa',
+    applicants: (n: number) => `${n} người`,
     ageOutCheck: (age: number) => `Con ${age} tuổi: cần kiểm tra nguy cơ Age-Out / CSPA`,
     age: (n: number) => `~${n} tuổi`,
     claim: 'Nhận khách', unclaimed: 'Chưa ai nhận', call: 'Gọi',
@@ -82,7 +82,7 @@ export const vi = {
     questions: 'Khách hỏi gì', remember: 'Cần lưu ý', minutes: (n: number) => `${n} phút`,
   },
   log: {
-    open: '+ Ghi lần nói chuyện', title: 'Ghi lần nói chuyện', when: 'Lúc nào', duration: 'Bao lâu (phút)',
+    open: 'Ghi lần nói chuyện', title: 'Ghi lần nói chuyện', when: 'Lúc nào', duration: 'Bao lâu (phút)',
     channel: 'Kênh', topics: 'Khách hỏi về', questions: 'Khách hỏi gì', questionsHint: 'vd: con 14 tuổi có đi kịp không?',
     remember: 'Cần lưu ý', rememberHint: 'vd: ngân sách, tính cách, điều không nên nói', changeStage: 'Đổi bước (không bắt buộc)',
     keepStage: 'Giữ bước hiện tại', appointmentAt: 'Ngày giờ hẹn', lostReason: 'Lý do', lostNote: 'Ghi chú lý do',
@@ -90,6 +90,7 @@ export const vi = {
     chicagoTime: '(giờ Chicago)',
   },
   stageControl: { change: 'Đổi bước', save: 'Lưu bước' },
+  pipeline: { title: 'Pipeline & Follow-up', quick: 'Thông tin nhanh', totalTalks: 'Số lần trao đổi', lastContact: 'Lần cuối', appointment: 'Lịch hẹn', none: 'Chưa có', back: 'Khách hàng' },
   convert: {
     title: 'Chuyển thành client', firstName: 'Tên', lastName: 'Họ', dob: 'Ngày sinh', path: 'Đường đi',
     vn_consular: 'Lãnh sự (đang ở Việt Nam)', us_aos: 'Nộp tại Mỹ (đang ở Mỹ)', submit: 'Xác nhận chuyển',
@@ -118,6 +119,7 @@ export const vi = {
     stale: 'Dữ liệu vừa thay đổi (khách hoặc người phụ trách không còn). Tải lại trang.',
     network: 'Mất kết nối hoặc máy chủ lỗi. Chữ đã nhập vẫn còn, thử lại.',
     followUpDate: 'Chọn từ hôm nay đến 1 năm tới',
+    badTime: 'Giờ không hợp lệ',
     loadFailed: 'Không tải được dữ liệu.',
     retry: 'Thử lại',
   },

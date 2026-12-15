@@ -1,0 +1,74 @@
+'use client'
+
+import { useState } from 'react'
+import { LOST_REASONS, OPEN_STAGES, type Stage } from '@/lib/crm/stages'
+import { fromChicagoInput } from '@/lib/crm/format'
+import { vi } from '@/i18n/vi'
+
+const field = 'min-h-11 w-full rounded-lg border border-neutral-200 bg-white px-3 text-base'
+
+/**
+ * True when an appointment time was typed but cannot be read as a Chicago time.
+ * The server would otherwise record "now", so the parent form must not submit.
+ */
+export function hasBadAppointment(form: FormData): boolean {
+  const typed = String(form.get('appointment_local') ?? '')
+  return typed !== '' && fromChicagoInput(typed) === null
+}
+
+/**
+ * Stage picker plus the extra fields a stage needs. Renders the inputs the
+ * server reads: stage, appointment_at (ISO; the input is Chicago wall time),
+ * lost_reason, lost_note. Picking "signed" calls onPickSigned instead.
+ */
+export function StageFields({ current, allowKeep, onPickSigned, errors }: { current: Stage; allowKeep: boolean; onPickSigned: () => void; errors: Record<string, string> }) {
+  const [stage, setStage] = useState<string>(allowKeep ? '' : current)
+  const [apptLocal, setApptLocal] = useState('')
+
+  return (
+    <div className="flex flex-col gap-3">
+      <select
+        name="stage"
+        value={stage}
+        onChange={(e) => {
+          if (e.target.value === 'signed') {
+            onPickSigned()
+            return
+          }
+          setStage(e.target.value)
+        }}
+        className={field}
+        aria-label={vi.log.changeStage}
+      >
+        {allowKeep && <option value="">{vi.log.keepStage} ({vi.stage[current]})</option>}
+        {OPEN_STAGES.map((s) => <option key={s} value={s}>{vi.stage[s]}</option>)}
+        {current !== 'signed' && <option value="signed">{vi.stage.signed} →</option>}
+        <option value="lost">{vi.stage.lost}</option>
+      </select>
+      {stage === 'appointment' && (
+        <label className="flex flex-col gap-1 text-sm font-medium">
+          {vi.log.appointmentAt} {vi.log.chicagoTime}
+          <input type="datetime-local" name="appointment_local" value={apptLocal} onChange={(e) => setApptLocal(e.target.value)} className={field} />
+          <input type="hidden" name="appointment_at" value={fromChicagoInput(apptLocal) ?? ''} />
+          {errors.appointment_at && <span className="text-xs font-normal text-red-600">{errors.appointment_at}</span>}
+        </label>
+      )}
+      {stage === 'lost' && (
+        <>
+          <label className="flex flex-col gap-1 text-sm font-medium">
+            {vi.log.lostReason} *
+            <select name="lost_reason" required defaultValue="" className={field}>
+              <option value="" disabled>—</option>
+              {LOST_REASONS.map((r) => <option key={r} value={r}>{vi.lostReason[r]}</option>)}
+            </select>
+            {errors.lost_reason && <span className="text-xs font-normal text-red-600">{errors.lost_reason}</span>}
+          </label>
+          <label className="flex flex-col gap-1 text-sm font-medium">
+            {vi.log.lostNote}
+            <input name="lost_note" maxLength={1000} className={field} />
+          </label>
+        </>
+      )}
+    </div>
+  )
+}
