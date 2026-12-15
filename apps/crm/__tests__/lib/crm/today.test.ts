@@ -1,0 +1,44 @@
+// apps/crm/__tests__/lib/crm/today.test.ts
+import { buildToday } from '@/lib/crm/today'
+import { ME, NOW, OTHER, daysAgo, prospect } from './fixtures'
+
+describe('buildToday', () => {
+  const apptToday = prospect({ stage: 'appointment', appointment_at: '2026-12-15T21:00:00Z', full_name: 'Hẹn' })
+  const unclaimed = prospect({ stage: 'new', owner_id: null, created_at: daysAgo(2), full_name: 'Chưa nhận' })
+  const red = prospect({ stage: 'hot', last_contacted_at: daysAgo(6), full_name: 'Đỏ 6' })
+  const redOlder = prospect({ stage: 'consulting', last_contacted_at: daysAgo(12), full_name: 'Đỏ 12' })
+  const yellow = prospect({ stage: 'consulting', last_contacted_at: daysAgo(5), full_name: 'Vàng' })
+  const fine = prospect({ stage: 'consulting', last_contacted_at: daysAgo(1), full_name: 'Ổn' })
+  const lost = prospect({ stage: 'lost', lost_reason: 'price', last_contacted_at: daysAgo(40) })
+  const othersRed = prospect({ stage: 'hot', owner_id: OTHER, last_contacted_at: daysAgo(9), full_name: 'Đỏ của người khác' })
+  const callToday = prospect({ stage: 'consulting', last_contacted_at: daysAgo(1), next_follow_up_on: '2026-12-15', full_name: 'Hẹn gọi hôm nay' })
+  const callLate = prospect({ stage: 'consulting', last_contacted_at: daysAgo(1), next_follow_up_on: '2026-12-13', full_name: 'Quá hẹn gọi' })
+  const callLater = prospect({ stage: 'consulting', last_contacted_at: daysAgo(20), next_follow_up_on: '2026-12-20', full_name: 'Hẹn tuần sau' })
+  const all = [fine, yellow, red, lost, unclaimed, apptToday, redOlder, othersRed, callToday, callLate, callLater]
+
+  it('is a work queue: appointments, unclaimed, overdue, due — nobody twice', () => {
+    const s = buildToday(all, new Map([[red.id, 'Con 14 tuổi?']]), NOW, null)
+    expect(s.appointments.map((r) => r.prospect.full_name)).toEqual(['Hẹn'])
+    expect(s.unclaimed.map((r) => r.prospect.full_name)).toEqual(['Chưa nhận'])
+    expect(s.overdue.map((r) => r.prospect.full_name)).toEqual(['Đỏ 12', 'Đỏ của người khác', 'Đỏ 6', 'Quá hẹn gọi'])
+    expect(s.due.map((r) => r.prospect.full_name)).toEqual(['Vàng', 'Hẹn gọi hôm nay'])
+    expect(s.overdue.find((r) => r.prospect.id === red.id)?.lastQuestion).toBe('Con 14 tuổi?')
+  })
+
+  it('a follow-up date later on keeps the prospect off the queue', () => {
+    const s = buildToday(all, new Map(), NOW, null)
+    const shown = [...s.appointments, ...s.unclaimed, ...s.overdue, ...s.due].map((r) => r.prospect.id)
+    expect(shown).not.toContain(callLater.id)
+  })
+
+  it('"mine" keeps my prospects and unclaimed ones, drops other people’s', () => {
+    const s = buildToday(all, new Map(), NOW, ME)
+    expect(s.overdue.map((r) => r.prospect.full_name)).toEqual(['Đỏ 12', 'Đỏ 6', 'Quá hẹn gọi'])
+    expect(s.unclaimed).toHaveLength(1)
+  })
+
+  it('is empty when everyone is fine or closed', () => {
+    const s = buildToday([fine, lost], new Map(), NOW, null)
+    expect(s).toEqual({ appointments: [], unclaimed: [], overdue: [], due: [] })
+  })
+})
