@@ -2,7 +2,7 @@
 // en.ts can be added later without touching components.
 export const vi = {
   appName: 'Manna CRM',
-  nav: { today: 'Hôm nay', prospects: 'Khách', add: 'Thêm khách', signOut: 'Đăng xuất' },
+  nav: { today: 'Hôm nay', prospects: 'Khách hàng', add: 'Thêm khách', signOut: 'Đăng xuất', tagline: 'EB-3 Sales CRM', roleSales: 'Sale', roleAdmin: 'Admin' },
   login: {
     title: 'Đăng nhập CRM',
     email: 'Email',
