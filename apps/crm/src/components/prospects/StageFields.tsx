@@ -19,9 +19,10 @@ export function hasBadAppointment(formEl: HTMLFormElement): boolean {
 /**
  * Stage picker plus the extra fields a stage needs. Renders the inputs the
  * server reads: stage, appointment_at (ISO; the input is Chicago wall time),
- * lost_reason, lost_note. Picking "signed" calls onPickSigned instead.
+ * lost_reason, lost_note. Picking "signed" calls onPickSigned instead, unless deferSigned: then the
+ * select just holds "signed" and the parent decides what to do on submit.
  */
-export function StageFields({ current, allowKeep, onPickSigned, errors }: { current: Stage; allowKeep: boolean; onPickSigned: () => void; errors: Record<string, string> }) {
+export function StageFields({ current, allowKeep, onPickSigned, deferSigned = false, errors }: { current: Stage; allowKeep: boolean; onPickSigned: () => void; deferSigned?: boolean; errors: Record<string, string> }) {
   const [stage, setStage] = useState<string>(allowKeep ? '' : current)
   const [apptLocal, setApptLocal] = useState('')
 
@@ -31,7 +32,7 @@ export function StageFields({ current, allowKeep, onPickSigned, errors }: { curr
         name="stage"
         value={stage}
         onChange={(e) => {
-          if (e.target.value === 'signed') {
+          if (e.target.value === 'signed' && !deferSigned) {
             onPickSigned()
             return
           }

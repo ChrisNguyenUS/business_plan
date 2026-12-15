@@ -25,7 +25,7 @@ function LoginForm() {
     const { error } = await supabase.auth.signInWithPassword({ email, password })
     setLoading(false)
     if (error) {
-      setError(error.message)
+      setError(vi.login.failed)
       return
     }
     router.replace('/today')

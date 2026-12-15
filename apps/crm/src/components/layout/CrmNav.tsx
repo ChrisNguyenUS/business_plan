@@ -52,7 +52,7 @@ export function CrmNav({ variant }: { variant: 'sidebar' | 'tabs' }) {
     </Link>
   )
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-30 flex items-center border-t bg-white md:hidden">
+    <nav className="fixed inset-x-0 bottom-0 z-30 flex items-center border-t bg-white pb-[env(safe-area-inset-bottom)] md:hidden">
       {tab(today)}
       <Link
         href={add.href}

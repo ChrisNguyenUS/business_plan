@@ -7,6 +7,7 @@ import { Dialog, DialogContent } from '@/components/ui/dialog'
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { CHANNELS, OUTCOMES, TOPICS, type Stage } from '@/lib/crm/stages'
 import { chicagoInputValue, fromChicagoInput } from '@/lib/crm/format'
+import { resolveLogStage } from '@/lib/crm/log-stage'
 import { isTimeMissing } from '@/lib/crm/time-input'
 import { StageFields, hasBadAppointment } from './StageFields'
 import { vi } from '@/i18n/vi'
@@ -57,6 +58,9 @@ export function LogInteractionSheet({ prospectId, stage, onPickSigned }: { prosp
           return // keep what was typed
         }
         data.set('occurred_at', when)
+        // "Đã ký": log the conversation with no stage change, then open convert.
+        const { thenConvert } = resolveLogStage(String(data.get('stage') ?? ''))
+        if (thenConvert) data.delete('stage')
         startTransition(async () => {
           try {
             const r = await logInteraction(prospectId, data)
@@ -67,6 +71,7 @@ export function LogInteractionSheet({ prospectId, stage, onPickSigned }: { prosp
             }
             setOpen(false)
             setFormKey((k) => k + 1)
+            if (thenConvert) onPickSigned()
           } catch {
             setError(vi.errors.network) // keep what was typed
           }
@@ -141,7 +146,7 @@ export function LogInteractionSheet({ prospectId, stage, onPickSigned }: { prosp
 
       <div className="flex flex-col gap-1">
         <span className="text-sm font-medium">{vi.log.changeStage}</span>
-        <StageFields current={stage} allowKeep onPickSigned={() => { setOpen(false); onPickSigned() }} errors={fieldErrors} />
+        <StageFields current={stage} allowKeep onPickSigned={() => {}} deferSigned errors={fieldErrors} />
       </div>
 
       {error && <p className="text-sm font-medium text-red-600">{error}</p>}
@@ -156,7 +161,7 @@ export function LogInteractionSheet({ prospectId, stage, onPickSigned }: { prosp
     <>
       {/* Desktop: button in the page header. Mobile: fixed bar just above the tab bar. */}
       <Button type="button" onClick={openSheet} className="hidden min-h-11 bg-violet-600 px-4 text-white hover:bg-violet-700 md:inline-flex">{vi.log.open}</Button>
-      <div className="fixed inset-x-0 bottom-14 z-20 border-t bg-white/95 p-3 backdrop-blur md:hidden">
+      <div className="fixed inset-x-0 bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-20 border-t bg-white/95 p-3 backdrop-blur md:hidden">
         <Button type="button" onClick={openSheet} className="flex min-h-12 w-full bg-violet-600 text-base text-white hover:bg-violet-700">{vi.log.open}</Button>
       </div>
       {isDesktop ? (

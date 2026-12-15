@@ -8,6 +8,7 @@ export const vi = {
     email: 'Email',
     password: 'Mật khẩu',
     submit: 'Đăng nhập',
+    failed: 'Email hoặc mật khẩu không đúng.',
     notCrm: 'Tài khoản này không dùng CRM. Nhân viên văn phòng đăng nhập tại app.mannaos.com.',
   },
   stage: {
