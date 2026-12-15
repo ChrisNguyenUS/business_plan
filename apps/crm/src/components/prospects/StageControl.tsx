@@ -27,7 +27,7 @@ export function StageControl({ prospect, onPickSigned }: { prospect: Prospect; o
       onSubmit={(e) => {
         e.preventDefault()
         const form = new FormData(e.currentTarget)
-        if (hasBadAppointment(form)) {
+        if (hasBadAppointment(e.currentTarget)) {
           setFieldErrors({ appointment_at: vi.errors.badTime })
           return
         }

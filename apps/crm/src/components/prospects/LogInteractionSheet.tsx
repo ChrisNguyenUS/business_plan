@@ -7,6 +7,7 @@ import { Dialog, DialogContent } from '@/components/ui/dialog'
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { CHANNELS, OUTCOMES, TOPICS, type Stage } from '@/lib/crm/stages'
 import { chicagoInputValue, fromChicagoInput } from '@/lib/crm/format'
+import { isTimeMissing } from '@/lib/crm/time-input'
 import { StageFields, hasBadAppointment } from './StageFields'
 import { vi } from '@/i18n/vi'
 
@@ -46,11 +47,13 @@ export function LogInteractionSheet({ prospectId, stage, onPickSigned }: { prosp
       onSubmit={(e) => {
         e.preventDefault()
         const data = new FormData(e.currentTarget)
-        // A typed time we cannot read must not reach the server (it would record "now").
-        const when = whenLocal === '' ? '' : fromChicagoInput(whenLocal)
-        if (when === null || hasBadAppointment(data)) {
+        // Empty or half-typed times read as '' in the browser; the server would record "now" or no date.
+        const badWhen = isTimeMissing(e.currentTarget.elements.namedItem('occurred_local') as HTMLInputElement | null)
+        const badAppt = hasBadAppointment(e.currentTarget)
+        const when = badWhen ? null : fromChicagoInput(whenLocal)
+        if (when === null || badAppt) {
           setError('')
-          setFieldErrors({ ...(when === null ? { occurred_at: vi.errors.badTime } : {}), ...(hasBadAppointment(data) ? { appointment_at: vi.errors.badTime } : {}) })
+          setFieldErrors({ ...(when === null ? { occurred_at: vi.errors.badTime } : {}), ...(badAppt ? { appointment_at: vi.errors.badTime } : {}) })
           return // keep what was typed
         }
         data.set('occurred_at', when)
@@ -86,7 +89,7 @@ export function LogInteractionSheet({ prospectId, stage, onPickSigned }: { prosp
       <div className="grid grid-cols-2 gap-3">
         <label className="flex flex-col gap-1 text-sm font-medium">
           {vi.log.when} {vi.log.chicagoTime}
-          <input type="datetime-local" value={whenLocal} onChange={(e) => setWhenLocal(e.target.value)} className={field} />
+          <input type="datetime-local" name="occurred_local" value={whenLocal} onChange={(e) => setWhenLocal(e.target.value)} className={field} />
           {fieldErrors.occurred_at && <span className="text-xs font-normal text-red-600">{fieldErrors.occurred_at}</span>}
         </label>
         <label className="flex flex-col gap-1 text-sm font-medium">

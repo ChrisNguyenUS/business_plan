@@ -3,17 +3,17 @@
 import { useState } from 'react'
 import { LOST_REASONS, OPEN_STAGES, type Stage } from '@/lib/crm/stages'
 import { fromChicagoInput } from '@/lib/crm/format'
+import { isTimeMissing } from '@/lib/crm/time-input'
 import { vi } from '@/i18n/vi'
 
 const field = 'min-h-11 w-full rounded-lg border border-neutral-200 bg-white px-3 text-base'
 
 /**
- * True when an appointment time was typed but cannot be read as a Chicago time.
- * The server would otherwise record "now", so the parent form must not submit.
+ * True when the appointment field is shown (stage = appointment) but empty or
+ * half-typed. The field only exists while that stage is picked.
  */
-export function hasBadAppointment(form: FormData): boolean {
-  const typed = String(form.get('appointment_local') ?? '')
-  return typed !== '' && fromChicagoInput(typed) === null
+export function hasBadAppointment(formEl: HTMLFormElement): boolean {
+  return isTimeMissing(formEl.elements.namedItem('appointment_local') as HTMLInputElement | null)
 }
 
 /**
