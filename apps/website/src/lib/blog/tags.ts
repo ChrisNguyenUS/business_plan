@@ -257,8 +257,8 @@ export const BLOG_TAGS: readonly BlogTag[] = [
     slug: { vi: "ho-chieu", en: "passport" },
     label: { vi: "Hộ chiếu Mỹ", en: "U.S. passport" },
     description: {
-      vi: "Làm hộ chiếu Mỹ lần đầu cho người lớn và trẻ em: giấy tờ, lệ phí và thời gian chờ.",
-      en: "Getting a first U.S. passport for adults and children: documents, fees and wait times.",
+      vi: "Hộ chiếu Mỹ: làm lần đầu, gia hạn, báo mất và làm lại, lệ phí và thời gian chờ.",
+      en: "U.S. passports: first passports, renewals, lost or stolen passports, fees and wait times.",
     },
   },
   {
@@ -269,6 +269,26 @@ export const BLOG_TAGS: readonly BlogTag[] = [
     description: {
       vi: "Mở tài khoản ngân hàng cá nhân và xây dựng điểm tín dụng khi mới sang Mỹ.",
       en: "Opening a personal bank account and building a credit score when you are new to the U.S.",
+    },
+  },
+  {
+    key: "drivers-license",
+    category: "documents",
+    slug: { vi: "bang-lai-xe", en: "drivers-license" },
+    label: { vi: "Bằng lái xe", en: "Driver's license" },
+    description: {
+      vi: "Thi và làm bằng lái xe ở Texas, đổi địa chỉ trên bằng lái và các giấy tờ xe liên quan.",
+      en: "Getting a Texas driver's license, updating the address on it and related vehicle paperwork.",
+    },
+  },
+  {
+    key: "notary-and-translation",
+    category: "documents",
+    slug: { vi: "cong-chung-dich-thuat", en: "notary-and-translation" },
+    label: { vi: "Công chứng và dịch thuật", en: "Notary and translation" },
+    description: {
+      vi: "Công chứng ở Mỹ, apostille, giấy ủy quyền dùng ở Việt Nam và bản dịch giấy tờ nộp USCIS.",
+      en: "Notarization in the U.S., apostilles, powers of attorney for Vietnam and translations for USCIS.",
     },
   },
   {
