@@ -1,0 +1,189 @@
+// apps/crm/src/lib/crm/validate.ts
+// Mirrors the CHECK constraints of migration 038/039 so errors show on the
+// field, in Vietnamese, before the database has to refuse anything.
+import { vi } from '@/i18n/vi'
+import { chicagoDay, dayOfDate } from '@/lib/followup/status'
+import { isChannel, isLostReason, isOutcome, isResidence, isSource, isTopic, type Topic } from './stages'
+import type { ConvertInput, InteractionInput, ProspectInput, Result, StageChange } from './types'
+
+export type FormLike = Record<string, unknown>
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
+const SKEW_MS = 5 * 60 * 1000
+const FOLLOW_UP_MAX_DAYS = 365
+
+function isRealDate(s: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return false
+  const d = new Date(`${s}T00:00:00Z`)
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === s
+}
+
+function text(v: unknown): string | null {
+  if (typeof v !== 'string') return null
+  const t = v.trim()
+  return t === '' ? null : t
+}
+
+function fail<T>(fieldErrors: Record<string, string>): Result<T> {
+  return { ok: false, error: vi.errors.invalid, fieldErrors }
+}
+
+function limited(errors: Record<string, string>, key: string, value: string | null, max: number): string | null {
+  if (value !== null && value.length > max) errors[key] = vi.errors.tooLong(max)
+  return value
+}
+
+function parseAges(v: unknown): number[] | null {
+  const t = text(v)
+  if (t === null) return []
+  const parts = t.split(/[\s,;]+/).filter(Boolean)
+  if (parts.length > 15 || !parts.every((p) => /^\d{1,2}$/.test(p))) return null
+  const ages = parts.map(Number)
+  return ages.every((a) => a >= 0 && a <= 60) ? ages : null
+}
+
+export function parseProspectInput(raw: FormLike): Result<ProspectInput> {
+  const e: Record<string, string> = {}
+  const full_name = text(raw.full_name)
+  if (full_name === null) e.full_name = vi.errors.required
+  limited(e, 'full_name', full_name, 200)
+
+  const email = limited(e, 'email', text(raw.email), 200)
+  if (email !== null && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) e.email = vi.errors.email
+
+  const yearText = text(raw.birth_year)
+  let birth_year: number | null = null
+  if (yearText !== null) {
+    birth_year = /^\d{4}$/.test(yearText) ? Number(yearText) : NaN
+    if (!(birth_year >= 1900 && birth_year <= new Date().getUTCFullYear())) e.birth_year = vi.errors.year
+  }
+
+  const residence = text(raw.residence)
+  if (residence !== null && !isResidence(residence)) e.residence = vi.errors.invalid
+  const source = text(raw.source)
+  if (source !== null && !isSource(source)) e.source = vi.errors.invalid
+  const owner_id = text(raw.owner_id)
+  if (owner_id !== null && !UUID.test(owner_id)) e.owner_id = vi.errors.invalid
+
+  const children_ages = parseAges(raw.children_ages)
+  if (children_ages === null) e.children_ages = vi.errors.ages
+
+  const value: ProspectInput = {
+    full_name: full_name ?? '',
+    phone: limited(e, 'phone', text(raw.phone), 40),
+    email,
+    facebook_name: limited(e, 'facebook_name', text(raw.facebook_name), 200),
+    facebook_url: limited(e, 'facebook_url', text(raw.facebook_url), 500),
+    birth_year,
+    city: limited(e, 'city', text(raw.city), 100),
+    state_region: limited(e, 'state_region', text(raw.state_region), 100),
+    residence: residence as ProspectInput['residence'],
+    has_spouse: raw.has_spouse === 'on' || raw.has_spouse === true || raw.has_spouse === 'true',
+    children_ages: children_ages ?? [],
+    source: source as ProspectInput['source'],
+    source_detail: limited(e, 'source_detail', text(raw.source_detail), 200),
+    owner_id,
+    notes: limited(e, 'notes', text(raw.notes), 10000),
+  }
+  return Object.keys(e).length ? fail(e) : { ok: true, value }
+}
+
+export function parseInteractionInput(raw: FormLike, now: Date): Result<InteractionInput> {
+  const e: Record<string, string> = {}
+  const channel = text(raw.channel)
+  if (!isChannel(channel)) e.channel = vi.errors.required
+
+  const whenText = text(raw.occurred_at)
+  let occurred_at = now.toISOString()
+  if (whenText !== null) {
+    const d = new Date(whenText)
+    if (Number.isNaN(d.getTime())) e.occurred_at = vi.errors.invalid
+    else if (d.getTime() > now.getTime() + SKEW_MS) e.occurred_at = vi.errors.future
+    else occurred_at = d.toISOString()
+  }
+
+  const durText = text(raw.duration_minutes)
+  let duration_minutes: number | null = null
+  if (durText !== null) {
+    duration_minutes = /^\d{1,3}$/.test(durText) ? Number(durText) : NaN
+    if (!(duration_minutes >= 0 && duration_minutes <= 600)) e.duration_minutes = vi.errors.minutes
+  }
+
+  const rawTopics = Array.isArray(raw.topics) ? raw.topics : raw.topics == null ? [] : [raw.topics]
+  if (!rawTopics.every(isTopic)) e.topics = vi.errors.invalid
+  const topics = [...new Set(rawTopics.filter(isTopic))] as Topic[]
+
+  const outcome = text(raw.outcome) ?? 'reached'
+  if (!isOutcome(outcome)) e.outcome = vi.errors.invalid
+
+  const next_follow_up_on = text(raw.next_follow_up_on)
+  if (next_follow_up_on !== null) {
+    const today = chicagoDay(now)
+    if (!isRealDate(next_follow_up_on)) e.next_follow_up_on = vi.errors.invalid
+    else if (dayOfDate(next_follow_up_on) < today || dayOfDate(next_follow_up_on) > today + FOLLOW_UP_MAX_DAYS) e.next_follow_up_on = vi.errors.followUpDate
+  } else if (outcome === 'callback') {
+    e.next_follow_up_on = vi.errors.required
+  }
+
+  const value: InteractionInput = {
+    outcome: outcome as InteractionInput['outcome'],
+    next_follow_up_on,
+    occurred_at,
+    duration_minutes,
+    channel: channel as InteractionInput['channel'],
+    topics,
+    customer_questions: limited(e, 'customer_questions', text(raw.customer_questions), 5000),
+    notes_to_remember: limited(e, 'notes_to_remember', text(raw.notes_to_remember), 5000),
+  }
+  return Object.keys(e).length ? fail(e) : { ok: true, value }
+}
+
+export function parseStageChange(raw: FormLike): Result<StageChange | null> {
+  const stage = text(raw.stage)
+  if (stage === null) return { ok: true, value: null }
+  switch (stage) {
+    case 'new':
+    case 'consulting':
+    case 'hot':
+    case 'deciding':
+      return { ok: true, value: { stage } }
+    case 'appointment': {
+      const at = text(raw.appointment_at)
+      if (at !== null && Number.isNaN(new Date(at).getTime())) return fail({ appointment_at: vi.errors.invalid })
+      return { ok: true, value: { stage, appointment_at: at === null ? null : new Date(at).toISOString() } }
+    }
+    case 'lost': {
+      const reason = text(raw.lost_reason)
+      if (!isLostReason(reason)) return fail({ lost_reason: vi.errors.required })
+      const e: Record<string, string> = {}
+      const lost_note = limited(e, 'lost_note', text(raw.lost_note), 1000)
+      return Object.keys(e).length ? fail(e) : { ok: true, value: { stage, lost_reason: reason, lost_note } }
+    }
+    case 'signed':
+      return { ok: false, error: vi.errors.useConvert }
+    default:
+      return fail({ stage: vi.errors.invalid })
+  }
+}
+
+export function parseConvertInput(raw: FormLike, today: Date): Result<ConvertInput> {
+  const e: Record<string, string> = {}
+  const first_name = text(raw.first_name)
+  const last_name = text(raw.last_name)
+  if (first_name === null) e.first_name = vi.errors.required
+  if (last_name === null) e.last_name = vi.errors.required
+  limited(e, 'first_name', first_name, 100)
+  limited(e, 'last_name', last_name, 100)
+
+  const dob = text(raw.dob)
+  const d = dob !== null && /^\d{4}-\d{2}-\d{2}$/.test(dob) ? new Date(`${dob}T00:00:00Z`) : null
+  const real = d !== null && !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === dob
+  if (!real || d!.getUTCFullYear() < 1900 || dob! >= today.toISOString().slice(0, 10)) e.dob = vi.errors.dob
+
+  const path = text(raw.path)
+  if (path !== 'vn_consular' && path !== 'us_aos') e.path = vi.errors.required
+
+  return Object.keys(e).length
+    ? fail(e)
+    : { ok: true, value: { first_name: first_name!, last_name: last_name!, dob: dob!, path: path as ConvertInput['path'] } }
+}
