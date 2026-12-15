@@ -85,6 +85,7 @@ export const en = {
     welcome: 'Welcome Back',
     subtitle: 'Sign in to your staff account',
     clientPrefix: 'Client accounts sign in at',
+    salesPrefix: 'Sales accounts sign in at',
     email: 'Email Address',
     password: 'Password',
     signingIn: 'Signing in...',

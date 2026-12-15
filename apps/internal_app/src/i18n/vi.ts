@@ -83,6 +83,7 @@ export const vi: Dictionary = {
     welcome: 'Chào mừng trở lại',
     subtitle: 'Đăng nhập bằng tài khoản nhân viên',
     clientPrefix: 'Tài khoản khách hàng đăng nhập tại',
+    salesPrefix: 'Tài khoản sale đăng nhập tại',
     email: 'Địa chỉ email',
     password: 'Mật khẩu',
     signingIn: 'Đang đăng nhập...',

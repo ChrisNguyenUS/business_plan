@@ -1,5 +1,6 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
+import { gateInternalApp } from '@/lib/auth/internal-app-gate'
 
 export async function proxy(request: NextRequest) {
   let supabaseResponse = NextResponse.next({ request })
@@ -46,21 +47,14 @@ export async function proxy(request: NextRequest) {
 
   const role = profile?.role as string | undefined
 
-  // No profile row means unknown user — send to login
-  if (!role) {
-    return NextResponse.redirect(new URL('/login', request.url))
-  }
-
-  // Client accounts do not belong in the internal app
-  if (role === 'client') {
-    const url = new URL('/login', request.url)
-    url.searchParams.set('error', 'client_redirect')
-    return NextResponse.redirect(url)
-  }
-
-  // Logged-in admin/staff visiting login → send to dashboard
-  if (isAuthPage) {
-    return NextResponse.redirect(new URL('/dashboard', request.url))
+  const gate = gateInternalApp(role, isAuthPage)
+  if (gate.kind === 'redirect') {
+    const target = new URL(gate.to, request.url)
+    // Never redirect a page to itself (a profile-less user already on /login).
+    if (target.pathname + target.search !== pathname + request.nextUrl.search) {
+      return NextResponse.redirect(target)
+    }
+    return supabaseResponse
   }
 
   // Block staff from routes they cannot access

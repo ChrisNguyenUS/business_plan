@@ -26,8 +26,8 @@ export default async function AppLayout({
   const session = await getStaffSession()
   if (!session) redirect('/login')
 
-  // Defense-in-depth: block client accounts that slipped past the proxy (src/proxy.ts)
-  if (!session.role || session.role === 'client') redirect('/login')
+  // Defense-in-depth, allowlist like the proxy (src/proxy.ts): only admin and staff get in
+  if (session.role !== 'admin' && session.role !== 'staff') redirect('/login')
 
   const supabase = await createClient()
   const isAdmin = session.role === 'admin'

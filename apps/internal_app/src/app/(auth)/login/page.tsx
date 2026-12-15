@@ -16,6 +16,7 @@ function LoginForm() {
   const router = useRouter()
   const searchParams = useSearchParams()
   const isClientRedirect = searchParams.get('error') === 'client_redirect'
+  const isSalesRedirect = searchParams.get('error') === 'sales_redirect'
   const supabase = createClient()
 
   async function handleSubmit(e: React.FormEvent) {
@@ -86,6 +87,18 @@ function LoginForm() {
                   className="underline font-medium"
                 >
                   mannaos.com
+                </a>
+                .
+              </p>
+            </div>
+          )}
+
+          {isSalesRedirect && (
+            <div className="w-full mb-4 p-3 bg-amber-50 border border-amber-200 rounded-lg">
+              <p className="text-sm text-amber-700 font-medium">
+                {t.salesPrefix}{' '}
+                <a href="https://crm.mannaos.com" className="underline font-medium">
+                  crm.mannaos.com
                 </a>
                 .
               </p>
