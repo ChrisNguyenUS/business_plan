@@ -36,9 +36,9 @@ export async function saveProspect(id: string, form: FormData): Promise<Result<n
   return result
 }
 
-export async function checkDuplicates(phone: string, facebookUrl: string, excludeId: string | null): Promise<{ id: string; full_name: string }[]> {
+export async function checkDuplicates(phone: string, facebookUrl: string, excludeId: string | null, email = ''): Promise<{ id: string; full_name: string }[]> {
   if (excludeId !== null && !UUID.test(excludeId)) return []
-  return findDuplicates(await createClient(), phone.slice(0, 40), facebookUrl.slice(0, 500), excludeId)
+  return findDuplicates(await createClient(), phone.slice(0, 40), facebookUrl.slice(0, 500), excludeId, email.slice(0, 200))
 }
 
 /** Atomic: crm_claim_prospect only takes a prospect nobody owns yet. */

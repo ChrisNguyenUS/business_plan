@@ -36,6 +36,25 @@ describe('parseProspectInput', () => {
     expect(r.ok).toBe(false)
     if (!r.ok) expect(Object.keys(r.fieldErrors ?? {}).sort()).toEqual(['birth_year', 'email', 'owner_id', 'residence', 'source'])
   })
+  it.each(['713 555 0100', '+84 912 345 678', '(713) 555-0100', '0912.345.678'])('accepts phone %p', (phone) => {
+    expect(parseProspectInput({ full_name: 'A', phone }).ok).toBe(true)
+  })
+  it.each(['12345', 'abc 713 555 0100', '+1 713 555 0100 123456789', '713+555'])('rejects phone %p on the field', (phone) => {
+    const r = parseProspectInput({ full_name: 'A', phone })
+    expect(r.ok).toBe(false)
+    if (!r.ok) expect(r.fieldErrors?.phone).toBeTruthy()
+  })
+  it.each(['https://facebook.com/an.nguyen', 'https://www.facebook.com/profile.php?id=1', 'https://m.facebook.com/an', 'https://fb.com/an', 'https://fb.me/an', 'facebook.com/an'])('accepts Facebook link %p', (url) => {
+    expect(parseProspectInput({ full_name: 'A', facebook_url: url }).ok).toBe(true)
+  })
+  it('adds https:// to a Facebook link typed without it', () => {
+    expect(parseProspectInput({ full_name: 'A', facebook_url: ' facebook.com/an ' })).toMatchObject({ ok: true, value: { facebook_url: 'https://facebook.com/an' } })
+  })
+  it.each(['an.nguyen', 'https://evilfacebook.com/an', 'https://tiktok.com/@an', 'javascript:alert(1)', 'https://facebook.com.evil.io/an'])('rejects Facebook link %p on the field', (url) => {
+    const r = parseProspectInput({ full_name: 'A', facebook_url: url })
+    expect(r.ok).toBe(false)
+    if (!r.ok) expect(r.fieldErrors?.facebook_url).toBeTruthy()
+  })
   it('enforces the database length limits', () => {
     const r = parseProspectInput({ full_name: 'A'.repeat(201) })
     expect(r.ok).toBe(false)

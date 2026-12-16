@@ -42,6 +42,30 @@ function parseAges(v: unknown): number[] | null {
   return ages.every((a) => a >= 0 && a <= 60) ? ages : null
 }
 
+/** Digits with the usual separators; one leading +; 7–15 digits (E.164 max). */
+export function isPhone(s: string): boolean {
+  if (!/^\+?[\d\s().-]+$/.test(s)) return false
+  const digits = s.replace(/\D/g, '').length
+  return digits >= 7 && digits <= 15
+}
+
+const FACEBOOK_HOST = /^([a-z0-9-]+\.)*(facebook\.com|fb\.com|fb\.me)$/i
+
+/** "facebook.com/an" → "https://facebook.com/an" so the stored link opens and duplicates compare equal. */
+export function withScheme(s: string): string {
+  return /^[a-z][a-z0-9+.-]*:/i.test(s) ? s : `https://${s}`
+}
+
+/** A facebook.com / fb.com / fb.me link; the https:// may be left out. */
+export function isFacebookUrl(s: string): boolean {
+  try {
+    const u = new URL(withScheme(s))
+    return (u.protocol === 'https:' || u.protocol === 'http:') && FACEBOOK_HOST.test(u.hostname)
+  } catch {
+    return false
+  }
+}
+
 export function parseProspectInput(raw: FormLike): Result<ProspectInput> {
   const e: Record<string, string> = {}
   const full_name = text(raw.full_name)
@@ -65,15 +89,21 @@ export function parseProspectInput(raw: FormLike): Result<ProspectInput> {
   const owner_id = text(raw.owner_id)
   if (owner_id !== null && !UUID.test(owner_id)) e.owner_id = vi.errors.invalid
 
+  const phone = limited(e, 'phone', text(raw.phone), 40)
+  if (phone !== null && !e.phone && !isPhone(phone)) e.phone = vi.errors.phone
+  const fbText = text(raw.facebook_url)
+  const facebook_url = limited(e, 'facebook_url', fbText === null ? null : withScheme(fbText), 500)
+  if (facebook_url !== null && !e.facebook_url && !isFacebookUrl(facebook_url)) e.facebook_url = vi.errors.facebookUrl
+
   const children_ages = parseAges(raw.children_ages)
   if (children_ages === null) e.children_ages = vi.errors.ages
 
   const value: ProspectInput = {
     full_name: full_name ?? '',
-    phone: limited(e, 'phone', text(raw.phone), 40),
+    phone,
     email,
     facebook_name: limited(e, 'facebook_name', text(raw.facebook_name), 200),
-    facebook_url: limited(e, 'facebook_url', text(raw.facebook_url), 500),
+    facebook_url,
     birth_year,
     city: limited(e, 'city', text(raw.city), 100),
     state_region: limited(e, 'state_region', text(raw.state_region), 100),
