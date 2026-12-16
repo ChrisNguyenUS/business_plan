@@ -167,3 +167,9 @@ describe('parseConvertInput', () => {
     expect(parseConvertInput({ first_name: 'An', last_name: 'N', dob: '1985-03-02', path: 'mars' }, NOW).ok).toBe(false)
   })
 })
+
+describe('parseInteractionInput — editing', () => {
+  it('a callback being edited needs no new follow-up time', () => {
+    expect(parseInteractionInput({ channel: 'call', outcome: 'callback' }, NOW, { requireCallbackTime: false }).ok).toBe(true)
+  })
+})

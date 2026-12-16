@@ -1,0 +1,154 @@
+'use client'
+
+import { useState, useTransition } from 'react'
+import { AlarmClock, CalendarClock, Check, X } from 'lucide-react'
+import { completeFollowUp, scheduleFollowUp } from '@/actions/activity'
+import { Button } from '@/components/ui/button'
+import { toast } from '@/components/ui/toaster'
+import { useTimeZone } from '@/components/time/TimeZoneContext'
+import { QUICK_FOLLOW_UPS, formatDayLong, formatTime, fromZoneInput, quickFollowUp, zoneDay, type QuickFollowUp } from '@/lib/crm/tz'
+import type { FollowUpTask, TeamMember } from '@/lib/crm/types'
+import { vi } from '@/i18n/vi'
+
+const field = 'min-h-10 w-full rounded-lg border border-neutral-200 bg-white px-3 text-sm'
+const TONE = {
+  overdue: 'border-red-200 bg-red-50 text-red-700',
+  today: 'border-amber-200 bg-amber-50 text-amber-800',
+  later: 'border-violet-200 bg-violet-50 text-violet-800',
+} as const
+
+export function memberName(team: TeamMember[], id: string | null): string {
+  if (!id) return '—'
+  return team.find((m) => m.id === id)?.full_name || vi.form.noName
+}
+
+/** The open follow-up: when, how late, who, next step; done / move / cancel. Completing never touches the stage. */
+export function FollowUpBlock({ prospectId, task, team, closed }: { prospectId: string; task: FollowUpTask | null; team: TeamMember[]; closed: boolean }) {
+  const tz = useTimeZone()
+  const [editing, setEditing] = useState(false)
+  const [choice, setChoice] = useState<QuickFollowUp | 'custom'>('tomorrow')
+  const [customLocal, setCustomLocal] = useState('')
+  const [nextAction, setNextAction] = useState('')
+  const [error, setError] = useState('')
+  const [pending, startTransition] = useTransition()
+
+  function run(fn: () => Promise<{ ok: boolean; error?: string }>, success: string) {
+    setError('')
+    startTransition(async () => {
+      try {
+        const r = await fn()
+        if (!r.ok) return setError(r.error ?? vi.errors.generic)
+        setEditing(false)
+        toast('success', success)
+      } catch {
+        setError(vi.errors.network)
+      }
+    })
+  }
+
+  function openEditor() {
+    setChoice('tomorrow')
+    setCustomLocal('')
+    setNextAction(task?.next_action ?? '')
+    setError('')
+    setEditing(true)
+  }
+
+  function save() {
+    const due = choice === 'custom' ? fromZoneInput(customLocal, tz) : quickFollowUp(choice, new Date(), tz)
+    if (!due) return setError(vi.errors.badTime)
+    run(() => scheduleFollowUp(prospectId, due, nextAction), vi.followUp.savedSchedule)
+  }
+
+  if (closed && !task) return null
+
+  const now = new Date()
+  let status: keyof typeof TONE = 'later'
+  let label = ''
+  if (task) {
+    const days = zoneDay(new Date(task.due_at), tz) - zoneDay(now, tz)
+    if (new Date(task.due_at).getTime() <= now.getTime()) {
+      status = 'overdue'
+      label = vi.followUp.overdue(Math.max(0, -days))
+    } else if (days === 0) {
+      status = 'today'
+      label = vi.followUp.today
+    } else label = vi.followUp.inDays(days)
+  }
+
+  return (
+    <div className="flex flex-col gap-2">
+      {task ? (
+        <div className={`flex flex-col gap-1 rounded-lg border p-3 ${TONE[status]}`}>
+          <div className="flex items-center justify-between gap-2 text-xs font-medium">
+            <span className="flex items-center gap-1.5">
+              {status === 'overdue' ? <AlarmClock className="size-3.5" aria-hidden /> : <CalendarClock className="size-3.5" aria-hidden />}
+              {vi.followUp.title}
+            </span>
+            <span className="rounded-full bg-white/70 px-2 py-0.5">{label}</span>
+          </div>
+          <p className="text-base font-semibold text-neutral-900">
+            {formatDayLong(new Date(task.due_at), tz)} · {formatTime(task.due_at, tz)}
+          </p>
+          {task.next_action && <p className="text-sm text-neutral-800">{task.next_action}</p>}
+          <p className="text-xs text-neutral-600">{vi.followUp.assignee(memberName(team, task.assigned_to))}</p>
+        </div>
+      ) : (
+        <p className="rounded-lg border border-dashed border-neutral-300 p-3 text-sm text-neutral-500">{vi.followUp.none}</p>
+      )}
+
+      {!editing && (
+        <div className="flex flex-wrap gap-2">
+          {task && (
+            <Button type="button" disabled={pending} onClick={() => run(() => completeFollowUp(prospectId, task.id), vi.followUp.savedDone)} className="min-h-9 bg-violet-600 px-3 text-white hover:bg-violet-700">
+              <Check className="size-4" aria-hidden /> {vi.followUp.done}
+            </Button>
+          )}
+          {!closed && (
+            <Button type="button" variant="outline" disabled={pending} onClick={openEditor} className="min-h-9 px-3">
+              <CalendarClock className="size-4" aria-hidden /> {task ? vi.followUp.reschedule : vi.followUp.schedule}
+            </Button>
+          )}
+          {task && (
+            <Button
+              type="button"
+              variant="ghost"
+              disabled={pending}
+              onClick={() => { if (window.confirm(vi.followUp.cancelConfirm)) run(() => scheduleFollowUp(prospectId, null, ''), vi.followUp.savedCancel) }}
+              className="min-h-9 px-3 text-neutral-500"
+            >
+              <X className="size-4" aria-hidden /> {vi.followUp.cancel}
+            </Button>
+          )}
+        </div>
+      )}
+
+      {editing && (
+        <div className="flex flex-col gap-2 rounded-lg border border-neutral-200 p-3">
+          <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-5">
+            {[...QUICK_FOLLOW_UPS, 'custom' as const].map((c) => (
+              <button
+                key={c}
+                type="button"
+                aria-pressed={choice === c}
+                onClick={() => setChoice(c)}
+                className={`min-h-9 rounded-lg border px-1 text-xs ${choice === c ? 'border-violet-600 bg-violet-50 font-medium text-violet-700' : 'border-neutral-200 text-neutral-700'}`}
+              >
+                {vi.log.quick[c]}
+              </button>
+            ))}
+          </div>
+          {choice === 'custom' && (
+            <input type="datetime-local" aria-label={`${vi.log.customAt} (${vi.timezone[tz]})`} value={customLocal} onChange={(e) => setCustomLocal(e.target.value)} className={field} />
+          )}
+          <input value={nextAction} onChange={(e) => setNextAction(e.target.value)} maxLength={200} placeholder={`${vi.log.nextAction} — ${vi.log.nextActionHint}`} aria-label={vi.log.nextAction} className={field} />
+          <div className="flex justify-end gap-2">
+            <Button type="button" variant="outline" className="min-h-9 px-3" onClick={() => setEditing(false)}>{vi.form.cancel}</Button>
+            <Button type="button" disabled={pending} onClick={save} className="min-h-9 bg-violet-600 px-4 text-white hover:bg-violet-700">{pending ? vi.form.saving : vi.followUp.save}</Button>
+          </div>
+        </div>
+      )}
+      {error && <p className="text-xs text-red-600">{error}</p>}
+    </div>
+  )
+}

@@ -118,7 +118,7 @@ export function parseProspectInput(raw: FormLike): Result<ProspectInput> {
   return Object.keys(e).length ? fail(e) : { ok: true, value }
 }
 
-export function parseInteractionInput(raw: FormLike, now: Date): Result<InteractionInput> {
+export function parseInteractionInput(raw: FormLike, now: Date, { requireCallbackTime = true }: { requireCallbackTime?: boolean } = {}): Result<InteractionInput> {
   const e: Record<string, string> = {}
   const channel = text(raw.channel)
   if (!isChannel(channel)) e.channel = vi.errors.required
@@ -164,7 +164,7 @@ export function parseInteractionInput(raw: FormLike, now: Date): Result<Interact
   }
 
   // The customer asked to be called back: their time is required.
-  if (outcome === 'callback' && dueText === null && next_follow_up_on === null) {
+  if (requireCallbackTime && outcome === 'callback' && dueText === null && next_follow_up_on === null) {
     e.next_follow_up_on = vi.errors.required
     e.follow_up_at = vi.errors.callbackTime
   }
