@@ -1,8 +1,9 @@
 'use client'
 
 import { useState } from 'react'
-import { LOST_REASONS, OPEN_STAGES, type Stage } from '@/lib/crm/stages'
-import { fromChicagoInput } from '@/lib/crm/format'
+import { LOST_REASONS, OPEN_STAGES, type LostReason, type Stage } from '@/lib/crm/stages'
+import { fromZoneInput } from '@/lib/crm/tz'
+import { useTimeZone } from '@/components/time/TimeZoneContext'
 import { isTimeMissing } from '@/lib/crm/time-input'
 import { vi } from '@/i18n/vi'
 
@@ -18,12 +19,14 @@ export function hasBadAppointment(formEl: HTMLFormElement): boolean {
 
 /**
  * Stage picker plus the extra fields a stage needs. Renders the inputs the
- * server reads: stage, appointment_at (ISO; the input is Chicago wall time),
+ * server reads: stage, appointment_at (ISO; the input is the user's own zone),
  * lost_reason, lost_note. Picking "signed" calls onPickSigned instead, unless deferSigned: then the
  * select just holds "signed" and the parent decides what to do on submit.
  */
-export function StageFields({ current, allowKeep, onPickSigned, deferSigned = false, errors }: { current: Stage; allowKeep: boolean; onPickSigned: () => void; deferSigned?: boolean; errors: Record<string, string> }) {
-  const [stage, setStage] = useState<string>(allowKeep ? '' : current)
+/** `suggest` pre-selects a stage (and lost reason) without saving anything; remount (key) to apply a new one. */
+export function StageFields({ current, allowKeep, onPickSigned, deferSigned = false, errors, suggest }: { current: Stage; allowKeep: boolean; onPickSigned: () => void; deferSigned?: boolean; errors: Record<string, string>; suggest?: { stage: Stage; lost_reason?: LostReason } | null }) {
+  const tz = useTimeZone()
+  const [stage, setStage] = useState<string>(suggest && suggest.stage !== current ? suggest.stage : allowKeep ? '' : current)
   const [apptLocal, setApptLocal] = useState('')
 
   return (
@@ -48,9 +51,9 @@ export function StageFields({ current, allowKeep, onPickSigned, deferSigned = fa
       </select>
       {stage === 'appointment' && (
         <label className="flex flex-col gap-1 text-sm font-medium">
-          {vi.log.appointmentAt} {vi.log.chicagoTime}
+          {vi.log.appointmentAt} <span className="font-normal text-neutral-500">({vi.timezone[tz]})</span>
           <input type="datetime-local" name="appointment_local" value={apptLocal} onChange={(e) => setApptLocal(e.target.value)} className={field} />
-          <input type="hidden" name="appointment_at" value={fromChicagoInput(apptLocal) ?? ''} />
+          <input type="hidden" name="appointment_at" value={fromZoneInput(apptLocal, tz) ?? ''} />
           {errors.appointment_at && <span className="text-xs font-normal text-red-600">{errors.appointment_at}</span>}
         </label>
       )}
@@ -58,7 +61,7 @@ export function StageFields({ current, allowKeep, onPickSigned, deferSigned = fa
         <>
           <label className="flex flex-col gap-1 text-sm font-medium">
             {vi.log.lostReason} *
-            <select name="lost_reason" required defaultValue="" className={field}>
+            <select name="lost_reason" required defaultValue={suggest?.lost_reason ?? ''} className={field}>
               <option value="" disabled>—</option>
               {LOST_REASONS.map((r) => <option key={r} value={r}>{vi.lostReason[r]}</option>)}
             </select>

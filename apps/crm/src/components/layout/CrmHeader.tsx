@@ -1,6 +1,7 @@
 import { Diamond } from 'lucide-react'
 import { vi } from '@/i18n/vi'
 import { CrmNav } from '@/components/layout/CrmNav'
+import { TimeZoneSelect } from '@/components/time/TimeZoneSelect'
 
 type Props = { userName: string; role: 'admin' | 'sales' | null }
 
@@ -47,7 +48,9 @@ export function CrmHeader({ userName, role }: Props) {
           <Logo />
           <CrmNav variant="sidebar" />
         </div>
-        <div className="flex items-center gap-3 border-t pt-4">
+        <div className="flex flex-col gap-3 border-t pt-4">
+        <TimeZoneSelect />
+        <div className="flex items-center gap-3">
           {avatar}
           <div className="min-w-0 flex-1 leading-tight">
             <p className="truncate text-sm font-medium text-neutral-900">{userName}</p>
@@ -55,12 +58,14 @@ export function CrmHeader({ userName, role }: Props) {
           </div>
           <SignOut className="min-h-10 px-1 text-xs text-neutral-500 hover:text-neutral-900" />
         </div>
+        </div>
       </aside>
 
       {/* Mobile top header + bottom tabs */}
       <header className="sticky top-0 z-20 flex items-center justify-between border-b bg-white px-4 py-2 md:hidden">
         <Logo />
         <div className="flex items-center gap-2">
+          <TimeZoneSelect compact />
           {avatar}
           <SignOut className="min-h-11 px-1 text-xs text-neutral-500" />
         </div>

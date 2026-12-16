@@ -85,7 +85,7 @@ export async function getProspectDetail(client: SupabaseClient, id: string): Pro
     events: (e.data ?? []) as StageEvent[],
     followUps: (f.data ?? []) as FollowUpTask[],
     noteRevisions: (n.data ?? []) as NoteRevision[],
-    interactionRevisions: ((r.data ?? []) as (InteractionRevision & { crm_interactions?: unknown })[]).map(({ crm_interactions: _join, ...rev }) => rev),
+    interactionRevisions: ((r.data ?? []) as InteractionRevision[]).map(({ id, interaction_id, snapshot, edited_by, edited_at }) => ({ id, interaction_id, snapshot, edited_by, edited_at })),
   }
 }
 
