@@ -1,7 +1,7 @@
 // apps/crm/src/lib/crm/errors.ts
 import { vi } from '@/i18n/vi'
 
-// Raised by migrations 038/039/040 (RAISE EXCEPTION '<key>'). Order matters: the
+// Raised by migrations 038/039/040/041 (RAISE EXCEPTION '<key>'). Order matters: the
 // specific keys before the generic SQLSTATE fallbacks.
 const BY_MESSAGE: [string, string][] = [
   ['crm_signed_only_by_convert', vi.errors.useConvert],
@@ -9,6 +9,7 @@ const BY_MESSAGE: [string, string][] = [
   ['crm_unsign_admin_only', vi.errors.unsignAdminOnly],
   ['crm_owner_admin_only', vi.errors.ownerAdminOnly],
   ['crm_already_claimed', vi.errors.alreadyClaimed],
+  ['crm_follow_up_date', vi.errors.followUpDate],
   ['prospect_lost', vi.errors.prospectLost],
   ['crm_not_found', vi.errors.notFound],
   ['not_found', vi.errors.notFound],

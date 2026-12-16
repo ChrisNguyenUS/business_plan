@@ -1,5 +1,6 @@
 // apps/crm/src/lib/followup/status.ts
 import type { Stage } from '@/lib/crm/stages'
+import { zoneDay } from '@/lib/crm/tz'
 import { THRESHOLDS } from './thresholds'
 
 export type FollowLevel = 'none' | 'ok' | 'yellow' | 'red'
@@ -13,6 +14,7 @@ export type FollowUpInput = {
   created_at: string
   appointment_at: string | null
   next_follow_up_on: string | null
+  next_follow_up_at?: string | null // 041: exact due time of the open follow-up; wins over the date
 }
 
 const CHICAGO_DATE = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago', year: 'numeric', month: '2-digit', day: '2-digit' })
@@ -29,26 +31,38 @@ export function dayOfDate(s: string): number {
   return Math.round(Date.UTC(y, m - 1, day) / 86_400_000)
 }
 
-export function followUpStatus(p: FollowUpInput, now: Date): FollowUp {
+/**
+ * `tz` is the viewer's zone (041); days are counted on that calendar.
+ * With an exact due time: past = overdue, later today = due today.
+ */
+export function followUpStatus(p: FollowUpInput, now: Date, tz = 'America/Chicago'): FollowUp {
   if (p.stage === 'signed' || p.stage === 'lost') return { level: 'none', days: null, reason: 'closed' }
 
-  const today = chicagoDay(now)
+  const today = zoneDay(now, tz)
   const since = p.last_contacted_at ?? p.created_at
-  const days = Math.max(0, today - chicagoDay(new Date(since)))
+  const days = Math.max(0, today - zoneDay(new Date(since), tz))
 
   if (p.stage === 'appointment' && p.appointment_at) {
     const appt = new Date(p.appointment_at)
-    const apptDay = chicagoDay(appt)
+    const apptDay = zoneDay(appt, tz)
     if (apptDay > today) return { level: 'ok', days, reason: 'fresh' }
     if (apptDay === today) return { level: 'yellow', days, reason: 'appointment_today' }
     const talkedAfter = p.last_contacted_at !== null && new Date(p.last_contacted_at) >= appt
     if (!talkedAfter) return { level: 'red', days, reason: 'appointment_overdue' }
   }
 
+  if (p.next_follow_up_at) {
+    const due = new Date(p.next_follow_up_at)
+    if (due.getTime() <= now.getTime()) return { level: 'red', days, reason: 'follow_up_overdue' }
+    if (zoneDay(due, tz) === today) return { level: 'yellow', days, reason: 'follow_up_today' }
+    return { level: 'ok', days, reason: 'scheduled' }
+  }
+
   if (p.next_follow_up_on) {
     const due = dayOfDate(p.next_follow_up_on)
-    if (due > today) return { level: 'ok', days, reason: 'scheduled' }
-    if (due === today) return { level: 'yellow', days, reason: 'follow_up_today' }
+    const chicagoToday = chicagoDay(now)
+    if (due > chicagoToday) return { level: 'ok', days, reason: 'scheduled' }
+    if (due === chicagoToday) return { level: 'yellow', days, reason: 'follow_up_today' }
     return { level: 'red', days, reason: 'follow_up_overdue' }
   }
 

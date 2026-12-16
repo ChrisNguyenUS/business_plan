@@ -1,17 +1,22 @@
 // apps/crm/src/lib/crm/today.ts
 import { followUpStatus, type FollowUp } from '@/lib/followup/status'
-import type { Prospect } from './types'
+import type { FollowUpTask, Prospect } from './types'
 
 export type TodayKpis = { needsAction: number; callBack: number; appointments: number; hot: number }
 
-export type TodayRow = { prospect: Prospect; follow: FollowUp; lastQuestion: string | null }
+/** `task` = the open follow-up (041), with its time, next step and assignee. */
+export type TodayRow = { prospect: Prospect; follow: FollowUp; lastQuestion: string | null; task: FollowUpTask | null }
+
+export type TodayOptions = { tz?: string; tasks?: Map<string, FollowUpTask> }
 export type TodaySections = { appointments: TodayRow[]; unclaimed: TodayRow[]; overdue: TodayRow[]; due: TodayRow[] }
 
-export function buildToday(prospects: Prospect[], lastQuestions: Map<string, string>, now: Date, mineOnly: string | null): TodaySections {
+/** "Mine" = I own it, nobody owns it, or its open follow-up is assigned to me. */
+export function buildToday(prospects: Prospect[], lastQuestions: Map<string, string>, now: Date, mineOnly: string | null, opts: TodayOptions = {}): TodaySections {
+  const tasks = opts.tasks ?? new Map<string, FollowUpTask>()
   const rows: TodayRow[] = prospects
     .filter((p) => p.stage !== 'signed' && p.stage !== 'lost')
-    .filter((p) => mineOnly === null || p.owner_id === mineOnly || p.owner_id === null)
-    .map((p) => ({ prospect: p, follow: followUpStatus(p, now), lastQuestion: lastQuestions.get(p.id) ?? null }))
+    .filter((p) => mineOnly === null || p.owner_id === mineOnly || p.owner_id === null || tasks.get(p.id)?.assigned_to === mineOnly)
+    .map((p) => ({ prospect: p, follow: followUpStatus(p, now, opts.tz), lastQuestion: lastQuestions.get(p.id) ?? null, task: tasks.get(p.id) ?? null }))
 
   const appointments = rows
     .filter((r) => r.follow.reason === 'appointment_today')
@@ -26,13 +31,17 @@ export function buildToday(prospects: Prospect[], lastQuestions: Map<string, str
   const oldestFirst = (a: TodayRow, b: TodayRow) => (b.follow.days ?? 0) - (a.follow.days ?? 0)
   const rest = rows.filter((r) => !taken.has(r.prospect.id))
   const overdue = rest.filter((r) => r.follow.level === 'red').sort(oldestFirst)
-  const due = rest.filter((r) => r.follow.level === 'yellow').sort(oldestFirst)
+  // Due today: timed follow-ups by time, then the rest oldest-contact first.
+  const byTime = (a: TodayRow, b: TodayRow) =>
+    a.task && b.task ? a.task.due_at.localeCompare(b.task.due_at) : a.task ? -1 : b.task ? 1 : oldestFirst(a, b)
+  const due = rest.filter((r) => r.follow.level === 'yellow').sort(byTime)
 
   return { appointments, unclaimed, overdue, due }
 }
 
 /** The four KPI cards, from data already loaded (no extra query). `hot` = open hot prospects in the same scope as the queue. */
 export function todayKpis(s: TodaySections, prospects: Prospect[], mineOnly: string | null): TodayKpis {
+  // `hot` uses owner only: a hot prospect is someone's, follow-up assignee aside.
   const queue = [...s.appointments, ...s.unclaimed, ...s.overdue, ...s.due]
   return {
     needsAction: s.overdue.length + s.due.length + s.unclaimed.length,

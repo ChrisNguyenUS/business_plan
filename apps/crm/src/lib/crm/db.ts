@@ -5,7 +5,8 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { dbErrorMessage } from './errors'
 import { withScheme } from './validate'
 import { normalizePhone } from './phone'
-import type { ConvertInput, ConvertResult, Interaction, InteractionInput, Prospect, ProspectInput, Result, StageChange, StageEvent, TeamMember } from './types'
+import type { ConvertInput, ConvertResult, FollowUpTask, Interaction, InteractionInput, InteractionRevision, Me, NoteRevision, Prospect, ProspectInput, Result, StageChange, StageEvent, TeamMember } from './types'
+import { isTimeZone, type TimeZone } from './stages'
 import { vi } from '@/i18n/vi'
 
 export type { TeamMember }
@@ -14,7 +15,7 @@ export type { TeamMember }
 export const LIST_CAP = 2000
 
 const PROSPECT_COLUMNS =
-  'id, full_name, phone, email, facebook_name, facebook_url, birth_year, city, state_region, residence, has_spouse, children_ages, source, source_detail, stage, appointment_at, lost_reason, lost_note, owner_id, notes, next_follow_up_on, last_contacted_at, last_attempt_at, last_inbound_at, stage_changed_at, converted_client_id, converted_eb3_case_id, created_at'
+  'id, full_name, phone, email, facebook_name, facebook_url, birth_year, city, state_region, residence, has_spouse, children_ages, source, source_detail, stage, appointment_at, lost_reason, lost_note, owner_id, notes, next_follow_up_on, next_follow_up_at, notes_updated_at, notes_updated_by, last_contacted_at, last_attempt_at, last_inbound_at, stage_changed_at, converted_client_id, converted_eb3_case_id, created_at'
 
 export async function getTeam(client: SupabaseClient): Promise<TeamMember[]> {
   const { data, error } = await client.rpc('crm_team')
@@ -22,11 +23,27 @@ export async function getTeam(client: SupabaseClient): Promise<TeamMember[]> {
   return (data ?? []) as TeamMember[]
 }
 
-export async function getMe(client: SupabaseClient): Promise<TeamMember | null> {
+export const DEFAULT_TIMEZONE: TimeZone = 'America/Chicago'
+
+/** The caller, with their own time zone (profiles RLS shows a user their own row). */
+export async function getMe(client: SupabaseClient): Promise<Me | null> {
   const { data } = await client.auth.getClaims()
   const id = data?.claims?.sub
   if (!id) return null
-  return (await getTeam(client)).find((m) => m.id === id) ?? null
+  const [team, profile] = await Promise.all([
+    getTeam(client),
+    client.from('profiles').select('timezone').eq('id', id).maybeSingle(),
+  ])
+  const member = team.find((m) => m.id === id)
+  if (!member) return null
+  const tz = (profile.data as { timezone?: string } | null)?.timezone
+  return { ...member, timezone: isTimeZone(tz) ? tz : DEFAULT_TIMEZONE }
+}
+
+export async function setMyTimezoneRpc(client: SupabaseClient, tz: TimeZone): Promise<Result<null>> {
+  const { error } = await client.rpc('crm_set_my_timezone', { p_timezone: tz })
+  if (error) return { ok: false, error: dbErrorMessage(error) }
+  return { ok: true, value: null }
 }
 
 /** Newest prospects first, at most LIST_CAP; truncated tells the page to say so. */
@@ -37,17 +54,76 @@ export async function listProspects(client: SupabaseClient): Promise<{ rows: Pro
   return { rows: rows.slice(0, LIST_CAP), truncated: rows.length > LIST_CAP }
 }
 
-export async function getProspectDetail(client: SupabaseClient, id: string): Promise<{ prospect: Prospect; interactions: Interaction[]; events: StageEvent[] } | null> {
-  const [p, i, e] = await Promise.all([
+const INTERACTION_COLUMNS =
+  'id, prospect_id, outcome, occurred_at, duration_minutes, channel, topics, customer_questions, summary, notes_to_remember, author_id, edited_by, created_at, updated_at'
+const FOLLOW_UP_COLUMNS =
+  'id, prospect_id, due_at, next_action, assigned_to, status, source_interaction_id, created_by, created_at, closed_by, closed_at'
+
+export type ProspectDetail = {
+  prospect: Prospect
+  interactions: Interaction[]
+  events: StageEvent[]
+  followUps: FollowUpTask[]
+  noteRevisions: NoteRevision[]
+  interactionRevisions: InteractionRevision[]
+}
+
+export async function getProspectDetail(client: SupabaseClient, id: string): Promise<ProspectDetail | null> {
+  const [p, i, e, f, n, r] = await Promise.all([
     client.from('crm_prospects').select(PROSPECT_COLUMNS).eq('id', id).maybeSingle(),
-    client.from('crm_interactions').select('id, prospect_id, outcome, occurred_at, duration_minutes, channel, topics, customer_questions, notes_to_remember, author_id, created_at').eq('prospect_id', id).order('occurred_at', { ascending: false }),
+    client.from('crm_interactions').select(INTERACTION_COLUMNS).eq('prospect_id', id).order('occurred_at', { ascending: false }),
     client.from('crm_stage_events').select('id, prospect_id, from_stage, to_stage, author_id, created_at').eq('prospect_id', id).order('created_at', { ascending: false }),
+    client.from('crm_follow_ups').select(FOLLOW_UP_COLUMNS).eq('prospect_id', id).order('created_at', { ascending: false }),
+    client.from('crm_note_revisions').select('id, prospect_id, notes, edited_by, edited_at').eq('prospect_id', id).order('edited_at', { ascending: false }),
+    client.from('crm_interaction_revisions').select('id, interaction_id, snapshot, edited_by, edited_at, crm_interactions!inner(prospect_id)').eq('crm_interactions.prospect_id', id).order('edited_at', { ascending: false }),
   ])
-  if (p.error) throw p.error
-  if (i.error) throw i.error
-  if (e.error) throw e.error
+  for (const q of [p, i, e, f, n, r]) if (q.error) throw q.error
   if (!p.data) return null
-  return { prospect: p.data as Prospect, interactions: (i.data ?? []) as Interaction[], events: (e.data ?? []) as StageEvent[] }
+  return {
+    prospect: p.data as Prospect,
+    interactions: (i.data ?? []) as Interaction[],
+    events: (e.data ?? []) as StageEvent[],
+    followUps: (f.data ?? []) as FollowUpTask[],
+    noteRevisions: (n.data ?? []) as NoteRevision[],
+    interactionRevisions: ((r.data ?? []) as (InteractionRevision & { crm_interactions?: unknown })[]).map(({ crm_interactions: _join, ...rev }) => rev),
+  }
+}
+
+/** Every open follow-up (at most one per prospect), soonest first. */
+export async function listOpenFollowUps(client: SupabaseClient): Promise<FollowUpTask[]> {
+  const { data, error } = await client.from('crm_follow_ups').select(FOLLOW_UP_COLUMNS).eq('status', 'open').order('due_at').limit(LIST_CAP)
+  if (error) throw error
+  return (data ?? []) as FollowUpTask[]
+}
+
+/** dueAt null = "Không hẹn": cancels the open follow-up. */
+export async function scheduleFollowUpRpc(client: SupabaseClient, prospectId: string, dueAt: string | null, nextAction: string | null): Promise<Result<{ id: string | null }>> {
+  const { data, error } = await client.rpc('crm_schedule_follow_up', { p_prospect_id: prospectId, p_due_at: dueAt, p_next_action: nextAction })
+  if (error) return { ok: false, error: dbErrorMessage(error) }
+  return { ok: true, value: { id: (data as string | null) ?? null } }
+}
+
+export async function completeFollowUpRpc(client: SupabaseClient, followUpId: string): Promise<Result<null>> {
+  const { error } = await client.rpc('crm_complete_follow_up', { p_follow_up_id: followUpId })
+  if (error) return { ok: false, error: dbErrorMessage(error) }
+  return { ok: true, value: null }
+}
+
+/** Author (or admin, by RLS) edits a logged conversation; the 041 trigger keeps the old version. */
+export async function updateInteraction(
+  client: SupabaseClient,
+  id: string,
+  patch: Pick<InteractionInput, 'outcome' | 'occurred_at' | 'duration_minutes' | 'channel' | 'topics' | 'customer_questions' | 'notes_to_remember'> & { summary: string | null },
+): Promise<Result<null>> {
+  const { data, error } = await client.from('crm_interactions').update(patch).eq('id', id).select('id')
+  if (error) return { ok: false, error: dbErrorMessage(error) }
+  if (!data || (data as unknown[]).length === 0) return { ok: false, error: vi.errors.forbidden }
+  return { ok: true, value: null }
+}
+
+/** Inline "Ghi chú khách hàng" save; the 041 trigger keeps the old text. */
+export async function updateNotes(client: SupabaseClient, id: string, notes: string | null): Promise<Result<null>> {
+  return updateProspect(client, id, { notes })
 }
 
 /** Newest "khách hỏi gì" per prospect, from the crm_last_questions view (040). */

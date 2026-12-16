@@ -88,3 +88,20 @@ describe('followUpStatus', () => {
       .toMatchObject({ level: 'ok', days: 0 })
   })
 })
+
+describe('followUpStatus with an exact due time (041)', () => {
+  const at = (h: number) => new Date(NOW.getTime() + h * 3_600_000).toISOString()
+  it('a time already passed today is overdue', () => {
+    expect(followUpStatus({ ...base, stage: 'consulting', last_contacted_at: daysAgo(1), next_follow_up_at: at(-1) }, NOW)).toMatchObject({ level: 'red', reason: 'follow_up_overdue' })
+  })
+  it('later today is due today, tomorrow is scheduled', () => {
+    expect(followUpStatus({ ...base, stage: 'consulting', last_contacted_at: daysAgo(1), next_follow_up_at: at(3) }, NOW)).toMatchObject({ level: 'yellow', reason: 'follow_up_today' })
+    expect(followUpStatus({ ...base, stage: 'consulting', last_contacted_at: daysAgo(30), next_follow_up_at: at(24) }, NOW)).toMatchObject({ level: 'ok', reason: 'scheduled' })
+  })
+  it('counts "today" in the viewer zone', () => {
+    // NOW = 10:00 Chicago = 23:00 Vietnam; +2h is still today in Chicago, tomorrow in Vietnam
+    const p = { ...base, stage: 'consulting' as const, last_contacted_at: daysAgo(1), next_follow_up_at: at(2) }
+    expect(followUpStatus(p, NOW, 'America/Chicago').reason).toBe('follow_up_today')
+    expect(followUpStatus(p, NOW, 'Asia/Ho_Chi_Minh').reason).toBe('scheduled')
+  })
+})

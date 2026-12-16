@@ -151,9 +151,26 @@ export function parseInteractionInput(raw: FormLike, now: Date): Result<Interact
     const today = chicagoDay(now)
     if (!isRealDate(next_follow_up_on)) e.next_follow_up_on = vi.errors.invalid
     else if (dayOfDate(next_follow_up_on) < today || dayOfDate(next_follow_up_on) > today + FOLLOW_UP_MAX_DAYS) e.next_follow_up_on = vi.errors.followUpDate
-  } else if (outcome === 'callback') {
-    e.next_follow_up_on = vi.errors.required
   }
+
+  // 041: exact due time (ISO, computed in the user's zone by the form) + next step.
+  const dueText = text(raw.follow_up_at)
+  let follow_up: InteractionInput['follow_up'] = null
+  if (dueText !== null) {
+    const d = new Date(dueText)
+    if (Number.isNaN(d.getTime())) e.follow_up_at = vi.errors.invalid
+    else if (d.getTime() < now.getTime() - SKEW_MS || d.getTime() > now.getTime() + FOLLOW_UP_MAX_DAYS * 86_400_000) e.follow_up_at = vi.errors.followUpDate
+    else follow_up = { due_at: d.toISOString(), next_action: limited(e, 'next_action', text(raw.next_action), 200) }
+  }
+
+  // The customer asked to be called back: their time is required.
+  if (outcome === 'callback' && dueText === null && next_follow_up_on === null) {
+    e.next_follow_up_on = vi.errors.required
+    e.follow_up_at = vi.errors.callbackTime
+  }
+
+  // Nothing was said on a missed call or a bad number: drop any conversation text.
+  const talked = outcome !== 'no_answer' && outcome !== 'invalid_number'
 
   const value: InteractionInput = {
     outcome: outcome as InteractionInput['outcome'],
@@ -161,8 +178,10 @@ export function parseInteractionInput(raw: FormLike, now: Date): Result<Interact
     occurred_at,
     duration_minutes,
     channel: channel as InteractionInput['channel'],
-    topics,
-    customer_questions: limited(e, 'customer_questions', text(raw.customer_questions), 5000),
+    follow_up,
+    topics: talked ? topics : [],
+    customer_questions: talked ? limited(e, 'customer_questions', text(raw.customer_questions), 5000) : null,
+    summary: talked ? limited(e, 'summary', text(raw.summary), 5000) : null,
     notes_to_remember: limited(e, 'notes_to_remember', text(raw.notes_to_remember), 5000),
   }
   return Object.keys(e).length ? fail(e) : { ok: true, value }

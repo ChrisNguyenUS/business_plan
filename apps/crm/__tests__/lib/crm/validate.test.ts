@@ -110,6 +110,33 @@ describe('parseInteractionInput', () => {
   })
 })
 
+describe('parseInteractionInput — 041 follow-up and outcomes', () => {
+  it('reads an exact follow-up time and its next step', () => {
+    const r = parseInteractionInput({ channel: 'call', outcome: 'reached', follow_up_at: '2026-12-17T15:00:00.000Z', next_action: ' Gửi bảng chi phí ', summary: ' Quan tâm ' }, NOW)
+    expect(r).toMatchObject({ ok: true, value: { follow_up: { due_at: '2026-12-17T15:00:00.000Z', next_action: 'Gửi bảng chi phí' }, summary: 'Quan tâm' } })
+  })
+  it('rejects a follow-up time in the past or more than a year out', () => {
+    for (const t of ['2026-12-15T10:00:00Z', '2028-01-01T00:00:00Z', 'mai']) {
+      const r = parseInteractionInput({ channel: 'call', follow_up_at: t }, NOW)
+      expect(r.ok).toBe(false)
+      if (!r.ok) expect(r.fieldErrors?.follow_up_at).toBeTruthy()
+    }
+  })
+  it('a callback needs the customer time (new form field or legacy date)', () => {
+    const r = parseInteractionInput({ channel: 'call', outcome: 'callback' }, NOW)
+    expect(r.ok).toBe(false)
+    if (!r.ok) expect(r.fieldErrors?.follow_up_at).toBe('Khách hẹn gọi lại: chọn giờ khách hẹn')
+    expect(parseInteractionInput({ channel: 'call', outcome: 'callback', follow_up_at: '2026-12-16T01:00:00Z' }, NOW).ok).toBe(true)
+  })
+  it.each(['refused', 'invalid_number'])('accepts outcome %s', (outcome) => {
+    expect(parseInteractionInput({ channel: 'call', outcome }, NOW)).toMatchObject({ ok: true, value: { outcome } })
+  })
+  it.each(['no_answer', 'invalid_number'])('drops conversation text for %s', (outcome) => {
+    const r = parseInteractionInput({ channel: 'call', outcome, topics: ['cost'], customer_questions: 'Q', summary: 'S', notes_to_remember: 'N' }, NOW)
+    expect(r).toMatchObject({ ok: true, value: { topics: [], customer_questions: null, summary: null, notes_to_remember: 'N' } })
+  })
+})
+
 describe('parseStageChange', () => {
   it('is null when the stage is left alone', () => {
     expect(parseStageChange({ stage: '' })).toEqual({ ok: true, value: null })

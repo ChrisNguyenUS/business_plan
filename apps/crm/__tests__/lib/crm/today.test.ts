@@ -1,6 +1,7 @@
 // apps/crm/__tests__/lib/crm/today.test.ts
 import { buildToday, todayKpis } from '@/lib/crm/today'
 import { ME, NOW, OTHER, daysAgo, prospect } from './fixtures'
+import type { FollowUpTask } from '@/lib/crm/types'
 
 describe('buildToday', () => {
   const apptToday = prospect({ stage: 'appointment', appointment_at: '2026-12-15T21:00:00Z', full_name: 'Hẹn' })
@@ -60,5 +61,30 @@ describe('todayKpis', () => {
   it('hot follows the "mine" scope', () => {
     const s = buildToday(all, new Map(), NOW, ME)
     expect(todayKpis(s, all, ME).hot).toBe(1)
+  })
+})
+
+describe('buildToday with follow-up tasks (041)', () => {
+  const task = (prospectId: string, dueAt: string, assignedTo: string | null): FollowUpTask => ({
+    id: `t-${prospectId}`, prospect_id: prospectId, due_at: dueAt, next_action: 'Gọi lại', assigned_to: assignedTo, status: 'open',
+    source_interaction_id: null, created_by: null, created_at: daysAgo(1), closed_by: null, closed_at: null,
+  })
+  const later = prospect({ full_name: 'Chiều nay', last_contacted_at: daysAgo(1), next_follow_up_at: '2026-12-15T22:00:00Z' })
+  const sooner = prospect({ full_name: 'Trưa nay', last_contacted_at: daysAgo(1), next_follow_up_at: '2026-12-15T18:00:00Z' })
+  const handedToMe = prospect({ full_name: 'Giao cho tôi', owner_id: OTHER, last_contacted_at: daysAgo(1), next_follow_up_at: '2026-12-15T15:00:00Z' })
+  const tasks = new Map([
+    [later.id, task(later.id, '2026-12-15T22:00:00Z', ME)],
+    [sooner.id, task(sooner.id, '2026-12-15T18:00:00Z', ME)],
+    [handedToMe.id, task(handedToMe.id, '2026-12-15T15:00:00Z', ME)],
+  ])
+
+  it('orders today by time and carries the task on the row', () => {
+    const s = buildToday([later, sooner], new Map(), NOW, null, { tasks })
+    expect(s.due.map((r) => r.prospect.full_name)).toEqual(['Trưa nay', 'Chiều nay'])
+    expect(s.due[0].task?.next_action).toBe('Gọi lại')
+  })
+  it('a passed time is overdue, and "mine" includes follow-ups assigned to me', () => {
+    const s = buildToday([handedToMe], new Map(), NOW, ME, { tasks })
+    expect(s.overdue.map((r) => r.prospect.full_name)).toEqual(['Giao cho tôi'])
   })
 })
