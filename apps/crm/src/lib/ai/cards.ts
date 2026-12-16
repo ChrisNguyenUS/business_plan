@@ -37,12 +37,12 @@ export interface AssistantCard {
 }
 export type CardForm = { ok: true; form: FormData } | { ok: false; error: string; fieldErrors?: Record<string, string> }
 
-type Spec = Pick<CardField, 'key' | 'label' | 'type' | 'options' | 'required'>
+export type Spec = Pick<CardField, 'key' | 'label' | 'type' | 'options' | 'required'>
 
 const opts = (codes: readonly string[], labels: Record<string, string>) => codes.map((value) => ({ value, label: labels[value] }))
 const STAGE_CODES = ['new', 'consulting', 'hot', 'appointment', 'deciding', 'lost'] as const
 
-const PROSPECT_SPECS: Spec[] = [
+export const PROSPECT_SPECS: Spec[] = [
   { key: 'full_name', label: vi.form.fullName, type: 'text', required: true },
   { key: 'phone', label: vi.form.phone, type: 'text' },
   { key: 'email', label: vi.form.email, type: 'text' },
@@ -59,7 +59,7 @@ const PROSPECT_SPECS: Spec[] = [
   { key: 'notes', label: vi.form.notes, type: 'textarea' },
 ]
 
-const LOG_SPECS: Spec[] = [
+export const LOG_SPECS: Spec[] = [
   { key: 'outcome', label: vi.log.outcome, type: 'enum', required: true, options: opts(OUTCOMES, vi.outcome) },
   { key: 'occurred_at', label: vi.log.when, type: 'datetime' },
   { key: 'duration_minutes', label: vi.log.duration, type: 'text' },
