@@ -20,11 +20,12 @@ function refresh(prospectId: string) {
 /** New or moved follow-up (replaces the open one); dueAt null = "Không hẹn" (cancels it). */
 export async function scheduleFollowUp(prospectId: string, dueAt: string | null, nextAction: string): Promise<Result<null>> {
   if (!UUID.test(prospectId)) return UNKNOWN
+  if (dueAt !== null && typeof dueAt !== 'string') return { ok: false, error: vi.errors.invalid }
   if (dueAt !== null) {
     const t = new Date(dueAt).getTime()
     if (Number.isNaN(t) || t < Date.now() - 60_000 || t > Date.now() + YEAR_MS) return { ok: false, error: vi.errors.followUpDate }
   }
-  const action = nextAction.trim()
+  const action = typeof nextAction === 'string' ? nextAction.trim() : ''
   if (action.length > 200) return { ok: false, error: vi.errors.tooLong(200) }
   const r = await scheduleFollowUpRpc(await createClient(), prospectId, dueAt, action === '' ? null : action)
   if (!r.ok) return r
@@ -42,6 +43,7 @@ export async function completeFollowUp(prospectId: string, followUpId: string): 
 
 export async function saveNotes(prospectId: string, notes: string): Promise<Result<null>> {
   if (!UUID.test(prospectId)) return UNKNOWN
+  if (typeof notes !== 'string') return { ok: false, error: vi.errors.invalid }
   const text = notes.trim()
   if (text.length > 10000) return { ok: false, error: vi.errors.tooLong(10000) }
   const r = await updateNotes(await createClient(), prospectId, text === '' ? null : text)

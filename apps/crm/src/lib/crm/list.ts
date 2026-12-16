@@ -31,14 +31,14 @@ function fold(s: string): string {
   return s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/gi, 'd').toLowerCase().replace(/\s+/g, ' ').trim()
 }
 
-export function filterProspects(rows: Prospect[], f: ListFilters, now: Date, meId: string | null): Prospect[] {
+export function filterProspects(rows: Prospect[], f: ListFilters, now: Date, meId: string | null, tz?: string): Prospect[] {
   return rows.filter((p) => {
     if (f.stage && p.stage !== f.stage) return false
     if (f.source && p.source !== f.source) return false
     if (f.owner === 'me' && p.owner_id !== meId) return false
     if (f.owner === 'none' && p.owner_id !== null) return false
     if (f.owner && f.owner !== 'me' && f.owner !== 'none' && p.owner_id !== f.owner) return false
-    if (f.color && followUpStatus(p, now).level !== f.color) return false
+    if (f.color && followUpStatus(p, now, tz).level !== f.color) return false
     return true
   })
 }
@@ -57,9 +57,9 @@ export function searchProspects(rows: Prospect[], query: string): Prospect[] {
 
 const RANK = { red: 0, yellow: 1, ok: 2, none: 3 } as const
 
-export function sortByUrgency(rows: Prospect[], now: Date): Prospect[] {
+export function sortByUrgency(rows: Prospect[], now: Date, tz?: string): Prospect[] {
   return rows
-    .map((p) => ({ p, f: followUpStatus(p, now) }))
+    .map((p) => ({ p, f: followUpStatus(p, now, tz) }))
     .sort((a, b) => RANK[a.f.level] - RANK[b.f.level] || (b.f.days ?? -1) - (a.f.days ?? -1))
     .map(({ p }) => p)
 }

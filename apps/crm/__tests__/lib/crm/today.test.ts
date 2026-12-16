@@ -87,4 +87,13 @@ describe('buildToday with follow-up tasks (041)', () => {
     const s = buildToday([handedToMe], new Map(), NOW, ME, { tasks })
     expect(s.overdue.map((r) => r.prospect.full_name)).toEqual(['Giao cho tôi'])
   })
+  it('overdue follow-ups are ordered by how late they are, not by last contact', () => {
+    const late5d = prospect({ full_name: '5 ngày trễ', last_contacted_at: daysAgo(1), next_follow_up_at: daysAgo(5) })
+    const late10m = prospect({ full_name: '10 phút trễ', last_contacted_at: daysAgo(20), next_follow_up_at: new Date(NOW.getTime() - 600_000).toISOString() })
+    const m = new Map([
+      [late5d.id, task(late5d.id, late5d.next_follow_up_at!, ME)],
+      [late10m.id, task(late10m.id, late10m.next_follow_up_at!, ME)],
+    ])
+    expect(buildToday([late10m, late5d], new Map(), NOW, null, { tasks: m }).overdue.map((r) => r.prospect.full_name)).toEqual(['5 ngày trễ', '10 phút trễ'])
+  })
 })

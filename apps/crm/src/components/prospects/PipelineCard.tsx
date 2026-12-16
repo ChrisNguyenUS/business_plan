@@ -15,10 +15,11 @@ import { vi } from '@/i18n/vi'
 /** ProspectHeader owns the "convert to client" dialog; cards below it ask it to open. */
 export const ConvertOpenContext = createContext<() => void>(() => {})
 
-export function PipelineCard({ prospect: p, task, team, openSchedule = false }: { prospect: Prospect; task: FollowUpTask | null; team: TeamMember[]; openSchedule?: boolean }) {
+export function PipelineCard({ prospect: p, task, team, openSchedule = false, nowIso }: { prospect: Prospect; task: FollowUpTask | null; team: TeamMember[]; openSchedule?: boolean; nowIso: string }) {
   const openConvert = useContext(ConvertOpenContext)
   const tz = useTimeZone()
-  const follow = followUpStatus(p, new Date(), tz)
+  const now = new Date(nowIso)
+  const follow = followUpStatus(p, now, tz)
   const closed = p.stage === 'signed' || p.stage === 'lost'
   const current = OPEN_STAGES.findIndex((s) => s === p.stage)
   return (
@@ -36,11 +37,11 @@ export function PipelineCard({ prospect: p, task, team, openSchedule = false }: 
       {p.stage === 'appointment' && p.appointment_at && (
         <p className="mb-3 text-sm"><span className="text-neutral-500">{vi.pipeline.appointment}: </span><span className="font-medium">{formatShort(p.appointment_at, tz)}</span></p>
       )}
-      <div className="mb-4"><FollowUpBlock prospectId={p.id} task={task} team={team} closed={closed} startEditing={openSchedule && !closed} /></div>
+      <div className="mb-4"><FollowUpBlock prospectId={p.id} task={task} team={team} closed={closed} startEditing={openSchedule && !closed} nowIso={nowIso} /></div>
       <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-3">
         <div className="flex min-w-0 flex-col gap-0.5">
           <FollowUpBadge follow={follow} />
-          <p className="text-xs text-neutral-500">{vi.detail.lastContact(daysSinceContact(p.last_contacted_at, new Date()))}</p>
+          <p className="text-xs text-neutral-500">{vi.detail.lastContact(daysSinceContact(p.last_contacted_at, now, tz))}</p>
         </div>
         <StageControl prospect={p} onPickSigned={openConvert} />
       </div>

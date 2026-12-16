@@ -24,7 +24,7 @@ export function memberName(team: TeamMember[], id: string | null): string {
 
 /** The open follow-up: when, how late, who, next step; done / move / cancel. Completing never touches the stage. */
 /** `startEditing`: opened from a row's "Hẹn lần liên hệ" button (?do=followup). */
-export function FollowUpBlock({ prospectId, task, team, closed, startEditing = false }: { prospectId: string; task: FollowUpTask | null; team: TeamMember[]; closed: boolean; startEditing?: boolean }) {
+export function FollowUpBlock({ prospectId, task, team, closed, startEditing = false, nowIso }: { prospectId: string; task: FollowUpTask | null; team: TeamMember[]; closed: boolean; startEditing?: boolean; nowIso: string }) {
   const tz = useTimeZone()
   const [editing, setEditing] = useState(startEditing)
   const [choice, setChoice] = useState<QuickFollowUp | 'custom'>('tomorrow')
@@ -33,13 +33,19 @@ export function FollowUpBlock({ prospectId, task, team, closed, startEditing = f
   const [error, setError] = useState('')
   const [pending, startTransition] = useTransition()
 
+  // Drops ?do=followup so a reload or Back does not reopen the editor.
+  function close() {
+    setEditing(false)
+    if (window.location.search.includes('do=')) window.history.replaceState(null, '', window.location.pathname)
+  }
+
   function run(fn: () => Promise<{ ok: boolean; error?: string }>, success: string) {
     setError('')
     startTransition(async () => {
       try {
         const r = await fn()
         if (!r.ok) return setError(r.error ?? vi.errors.generic)
-        setEditing(false)
+        close()
         toast('success', success)
       } catch {
         setError(vi.errors.network)
@@ -63,7 +69,7 @@ export function FollowUpBlock({ prospectId, task, team, closed, startEditing = f
 
   if (closed && !task) return null
 
-  const now = new Date()
+  const now = new Date(nowIso)
   let status: keyof typeof TONE = 'later'
   let label = ''
   if (task) {
@@ -144,7 +150,7 @@ export function FollowUpBlock({ prospectId, task, team, closed, startEditing = f
           )}
           <input value={nextAction} onChange={(e) => setNextAction(e.target.value)} maxLength={200} placeholder={`${vi.log.nextAction} — ${vi.log.nextActionHint}`} aria-label={vi.log.nextAction} className={field} />
           <div className="flex justify-end gap-2">
-            <Button type="button" variant="outline" className="min-h-9 px-3" onClick={() => setEditing(false)}>{vi.form.cancel}</Button>
+            <Button type="button" variant="outline" className="min-h-9 px-3" onClick={close}>{vi.form.cancel}</Button>
             <Button type="button" disabled={pending} onClick={save} className="min-h-9 bg-violet-600 px-4 text-white hover:bg-violet-700">{pending ? vi.form.saving : vi.followUp.save}</Button>
           </div>
         </div>

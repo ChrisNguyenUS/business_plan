@@ -148,7 +148,7 @@ export const vi = {
     due: (when: string) => `Hẹn: ${when}`, nextStep: (s: string) => `Việc tiếp theo: ${s}`, summary: 'Tóm tắt',
     edited: 'đã sửa', edit: 'Sửa', revisions: (n: number) => `Bản cũ (${n})`, revisionsTitle: 'Các bản trước khi sửa',
     revisionAt: (when: string, who: string) => `Trước lần sửa ${when} của ${who}`,
-    editTitle: 'Sửa lần trao đổi', saved: 'Đã lưu thay đổi', oldNotes: 'Ghi chú trước đó',
+    editTitle: 'Sửa lần trao đổi', contentDropped: 'Lưu với kết quả này sẽ bỏ nội dung trao đổi (bản cũ vẫn xem được ở "Bản cũ").', saved: 'Đã lưu thay đổi', oldNotes: 'Ghi chú trước đó',
   },
   pipeline: { title: 'Pipeline & Follow-up', quick: 'Thông tin nhanh', totalTalks: 'Số lần trao đổi', lastContact: 'Lần cuối', appointment: 'Lịch hẹn', none: 'Chưa có', back: 'Khách hàng' },
   convert: {

@@ -30,10 +30,10 @@ export function buildToday(prospects: Prospect[], lastQuestions: Map<string, str
 
   const oldestFirst = (a: TodayRow, b: TodayRow) => (b.follow.days ?? 0) - (a.follow.days ?? 0)
   const rest = rows.filter((r) => !taken.has(r.prospect.id))
-  const overdue = rest.filter((r) => r.follow.level === 'red').sort(oldestFirst)
-  // Due today: timed follow-ups by time, then the rest oldest-contact first.
+  // Timed follow-ups by due time (most late / soonest first), then the rest oldest-contact first.
   const byTime = (a: TodayRow, b: TodayRow) =>
     a.task && b.task ? a.task.due_at.localeCompare(b.task.due_at) : a.task ? -1 : b.task ? 1 : oldestFirst(a, b)
+  const overdue = rest.filter((r) => r.follow.level === 'red').sort(byTime)
   const due = rest.filter((r) => r.follow.level === 'yellow').sort(byTime)
 
   return { appointments, unclaimed, overdue, due }

@@ -9,6 +9,7 @@ import { useTimeZone } from '@/components/time/TimeZoneContext'
 import { CHANNELS, OUTCOMES, TOPICS } from '@/lib/crm/stages'
 import { fromZoneInput, zoneInputValue } from '@/lib/crm/tz'
 import type { Interaction } from '@/lib/crm/types'
+import { talked } from '@/lib/crm/log-stage'
 import { vi } from '@/i18n/vi'
 
 const field = 'min-h-10 w-full rounded-lg border border-neutral-200 bg-white px-3 text-base'
@@ -17,6 +18,7 @@ const chip = 'has-[:checked]:border-violet-600 has-[:checked]:bg-violet-50 has-[
 /** Edit a logged conversation. Follow-ups are not touched here; the old version is kept. */
 export function EditInteractionDialog({ row, open, onOpenChange }: { row: Interaction; open: boolean; onOpenChange: (o: boolean) => void }) {
   const tz = useTimeZone()
+  const [outcome, setOutcome] = useState(row.outcome)
   const [whenLocal, setWhenLocal] = useState(() => zoneInputValue(new Date(row.occurred_at), tz))
   const [error, setError] = useState('')
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
@@ -56,7 +58,7 @@ export function EditInteractionDialog({ row, open, onOpenChange }: { row: Intera
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
               {OUTCOMES.map((o) => (
                 <label key={o} className={`flex min-h-10 cursor-pointer items-center justify-center rounded-lg border border-neutral-200 px-2 text-center text-sm ${chip}`}>
-                  <input type="radio" name="outcome" value={o} defaultChecked={row.outcome === o} className="sr-only" />
+                  <input type="radio" name="outcome" value={o} checked={outcome === o} onChange={() => setOutcome(o)} className="sr-only" />
                   {vi.outcome[o]}
                 </label>
               ))}
@@ -85,6 +87,8 @@ export function EditInteractionDialog({ row, open, onOpenChange }: { row: Intera
               {fieldErrors.duration_minutes && <span className="text-xs font-normal text-red-600">{fieldErrors.duration_minutes}</span>}
             </label>
           </div>
+          {talked(outcome) ? (
+            <>
           <div className="flex flex-wrap gap-2">
             {TOPICS.map((t) => (
               <label key={t} className={`flex min-h-9 cursor-pointer items-center rounded-full border border-neutral-200 px-3 text-sm ${chip}`}>
@@ -101,6 +105,10 @@ export function EditInteractionDialog({ row, open, onOpenChange }: { row: Intera
             {vi.log.summary}
             <textarea name="summary" rows={3} maxLength={5000} defaultValue={row.summary ?? ''} className="w-full rounded-lg border border-neutral-200 p-3 text-base" />
           </label>
+            </>
+          ) : (
+            <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">{row.summary || row.customer_questions || row.topics.length > 0 ? vi.activity.contentDropped : vi.log.noContent}</p>
+          )}
           <label className={label}>
             {vi.log.remember}
             <textarea name="notes_to_remember" rows={2} maxLength={5000} defaultValue={row.notes_to_remember ?? ''} className="w-full rounded-lg border border-neutral-200 p-3 text-base" />

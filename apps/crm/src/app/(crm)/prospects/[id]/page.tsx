@@ -20,6 +20,7 @@ export default async function ProspectPage({ params, searchParams }: { params: P
   const { prospect, interactions, events, followUps, noteRevisions, interactionRevisions } = detail
   const openTask = followUps.find((f) => f.status === 'open') ?? null
   const stats = talkStats(interactions)
+  const nowIso = new Date().toISOString() // one clock for server and client render
   const converted = prospect.converted_client_id !== null
   const isAdmin = me?.role === 'admin'
 
@@ -33,7 +34,7 @@ export default async function ProspectPage({ params, searchParams }: { params: P
             <NotesCard prospect={prospect} revisions={noteRevisions} team={team} readOnly={converted} />
           </div>
           <div className="flex flex-col gap-4">
-            <PipelineCard prospect={prospect} task={openTask} team={team} openSchedule={open === 'followup'} />
+            <PipelineCard prospect={prospect} task={openTask} team={team} openSchedule={open === 'followup'} nowIso={nowIso} />
             <QuickInfoCard total={stats.total} last={stats.last} task={openTask} />
             <ActivityFeed
               interactions={interactions}
