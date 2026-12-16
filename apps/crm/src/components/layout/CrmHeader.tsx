@@ -1,8 +1,9 @@
 import { Diamond } from 'lucide-react'
 import { vi } from '@/i18n/vi'
 import { CrmNav } from '@/components/layout/CrmNav'
+import { AssistantButton } from '@/components/ai/AssistantButton'
 
-type Props = { userName: string; role: 'admin' | 'sales' | null }
+type Props = { userName: string; role: 'admin' | 'sales' | null; assistant?: boolean }
 
 function initials(name: string) {
   const parts = name.trim().split(/\s+/).filter(Boolean)
@@ -32,7 +33,7 @@ function SignOut({ className }: { className?: string }) {
   )
 }
 
-export function CrmHeader({ userName, role }: Props) {
+export function CrmHeader({ userName, role, assistant = false }: Props) {
   const roleLabel = role === 'admin' ? vi.nav.roleAdmin : role === 'sales' ? vi.nav.roleSales : ''
   const avatar = (
     <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-violet-100 text-xs font-semibold text-violet-700" aria-hidden>
@@ -46,6 +47,7 @@ export function CrmHeader({ userName, role }: Props) {
         <div className="flex flex-col gap-6">
           <Logo />
           <CrmNav variant="sidebar" />
+          {assistant && <AssistantButton variant="sidebar" />}
         </div>
         <div className="flex items-center gap-3 border-t pt-4">
           {avatar}
@@ -61,6 +63,7 @@ export function CrmHeader({ userName, role }: Props) {
       <header className="sticky top-0 z-20 flex items-center justify-between border-b bg-white px-4 py-2 md:hidden">
         <Logo />
         <div className="flex items-center gap-2">
+          {assistant && <AssistantButton variant="header" />}
           {avatar}
           <SignOut className="min-h-11 px-1 text-xs text-neutral-500" />
         </div>
