@@ -11,8 +11,8 @@ import { vi } from '@/i18n/vi'
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
 
-export default async function ProspectPage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params
+export default async function ProspectPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ do?: string }> }) {
+  const [{ id }, { do: open }] = await Promise.all([params, searchParams])
   if (!UUID.test(id)) notFound()
   const client = await createClient()
   const [detail, team, me] = await Promise.all([getProspectDetail(client, id), getTeam(client), getMe(client)])
@@ -25,7 +25,7 @@ export default async function ProspectPage({ params }: { params: Promise<{ id: s
 
   return (
     <div className="flex flex-col gap-4 pb-20 md:pb-0">
-      <ProspectHeader prospect={prospect} team={team} isAdmin={isAdmin}>
+      <ProspectHeader prospect={prospect} team={team} isAdmin={isAdmin} openLog={open === 'log'}>
         {converted && <p className="text-sm text-neutral-500">{vi.detail.convertedNote}</p>}
         <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2">
           <div className="flex flex-col gap-4">
@@ -33,7 +33,7 @@ export default async function ProspectPage({ params }: { params: Promise<{ id: s
             <NotesCard prospect={prospect} revisions={noteRevisions} team={team} readOnly={converted} />
           </div>
           <div className="flex flex-col gap-4">
-            <PipelineCard prospect={prospect} task={openTask} team={team} />
+            <PipelineCard prospect={prospect} task={openTask} team={team} openSchedule={open === 'followup'} />
             <QuickInfoCard total={stats.total} last={stats.last} task={openTask} />
             <ActivityFeed
               interactions={interactions}

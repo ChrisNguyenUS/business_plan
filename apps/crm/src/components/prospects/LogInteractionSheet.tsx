@@ -46,14 +46,15 @@ function dueAt(choice: FollowUpChoice, customLocal: string, now: Date, tz: strin
   return quickFollowUp(choice, now, tz)
 }
 
-export function LogInteractionSheet({ prospectId, stage, onPickSigned }: { prospectId: string; stage: Stage; onPickSigned: () => void }) {
+/** `startOpen`: opened from a row's "Ghi lần nói chuyện" button (?do=log). */
+export function LogInteractionSheet({ prospectId, stage, onPickSigned, startOpen = false }: { prospectId: string; stage: Stage; onPickSigned: () => void; startOpen?: boolean }) {
   const tz = useTimeZone()
-  const [open, setOpen] = useState(false)
+  const [open, setOpenState] = useState(startOpen)
   const [pending, startTransition] = useTransition()
   const [error, setError] = useState('')
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
-  const [openedAt, setOpenedAt] = useState<Date | null>(null)
-  const [whenLocal, setWhenLocal] = useState('')
+  const [openedAt, setOpenedAt] = useState<Date | null>(() => (startOpen ? new Date() : null))
+  const [whenLocal, setWhenLocal] = useState(() => (startOpen ? zoneInputValue(new Date(), tz) : ''))
   const [outcome, setOutcome] = useState<Outcome>('reached')
   const [followUp, setFollowUp] = useState<FollowUpChoice>('3d')
   const [customLocal, setCustomLocal] = useState('')
@@ -61,6 +62,12 @@ export function LogInteractionSheet({ prospectId, stage, onPickSigned }: { prosp
   const [details, setDetails] = useState(false)
   const [formKey, setFormKey] = useState(0)
   const isDesktop = useSyncExternalStore(subscribeDesktop, () => window.matchMedia(DESKTOP).matches, () => false)
+
+  // Closing drops ?do=log so a reload does not reopen the form.
+  function setOpen(o: boolean) {
+    setOpenState(o)
+    if (!o && window.location.search.includes('do=')) window.history.replaceState(null, '', window.location.pathname)
+  }
 
   const defaults = outcomeDefaults(outcome)
   const showContent = talked(outcome)

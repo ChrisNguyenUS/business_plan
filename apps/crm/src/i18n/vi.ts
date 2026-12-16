@@ -36,7 +36,8 @@ export const vi = {
   timezone: { 'America/Chicago': 'Giờ Chicago (CT)', 'America/New_York': 'Giờ New York (ET)', 'America/Denver': 'Giờ Denver (MT)', 'America/Los_Angeles': 'Giờ Los Angeles (PT)', 'Asia/Ho_Chi_Minh': 'Giờ Việt Nam' },
   today: {
     title: 'Hôm nay',
-    subtitle: 'Công việc cần xử lý hôm nay · Giờ: America/Chicago',
+    subtitle: (zone: string) => `Công việc cần xử lý hôm nay · ${zone}`,
+    followUpAt: (when: string) => `Hẹn liên hệ ${when}`,
     kpiNeeds: 'Cần xử lý', kpiCallBack: 'Cần gọi lại', kpiAppointments: 'Có lịch hẹn', kpiHot: 'Quan tâm cao',
     todoCol: 'Việc cần làm',
     mine: 'Của tôi',
@@ -131,6 +132,7 @@ export const vi = {
     overdue: (n: number) => (n === 0 ? 'Quá giờ hẹn' : `Quá hạn ${n} ngày`), today: 'Hôm nay', inDays: (n: number) => (n === 1 ? 'Ngày mai' : `Còn ${n} ngày`),
     savedSchedule: 'Đã lưu lịch hẹn', savedDone: 'Đã xong — bước của khách giữ nguyên', savedCancel: 'Đã hủy lịch hẹn',
   },
+  rowActions: { log: 'Ghi lần nói chuyện', followUp: 'Hẹn lần liên hệ', actions: 'Thao tác' },
   stats: { title: 'Thông tin nhanh', talks: 'Số lần trao đổi', last: 'Lần trao đổi cuối', next: 'Liên hệ tiếp theo', none: 'Chưa có' },
   notes: {
     title: 'Ghi chú khách hàng', empty: 'Chưa có ghi chú. Bấm Sửa để thêm.', edit: 'Sửa', save: 'Lưu ghi chú', cancel: 'Hủy',

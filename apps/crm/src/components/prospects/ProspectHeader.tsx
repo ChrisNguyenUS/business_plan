@@ -15,7 +15,7 @@ import { ConvertOpenContext } from './PipelineCard'
 import { vi } from '@/i18n/vi'
 
 /** Header plus the page body (children), so cards in the body can open the convert dialog. */
-export function ProspectHeader({ prospect: p, team, isAdmin, children }: { prospect: Prospect; team: TeamMember[]; isAdmin: boolean; children?: React.ReactNode }) {
+export function ProspectHeader({ prospect: p, team, isAdmin, openLog = false, children }: { prospect: Prospect; team: TeamMember[]; isAdmin: boolean; openLog?: boolean; children?: React.ReactNode }) {
   const [convertOpen, setConvertOpen] = useState(false)
   const [reused, setReused] = useState(false)
   return (
@@ -42,7 +42,7 @@ export function ProspectHeader({ prospect: p, team, isAdmin, children }: { prosp
           </div>
           <div className="flex shrink-0 items-center gap-2">
             {p.phone && <span className="md:hidden"><CallButton phone={p.phone} name={p.full_name} /></span>}
-            {p.stage !== 'signed' && <LogInteractionSheet prospectId={p.id} stage={p.stage} onPickSigned={() => setConvertOpen(true)} />}
+            {p.stage !== 'signed' && <LogInteractionSheet prospectId={p.id} stage={p.stage} onPickSigned={() => setConvertOpen(true)} startOpen={openLog} />}
           </div>
         </div>
         {p.converted_client_id !== null ? (

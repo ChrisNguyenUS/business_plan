@@ -1,13 +1,14 @@
 import Link from 'next/link'
 import { Phone } from 'lucide-react'
 import { Avatar } from './Avatar'
+import { RowActions } from './RowActions'
 import { StagePill } from './StagePill'
 import { FollowUpBadge } from '@/components/followup/FollowUpBadge'
 import { followUpStatus } from '@/lib/followup/status'
 import type { Prospect } from '@/lib/crm/types'
 import { vi } from '@/i18n/vi'
 
-export function ProspectTable({ rows, names, now }: { rows: Prospect[]; names: Map<string, string | null>; now: Date }) {
+export function ProspectTable({ rows, names, now, tz }: { rows: Prospect[]; names: Map<string, string | null>; now: Date; tz: string }) {
   return (
     <table className="hidden w-full overflow-hidden rounded-xl border border-neutral-200 bg-white text-sm md:table">
       <thead className="bg-neutral-50 text-left text-xs font-medium text-neutral-500">
@@ -17,6 +18,7 @@ export function ProspectTable({ rows, names, now }: { rows: Prospect[]; names: M
           <th className="p-3">{vi.list.sourceCol}</th>
           <th className="p-3">{vi.list.followCol}</th>
           <th className="p-3">{vi.list.owner}</th>
+          <th className="w-40 p-3"><span className="sr-only">{vi.rowActions.actions}</span></th>
         </tr>
       </thead>
       <tbody>
@@ -34,7 +36,7 @@ export function ProspectTable({ rows, names, now }: { rows: Prospect[]; names: M
               </td>
               <td className="p-3"><StagePill stage={p.stage} /></td>
               <td className="p-3 text-neutral-700">{p.source ? vi.source[p.source] : '—'}</td>
-              <td className="p-3"><FollowUpBadge follow={followUpStatus(p, now)} /></td>
+              <td className="p-3"><FollowUpBadge follow={followUpStatus(p, now, tz)} /></td>
               <td className="p-3">
                 {p.owner_id === null ? (
                   <span className="text-neutral-500">{vi.list.noOwner}</span>
@@ -45,6 +47,7 @@ export function ProspectTable({ rows, names, now }: { rows: Prospect[]; names: M
                   </span>
                 )}
               </td>
+              <td className="p-3"><RowActions id={p.id} name={p.full_name} phone={p.phone} /></td>
             </tr>
           )
         })}

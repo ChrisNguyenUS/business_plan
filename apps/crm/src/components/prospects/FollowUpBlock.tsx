@@ -23,12 +23,13 @@ export function memberName(team: TeamMember[], id: string | null): string {
 }
 
 /** The open follow-up: when, how late, who, next step; done / move / cancel. Completing never touches the stage. */
-export function FollowUpBlock({ prospectId, task, team, closed }: { prospectId: string; task: FollowUpTask | null; team: TeamMember[]; closed: boolean }) {
+/** `startEditing`: opened from a row's "Hẹn lần liên hệ" button (?do=followup). */
+export function FollowUpBlock({ prospectId, task, team, closed, startEditing = false }: { prospectId: string; task: FollowUpTask | null; team: TeamMember[]; closed: boolean; startEditing?: boolean }) {
   const tz = useTimeZone()
-  const [editing, setEditing] = useState(false)
+  const [editing, setEditing] = useState(startEditing)
   const [choice, setChoice] = useState<QuickFollowUp | 'custom'>('tomorrow')
   const [customLocal, setCustomLocal] = useState('')
-  const [nextAction, setNextAction] = useState('')
+  const [nextAction, setNextAction] = useState(startEditing ? (task?.next_action ?? '') : '')
   const [error, setError] = useState('')
   const [pending, startTransition] = useTransition()
 
