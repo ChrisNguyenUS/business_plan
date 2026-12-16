@@ -38,3 +38,23 @@ COMMIT;
 rồi trong app nội bộ xóa hồ sơ EB-3 của client trước, rồi mới xóa client (`eb3_cases.client_id` là RESTRICT nên thứ tự này bắt buộc).
 
 Lưu ý khi đánh dấu lại "Đã ký": nếu client cũ còn được dùng lại thì họ tên, ngày sinh và đường dẫn nhập lúc đánh dấu lại bị bỏ qua; muốn sửa thì sửa client đó trong app nội bộ.
+
+## Bật trợ lý AI
+Trợ lý AI trong CRM (nút ✨ và phím ⌘J) để sale gõ tự nhiên, AI chuẩn bị sẵn thẻ để điền khách hoặc ghi lần nói chuyện. Chưa đặt đủ 2 biến môi trường dưới đây thì nút ✨ bị ẩn hoàn toàn.
+
+1. Vercel → project `crm` → Settings → Environment Variables, thêm:
+   - `OPENROUTER_API_KEY` — key OpenRouter của bạn.
+   - `OPENROUTER_MODEL` — id model, ví dụ `vendor/model`. Model **phải hỗ trợ tool calling** (gọi hàm); không có model mặc định.
+   - (tuỳ chọn) `AI_DAILY_LIMIT_PER_USER` — số lần hỏi mỗi người mỗi ngày, mặc định **100**. Con số được đếm theo từng server instance nên chỉ là chặn dùng quá tay, không phải hạn mức chính xác.
+2. Vào Deployments → **Redeploy** để biến mới có hiệu lực.
+3. Chạy script đánh giá (15 câu tiếng Việt giả, không dùng dữ liệu thật, không đụng Supabase; chỉ kiểm bước đầu tiên của model: chọn đúng công cụ và đúng giá trị chính):
+
+   ```bash
+   cd apps/crm
+   OPENROUTER_API_KEY=... OPENROUTER_MODEL=vendor/model npx tsx scripts/ai-assistant-eval.ts
+   ```
+
+   Mỗi câu in PASS/FAIL, cuối cùng in tổng. Nên đạt gần hết trước khi cho sale dùng; model nào rớt nhiều thì đổi model.
+4. Thử trên điện thoại: mở crm.mannaos.com, bấm ✨, gõ một câu, kiểm thẻ rồi bấm Lưu.
+
+Quy tắc an toàn: AI không bao giờ tự đánh dấu **Đã ký**, chuyển thành client, giao/nhận khách hay xoá. Chỉ có 3 loại thẻ (tạo khách, sửa khách, ghi lần nói chuyện) và **không có gì được lưu cho tới khi sale bấm Lưu** trên thẻ.
