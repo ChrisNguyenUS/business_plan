@@ -70,7 +70,7 @@ export function ProspectForm({ mode, team, meId, isAdmin, initial, onDone }: { m
       </Field>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label={vi.form.phone} name="phone" error={fieldErrors.phone}>
-          <input id="phone" name="phone" type="tel" inputMode="tel" maxLength={40} defaultValue={v?.phone ?? ''} onChange={() => setDupesConfirmed(false)} className={field} />
+          <input id="phone" name="phone" type="tel" inputMode="tel" maxLength={40} defaultValue={v?.phone ?? ''} onChange={() => { setDupesConfirmed(false); skipCheck.current = false }} className={field} />
         </Field>
         <Field label={vi.form.email} name="email" error={fieldErrors.email}>
           <input id="email" name="email" type="email" maxLength={200} defaultValue={v?.email ?? ''} className={field} />
@@ -79,7 +79,7 @@ export function ProspectForm({ mode, team, meId, isAdmin, initial, onDone }: { m
           <input id="facebook_name" name="facebook_name" maxLength={200} defaultValue={v?.facebook_name ?? ''} className={field} />
         </Field>
         <Field label={vi.form.facebookUrl} name="facebook_url" error={fieldErrors.facebook_url}>
-          <input id="facebook_url" name="facebook_url" type="url" maxLength={500} defaultValue={v?.facebook_url ?? ''} onChange={() => setDupesConfirmed(false)} className={field} />
+          <input id="facebook_url" name="facebook_url" type="url" maxLength={500} defaultValue={v?.facebook_url ?? ''} onChange={() => { setDupesConfirmed(false); skipCheck.current = false }} className={field} />
         </Field>
         <Field label={vi.form.source} name="source" error={fieldErrors.source}>
           <select id="source" name="source" defaultValue={v?.source ?? ''} className={field}>
@@ -133,7 +133,7 @@ export function ProspectForm({ mode, team, meId, isAdmin, initial, onDone }: { m
           <ul className="my-2 list-disc pl-5">
             {dupes.map((d) => <li key={d.id}><Link href={`/prospects/${d.id}`} className="underline">{d.full_name}</Link></li>)}
           </ul>
-          <button type="button" className="min-h-11 underline" disabled={pending} onClick={() => { setDupesConfirmed(true); skipCheck.current = true; formRef.current?.requestSubmit() }}>{vi.form.duplicateConfirm}</button>
+          <button type="button" className="min-h-11 underline" disabled={pending} onClick={() => { setDupesConfirmed(true); skipCheck.current = true; formRef.current?.requestSubmit(); skipCheck.current = false }}>{vi.form.duplicateConfirm}</button>
         </div>
       )}
       {error && <p className="text-sm font-medium text-red-600">{error}</p>}
