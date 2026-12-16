@@ -25,7 +25,7 @@ Nhờ 3 công cụ này AI trả lời được: "hôm nay tôi cần gọi ai",
 ### Chỉ đề xuất bằng thẻ (sale sửa được từng ô, bấm Lưu thì server kiểm tra lại rồi mới ghi)
 | Thẻ | Các ô | Ghi bằng |
 |---|---|---|
-| **Tạo khách** (`create_prospect`) | họ tên*, SĐT, email, tên Facebook, link Facebook, năm sinh, thành phố, bang, đang ở VN/Mỹ, có vợ/chồng nộp kèm, tuổi các con, nguồn, chi tiết nguồn, ghi chú. Người phụ trách: giống form (sale = chính mình; admin = chính mình, đổi được trên thẻ). Trùng SĐT/link Facebook → thẻ hiện cảnh báo + link khách cũ, bấm Lưu lần nữa để vẫn lưu. | `parseProspectInput` + `insertProspect` (y như form) |
+| **Tạo khách** (`create_prospect`) | họ tên*, SĐT, email, tên Facebook, link Facebook, năm sinh, thành phố, bang, đang ở VN/Mỹ, có vợ/chồng nộp kèm, tuổi các con, nguồn, chi tiết nguồn, ghi chú. Người phụ trách: luôn là người đang dùng (sale hay admin); admin muốn giao cho người khác thì đổi trên trang khách sau khi lưu. Trùng SĐT/link Facebook → thẻ hiện cảnh báo + link khách cũ, bấm Lưu lần nữa để vẫn lưu. | `parseProspectInput` + `insertProspect` (y như form) |
 | **Sửa khách** (`update_prospect`) | chỉ các ô AI đổi, mỗi ô hiện giá trị cũ → mới. Không đổi người phụ trách. | `parseProspectInput` (gộp với giá trị cũ) + `updateProspect` |
 | **Ghi lần nói chuyện** (`log_interaction`) | kết quả*, lúc nào (giờ Chicago, mặc định bây giờ), bao lâu, kênh*, chủ đề khách hỏi, khách hỏi gì, cần lưu ý, hẹn gọi lại ngày, đổi bước (Mới / Tư vấn / Quan tâm cao / Đã có hẹn + giờ hẹn / Đang quyết định / Không tiếp tục + lý do). | `parseInteractionInput` + `parseStageChange` + `logInteractionRpc` (y như hộp Ghi lần nói chuyện) |
 
