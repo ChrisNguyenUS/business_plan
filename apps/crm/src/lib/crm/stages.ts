@@ -1,5 +1,5 @@
 // apps/crm/src/lib/crm/stages.ts
-// Mirrors the CHECK lists of internal_app migrations 038 and 040 (tested against them).
+// Mirrors the CHECK lists of internal_app migrations 038, 040 and 041 (tested against them).
 export const STAGES = ['new', 'consulting', 'hot', 'appointment', 'deciding', 'signed', 'lost'] as const
 export const OPEN_STAGES = ['new', 'consulting', 'hot', 'appointment', 'deciding'] as const
 export const CHANNELS = ['call', 'messenger', 'zalo', 'in_person'] as const
@@ -7,7 +7,9 @@ export const TOPICS = ['cost', 'wait_time', 'documents', 'employer', 'location',
 export const LOST_REASONS = ['not_eligible', 'declined', 'no_response', 'price', 'other'] as const
 export const SOURCES = ['fb_ads', 'tiktok', 'referral', 'chatbotx', 'website', 'other'] as const
 export const RESIDENCES = ['vn', 'us'] as const
-export const OUTCOMES = ['reached', 'no_answer', 'callback'] as const // migration 040
+export const OUTCOMES = ['reached', 'no_answer', 'callback', 'refused', 'invalid_number'] as const // 040, widened in 041
+export const FOLLOW_UP_STATUSES = ['open', 'done', 'rescheduled', 'canceled'] as const // 041
+export const TIMEZONES = ['America/Chicago', 'America/New_York', 'America/Denver', 'America/Los_Angeles', 'Asia/Ho_Chi_Minh'] as const // 041
 
 export type Stage = (typeof STAGES)[number]
 export type OpenStage = (typeof OPEN_STAGES)[number]
@@ -17,6 +19,8 @@ export type LostReason = (typeof LOST_REASONS)[number]
 export type Source = (typeof SOURCES)[number]
 export type Residence = (typeof RESIDENCES)[number]
 export type Outcome = (typeof OUTCOMES)[number]
+export type FollowUpStatus = (typeof FOLLOW_UP_STATUSES)[number]
+export type TimeZone = (typeof TIMEZONES)[number]
 
 const member = <T extends string>(list: readonly T[]) => (x: unknown): x is T =>
   typeof x === 'string' && (list as readonly string[]).includes(x)
@@ -29,3 +33,4 @@ export const isLostReason = member(LOST_REASONS)
 export const isSource = member(SOURCES)
 export const isResidence = member(RESIDENCES)
 export const isOutcome = member(OUTCOMES)
+export const isTimeZone = member(TIMEZONES)

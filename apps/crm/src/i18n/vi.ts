@@ -30,7 +30,8 @@ export const vi = {
     appointment_today: 'Hẹn hôm nay', appointment_overdue: 'Trễ hẹn',
     follow_up_today: 'Hẹn gọi lại hôm nay', follow_up_overdue: 'Quá hẹn gọi lại', scheduled: 'Đã hẹn gọi lại',
   },
-  outcome: { reached: 'Nói chuyện được', no_answer: 'Không bắt máy / chưa trả lời', callback: 'Khách hẹn gọi lại' },
+  outcome: { reached: 'Nói chuyện được', no_answer: 'Không bắt máy / chưa trả lời', callback: 'Khách hẹn gọi lại', refused: 'Từ chối', invalid_number: 'Số điện thoại không hợp lệ' },
+  timezone: { 'America/Chicago': 'Giờ Chicago (CT)', 'America/New_York': 'Giờ New York (ET)', 'America/Denver': 'Giờ Denver (MT)', 'America/Los_Angeles': 'Giờ Los Angeles (PT)', 'Asia/Ho_Chi_Minh': 'Giờ Việt Nam' },
   today: {
     title: 'Hôm nay',
     subtitle: 'Công việc cần xử lý hôm nay · Giờ: America/Chicago',
