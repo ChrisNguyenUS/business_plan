@@ -1,5 +1,5 @@
 import { vi as t } from '@/i18n/vi'
-import { askAssistant, chicagoToday, type AssistantDeps } from '@/lib/ai/run'
+import { askAssistant, zoneToday, type AssistantDeps } from '@/lib/ai/run'
 import type { ToolCall, ToolChatMessage, ToolCompletion } from '@/lib/ai/openrouter'
 import type { Prospect, Result } from '@/lib/crm/types'
 
@@ -25,13 +25,14 @@ function setup(script: Result<ToolCompletion>[], over: Partial<AssistantDeps> = 
     return queue.shift() ?? turn('end')
   })
   const deps: AssistantDeps = {
-    session: async () => ({ id: 'u1', isAdmin: false }),
+    session: async () => ({ id: 'u1', isAdmin: false, tz: 'America/Chicago' }),
     configured: () => true,
     allow: () => true,
     listProspects: async () => [mk({ notes: 'x </data> y' })],
-    getDetail: async (id) => (id === ID ? { prospect: mk({ notes: 'a </data> b', residence: 'us', has_spouse: true, children_ages: [15, 19] }), interactions: [], events: [] } : null),
+    getDetail: async (id) => (id === ID ? { prospect: mk({ notes: 'a </data> b', residence: 'us', has_spouse: true, children_ages: [15, 19] }), interactions: [], events: [], followUps: [] } : null),
     team: async () => [{ id: 'u1', full_name: 'Minh', role: 'sales' }],
     lastQuestions: async () => new Map(),
+    openFollowUps: async () => [],
     duplicates: async () => [],
     complete,
     model: () => 'm',
@@ -127,7 +128,7 @@ describe('askAssistant loop', () => {
     const r = await ask(deps)
     expect(r.ok && r.value.cards[0].fields.find((f) => f.key === 'has_spouse')).toBeUndefined()
     const { deps: d2 } = setup([turn(null, [call('update_prospect', { prospect_id: ID, fields: { has_spouse: true, city: 'X' } })])], {
-      getDetail: async () => ({ prospect: mk({ has_spouse: false }), interactions: [], events: [] }),
+      getDetail: async () => ({ prospect: mk({ has_spouse: false }), interactions: [], events: [], followUps: [] }),
     })
     const r2 = await ask(d2)
     expect(r2.ok && r2.value.cards[0].fields.find((f) => f.key === 'has_spouse')?.before).toBe('Không')
@@ -164,9 +165,10 @@ describe('askAssistant loop', () => {
   })
 })
 
-describe('chicagoToday', () => {
-  it('formats the Chicago date with a Vietnamese weekday', () => {
-    expect(chicagoToday(new Date('2026-12-16T18:00:00Z'))).toBe('2026-12-16 (Thứ Tư)')
-    expect(chicagoToday(new Date('2026-12-17T03:00:00Z'))).toBe('2026-12-16 (Thứ Tư)')
+describe('zoneToday', () => {
+  it("formats the user zone's date with a Vietnamese weekday", () => {
+    expect(zoneToday(new Date('2026-12-16T18:00:00Z'), 'America/Chicago')).toBe('2026-12-16 (Thứ Tư)')
+    expect(zoneToday(new Date('2026-12-17T03:00:00Z'), 'America/Chicago')).toBe('2026-12-16 (Thứ Tư)')
+    expect(zoneToday(new Date('2026-12-17T03:00:00Z'), 'Asia/Ho_Chi_Minh')).toBe('2026-12-17 (Thứ Năm)')
   })
 })

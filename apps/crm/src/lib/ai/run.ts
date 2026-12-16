@@ -5,7 +5,7 @@
 import { vi } from '@/i18n/vi'
 import { searchProspects } from '@/lib/crm/list'
 import { buildToday } from '@/lib/crm/today'
-import type { Interaction, Prospect, Result, StageEvent, TeamMember } from '@/lib/crm/types'
+import type { FollowUpTask, Interaction, Prospect, Result, StageEvent, TeamMember } from '@/lib/crm/types'
 import { PROSPECT_SPECS, toCard, type AssistantCard, type CardDuplicate } from './cards'
 import { prospectText, searchText, todayText } from './context'
 import type { ToolCall, ToolChatMessage, ToolCompletion, ToolDefinition } from './openrouter'
@@ -32,13 +32,14 @@ export interface AssistantAnswer {
 }
 
 export interface AssistantDeps {
-  session: () => Promise<{ id: string; isAdmin: boolean } | null>
+  session: () => Promise<Session | null>
   configured: () => boolean
   allow: (userId: string) => boolean
   listProspects: () => Promise<Prospect[]>
-  getDetail: (id: string) => Promise<{ prospect: Prospect; interactions: Interaction[]; events: StageEvent[] } | null>
+  getDetail: (id: string) => Promise<{ prospect: Prospect; interactions: Interaction[]; events: StageEvent[]; followUps: FollowUpTask[] } | null>
   team: () => Promise<TeamMember[]>
   lastQuestions: () => Promise<Map<string, string>>
+  openFollowUps: () => Promise<FollowUpTask[]>
   duplicates: (phone: string | null, facebookUrl: string | null, email?: string | null) => Promise<CardDuplicate[]>
   complete: (opts: { system: string; messages: ToolChatMessage[]; tools: ToolDefinition[] }) => Promise<Result<ToolCompletion>>
   model: () => string
@@ -47,13 +48,13 @@ export interface AssistantDeps {
   newId: () => string
 }
 
-const TZ = 'America/Chicago'
-const DAY = new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' })
-const WEEKDAY = new Intl.DateTimeFormat('vi-VN', { timeZone: TZ, weekday: 'long' })
+type Session = { id: string; isAdmin: boolean; tz: string }
 
-/** "2026-12-16 (Thứ Tư)": the Chicago date for the system prompt. */
-export function chicagoToday(now: Date): string {
-  return `${DAY.format(now)} (${WEEKDAY.format(now)})`
+/** "2026-12-16 (Thứ Tư)": today's date in the staff member's zone, for the system prompt. */
+export function zoneToday(now: Date, tz: string): string {
+  const day = new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(now)
+  const weekday = new Intl.DateTimeFormat('vi-VN', { timeZone: tz, weekday: 'long' }).format(now)
+  return `${day} (${weekday})`
 }
 
 function cleanMessages(raw: unknown): ToolChatMessage[] | null {
@@ -93,23 +94,24 @@ const wrap = (text: string) => `<data>\n${clip(text.replace(/</g, '‹'))}\n</da
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
 const NO_PROSPECT = 'Không có khách này.'
 
-async function runRead(deps: AssistantDeps, session: { id: string }, call: ToolCall): Promise<string> {
+async function runRead(deps: AssistantDeps, session: Session, call: ToolCall): Promise<string> {
   const args = (call.arguments ?? {}) as Record<string, unknown>
   const now = deps.now()
   if (call.name === 'search_prospects') {
     if (typeof args.query !== 'string' || args.query.trim() === '') return 'Invalid arguments: query is required.'
     const [rows, team] = await Promise.all([deps.listProspects(), deps.team()])
-    return wrap(searchText(searchProspects(rows, args.query).slice(0, 10), team, now))
+    return wrap(searchText(searchProspects(rows, args.query).slice(0, 10), team, now, session.tz))
   }
   if (call.name === 'get_prospect') {
     if (typeof args.prospect_id !== 'string' || !UUID.test(args.prospect_id)) return NO_PROSPECT
     const [detail, team] = await Promise.all([deps.getDetail(args.prospect_id), deps.team()])
-    return detail ? wrap(prospectText(detail.prospect, detail.interactions, detail.events, team, now)) : NO_PROSPECT
+    return detail ? wrap(prospectText(detail, team, now, session.tz)) : NO_PROSPECT
   }
   // get_today
-  const [rows, questions, team] = await Promise.all([deps.listProspects(), deps.lastQuestions(), deps.team()])
-  const sections = buildToday(rows, questions, now, args.scope === 'all' ? null : session.id)
-  return wrap(todayText(sections, now, team))
+  const [rows, questions, team, open] = await Promise.all([deps.listProspects(), deps.lastQuestions(), deps.team(), deps.openFollowUps()])
+  const tasks = new Map(open.map((t) => [t.prospect_id, t]))
+  const sections = buildToday(rows, questions, now, args.scope === 'all' ? null : session.id, { tz: session.tz, tasks })
+  return wrap(todayText(sections, now, session.tz, team))
 }
 
 function labelFor(key: string, p: Prospect): string {
@@ -148,7 +150,7 @@ export async function askAssistant(deps: AssistantDeps, raw: unknown): Promise<R
   if (!deps.allow(session.id)) return { ok: false, error: vi.ai.limit }
 
   const started = deps.now().getTime()
-  const system = assistantSystemPrompt(chicagoToday(deps.now()))
+  const system = assistantSystemPrompt(zoneToday(deps.now(), session.tz), session.tz)
   const messages: ToolChatMessage[] = [...turns]
   const toolNames: string[] = []
   let tokens = 0
@@ -181,7 +183,7 @@ export async function askAssistant(deps: AssistantDeps, raw: unknown): Promise<R
       let dropped = toolCalls.filter((c) => !isMetaTool(c.name)).length - writes.length - reads.length
       for (const call of writes.slice(0, MAX_CARDS)) {
         const args = (call.arguments ?? {}) as Record<string, unknown>
-        const base = isWriteTool(call.name) ? toCard(call.name, args, deps.newId, deps.now()) : null
+        const base = isWriteTool(call.name) ? toCard(call.name, args, deps.newId, deps.now(), session.tz) : null
         const card = base ? await finishCard(deps, base) : null
         if (card) cards.push(card)
         else dropped++

@@ -1,31 +1,43 @@
 // apps/crm/src/lib/ai/context.ts
 // Plain-text views of CRM data for the model. The caller wraps the result in <data>.
 import { vi } from '@/i18n/vi'
-import { formatChicago } from '@/lib/crm/format'
+import { formatDate, formatTime } from '@/lib/crm/tz'
 import type { TodayRow, TodaySections } from '@/lib/crm/today'
-import type { Interaction, Prospect, StageEvent, TeamMember } from '@/lib/crm/types'
+import type { FollowUpTask, Interaction, Prospect, StageEvent, TeamMember } from '@/lib/crm/types'
 import { followUpStatus } from '@/lib/followup/status'
 
 const MAX_ROWS = 10
+
+/** "16/12/2026 09:00" in the staff member's zone. */
+const when = (iso: string, tz: string) => `${formatDate(iso, tz)} ${formatTime(iso, tz)}`
+
+function task(t: FollowUpTask | null | undefined, tz: string): string {
+  return t ? `${when(t.due_at, tz)}${t.next_action ? ` · ${t.next_action}` : ''}` : ''
+}
 
 function ownerName(p: Prospect, team: TeamMember[]): string {
   if (!p.owner_id) return vi.detail.unclaimed
   return team.find((m) => m.id === p.owner_id)?.full_name || vi.form.noName
 }
 
-function line(p: Prospect, team: TeamMember[], now: Date): string {
-  const f = followUpStatus(p, now)
+function line(p: Prospect, team: TeamMember[], now: Date, tz: string, next?: FollowUpTask | null): string {
+  const f = followUpStatus(p, now, tz)
   const follow = f.level === 'none' ? '' : ` · ${vi.follow[f.level]} ${f.days ?? 0} ngày`
-  return `id=${p.id} ${p.full_name} · ${p.phone || '-'} · ${vi.stage[p.stage]} · phụ trách ${ownerName(p, team)}${follow}`
+  const due = next ? ` · hẹn liên hệ ${task(next, tz)}` : ''
+  return `id=${p.id} ${p.full_name} · ${p.phone || '-'} · ${vi.stage[p.stage]} · phụ trách ${ownerName(p, team)}${follow}${due}`
 }
 
-export function searchText(rows: Prospect[], team: TeamMember[], now: Date): string {
+export function searchText(rows: Prospect[], team: TeamMember[], now: Date, tz: string): string {
   if (rows.length === 0) return 'Không tìm thấy khách nào.'
-  return rows.slice(0, MAX_ROWS).map((p) => line(p, team, now)).join('\n')
+  return rows.slice(0, MAX_ROWS).map((p) => line(p, team, now, tz)).join('\n')
 }
 
-export function prospectText(p: Prospect, interactions: Interaction[], events: StageEvent[], team: TeamMember[], now: Date): string {
-  const out: string[] = [line(p, team, now)]
+type Detail = { prospect: Prospect; interactions: Interaction[]; events: StageEvent[]; followUps?: FollowUpTask[] }
+
+export function prospectText(detail: Detail, team: TeamMember[], now: Date, tz: string): string {
+  const { prospect: p, interactions, events } = detail
+  const open = (detail.followUps ?? []).find((t) => t.status === 'open' && t.prospect_id === p.id) ?? null
+  const out: string[] = [line(p, team, now, tz)]
   const add = (label: string, v: string | number | null | undefined) => {
     if (v !== null && v !== undefined && v !== '') out.push(`${label}: ${v}`)
   }
@@ -43,15 +55,15 @@ export function prospectText(p: Prospect, interactions: Interaction[], events: S
   add('Nguồn', p.source ? vi.source[p.source] : null)
   add('Chi tiết nguồn', p.source_detail)
   add('Bước', vi.stage[p.stage])
-  add('Lịch hẹn', p.appointment_at ? formatChicago(p.appointment_at) : null)
+  add('Lịch hẹn', p.appointment_at ? when(p.appointment_at, tz) : null)
   add('Lý do không tiếp tục', p.lost_reason ? vi.lostReason[p.lost_reason] : null)
   add('Ghi chú lý do', p.lost_note)
-  add('Hẹn gọi lại ngày', p.next_follow_up_on)
-  add('Nói chuyện được lần cuối', p.last_contacted_at ? formatChicago(p.last_contacted_at) : null)
-  add('Liên lạc lần cuối', p.last_attempt_at ? formatChicago(p.last_attempt_at) : null)
-  add('Khách nhắn lần cuối', p.last_inbound_at ? formatChicago(p.last_inbound_at) : null)
-  add('Đổi bước lần cuối', formatChicago(p.stage_changed_at))
-  add('Tạo lúc', formatChicago(p.created_at))
+  add('Hẹn liên hệ lại', open ? task(open, tz) : null)
+  add('Nói chuyện được lần cuối', p.last_contacted_at ? when(p.last_contacted_at, tz) : null)
+  add('Liên lạc lần cuối', p.last_attempt_at ? when(p.last_attempt_at, tz) : null)
+  add('Khách nhắn lần cuối', p.last_inbound_at ? when(p.last_inbound_at, tz) : null)
+  add('Đổi bước lần cuối', when(p.stage_changed_at, tz))
+  add('Tạo lúc', when(p.created_at, tz))
   add('Ghi chú chung', p.notes)
   if (p.converted_client_id) out.push('Đã chuyển thành khách hàng chính thức')
 
@@ -61,14 +73,14 @@ export function prospectText(p: Prospect, interactions: Interaction[], events: S
     .slice(0, MAX_ROWS)
   if (recent.length) {
     out.push('Đổi bước gần nhất:')
-    for (const e of recent) out.push(`${formatChicago(e.created_at)} · ${e.from_stage ? vi.stage[e.from_stage] : '-'} → ${vi.stage[e.to_stage]}`)
+    for (const e of recent) out.push(`${when(e.created_at, tz)} · ${e.from_stage ? vi.stage[e.from_stage] : '-'} → ${vi.stage[e.to_stage]}`)
   }
 
   out.push('Lần trao đổi gần nhất:')
   const talks = [...interactions].sort((a, b) => b.occurred_at.localeCompare(a.occurred_at)).slice(0, MAX_ROWS)
   if (talks.length === 0) out.push('(chưa có)')
   for (const i of talks) {
-    const parts = [formatChicago(i.occurred_at), vi.channel[i.channel], vi.outcome[i.outcome]]
+    const parts = [when(i.occurred_at, tz), vi.channel[i.channel], vi.outcome[i.outcome]]
     if (i.topics.length) parts.push(`chủ đề ${i.topics.map((t) => vi.topic[t]).join(', ')}`)
     if (i.customer_questions) parts.push(`hỏi: ${i.customer_questions}`)
     if (i.notes_to_remember) parts.push(`lưu ý: ${i.notes_to_remember}`)
@@ -77,9 +89,9 @@ export function prospectText(p: Prospect, interactions: Interaction[], events: S
   return out.join('\n')
 }
 
-export function todayText(s: TodaySections, now: Date, team: TeamMember[] = []): string {
+export function todayText(s: TodaySections, now: Date, tz: string, team: TeamMember[] = []): string {
   const section = (title: string, rows: TodayRow[]) =>
-    [`${title}:`, ...(rows.length ? rows.slice(0, MAX_ROWS).map((r) => line(r.prospect, team, now)) : ['(trống)'])].join('\n')
+    [`${title}:`, ...(rows.length ? rows.slice(0, MAX_ROWS).map((r) => line(r.prospect, team, now, tz, r.task)) : ['(trống)'])].join('\n')
   return [
     section(vi.today.appointments, s.appointments),
     section(vi.today.overdue, s.overdue),

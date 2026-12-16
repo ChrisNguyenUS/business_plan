@@ -2,7 +2,7 @@
 // The model only ever proposes cards. A card is built from its arguments, then run through
 // the same parsers the real actions use, so a bad value shows on the card instead of at save.
 import { vi } from '@/i18n/vi'
-import { fromChicagoInput } from '@/lib/crm/format'
+import { fromZoneInput } from '@/lib/crm/tz'
 import { CHANNELS, LOST_REASONS, OUTCOMES, SOURCES, TOPICS, RESIDENCES } from '@/lib/crm/stages'
 import type { Prospect } from '@/lib/crm/types'
 import { parseInteractionInput, parseProspectInput, parseStageChange } from '@/lib/crm/validate'
@@ -67,7 +67,8 @@ export const LOG_SPECS: Spec[] = [
   { key: 'topics', label: vi.log.topics, type: 'multi', options: opts(TOPICS, vi.topic) },
   { key: 'customer_questions', label: vi.log.questions, type: 'textarea' },
   { key: 'notes_to_remember', label: vi.log.remember, type: 'textarea' },
-  { key: 'next_follow_up_on', label: vi.log.nextFollowUp, type: 'date' },
+  { key: 'follow_up_at', label: vi.log.followUp, type: 'datetime' },
+  { key: 'next_action', label: vi.log.nextAction, type: 'text' },
   { key: 'stage', label: vi.log.changeStage, type: 'enum', options: opts(STAGE_CODES, vi.stage) },
   { key: 'appointment_at', label: vi.log.appointmentAt, type: 'datetime' },
   { key: 'lost_reason', label: vi.log.lostReason, type: 'enum', options: opts(LOST_REASONS, vi.lostReason) },
@@ -115,7 +116,7 @@ function enumProblem(spec: Spec, value: string): string | null {
 
 const record = (v: unknown): Record<string, unknown> | null => (typeof v === 'object' && v !== null && !Array.isArray(v) ? (v as Record<string, unknown>) : null)
 
-export function toCard(type: CardType, args: Record<string, unknown>, newId: () => string, now: Date): AssistantCard | null {
+export function toCard(type: CardType, args: Record<string, unknown>, newId: () => string, now: Date, tz: string): AssistantCard | null {
   let prospectId: string | undefined
   let source: Record<string, unknown>
   let specs: Spec[]
@@ -155,7 +156,7 @@ export function toCard(type: CardType, args: Record<string, unknown>, newId: () 
   })
 
   const values = Object.fromEntries(fields.map((f) => [f.key, f.value]))
-  const checked = cardToForm(type, values, now)
+  const checked = cardToForm(type, values, now, tz)
   if (!checked.ok && checked.fieldErrors) {
     for (const f of fields) {
       const error = checked.fieldErrors[f.key]
@@ -228,13 +229,14 @@ function prospectForm(type: 'create_prospect' | 'update_prospect', values: Recor
   return { ok: true, form }
 }
 
-function logForm(values: Record<string, string>, now: Date): CardForm {
+function logForm(values: Record<string, string>, now: Date, tz: string): CardForm {
   const errors: Record<string, string> = {}
   const form = new FormData()
   for (const [k, v] of Object.entries(values)) {
     if (v === '') continue
-    if (k === 'occurred_at' || k === 'appointment_at') {
-      const iso = fromChicagoInput(v)
+    if (k === 'occurred_at' || k === 'appointment_at' || k === 'follow_up_at') {
+      // Wall time in the staff member's own zone, like the log form.
+      const iso = fromZoneInput(v, tz)
       if (iso === null) errors[k] = vi.errors.invalid
       else form.append(k, iso)
     } else if (k === 'topics') {
@@ -251,6 +253,6 @@ function logForm(values: Record<string, string>, now: Date): CardForm {
   return Object.keys(errors).length ? fail(errors) : { ok: true, form }
 }
 
-export function cardToForm(type: CardType, values: Record<string, string>, now: Date, current?: Prospect): CardForm {
-  return type === 'log_interaction' ? logForm(values, now) : prospectForm(type, values, current)
+export function cardToForm(type: CardType, values: Record<string, string>, now: Date, tz: string, current?: Prospect): CardForm {
+  return type === 'log_interaction' ? logForm(values, now, tz) : prospectForm(type, values, current)
 }

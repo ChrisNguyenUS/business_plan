@@ -22,7 +22,7 @@ function setup(over: Partial<ConfirmDeps> = {}) {
     logInteraction: jest.fn(async (id: string, form: FormData) => (void [id, form], ({ ok: true as const, value: { id: 'i1' } }))),
   }
   const deps = {
-    session: async () => ({ id: UID, isAdmin: false }),
+    session: async () => ({ id: UID, isAdmin: false, tz: 'America/Chicago' }),
     getProspect: jest.fn(async (id: string) => (id === PID ? prospect : null)),
     duplicates: jest.fn(async () => []),
     ...mocks,

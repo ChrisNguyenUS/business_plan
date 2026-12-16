@@ -57,7 +57,7 @@ async function ask(say: string) {
     body: JSON.stringify({
       model,
       temperature: 0,
-      messages: [{ role: 'system', content: assistantSystemPrompt(TODAY) }, { role: 'user', content: say }],
+      messages: [{ role: 'system', content: assistantSystemPrompt(TODAY, 'America/Chicago') }, { role: 'user', content: say }],
       tools: TOOL_DEFINITIONS,
       tool_choice: 'auto',
       provider: { data_collection: 'deny' },

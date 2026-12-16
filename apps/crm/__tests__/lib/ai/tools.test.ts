@@ -27,7 +27,8 @@ describe('TOOL_DEFINITIONS', () => {
     expect(p.required).toEqual(expect.arrayContaining(['prospect_id', 'channel']))
     expect(p.properties.topics).toMatchObject({ type: 'array' })
     expect(p.properties.appointment_at.description).toContain('YYYY-MM-DDTHH:mm')
-    expect(p.properties.next_follow_up_on.description).toContain('YYYY-MM-DD')
+    expect(p.properties.follow_up_at.description).toContain('YYYY-MM-DDTHH:mm')
+    expect(p.properties.next_follow_up_on).toBeUndefined()
     const c = byName('create_prospect').parameters
     expect(c.required).toEqual(['full_name'])
     expect(c.properties.has_spouse.type).toBe('boolean')

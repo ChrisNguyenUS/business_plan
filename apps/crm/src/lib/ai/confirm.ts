@@ -10,7 +10,7 @@ import { PROSPECT_SPECS, cardToForm, isCardType, type CardDuplicate, type CardTy
 export interface Created { prospectId: string; href: string; summary: string }
 
 export interface ConfirmDeps {
-  session: () => Promise<{ id: string; isAdmin: boolean } | null>
+  session: () => Promise<{ id: string; isAdmin: boolean; tz: string } | null>
   getProspect: (id: string) => Promise<Prospect | null>
   duplicates: (phone: string | null, facebookUrl: string | null, email: string | null) => Promise<CardDuplicate[]>
   createProspect: (form: FormData) => Promise<Result<{ id: string }>>
@@ -48,7 +48,7 @@ function parseCard(raw: unknown): ParsedCard | null {
 
 const labelOf = (key: string) => PROSPECT_SPECS.find((s) => s.key === key)?.label ?? key
 
-async function perform(deps: ConfirmDeps, session: { id: string }, card: ParsedCard): Promise<Result<Created>> {
+async function perform(deps: ConfirmDeps, session: { id: string; tz: string }, card: ParsedCard): Promise<Result<Created>> {
   const now = deps.now()
   let current: Prospect | undefined
   if (card.type !== 'create_prospect') {
@@ -58,7 +58,7 @@ async function perform(deps: ConfirmDeps, session: { id: string }, card: ParsedC
     current = found
   }
 
-  const built = cardToForm(card.type, card.values, now, current)
+  const built = cardToForm(card.type, card.values, now, session.tz, current)
   if (!built.ok) {
     if (card.type === 'update_prospect' && built.fieldErrors) {
       // An error on a key that is not on the card is about stored data the user cannot fix here.

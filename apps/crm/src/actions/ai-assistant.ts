@@ -2,7 +2,7 @@
 
 import { randomUUID } from 'node:crypto'
 import { createClient } from '@/lib/supabase/server'
-import { findDuplicates, getProspectDetail, getTeam, lastQuestions, listProspects } from '@/lib/crm/db'
+import { findDuplicates, getProspectDetail, getTeam, lastQuestions, listOpenFollowUps, listProspects } from '@/lib/crm/db'
 import { completeWithTools, isAiConfigured } from '@/lib/ai/openrouter'
 import { aiLimiter, getAiUser } from '@/lib/ai/runtime'
 import { askAssistant as runAssistant, type AssistantAnswer, type AssistantMessage } from '@/lib/ai/run'
@@ -29,6 +29,7 @@ export async function askAssistant(messages: AssistantMessage[]): Promise<Result
       getDetail: (id) => getProspectDetail(client, id),
       team: () => getTeam(client),
       lastQuestions: () => lastQuestions(client),
+      openFollowUps: () => listOpenFollowUps(client),
       duplicates: (phone, url, email) => findDuplicates(client, phone, url, null, email ?? null),
       complete: (opts) => completeWithTools(opts),
       model: () => process.env.OPENROUTER_MODEL ?? '',

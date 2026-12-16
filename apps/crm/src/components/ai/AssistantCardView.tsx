@@ -66,7 +66,7 @@ function FieldInput({ cardId, field, value, error, disabled, onChange }: { cardI
   } else if (field.type === 'textarea') {
     control = <textarea id={id} rows={3} value={value} disabled={disabled} onChange={(e) => onChange(e.target.value)} className={`${cls} py-2`} />
   } else {
-    // 'datetime' values are Chicago wall time (YYYY-MM-DDTHH:mm): bound as-is, never converted.
+    // 'datetime' values are wall time in the user's own zone (YYYY-MM-DDTHH:mm): bound as-is, never converted.
     const type = field.type === 'date' ? 'date' : field.type === 'datetime' ? 'datetime-local' : 'text'
     control = <input id={id} type={type} value={value} disabled={disabled} onChange={(e) => onChange(e.target.value)} className={cls} />
   }
