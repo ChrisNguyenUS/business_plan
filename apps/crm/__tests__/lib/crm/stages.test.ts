@@ -1,10 +1,11 @@
 // apps/crm/__tests__/lib/crm/stages.test.ts
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { CHANNELS, LOST_REASONS, OPEN_STAGES, OUTCOMES, SOURCES, STAGES, TOPICS, isStage } from '@/lib/crm/stages'
+import { CHANNELS, FOLLOW_UP_STATUSES, LOST_REASONS, OPEN_STAGES, OUTCOMES, SOURCES, STAGES, TIMEZONES, TOPICS, isStage } from '@/lib/crm/stages'
 import { vi } from '@/i18n/vi'
 
 const sql = readFileSync(join(__dirname, '../../../../internal_app/supabase/migrations/038_crm_core.sql'), 'utf8')
+const sql041 = readFileSync(join(__dirname, '../../../../internal_app/supabase/migrations/041_crm_activity.sql'), 'utf8')
 const sql040 = readFileSync(join(__dirname, '../../../../internal_app/supabase/migrations/040_crm_followup_owner.sql'), 'utf8')
 
 function quotedList(re: RegExp, text = sql): string[] {
@@ -19,7 +20,12 @@ describe('CRM keys match migration 038', () => {
   it('topics', () => expect(quotedList(/topics <@ ARRAY\[([^\]]*)\]::text\[\]/)).toEqual([...TOPICS]))
   it('lost reasons', () => expect(quotedList(/lost_reason IN \(([^)]*)\)/)).toEqual([...LOST_REASONS]))
   it('sources', () => expect(quotedList(/source IN \(([^)]*)\)/)).toEqual([...SOURCES]))
-  it('outcomes (040)', () => expect(quotedList(/crm_interactions_outcome_known CHECK \(outcome IN \(([^)]*)\)\)/, sql040)).toEqual([...OUTCOMES]))
+  it('outcomes (040, widened in 041)', () => {
+    expect(quotedList(/crm_interactions_outcome_known CHECK \(outcome IN \(([^)]*)\)\)/, sql041)).toEqual([...OUTCOMES])
+    expect(OUTCOMES.slice(0, 3)).toEqual(quotedList(/crm_interactions_outcome_known CHECK \(outcome IN \(([^)]*)\)\)/, sql040))
+  })
+  it('follow-up statuses (041)', () => expect(quotedList(/crm_follow_ups_status_known CHECK \(status IN \(([^)]*)\)\)/, sql041)).toEqual([...FOLLOW_UP_STATUSES]))
+  it('time zones (041)', () => expect(quotedList(/profiles_timezone_known CHECK \(timezone IN \(([^)]*)\)\)/, sql041)).toEqual([...TIMEZONES]))
 })
 
 describe('stages', () => {
@@ -33,6 +39,7 @@ describe('stages', () => {
     for (const r of LOST_REASONS) expect(vi.lostReason[r]).toBeTruthy()
     for (const s of SOURCES) expect(vi.source[s]).toBeTruthy()
     for (const o of OUTCOMES) expect(vi.outcome[o]).toBeTruthy()
+    for (const z of TIMEZONES) expect(vi.timezone[z]).toBeTruthy()
   })
   it('isStage rejects unknown values', () => {
     expect(isStage('hot')).toBe(true)

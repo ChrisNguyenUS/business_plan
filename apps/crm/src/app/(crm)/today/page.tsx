@@ -1,8 +1,8 @@
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/server'
-import { getMe, lastQuestions, listProspects } from '@/lib/crm/db'
+import { DEFAULT_TIMEZONE, getMe, lastQuestions, listOpenFollowUps, listProspects } from '@/lib/crm/db'
 import { buildToday, todayKpis } from '@/lib/crm/today'
-import { formatChicagoDayLong } from '@/lib/crm/format'
+import { formatDayLong } from '@/lib/crm/tz'
 import { TodayBoard } from '@/components/prospects/TodayBoard'
 import { TodayKpis } from '@/components/prospects/TodayKpis'
 import { vi } from '@/i18n/vi'
@@ -10,10 +10,12 @@ import { vi } from '@/i18n/vi'
 export default async function TodayPage({ searchParams }: { searchParams: Promise<{ scope?: string }> }) {
   const { scope } = await searchParams
   const client = await createClient()
-  const [{ rows: prospects, truncated }, questions, me] = await Promise.all([listProspects(client), lastQuestions(client), getMe(client)])
+  const [{ rows: prospects, truncated }, questions, me, openTasks] = await Promise.all([listProspects(client), lastQuestions(client), getMe(client), listOpenFollowUps(client)])
+  const tz = me?.timezone ?? DEFAULT_TIMEZONE
+  const tasks = new Map(openTasks.map((t) => [t.prospect_id, t]))
   const mineOnly = scope === 'all' ? null : (me?.id ?? null)
   const now = new Date()
-  const sections = buildToday(prospects, questions, now, mineOnly)
+  const sections = buildToday(prospects, questions, now, mineOnly, { tz, tasks })
   const kpis = todayKpis(sections, prospects, mineOnly)
   const empty = sections.appointments.length + sections.unclaimed.length + sections.overdue.length + sections.due.length === 0
 
@@ -31,10 +33,10 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold text-neutral-900">{vi.today.title}</h1>
-          <p className="text-sm text-neutral-500">{vi.today.subtitle}</p>
+          <p className="text-sm text-neutral-500">{vi.today.subtitle(vi.timezone[tz])}</p>
         </div>
         <div className="flex w-full flex-wrap items-center gap-2 md:w-auto md:flex-nowrap">
-          <span className="w-full rounded-lg border border-neutral-200 bg-white px-3 py-2 text-xs text-neutral-600 md:w-auto">{formatChicagoDayLong(now)}</span>
+          <span className="w-full rounded-lg border border-neutral-200 bg-white px-3 py-2 text-xs text-neutral-600 md:w-auto">{formatDayLong(now, tz)}</span>
           {tab('mine', vi.today.mine)}
           {tab('all', vi.today.all)}
         </div>

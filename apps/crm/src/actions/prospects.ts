@@ -2,7 +2,7 @@
 
 import { revalidatePath } from 'next/cache'
 import { createClient } from '@/lib/supabase/server'
-import { applyStageChange, claimRpc, findDuplicates, getMe, insertProspect, updateProspect } from '@/lib/crm/db'
+import { applyStageChange, claimRpc, findDuplicates, getMe, insertProspect, updateProspect, scheduleFollowUpRpc } from '@/lib/crm/db'
 import { parseProspectInput, parseStageChange } from '@/lib/crm/validate'
 import type { ProspectInput, Result } from '@/lib/crm/types'
 import { vi } from '@/i18n/vi'
@@ -80,7 +80,11 @@ export async function changeStage(id: string, form: FormData): Promise<Result<nu
   const parsed = parseStageChange(Object.fromEntries(form))
   if (!parsed.ok) return parsed
   if (parsed.value === null) return { ok: true, value: null }
-  const result = await applyStageChange(await createClient(), id, parsed.value)
-  if (result.ok) refresh(id)
+  const client = await createClient()
+  const result = await applyStageChange(client, id, parsed.value)
+  if (!result.ok) return result
+  // A closed prospect has nobody to call back.
+  if (parsed.value.stage === 'lost') await scheduleFollowUpRpc(client, id, null, null)
+  refresh(id)
   return result
 }

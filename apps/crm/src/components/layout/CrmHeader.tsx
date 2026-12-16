@@ -2,6 +2,7 @@ import { Diamond } from 'lucide-react'
 import { vi } from '@/i18n/vi'
 import { CrmNav } from '@/components/layout/CrmNav'
 import { AssistantButton } from '@/components/ai/AssistantButton'
+import { TimeZoneSelect } from '@/components/time/TimeZoneSelect'
 
 type Props = { userName: string; role: 'admin' | 'sales' | null; assistant?: boolean }
 
@@ -49,13 +50,16 @@ export function CrmHeader({ userName, role, assistant = false }: Props) {
           <CrmNav variant="sidebar" />
           {assistant && <AssistantButton variant="sidebar" />}
         </div>
-        <div className="flex items-center gap-3 border-t pt-4">
+        <div className="flex flex-col gap-3 border-t pt-4">
+        <TimeZoneSelect />
+        <div className="flex items-center gap-3">
           {avatar}
           <div className="min-w-0 flex-1 leading-tight">
             <p className="truncate text-sm font-medium text-neutral-900">{userName}</p>
             <p className="text-xs text-neutral-500">{roleLabel}</p>
           </div>
           <SignOut className="min-h-10 px-1 text-xs text-neutral-500 hover:text-neutral-900" />
+        </div>
         </div>
       </aside>
 
@@ -64,6 +68,7 @@ export function CrmHeader({ userName, role, assistant = false }: Props) {
         <Logo />
         <div className="flex items-center gap-2">
           {assistant && <AssistantButton variant="header" />}
+          <TimeZoneSelect compact />
           {avatar}
           <SignOut className="min-h-11 px-1 text-xs text-neutral-500" />
         </div>

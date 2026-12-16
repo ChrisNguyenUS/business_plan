@@ -1,5 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { LIST_CAP, applyStageChange, claimRpc, convertRpc, findDuplicates, lastQuestions, listProspects, logInteractionRpc } from '@/lib/crm/db'
+import { LIST_CAP, applyStageChange, claimRpc, completeFollowUpRpc, convertRpc, findDuplicates, lastQuestions, listOpenFollowUps, listProspects, logInteractionRpc, scheduleFollowUpRpc, setMyTimezoneRpc, updateInteraction } from '@/lib/crm/db'
 
 type Call = { op: string; args: unknown[] }
 
@@ -138,5 +138,46 @@ describe('lastQuestions', () => {
     expect(await lastQuestions(client)).toEqual(new Map([['a', 'mới'], ['b', 'b1']]))
     expect(calls[0]).toEqual({ op: 'from', args: ['crm_last_questions'] })
     expect(calls.some((c) => c.op === 'in')).toBe(false)
+  })
+})
+
+describe('follow-ups (041)', () => {
+  it('schedules through crm_schedule_follow_up; null due = cancel', async () => {
+    const { client, calls } = fake({ data: 'fu-1' })
+    expect(await scheduleFollowUpRpc(client, PID, '2026-12-17T15:00:00.000Z', 'Gửi bảng chi phí')).toEqual({ ok: true, value: { id: 'fu-1' } })
+    expect(calls[0]).toEqual({ op: 'rpc', args: ['crm_schedule_follow_up', { p_prospect_id: PID, p_due_at: '2026-12-17T15:00:00.000Z', p_next_action: 'Gửi bảng chi phí' }] })
+    const cancel = fake({ data: null })
+    expect(await scheduleFollowUpRpc(cancel.client, PID, null, null)).toEqual({ ok: true, value: { id: null } })
+  })
+  it('maps a refused date to the follow-up date message', async () => {
+    const { client } = fake({ error: { code: '23514', message: 'crm_follow_up_date' } })
+    expect(await scheduleFollowUpRpc(client, PID, '2020-01-01T00:00:00Z', null)).toEqual({ ok: false, error: 'Chọn từ hôm nay đến 1 năm tới' })
+  })
+  it('completes through crm_complete_follow_up', async () => {
+    const { client, calls } = fake({ data: null })
+    expect(await completeFollowUpRpc(client, PID)).toEqual({ ok: true, value: null })
+    expect(calls[0]).toEqual({ op: 'rpc', args: ['crm_complete_follow_up', { p_follow_up_id: PID }] })
+  })
+  it('lists open follow-ups only, soonest first', async () => {
+    const { client, calls } = fake({ data: [] })
+    await listOpenFollowUps(client)
+    expect(calls.filter((c) => c.op === 'eq').map((c) => c.args)).toEqual([['status', 'open']])
+    expect(calls.find((c) => c.op === 'order')?.args).toEqual(['due_at'])
+  })
+  it('sets the time zone through crm_set_my_timezone', async () => {
+    const { client, calls } = fake({ data: null })
+    await setMyTimezoneRpc(client, 'Asia/Ho_Chi_Minh')
+    expect(calls[0]).toEqual({ op: 'rpc', args: ['crm_set_my_timezone', { p_timezone: 'Asia/Ho_Chi_Minh' }] })
+  })
+})
+
+describe('updateInteraction', () => {
+  const patch = { outcome: 'reached' as const, occurred_at: '2026-12-15T16:00:00.000Z', duration_minutes: null, channel: 'zalo' as const, topics: [], customer_questions: null, notes_to_remember: null, summary: 'ok' }
+  it('updates by id and reports forbidden when RLS hides the row', async () => {
+    const hidden = fake({ data: [] })
+    expect(await updateInteraction(hidden.client, PID, patch)).toEqual({ ok: false, error: 'Bạn không có quyền làm việc này.' })
+    const ok = fake({ data: [{ id: PID }] })
+    expect(await updateInteraction(ok.client, PID, patch)).toEqual({ ok: true, value: null })
+    expect(ok.calls.find((c) => c.op === 'update')?.args[0]).toEqual(patch)
   })
 })

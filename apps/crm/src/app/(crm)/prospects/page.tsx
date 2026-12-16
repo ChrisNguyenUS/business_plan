@@ -12,7 +12,7 @@ export default async function ProspectsPage({ searchParams }: { searchParams: Pr
   const client = await createClient()
   const [{ rows: all, truncated }, team, me] = await Promise.all([listProspects(client), getTeam(client), getMe(client)])
   const now = new Date()
-  const rows = sortByUrgency(filterProspects(all, filters, now, me?.id ?? null), now)
+  const rows = sortByUrgency(filterProspects(all, filters, now, me?.id ?? null, me?.timezone), now, me?.timezone)
   const names = Object.fromEntries(team.map((m) => [m.id, m.full_name]))
 
   return (

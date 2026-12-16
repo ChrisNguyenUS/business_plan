@@ -4,18 +4,23 @@ import { createContext, useContext } from 'react'
 import { FollowUpBadge } from '@/components/followup/FollowUpBadge'
 import { daysSinceContact } from '@/lib/crm/last-contact'
 import { followUpStatus } from '@/lib/followup/status'
-import { formatChicago, formatChicagoDate } from '@/lib/crm/format'
+import { formatDate, formatShort } from '@/lib/crm/tz'
+import { useTimeZone } from '@/components/time/TimeZoneContext'
 import { OPEN_STAGES } from '@/lib/crm/stages'
-import type { Prospect } from '@/lib/crm/types'
+import type { FollowUpTask, Interaction, Prospect, TeamMember } from '@/lib/crm/types'
+import { FollowUpBlock } from './FollowUpBlock'
 import { StageControl } from './StageControl'
 import { vi } from '@/i18n/vi'
 
 /** ProspectHeader owns the "convert to client" dialog; cards below it ask it to open. */
 export const ConvertOpenContext = createContext<() => void>(() => {})
 
-export function PipelineCard({ prospect: p }: { prospect: Prospect }) {
+export function PipelineCard({ prospect: p, task, team, openSchedule = false, nowIso }: { prospect: Prospect; task: FollowUpTask | null; team: TeamMember[]; openSchedule?: boolean; nowIso: string }) {
   const openConvert = useContext(ConvertOpenContext)
-  const follow = followUpStatus(p, new Date())
+  const tz = useTimeZone()
+  const now = new Date(nowIso)
+  const follow = followUpStatus(p, now, tz)
+  const closed = p.stage === 'signed' || p.stage === 'lost'
   const current = OPEN_STAGES.findIndex((s) => s === p.stage)
   return (
     <section className="rounded-xl border border-neutral-200 bg-white p-4">
@@ -29,10 +34,14 @@ export function PipelineCard({ prospect: p }: { prospect: Prospect }) {
           </li>
         ))}
       </ol>
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      {p.stage === 'appointment' && p.appointment_at && (
+        <p className="mb-3 text-sm"><span className="text-neutral-500">{vi.pipeline.appointment}: </span><span className="font-medium">{formatShort(p.appointment_at, tz)}</span></p>
+      )}
+      <div className="mb-4"><FollowUpBlock prospectId={p.id} task={task} team={team} closed={closed} startEditing={openSchedule && !closed} nowIso={nowIso} /></div>
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-3">
         <div className="flex min-w-0 flex-col gap-0.5">
           <FollowUpBadge follow={follow} />
-          <p className="text-xs text-neutral-500">{vi.detail.lastContact(daysSinceContact(p.last_contacted_at, new Date()))}</p>
+          <p className="text-xs text-neutral-500">{vi.detail.lastContact(daysSinceContact(p.last_contacted_at, now, tz))}</p>
         </div>
         <StageControl prospect={p} onPickSigned={openConvert} />
       </div>
@@ -40,20 +49,22 @@ export function PipelineCard({ prospect: p }: { prospect: Prospect }) {
   )
 }
 
-export function QuickInfoCard({ prospect: p, talkCount }: { prospect: Prospect; talkCount: number }) {
-  const cell = (label: string, value: string) => (
+export function QuickInfoCard({ total, last, task }: { total: number; last: Interaction | null; task: FollowUpTask | null }) {
+  const tz = useTimeZone()
+  const cell = (label: string, value: string, sub?: string) => (
     <div className="rounded-lg bg-neutral-50 p-3">
       <dt className="text-xs text-neutral-500">{label}</dt>
       <dd className="mt-1 text-sm font-semibold">{value}</dd>
+      {sub && <dd className="mt-0.5 line-clamp-1 text-xs text-neutral-500">{sub}</dd>}
     </div>
   )
   return (
     <section className="rounded-xl border border-neutral-200 bg-white p-4">
-      <h2 className="mb-3 font-semibold">{vi.pipeline.quick}</h2>
+      <h2 className="mb-3 font-semibold">{vi.stats.title}</h2>
       <dl className="grid grid-cols-3 gap-2">
-        {cell(vi.pipeline.totalTalks, String(talkCount))}
-        {cell(vi.pipeline.lastContact, p.last_contacted_at ? formatChicagoDate(p.last_contacted_at) : '—')}
-        {cell(vi.pipeline.appointment, p.appointment_at ? formatChicago(p.appointment_at) : vi.pipeline.none)}
+        {cell(vi.stats.talks, String(total))}
+        {cell(vi.stats.last, last ? formatDate(last.occurred_at, tz) : vi.stats.none, last ? vi.outcome[last.outcome] : undefined)}
+        {cell(vi.stats.next, task ? formatShort(task.due_at, tz) : vi.stats.none, task?.next_action ?? undefined)}
       </dl>
     </section>
   )

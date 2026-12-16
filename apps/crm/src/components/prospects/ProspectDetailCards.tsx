@@ -61,12 +61,6 @@ export function ProspectDetailCards({ prospect: p, team, meId, isAdmin, readOnly
           </p>
         ))}
       </section>
-      {p.notes && (
-        <section className={card}>
-          <h2 className="mb-2 font-semibold">{vi.detail.notes}</h2>
-          <p className="whitespace-pre-wrap text-sm">{p.notes}</p>
-        </section>
-      )}
     </>
   )
 }

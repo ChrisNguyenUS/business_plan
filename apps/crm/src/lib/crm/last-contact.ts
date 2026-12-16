@@ -1,7 +1,7 @@
-import { chicagoDay } from '@/lib/followup/status'
+import { zoneDay } from '@/lib/crm/tz'
 
-/** Chicago calendar days since the last real conversation; null when there never was one. Works for every stage. */
-export function daysSinceContact(lastContactedAt: string | null, now: Date): number | null {
+/** Calendar days (in `tz`, default Chicago) since the last real conversation; null when there never was one. Works for every stage. */
+export function daysSinceContact(lastContactedAt: string | null, now: Date, tz = 'America/Chicago'): number | null {
   if (lastContactedAt === null) return null
-  return Math.max(0, chicagoDay(now) - chicagoDay(new Date(lastContactedAt)))
+  return Math.max(0, zoneDay(now, tz) - zoneDay(new Date(lastContactedAt), tz))
 }

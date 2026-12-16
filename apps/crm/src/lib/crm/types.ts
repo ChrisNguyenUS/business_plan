@@ -1,11 +1,14 @@
 // apps/crm/src/lib/crm/types.ts
-import type { Channel, LostReason, Outcome, Residence, Source, Stage, Topic } from './stages'
+import type { Channel, FollowUpStatus, LostReason, Outcome, Residence, Source, Stage, TimeZone, Topic } from './stages'
 
 export type Result<T> =
   | { ok: true; value: T }
   | { ok: false; error: string; fieldErrors?: Record<string, string> }
 
 export type TeamMember = { id: string; full_name: string | null; role: 'admin' | 'sales' }
+
+/** The signed-in staff member, with their own time zone (profiles.timezone, 041). */
+export type Me = TeamMember & { timezone: TimeZone }
 
 /** Hand-entered columns of crm_prospects (the only ones authenticated may write). */
 export type ProspectInput = {
@@ -32,7 +35,10 @@ export type Prospect = ProspectInput & {
   appointment_at: string | null
   lost_reason: LostReason | null
   lost_note: string | null
-  next_follow_up_on: string | null // 'YYYY-MM-DD', Chicago calendar date
+  next_follow_up_on: string | null // 'YYYY-MM-DD', Chicago date of the open follow-up (041: derived)
+  next_follow_up_at?: string | null // due_at of the open follow-up (041)
+  notes_updated_at?: string | null
+  notes_updated_by?: string | null
   last_contacted_at: string | null // newest outcome = reached
   last_attempt_at: string | null // newest of any outcome
   last_inbound_at: string | null
@@ -42,19 +48,52 @@ export type Prospect = ProspectInput & {
   created_at: string
 }
 
+/** A follow-up set while logging: exact due time (ISO) + optional next step. */
+export type FollowUpInput = { due_at: string; next_action: string | null }
+
 export type InteractionInput = {
   outcome: Outcome
-  next_follow_up_on: string | null
+  next_follow_up_on: string | null // legacy date (AI assistant); 09:00 in the user's zone
+  follow_up?: FollowUpInput | null // 041; wins over next_follow_up_on
   occurred_at: string
   duration_minutes: number | null
   channel: Channel
   topics: Topic[]
   customer_questions: string | null
+  summary?: string | null
   notes_to_remember: string | null
 }
 
-/** next_follow_up_on lives on the prospect, not on the interaction row. */
-export type Interaction = Omit<InteractionInput, 'next_follow_up_on'> & { id: string; prospect_id: string; author_id: string | null; created_at: string }
+/** Follow-up fields live on crm_follow_ups, not on the interaction row. */
+export type Interaction = Omit<InteractionInput, 'next_follow_up_on' | 'follow_up'> & {
+  id: string
+  prospect_id: string
+  author_id: string | null
+  created_at: string
+  edited_by?: string | null
+  updated_at?: string
+}
+
+/** crm_follow_ups (041). At most one 'open' per prospect. */
+export type FollowUpTask = {
+  id: string
+  prospect_id: string
+  due_at: string
+  next_action: string | null
+  assigned_to: string | null
+  status: FollowUpStatus
+  source_interaction_id: string | null
+  created_by: string | null
+  created_at: string
+  closed_by: string | null
+  closed_at: string | null
+}
+
+/** crm_note_revisions: the notes text before the change made at edited_at. */
+export type NoteRevision = { id: string; prospect_id: string; notes: string | null; edited_by: string | null; edited_at: string }
+
+/** crm_interaction_revisions: the interaction as it was before the edit made at edited_at. */
+export type InteractionRevision = { id: string; interaction_id: string; snapshot: Partial<Interaction>; edited_by: string | null; edited_at: string }
 
 export type StageChange =
   | { stage: 'new' | 'consulting' | 'hot' | 'deciding' }
