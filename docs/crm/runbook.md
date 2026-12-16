@@ -24,17 +24,14 @@ Commit "fix(internal-app): let only admin and staff past the proxy" phải đã 
 3. Authentication → Users → **Ban** user. Đừng **Delete**: xóa sẽ xóa luôn profile, làm mất tên người tạo các tương tác/lịch sử chuyển giai đoạn của họ, và có thể lỗi do audit_log.
 
 ## Xóa một client đã được chuyển từ CRM
-Database chặn xóa (ON DELETE RESTRICT). Nếu admin đã đăng nhập vào CRM, cách đơn giản là đưa khách ra khỏi "Đã ký" ngay trong CRM (khi app CRM có nút này — Plan 2) — liên kết tới client và hồ sơ EB-3 được xóa tự động — rồi xóa client trong app nội bộ. Khi sau đó đánh dấu lại khách đó "Đã ký", hệ thống dùng lại client cũ (nếu còn) và hồ sơ EB-3 mới nhất của client đó.
+Database chặn xóa (ON DELETE RESTRICT). Nếu admin đã đăng nhập vào CRM, cách đơn giản là đưa khách ra khỏi "Đã ký" ngay trong CRM (nút **Đưa khỏi Đã ký** trên trang khách, chỉ admin thấy) — liên kết tới client và hồ sơ EB-3 được xóa tự động — rồi xóa client trong app nội bộ. Khi sau đó đánh dấu lại khách đó "Đã ký", hệ thống dùng lại client cũ (nếu còn) và hồ sơ EB-3 mới nhất của client đó.
 
-Còn nếu làm từ SQL editor: trigger chỉ cho admin đã đăng nhập đưa khách ra khỏi Đã ký (SQL editor không có `auth.uid()`), nên phải tắt trigger tạm. Thay `<client id>`:
+Còn nếu làm từ SQL editor: đóng vai admin bằng claims JWT trong cùng transaction, trigger sẽ cho phép và tự gỡ liên kết (không tắt trigger nào). Thay `<admin id>` (id profile admin của bạn: `SELECT id FROM public.profiles WHERE role = 'admin';`) và `<client id>`:
 
 ```sql
 BEGIN;
-ALTER TABLE public.crm_prospects DISABLE TRIGGER crm_prospects_guard_stage;
-UPDATE public.crm_prospects
-   SET stage = 'deciding', stage_changed_at = now(), converted_client_id = NULL, converted_eb3_case_id = NULL
- WHERE converted_client_id = '<client id>';
-ALTER TABLE public.crm_prospects ENABLE TRIGGER crm_prospects_guard_stage;
+SELECT set_config('request.jwt.claims', json_build_object('sub', '<admin id>', 'role', 'authenticated')::text, true);
+UPDATE public.crm_prospects SET stage = 'deciding' WHERE converted_client_id = '<client id>';
 COMMIT;
 ```
 
