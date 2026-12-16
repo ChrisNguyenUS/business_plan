@@ -6,7 +6,7 @@ type Call = { op: string; args: unknown[] }
 function fake(result: { data?: unknown; error?: { code?: string; message?: string } | null }) {
   const calls: Call[] = []
   const chain: Record<string, unknown> = {}
-  for (const op of ['select', 'eq', 'neq', 'in', 'not', 'order', 'limit', 'update', 'insert', 'single', 'maybeSingle']) {
+  for (const op of ['select', 'eq', 'ilike', 'neq', 'in', 'not', 'order', 'limit', 'update', 'insert', 'single', 'maybeSingle']) {
     chain[op] = (...args: unknown[]) => {
       calls.push({ op, args })
       return chain
@@ -113,6 +113,19 @@ describe('findDuplicates', () => {
     const eqs = calls.filter((c) => c.op === 'eq').map((c) => c.args)
     expect(eqs).toEqual(expect.arrayContaining([['phone_normalized', '7135550100'], ['facebook_url', 'https://facebook.com/an?a=1,b=(2)']]))
     expect(calls.filter((c) => c.op === 'neq').map((c) => c.args)).toEqual([['id', PID], ['id', PID]])
+  })
+})
+
+describe('findDuplicates by email', () => {
+  it('compares a Facebook link typed without https:// to the stored form', async () => {
+    const { client, calls } = fake({ data: [] })
+    await findDuplicates(client, null, 'facebook.com/an', null)
+    expect(calls.filter((c) => c.op === 'eq').map((c) => c.args)).toEqual([['facebook_url', 'https://facebook.com/an']])
+  })
+  it('matches the email without case and escapes LIKE wildcards', async () => {
+    const { client, calls } = fake({ data: [] })
+    await findDuplicates(client, null, null, null, ' An_1%@Mail.com ')
+    expect(calls.filter((c) => c.op === 'ilike').map((c) => c.args)).toEqual([['email', 'an\\_1\\%@mail.com']])
   })
 })
 

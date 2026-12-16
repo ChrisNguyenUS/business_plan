@@ -3,6 +3,7 @@
 // pages and actions decide which one (server, per request) is used.
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { dbErrorMessage } from './errors'
+import { withScheme } from './validate'
 import { normalizePhone } from './phone'
 import type { ConvertInput, ConvertResult, Interaction, InteractionInput, Prospect, ProspectInput, Result, StageChange, StageEvent, TeamMember } from './types'
 import { vi } from '@/i18n/vi'
@@ -58,18 +59,21 @@ export async function lastQuestions(client: SupabaseClient): Promise<Map<string,
 
 type Dupe = { id: string; full_name: string }
 
-/** Two plain .eq() filters (no hand-built filter strings), merged by id. */
-export async function findDuplicates(client: SupabaseClient, phone: string | null, facebookUrl: string | null, excludeId: string | null): Promise<Dupe[]> {
+/** Plain .eq() / .ilike() filters (no hand-built filter strings), merged by id. */
+export async function findDuplicates(client: SupabaseClient, phone: string | null, facebookUrl: string | null, excludeId: string | null, email: string | null = null): Promise<Dupe[]> {
   const digits = normalizePhone(phone)
-  const url = facebookUrl?.trim() || null
-  const by = async (column: 'phone_normalized' | 'facebook_url', value: string) => {
-    let q = client.from('crm_prospects').select('id, full_name').eq(column, value)
+  const url = facebookUrl?.trim() ? withScheme(facebookUrl.trim()) : null
+  const mail = email?.trim().toLowerCase() || null
+  const by = async (column: 'phone_normalized' | 'facebook_url' | 'email', value: string) => {
+    const base = client.from('crm_prospects').select('id, full_name')
+    // Email: case-insensitive exact match; escape LIKE wildcards so "a_b@x" does not match "axb@x".
+    let q = column === 'email' ? base.ilike(column, value.replace(/[\\%_]/g, (c) => `\\${c}`)) : base.eq(column, value)
     if (excludeId) q = q.neq('id', excludeId)
     const { data, error } = await q.limit(5)
     if (error) throw error
     return (data ?? []) as Dupe[]
   }
-  const found = (await Promise.all([digits ? by('phone_normalized', digits) : [], url ? by('facebook_url', url) : []])).flat()
+  const found = (await Promise.all([digits ? by('phone_normalized', digits) : [], url ? by('facebook_url', url) : [], mail ? by('email', mail) : []])).flat()
   return [...new Map(found.map((d) => [d.id, d])).values()]
 }
 
