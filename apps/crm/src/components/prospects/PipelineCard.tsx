@@ -2,6 +2,7 @@
 
 import { createContext, useContext } from 'react'
 import { FollowUpBadge } from '@/components/followup/FollowUpBadge'
+import { daysSinceContact } from '@/lib/crm/last-contact'
 import { followUpStatus } from '@/lib/followup/status'
 import { formatChicago, formatChicagoDate } from '@/lib/crm/format'
 import { OPEN_STAGES } from '@/lib/crm/stages'
@@ -31,7 +32,7 @@ export function PipelineCard({ prospect: p }: { prospect: Prospect }) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex min-w-0 flex-col gap-0.5">
           <FollowUpBadge follow={follow} />
-          <p className="text-xs text-neutral-500">{vi.detail.lastContact(p.last_contacted_at === null ? null : follow.days)}</p>
+          <p className="text-xs text-neutral-500">{vi.detail.lastContact(daysSinceContact(p.last_contacted_at, new Date()))}</p>
         </div>
         <StageControl prospect={p} onPickSigned={openConvert} />
       </div>

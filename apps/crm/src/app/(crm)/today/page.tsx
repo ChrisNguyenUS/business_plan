@@ -33,8 +33,8 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
           <h1 className="text-2xl font-semibold text-neutral-900">{vi.today.title}</h1>
           <p className="text-sm text-neutral-500">{vi.today.subtitle}</p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="rounded-lg border border-neutral-200 bg-white px-3 py-2 text-xs text-neutral-600">{formatChicagoDayLong(now)}</span>
+        <div className="flex w-full flex-wrap items-center gap-2 md:w-auto md:flex-nowrap">
+          <span className="w-full rounded-lg border border-neutral-200 bg-white px-3 py-2 text-xs text-neutral-600 md:w-auto">{formatChicagoDayLong(now)}</span>
           {tab('mine', vi.today.mine)}
           {tab('all', vi.today.all)}
         </div>

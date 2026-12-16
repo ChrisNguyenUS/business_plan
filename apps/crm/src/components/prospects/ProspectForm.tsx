@@ -3,7 +3,7 @@
 
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useState, useTransition } from 'react'
+import { useRef, useState, useTransition } from 'react'
 import { checkDuplicates, createProspect, saveProspect } from '@/actions/prospects'
 import { Button } from '@/components/ui/button'
 import { RESIDENCES, SOURCES } from '@/lib/crm/stages'
@@ -29,15 +29,19 @@ export function ProspectForm({ mode, team, meId, isAdmin, initial, onDone }: { m
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
   const [dupes, setDupes] = useState<{ id: string; full_name: string }[]>([])
   const [dupesConfirmed, setDupesConfirmed] = useState(false)
+  const formRef = useRef<HTMLFormElement>(null)
+  const skipCheck = useRef(false) // set by "save anyway" so that one submit skips the duplicate check
 
   function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
     const form = new FormData(e.currentTarget)
+    const skipDuplicateCheck = dupesConfirmed || skipCheck.current
+    skipCheck.current = false
     startTransition(async () => {
       setError('')
       setFieldErrors({})
       try {
-        if (!dupesConfirmed) {
+        if (!skipDuplicateCheck) {
           const found = await checkDuplicates(String(form.get('phone') ?? ''), String(form.get('facebook_url') ?? ''), initial?.id ?? null)
           if (found.length > 0) {
             setDupes(found)
@@ -60,7 +64,7 @@ export function ProspectForm({ mode, team, meId, isAdmin, initial, onDone }: { m
 
   const v = initial
   return (
-    <form onSubmit={onSubmit} className="flex flex-col gap-4 rounded-xl border border-neutral-200 bg-white p-4 md:p-6">
+    <form ref={formRef} onSubmit={onSubmit} className="flex flex-col gap-4 rounded-xl border border-neutral-200 bg-white p-4 md:p-6">
       <Field label={`${vi.form.fullName} *`} name="full_name" error={fieldErrors.full_name}>
         <input id="full_name" name="full_name" required maxLength={200} defaultValue={v?.full_name} className={field} />
       </Field>
@@ -129,7 +133,7 @@ export function ProspectForm({ mode, team, meId, isAdmin, initial, onDone }: { m
           <ul className="my-2 list-disc pl-5">
             {dupes.map((d) => <li key={d.id}><Link href={`/prospects/${d.id}`} className="underline">{d.full_name}</Link></li>)}
           </ul>
-          <button type="button" className="min-h-11 underline" onClick={() => setDupesConfirmed(true)}>{vi.form.duplicateConfirm}</button>
+          <button type="button" className="min-h-11 underline" disabled={pending} onClick={() => { setDupesConfirmed(true); skipCheck.current = true; formRef.current?.requestSubmit() }}>{vi.form.duplicateConfirm}</button>
         </div>
       )}
       {error && <p className="text-sm font-medium text-red-600">{error}</p>}

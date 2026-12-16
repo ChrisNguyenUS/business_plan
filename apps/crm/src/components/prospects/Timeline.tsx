@@ -1,15 +1,16 @@
 import type { Interaction, StageEvent, TeamMember } from '@/lib/crm/types'
 import { formatChicago } from '@/lib/crm/format'
+import { compareTimeline } from '@/lib/crm/timeline'
 import { vi } from '@/i18n/vi'
 
-type Item = { kind: 'talk'; at: string; row: Interaction } | { kind: 'stage'; at: string; row: StageEvent }
+type Item = { kind: 'talk'; at: string; created_at: string; row: Interaction } | { kind: 'stage'; at: string; created_at: string; row: StageEvent }
 
 export function Timeline({ interactions, events, team }: { interactions: Interaction[]; events: StageEvent[]; team: TeamMember[] }) {
   const names = new Map(team.map((m) => [m.id, m.full_name ?? '']))
   const items: Item[] = [
-    ...interactions.map((row) => ({ kind: 'talk' as const, at: row.occurred_at, row })),
-    ...events.map((row) => ({ kind: 'stage' as const, at: row.created_at, row })),
-  ].sort((a, b) => b.at.localeCompare(a.at))
+    ...interactions.map((row) => ({ kind: 'talk' as const, at: row.occurred_at, created_at: row.created_at, row })),
+    ...events.map((row) => ({ kind: 'stage' as const, at: row.created_at, created_at: row.created_at, row })),
+  ].sort(compareTimeline)
 
   return (
     <ol className="flex flex-col gap-3">
