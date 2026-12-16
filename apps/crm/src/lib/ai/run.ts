@@ -39,7 +39,7 @@ export interface AssistantDeps {
   getDetail: (id: string) => Promise<{ prospect: Prospect; interactions: Interaction[]; events: StageEvent[] } | null>
   team: () => Promise<TeamMember[]>
   lastQuestions: () => Promise<Map<string, string>>
-  duplicates: (phone: string | null, facebookUrl: string | null) => Promise<CardDuplicate[]>
+  duplicates: (phone: string | null, facebookUrl: string | null, email?: string | null) => Promise<CardDuplicate[]>
   complete: (opts: { system: string; messages: ToolChatMessage[]; tools: ToolDefinition[] }) => Promise<Result<ToolCompletion>>
   model: () => string
   log: (line: string) => void
@@ -126,7 +126,7 @@ function labelFor(key: string, p: Prospect): string {
 async function finishCard(deps: AssistantDeps, card: AssistantCard): Promise<AssistantCard | null> {
   if (card.type === 'create_prospect') {
     const value = (key: string) => card.fields.find((f) => f.key === key)?.value || null
-    const duplicates = await deps.duplicates(value('phone'), value('facebook_url'))
+    const duplicates = await deps.duplicates(value('phone'), value('facebook_url'), value('email'))
     return duplicates.length > 0 ? { ...card, duplicates } : card
   }
   if (!card.prospectId) return null
