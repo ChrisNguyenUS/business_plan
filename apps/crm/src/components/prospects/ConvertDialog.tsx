@@ -82,8 +82,8 @@ export function ConvertDialog({ prospect, open, onOpenChange, onConverted }: { p
               <option value="us_aos">{vi.convert.us_aos}</option>
             </select>
           </label>
-          <fieldset className="flex flex-col gap-2 border-t pt-3">
-            <legend className="text-sm font-semibold">{vi.convert.family}</legend>
+          <div role="group" aria-label={vi.convert.family} className="flex flex-col gap-2 border-t pt-3">
+            <p className="text-sm font-semibold">{vi.convert.family}</p>
             <p className="text-xs text-neutral-500">{vi.convert.familyOptional} {vi.convert.familyFromCrm(prospect.has_spouse, prospect.children_ages)}</p>
             {deps.map((d, i) => (
               <div key={d.key} className="flex flex-col gap-2 rounded-lg border bg-neutral-50 p-3">
@@ -130,7 +130,7 @@ export function ConvertDialog({ prospect, open, onOpenChange, onConverted }: { p
                 </button>
               </div>
             )}
-          </fieldset>
+          </div>
           <p className="rounded-md bg-sky-50 p-3 text-sm text-sky-900">{vi.convert.info}</p>
           {error && <p className="text-sm font-medium text-red-600">{error}</p>}
           <div className="flex justify-end gap-2">
