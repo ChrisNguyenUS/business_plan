@@ -4,7 +4,7 @@
 import { vi } from '@/i18n/vi'
 import { chicagoDay, dayOfDate } from '@/lib/followup/status'
 import { isChannel, isLostReason, isOutcome, isResidence, isSource, isTopic, type Topic } from './stages'
-import type { ConvertInput, InteractionInput, ProspectInput, Result, StageChange } from './types'
+import type { ConvertInput, DependentInput, InteractionInput, ProspectInput, Result, StageChange } from './types'
 
 export type FormLike = Record<string, unknown>
 
@@ -215,6 +215,41 @@ export function parseStageChange(raw: FormLike): Result<StageChange | null> {
   }
 }
 
+export const MAX_DEPENDENTS = 15
+
+/**
+ * The dependents list arrives as one JSON field. Mirrors 043: names 1–60,
+ * spouse or child, optional past date of birth, at most one spouse, at most 15.
+ * Errors go on `dep_<i>_<field>`, or on `dependents` for the list as a whole.
+ */
+export function parseDependents(v: unknown, today: Date, e: Record<string, string>): DependentInput[] {
+  const t = text(v)
+  if (t === null) return []
+  let rows: unknown
+  try { rows = JSON.parse(t) } catch { e.dependents = vi.errors.invalid; return [] }
+  if (!Array.isArray(rows) || rows.length > MAX_DEPENDENTS) { e.dependents = vi.errors.invalid; return [] }
+  const todayKey = today.toISOString().slice(0, 10)
+  const out: DependentInput[] = []
+  rows.forEach((r, i) => {
+    const row = (r && typeof r === 'object' ? r : {}) as Record<string, unknown>
+    const first_name = text(row.first_name)
+    const middle_name = text(row.middle_name)
+    const last_name = text(row.last_name)
+    const dob = text(row.dob)
+    if (first_name === null) e[`dep_${i}_first_name`] = vi.errors.required
+    if (last_name === null) e[`dep_${i}_last_name`] = vi.errors.required
+    limited(e, `dep_${i}_first_name`, first_name, 60)
+    limited(e, `dep_${i}_middle_name`, middle_name, 60)
+    limited(e, `dep_${i}_last_name`, last_name, 60)
+    const relation = row.relation === 'spouse' || row.relation === 'child' ? row.relation : null
+    if (relation === null) e[`dep_${i}_relation`] = vi.errors.required
+    if (dob !== null && (!isRealDate(dob) || dob < '1900-01-01' || dob >= todayKey)) e[`dep_${i}_dob`] = vi.errors.dob
+    out.push({ first_name: first_name ?? '', middle_name, last_name: last_name ?? '', relation: relation ?? 'child', dob })
+  })
+  if (out.filter((d) => d.relation === 'spouse').length > 1) e.dependents = vi.convert.oneSpouse
+  return out
+}
+
 export function parseConvertInput(raw: FormLike, today: Date): Result<ConvertInput> {
   const e: Record<string, string> = {}
   const first_name = text(raw.first_name)
@@ -232,7 +267,9 @@ export function parseConvertInput(raw: FormLike, today: Date): Result<ConvertInp
   const path = text(raw.path)
   if (path !== 'vn_consular' && path !== 'us_aos') e.path = vi.errors.required
 
+  const dependents = parseDependents(raw.dependents, today, e)
+
   return Object.keys(e).length
     ? fail(e)
-    : { ok: true, value: { first_name: first_name!, last_name: last_name!, dob: dob!, path: path as ConvertInput['path'] } }
+    : { ok: true, value: { first_name: first_name!, last_name: last_name!, dob: dob!, path: path as ConvertInput['path'], dependents } }
 }

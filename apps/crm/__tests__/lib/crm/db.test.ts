@@ -95,9 +95,15 @@ describe('listProspects', () => {
 describe('convertRpc', () => {
   it('passes the form to crm_convert_prospect and returns its ids', async () => {
     const { client, calls } = fake({ data: { client_id: 'c', eb3_case_id: 'e', already: false } })
-    const r = await convertRpc(client, PID, { first_name: 'An', last_name: 'Nguyen', dob: '1985-03-02', path: 'vn_consular' })
+    const r = await convertRpc(client, PID, { first_name: 'An', last_name: 'Nguyen', dob: '1985-03-02', path: 'vn_consular', dependents: [] })
     expect(r).toEqual({ ok: true, value: { client_id: 'c', eb3_case_id: 'e', already: false } })
     expect(calls[0]).toEqual({ op: 'rpc', args: ['crm_convert_prospect', { p_prospect_id: PID, p_first_name: 'An', p_last_name: 'Nguyen', p_dob: '1985-03-02', p_path: 'vn_consular' }] })
+  })
+  it('sends p_dependents only when there are some (043)', async () => {
+    const { client, calls } = fake({ data: { client_id: 'c', eb3_case_id: 'e', already: false } })
+    const d = { first_name: 'B', middle_name: null, last_name: 'T', relation: 'spouse' as const, dob: null }
+    await convertRpc(client, PID, { first_name: 'An', last_name: 'Nguyen', dob: '1985-03-02', path: 'us_aos', dependents: [d] })
+    expect(calls[0]).toMatchObject({ args: ['crm_convert_prospect', { p_dependents: [d] }] })
   })
 })
 

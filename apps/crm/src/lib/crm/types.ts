@@ -105,7 +105,10 @@ export type OwnerEvent = { id: string; prospect_id: string; from_owner: string |
 
 export type StageEvent = { id: string; prospect_id: string; from_stage: Stage | null; to_stage: Stage; author_id: string | null; created_at: string }
 
-export type ConvertInput = { first_name: string; last_name: string; dob: string; path: 'vn_consular' | 'us_aos' }
+/** One family member filed with the applicant (043 → eb3_dependents). */
+export type DependentInput = { first_name: string; middle_name: string | null; last_name: string; relation: 'spouse' | 'child'; dob: string | null }
+
+export type ConvertInput = { first_name: string; last_name: string; dob: string; path: 'vn_consular' | 'us_aos'; dependents: DependentInput[] }
 
 /** crm_convert_prospect (039). eb3_case_id is null when a reused client has no EB-3 case left. */
 export type ConvertResult = { client_id: string; eb3_case_id: string | null; already: boolean }

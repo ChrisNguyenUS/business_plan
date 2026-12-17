@@ -198,6 +198,9 @@ export async function logInteractionRpc(client: SupabaseClient, prospectId: stri
 export async function convertRpc(client: SupabaseClient, prospectId: string, input: ConvertInput): Promise<Result<ConvertResult>> {
   const { data, error } = await client.rpc('crm_convert_prospect', {
     p_prospect_id: prospectId, p_first_name: input.first_name, p_last_name: input.last_name, p_dob: input.dob, p_path: input.path,
+    // Only sent when there are dependents, so the call still matches the
+    // 5-argument function (039) until 043 is on the database.
+    ...(input.dependents.length ? { p_dependents: input.dependents } : {}),
   })
   if (error) return { ok: false, error: dbErrorMessage(error) }
   return { ok: true, value: data as ConvertResult }

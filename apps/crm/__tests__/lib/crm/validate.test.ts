@@ -160,7 +160,7 @@ describe('parseStageChange', () => {
 describe('parseConvertInput', () => {
   it('needs both names, a past date of birth and a path', () => {
     expect(parseConvertInput({ first_name: ' An ', last_name: 'Nguyen', dob: '1985-03-02', path: 'vn_consular' }, NOW))
-      .toEqual({ ok: true, value: { first_name: 'An', last_name: 'Nguyen', dob: '1985-03-02', path: 'vn_consular' } })
+      .toEqual({ ok: true, value: { first_name: 'An', last_name: 'Nguyen', dob: '1985-03-02', path: 'vn_consular', dependents: [] } })
     expect(parseConvertInput({ first_name: 'An', last_name: 'Nguyen', dob: '2026-12-15', path: 'vn_consular' }, NOW).ok).toBe(false)
     expect(parseConvertInput({ first_name: 'An', last_name: '', dob: '1985-03-02', path: 'us_aos' }, NOW).ok).toBe(false)
     expect(parseConvertInput({ first_name: 'An', last_name: 'N', dob: '1985-02-30', path: 'us_aos' }, NOW).ok).toBe(false)
@@ -171,5 +171,32 @@ describe('parseConvertInput', () => {
 describe('parseInteractionInput — editing', () => {
   it('a callback being edited needs no new follow-up time', () => {
     expect(parseInteractionInput({ channel: 'call', outcome: 'callback' }, NOW, { requireCallbackTime: false }).ok).toBe(true)
+  })
+})
+
+describe('parseConvertInput — dependents (043)', () => {
+  const base = { first_name: 'An', last_name: 'Nguyen', dob: '1985-03-02', path: 'us_aos' }
+  const dep = (rows: unknown) => parseConvertInput({ ...base, dependents: JSON.stringify(rows) }, NOW)
+
+  it('reads trimmed rows, empty middle name and date as null', () => {
+    const r = dep([{ first_name: ' Bình ', middle_name: '', last_name: 'Tran', relation: 'spouse', dob: '' }, { first_name: 'Chi', last_name: 'Nguyen', relation: 'child', dob: '2012-05-01' }])
+    expect(r).toMatchObject({ ok: true, value: { dependents: [
+      { first_name: 'Bình', middle_name: null, last_name: 'Tran', relation: 'spouse', dob: null },
+      { first_name: 'Chi', middle_name: null, last_name: 'Nguyen', relation: 'child', dob: '2012-05-01' },
+    ] } })
+  })
+  it('puts errors on the row field', () => {
+    const r = dep([{ first_name: '', last_name: 'N', relation: 'child', dob: '2030-01-01' }])
+    expect(r.ok).toBe(false)
+    if (!r.ok) expect(r.fieldErrors).toMatchObject({ dep_0_first_name: 'Bắt buộc', dep_0_dob: expect.any(String) })
+  })
+  it('allows one spouse and at most 15 people', () => {
+    const s = { first_name: 'A', last_name: 'B', relation: 'spouse' }
+    expect(dep([s, s]).ok).toBe(false)
+    expect(dep(Array(16).fill({ ...s, relation: 'child' })).ok).toBe(false)
+    expect(parseConvertInput({ ...base, dependents: 'not json' }, NOW).ok).toBe(false)
+  })
+  it('no field means no dependents', () => {
+    expect(parseConvertInput(base, NOW)).toMatchObject({ ok: true, value: { dependents: [] } })
   })
 })

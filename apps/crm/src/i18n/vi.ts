@@ -212,7 +212,11 @@ export const vi = {
   convert: {
     title: 'Chuyển thành client', firstName: 'Tên', lastName: 'Họ', dob: 'Ngày sinh', path: 'Đường đi',
     vn_consular: 'Lãnh sự (đang ở Việt Nam)', us_aos: 'Nộp tại Mỹ (đang ở Mỹ)', submit: 'Xác nhận chuyển',
-    help: 'Tạo client + hồ sơ EB-3 trong app nội bộ. Người nộp kèm được ghi vào ghi chú của hồ sơ.',
+    help: 'Tạo client + hồ sơ EB-3 trong app nội bộ, cùng người nộp kèm nếu bạn nhập bên dưới.',
+    family: 'Người nộp kèm', familyOptional: 'Không bắt buộc. Có thể bổ sung sau trong app nội bộ.',
+    familyFromCrm: (spouse: boolean, ages: number[]) => `CRM đã ghi: ${spouse ? 'có vợ/chồng' : 'không có vợ/chồng'}; ${ages.length ? `${ages.length} con (${ages.join(', ')} tuổi)` : 'không có con'}.`,
+    addSpouse: 'Thêm vợ/chồng', addChild: 'Thêm con', remove: 'Bỏ người này', middleName: 'Tên đệm',
+    spouse: 'Vợ/chồng', child: 'Con', oneSpouse: 'Chỉ nhập một vợ/chồng.',
     fullNameHint: (name: string) => `Họ tên đã ghi: ${name}. Tách Họ và Tên đúng như trên giấy tờ.`,
     reused: 'Dùng lại client và hồ sơ EB-3 đã có của khách này.',
     applicant: 'Thông tin người nộp chính',
