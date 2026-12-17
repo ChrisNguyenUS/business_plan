@@ -6,7 +6,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { dbErrorMessage } from './errors'
 import { withScheme } from './validate'
 import { normalizePhone } from './phone'
-import type { ConvertInput, ConvertResult, FollowUpTask, Interaction, InteractionInput, InteractionRevision, Me, NoteRevision, Prospect, ProspectInput, Result, StageChange, StageEvent, TeamMember } from './types'
+import type { ConvertInput, ConvertResult, FollowUpTask, Interaction, InteractionInput, InteractionRevision, Me, NoteRevision, OwnerEvent, Prospect, ProspectInput, Result, StageChange, StageEvent, TeamMember } from './types'
 import { isTimeZone, type TimeZone } from './stages'
 import { vi } from '@/i18n/vi'
 
@@ -64,26 +64,29 @@ export type ProspectDetail = {
   prospect: Prospect
   interactions: Interaction[]
   events: StageEvent[]
+  ownerEvents: OwnerEvent[]
   followUps: FollowUpTask[]
   noteRevisions: NoteRevision[]
   interactionRevisions: InteractionRevision[]
 }
 
 export async function getProspectDetail(client: SupabaseClient, id: string): Promise<ProspectDetail | null> {
-  const [p, i, e, f, n, r] = await Promise.all([
+  const [p, i, e, f, n, r, o] = await Promise.all([
     client.from('crm_prospects').select(PROSPECT_COLUMNS).eq('id', id).maybeSingle(),
     client.from('crm_interactions').select(INTERACTION_COLUMNS).eq('prospect_id', id).order('occurred_at', { ascending: false }),
     client.from('crm_stage_events').select('id, prospect_id, from_stage, to_stage, author_id, created_at').eq('prospect_id', id).order('created_at', { ascending: false }),
     client.from('crm_follow_ups').select(FOLLOW_UP_COLUMNS).eq('prospect_id', id).order('created_at', { ascending: false }),
     client.from('crm_note_revisions').select('id, prospect_id, notes, edited_by, edited_at').eq('prospect_id', id).order('edited_at', { ascending: false }),
     client.from('crm_interaction_revisions').select('id, interaction_id, snapshot, edited_by, edited_at, crm_interactions!inner(prospect_id)').eq('crm_interactions.prospect_id', id).order('edited_at', { ascending: false }),
+    client.from('crm_owner_events').select('id, prospect_id, from_owner, to_owner, author_id, created_at').eq('prospect_id', id).order('created_at', { ascending: false }),
   ])
-  for (const q of [p, i, e, f, n, r]) if (q.error) throw q.error
+  for (const q of [p, i, e, f, n, r, o]) if (q.error) throw q.error
   if (!p.data) return null
   return {
     prospect: p.data as Prospect,
     interactions: (i.data ?? []) as Interaction[],
     events: (e.data ?? []) as StageEvent[],
+    ownerEvents: (o.data ?? []) as OwnerEvent[],
     followUps: (f.data ?? []) as FollowUpTask[],
     noteRevisions: (n.data ?? []) as NoteRevision[],
     interactionRevisions: ((r.data ?? []) as InteractionRevision[]).map(({ id, interaction_id, snapshot, edited_by, edited_at }) => ({ id, interaction_id, snapshot, edited_by, edited_at })),

@@ -100,6 +100,9 @@ export type StageChange =
   | { stage: 'appointment'; appointment_at: string | null }
   | { stage: 'lost'; lost_reason: LostReason; lost_note: string | null }
 
+/** crm_owner_events (042): who a prospect was assigned to, logged on change. */
+export type OwnerEvent = { id: string; prospect_id: string; from_owner: string | null; to_owner: string | null; author_id: string | null; created_at: string }
+
 export type StageEvent = { id: string; prospect_id: string; from_stage: Stage | null; to_stage: Stage; author_id: string | null; created_at: string }
 
 export type ConvertInput = { first_name: string; last_name: string; dob: string; path: 'vn_consular' | 'us_aos' }

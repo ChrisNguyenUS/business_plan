@@ -17,7 +17,7 @@ export default async function ProspectPage({ params, searchParams }: { params: P
   const client = await createClient()
   const [detail, team, me] = await Promise.all([getProspectDetail(client, id), getTeam(client), getMe(client)])
   if (!detail) notFound()
-  const { prospect, interactions, events, followUps, noteRevisions, interactionRevisions } = detail
+  const { prospect, interactions, events, ownerEvents, followUps, noteRevisions, interactionRevisions } = detail
   const openTask = followUps.find((f) => f.status === 'open') ?? null
   const stats = talkStats(interactions)
   const nowIso = new Date().toISOString() // one clock for server and client render
@@ -39,6 +39,7 @@ export default async function ProspectPage({ params, searchParams }: { params: P
             <ActivityFeed
               interactions={interactions}
               events={events}
+              ownerEvents={ownerEvents}
               followUps={followUps}
               noteRevisions={noteRevisions}
               interactionRevisions={interactionRevisions}

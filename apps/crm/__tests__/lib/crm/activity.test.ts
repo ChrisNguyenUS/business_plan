@@ -1,5 +1,5 @@
 // apps/crm/__tests__/lib/crm/activity.test.ts
-import { buildActivity, filterActivity, talkStats } from '@/lib/crm/activity'
+import { buildActivity, filterActivity, isClaim, talkStats } from '@/lib/crm/activity'
 import type { FollowUpTask, Interaction, NoteRevision, StageEvent } from '@/lib/crm/types'
 
 const P = 'p1'
@@ -47,5 +47,22 @@ describe('talkStats', () => {
     const s = talkStats([talk('a', '2026-12-10T00:00:00Z'), talk('b', '2026-12-12T00:00:00Z'), talk('c', '2026-12-11T00:00:00Z')])
     expect(s.total).toBe(3)
     expect(s.last?.id).toBe('b')
+  })
+})
+
+describe('owner changes (042)', () => {
+  const claim = { id: 'o1', prospect_id: P, from_owner: null, to_owner: 'u1', author_id: 'u1', created_at: '2026-12-02T10:00:00Z' }
+  const moved = { id: 'o2', prospect_id: P, from_owner: 'u1', to_owner: 'u2', author_id: 'admin', created_at: '2026-12-03T10:00:00Z' }
+  const items = buildActivity({ interactions: [], events: [created], followUps: [], noteRevisions: [], ownerEvents: [claim, moved] })
+
+  it('sits in the feed by time and under the "stage" filter', () => {
+    expect(items.map((i) => i.id)).toEqual(['o-o2', 'o-o1', 'c-e0'])
+    expect(filterActivity(items, 'stage').map((i) => i.id)).toEqual(['o-o2', 'o-o1', 'c-e0'])
+    expect(filterActivity(items, 'talk')).toHaveLength(0)
+  })
+  it('tells a claim from a reassignment', () => {
+    expect(isClaim(claim)).toBe(true)
+    expect(isClaim(moved)).toBe(false)
+    expect(isClaim({ ...claim, author_id: 'admin' })).toBe(false)
   })
 })

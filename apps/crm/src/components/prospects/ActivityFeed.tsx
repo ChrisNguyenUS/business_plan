@@ -5,14 +5,14 @@ import { DropdownMenu } from 'radix-ui'
 import type { LucideIcon } from 'lucide-react'
 import {
   ArrowRight, CalendarCheck, CalendarClock, CalendarX, ChevronDown, ChevronUp, History, Info, Layers, MessageCircle,
-  MessagesSquare, MoreHorizontal, Pencil, Phone, SquarePen, UserPlus, Users,
+  MessagesSquare, MoreHorizontal, Pencil, Phone, SquarePen, UserCheck, UserPlus, Users,
 } from 'lucide-react'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
 import { Tip } from '@/components/ui/tip'
 import { useTimeZone } from '@/components/time/TimeZoneContext'
-import { ACTIVITY_FILTERS, buildActivity, filterActivity, type ActivityFilter, type ActivityItem } from '@/lib/crm/activity'
+import { ACTIVITY_FILTERS, buildActivity, filterActivity, isClaim, type ActivityFilter, type ActivityItem } from '@/lib/crm/activity'
 import { formatShort } from '@/lib/crm/tz'
-import type { FollowUpTask, Interaction, InteractionRevision, NoteRevision, StageEvent, TeamMember } from '@/lib/crm/types'
+import type { FollowUpTask, Interaction, InteractionRevision, NoteRevision, OwnerEvent, StageEvent, TeamMember } from '@/lib/crm/types'
 import { EditInteractionDialog } from './EditInteractionDialog'
 import { memberName } from './FollowUpBlock'
 import { StagePill } from './StagePill'
@@ -39,6 +39,7 @@ function itemIcon(item: ActivityItem): LucideIcon {
     case 'talk': return CHANNEL_ICON[item.row.channel]
     case 'stage': return Layers
     case 'created': return UserPlus
+    case 'owner': return UserCheck
     case 'note': return SquarePen
     case 'follow_up': return item.event === 'scheduled' ? CalendarClock : item.event === 'done' ? CalendarCheck : CalendarX
   }
@@ -66,6 +67,7 @@ function FollowUpLine({ f, when }: { f: FollowUpTask; when: (iso: string) => str
 type Props = {
   interactions: Interaction[]
   events: StageEvent[]
+  ownerEvents?: OwnerEvent[]
   followUps: FollowUpTask[]
   noteRevisions: NoteRevision[]
   interactionRevisions: InteractionRevision[]
@@ -102,6 +104,7 @@ export function ActivityFeed(props: Props) {
       case 'talk': return vi.channel[item.row.channel]
       case 'stage': return t.stage
       case 'created': return t.created
+      case 'owner': return isClaim(item.row) ? t.claim : t.owner
       case 'note': return t.note
       case 'follow_up': return t[item.event]
     }
@@ -138,6 +141,11 @@ export function ActivityFeed(props: Props) {
         return item.row.notes ? <SubRow><span className="font-medium text-neutral-800">{vi.activity.oldNotes}: </span>{item.row.notes}</SubRow> : null
       case 'follow_up':
         return item.event === 'scheduled' ? <FollowUpLine f={item.row} when={when} /> : null
+      case 'owner': {
+        if (isClaim(item.row)) return null
+        const name = (id: string | null) => (id === null ? vi.activity.unassigned : who(id))
+        return <p className="mt-1 text-sm text-neutral-700">{vi.activity.ownerChange(name(item.row.from_owner), name(item.row.to_owner))}</p>
+      }
       default:
         return null
     }
