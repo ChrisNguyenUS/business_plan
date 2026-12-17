@@ -194,6 +194,12 @@ export const vi = {
   },
   activity: {
     title: 'Lịch sử hoạt động', empty: 'Chưa có hoạt động nào.',
+    info: 'Mọi trao đổi, lịch hẹn, đổi bước và ghi chú của khách này, mới nhất ở trên. Bản cũ khi sửa vẫn được giữ.',
+    countLabel: (n: number) => `${n} hoạt động`, showMore: (n: number) => `Xem thêm (${n})`, showLess: 'Thu gọn',
+    titles: { created: 'Tạo khách hàng', stage: 'Đổi bước pipeline', note: 'Cập nhật ghi chú khách hàng', scheduled: 'Đặt lịch liên hệ', done: 'Hoàn thành lịch hẹn', canceled: 'Hủy lịch hẹn' },
+    byLine: (who: string) => `Bởi ${who}`, editedBy: (who: string, when: string) => `Sửa bởi ${who} lúc ${when}`,
+    followUpRow: 'Hẹn liên hệ', moreActions: 'Thao tác khác', viewDetail: 'Xem chi tiết', detailTitle: 'Chi tiết hoạt động',
+    duration: 'Thời lượng', channelLabel: 'Kênh', resultLabel: 'Kết quả', topicsLabel: 'Chủ đề', atLabel: 'Thời gian', byLabel: 'Người ghi',
     filter: { all: 'Tất cả', talk: 'Trao đổi', follow_up: 'Lịch hẹn', stage: 'Đổi bước', note: 'Ghi chú' },
     created: 'Tạo khách', noteUpdated: 'Cập nhật ghi chú khách hàng', scheduled: 'Đặt lịch liên hệ', fuDone: 'Hoàn thành lịch hẹn', fuCanceled: 'Hủy lịch hẹn',
     due: (when: string) => `Hẹn: ${when}`, nextStep: (s: string) => `Việc tiếp theo: ${s}`, summary: 'Tóm tắt',
