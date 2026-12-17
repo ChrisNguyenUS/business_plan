@@ -16,6 +16,7 @@ import {
   Tags,
   Trash2,
   TrendingUp,
+  UserCog,
   Users,
 } from 'lucide-react'
 
@@ -85,6 +86,7 @@ const NAV: NavGroupDef[] = [
     items: [
       { href: '/deletion-requests', labelKey: 'deletionRequests', icon: Trash2 },
       { href: '/document-categories', labelKey: 'documentCategories', icon: Tags },
+      { href: '/team', labelKey: 'team', icon: UserCog },
     ],
   },
 ]

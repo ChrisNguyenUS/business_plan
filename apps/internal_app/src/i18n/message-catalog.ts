@@ -310,6 +310,15 @@ export const MESSAGES: Entry[] = [
   ["Couldn't disconnect. Try again.", 'Không ngắt kết nối được. Hãy thử lại.'],
   ["Disconnected, but old invite links couldn't be closed. Try again.", 'Đã ngắt kết nối, nhưng chưa vô hiệu hóa được các link mời cũ. Hãy thử lại.'],
 
+  // Team accounts
+  ['Enter a name.', 'Hãy nhập họ tên.'],
+  ['Enter a valid email.', 'Hãy nhập email hợp lệ.'],
+  ['Use a password of 8 to 72 characters.', 'Mật khẩu phải dài từ 8 đến 72 ký tự.'],
+  ['Pick a role.', 'Hãy chọn vai trò.'],
+  ["Account creation isn't set up on this server.", 'Máy chủ này chưa thiết lập tính năng tạo tài khoản.'],
+  ['An account with this email already exists.', 'Email này đã có tài khoản.'],
+  ["Couldn't create the account. Try again.", 'Không tạo được tài khoản. Hãy thử lại.'],
+
   // AI
   ['AI is not set up on this server.', 'Máy chủ này chưa thiết lập AI.'],
   ['AI is not configured.', 'Chưa cấu hình AI.'],

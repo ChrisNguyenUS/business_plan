@@ -43,6 +43,7 @@ describe('buildNav', () => {
       '/tracker',
       '/deletion-requests',
       '/document-categories',
+      '/team',
     ])
   })
 
