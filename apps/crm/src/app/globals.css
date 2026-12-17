@@ -64,7 +64,7 @@
   --card-foreground: #333333;
   --popover: #ffffff;
   --popover-foreground: #333333;
-  --primary: #7c3aed;
+  --primary: #7c2cff;
   --primary-foreground: #ffffff;
   --secondary: #f1f1f1;
   --secondary-foreground: #333333;
@@ -106,6 +106,9 @@
   /* Twenty's base text size is 13px; text-xs stays 12px. */
   --text-sm: 0.8125rem;
   --text-sm--line-height: 1.25rem;
+  /* Manna brand purple #7C2CFF; every violet-600 / 700 in the app follows it. */
+  --color-violet-600: #7c2cff;
+  --color-violet-700: #6a1ee6;
 }
 
 @theme inline {

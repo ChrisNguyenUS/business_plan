@@ -1,34 +1,35 @@
-'use client'
-
 import Link from 'next/link'
 import { Phone } from 'lucide-react'
 import { RowActions } from './RowActions'
-import { NextAction } from './NextAction'
 import { StagePill } from './StagePill'
-import type { FollowUp } from '@/lib/followup/status'
-import type { FollowUpTask, Prospect } from '@/lib/crm/types'
-import { formatShort } from '@/lib/crm/tz'
-import { useTimeZone } from '@/components/time/TimeZoneContext'
+import { OwnerCell } from './OwnerCell'
+import { FollowUpChip } from '@/components/followup/FollowUpChip'
+import type { FollowView } from '@/lib/followup/view'
+import type { Prospect } from '@/lib/crm/types'
 
-/** Mobile row (used under 768px by Today and the list). */
-export function ProspectCard({ prospect: p, follow, lastQuestion, task = null }: { prospect: Prospect; follow: FollowUp; lastQuestion: string | null; task?: FollowUpTask | null }) {
-  const tz = useTimeZone()
+/** Mobile row (under 768px) for Today and the list: the same chips and names as the tables. */
+export function ProspectCard({ prospect: p, view, ownerName, todo }: { prospect: Prospect; view: FollowView; ownerName: string | null; todo?: React.ReactNode }) {
   return (
-    <li className="flex flex-col rounded-xl border border-neutral-200 bg-white">
-      <Link href={`/prospects/${p.id}`} className="flex min-w-0 flex-col gap-1.5 p-3 pb-1">
-        <span className="truncate font-medium text-neutral-900">{p.full_name}</span>
-        {p.phone && (
-          <span className="flex items-center gap-1 text-xs text-neutral-500">
-            <Phone className="size-3" aria-hidden /> {p.phone}
+    <li className="flex flex-col rounded-xl border border-neutral-200 bg-white shadow-[0_1px_2px_rgb(0_0_0/0.03)]">
+      <Link href={`/prospects/${p.id}`} className="flex min-w-0 flex-col gap-2 p-3.5 pb-2">
+        <span className="flex items-start justify-between gap-2">
+          <span className="min-w-0">
+            <span className="block truncate font-medium text-neutral-900">{p.full_name}</span>
+            {p.phone && (
+              <span className="mt-0.5 flex items-center gap-1 text-xs text-neutral-500">
+                <Phone className="size-3" aria-hidden /> {p.phone}
+              </span>
+            )}
           </span>
-        )}
-        <span className="flex flex-wrap items-center gap-2">
           <StagePill stage={p.stage} />
-          {p.stage === 'appointment' && p.appointment_at && <span className="text-xs text-neutral-500">{formatShort(p.appointment_at, tz)}</span>}
         </span>
-        <NextAction prospect={p} follow={follow} lastQuestion={lastQuestion} task={task} />
+        {todo}
+        <span className="flex flex-wrap items-center justify-between gap-2 text-sm">
+          <FollowUpChip view={view} />
+          <OwnerCell name={ownerName} />
+        </span>
       </Link>
-      <div className="flex justify-end border-t border-neutral-100 px-2 py-1">
+      <div className="flex justify-end border-t border-neutral-100 px-2.5 py-2">
         <RowActions id={p.id} name={p.full_name} phone={p.phone} />
       </div>
     </li>

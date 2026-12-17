@@ -313,7 +313,9 @@ export function ProspectForm({ mode, team, meId, isAdmin, initial, onDone }: { m
       </Section>
 
       <Section icon={Users} title={vi.form.sectionPersonal} hint={vi.form.sectionPersonalHint} framed={framed}>
-        <div className="grid gap-x-5 gap-y-4 @xl:grid-cols-2">
+        {/* Wide: fields left, family right. Narrow: stacked. min-w-0 keeps long rows from pushing the card wider. */}
+        <div className="grid gap-5 @4xl:grid-cols-[minmax(0,1fr)_340px] @4xl:items-start">
+        <div className="grid min-w-0 gap-x-5 gap-y-4 @xl:grid-cols-2">
           <Field label={vi.form.birthYear} name="birth_year" error={fe.birth_year}>
             <TextInput name="birth_year" error={fe.birth_year} inputMode="numeric" maxLength={4} placeholder={vi.form.phYear} defaultValue={v?.birth_year ?? ''} />
           </Field>
@@ -331,7 +333,7 @@ export function ProspectForm({ mode, team, meId, isAdmin, initial, onDone }: { m
           </Field>
         </div>
 
-        <div role="group" aria-labelledby="family-title" className="mt-5 rounded-[10px] border border-neutral-200 bg-neutral-50/70 p-4">
+        <div role="group" aria-labelledby="family-title" className="min-w-0 rounded-[10px] border border-neutral-200 bg-neutral-50/70 p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 id="family-title" className="text-[13px] font-semibold text-neutral-900">{vi.form.family}</h3>
             <span className="rounded-full bg-violet-50 px-2.5 py-0.5 text-xs font-medium text-violet-700">{vi.form.applicantsTotal(applicants)}</span>
@@ -354,7 +356,7 @@ export function ProspectForm({ mode, team, meId, isAdmin, initial, onDone }: { m
                 return (
                   <li key={c.key} className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-neutral-200 bg-white py-1.5 pl-3 pr-1.5">
                     <UserRound className="size-4 shrink-0 text-neutral-400" aria-hidden />
-                    <span className="w-14 text-sm text-neutral-800">{vi.form.child(i + 1)}</span>
+                    <span className="w-14 shrink-0 text-sm text-neutral-800">{vi.form.child(i + 1)}</span>
                     <div className="flex items-center gap-1.5">
                       <input
                         aria-label={vi.form.childAge(i + 1)}
@@ -398,6 +400,7 @@ export function ProspectForm({ mode, team, meId, isAdmin, initial, onDone }: { m
               </button>
             )}
           </div>
+        </div>
         </div>
       </Section>
 

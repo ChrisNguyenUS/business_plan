@@ -1,5 +1,5 @@
 // apps/crm/src/lib/crm/list.ts
-import { followUpStatus } from '@/lib/followup/status'
+import { isFollowFilter, type FollowCategory, type FollowFilter } from '@/lib/followup/view'
 import { normalizePhone } from './phone'
 import { isSource, isStage, type Source, type Stage } from './stages'
 import type { Prospect } from './types'
@@ -8,20 +8,24 @@ import type { Prospect } from './types'
 export type ListFilters = {
   stage: Stage | null
   owner: 'me' | 'none' | string | null
-  color: 'red' | 'yellow' | 'ok' | null
+  /** Follow-up status chip. Applied in the browser, next to the counts (filterByFollow). */
+  follow: FollowFilter | null
   source: Source | null
 }
+
+// Links from before the status chips (?color=red) still land on the matching chip.
+const LEGACY_COLOR: Record<string, FollowFilter> = { red: 'overdue', yellow: 'today' }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
 const one = (v: string | string[] | undefined) => (typeof v === 'string' ? v : undefined)
 
 export function parseListFilters(sp: Record<string, string | string[] | undefined>): ListFilters {
   const owner = one(sp.owner)
-  const color = one(sp.color)
+  const follow = one(sp.follow) ?? LEGACY_COLOR[one(sp.color) ?? '']
   return {
     stage: isStage(one(sp.stage)) ? (one(sp.stage) as Stage) : null,
     owner: owner === 'me' || owner === 'none' || (owner && UUID.test(owner)) ? owner : null,
-    color: color === 'red' || color === 'yellow' || color === 'ok' ? color : null,
+    follow: isFollowFilter(follow) ? follow : null,
     source: isSource(one(sp.source)) ? (one(sp.source) as Source) : null,
   }
 }
@@ -31,14 +35,14 @@ function fold(s: string): string {
   return s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/gi, 'd').toLowerCase().replace(/\s+/g, ' ').trim()
 }
 
-export function filterProspects(rows: Prospect[], f: ListFilters, now: Date, meId: string | null, tz?: string): Prospect[] {
+/** Stage, source and owner. The follow-up chip is applied later, in the browser. */
+export function filterProspects(rows: Prospect[], f: ListFilters, meId: string | null): Prospect[] {
   return rows.filter((p) => {
     if (f.stage && p.stage !== f.stage) return false
     if (f.source && p.source !== f.source) return false
     if (f.owner === 'me' && p.owner_id !== meId) return false
     if (f.owner === 'none' && p.owner_id !== null) return false
     if (f.owner && f.owner !== 'me' && f.owner !== 'none' && p.owner_id !== f.owner) return false
-    if (f.color && followUpStatus(p, now, tz).level !== f.color) return false
     return true
   })
 }
@@ -49,17 +53,38 @@ export function searchProspects(rows: Prospect[], query: string): Prospect[] {
   if (!q) return rows
   const qDigits = normalizePhone(query)
   return rows.filter((p) => {
-    const inName = fold(p.full_name).includes(q) || fold(p.facebook_name ?? '').includes(q)
+    const inName = fold(p.full_name).includes(q) || fold(p.facebook_name ?? '').includes(q) || fold(p.email ?? '').includes(q)
     const inPhone = qDigits !== null && qDigits.length >= 4 && (normalizePhone(p.phone) ?? '').includes(qDigits)
     return inName || inPhone
   })
 }
 
-const RANK = { red: 0, yellow: 1, ok: 2, none: 3 } as const
+export type FollowCounts = Record<FollowFilter | 'all', number>
 
-export function sortByUrgency(rows: Prospect[], now: Date, tz?: string): Prospect[] {
-  return rows
-    .map((p) => ({ p, f: followUpStatus(p, now, tz) }))
-    .sort((a, b) => RANK[a.f.level] - RANK[b.f.level] || (b.f.days ?? -1) - (a.f.days ?? -1))
-    .map(({ p }) => p)
+/** Chip counts; closed prospects count only in "Tất cả". */
+export function countByFollow(categories: FollowCategory[]): FollowCounts {
+  const c: FollowCounts = { all: categories.length, overdue: 0, today: 0, scheduled: 0, none: 0 }
+  for (const k of categories) if (k !== 'closed') c[k]++
+  return c
+}
+
+const RANK: Record<FollowCategory, number> = { overdue: 0, today: 1, scheduled: 2, none: 3, closed: 4 }
+
+/** Overdue first, then due today, scheduled, nothing planned, closed; ties: longest without a talk first. */
+export function sortByUrgency<T extends { category: FollowCategory; days: number | null }>(rows: T[]): T[] {
+  return [...rows].sort((a, b) => RANK[a.category] - RANK[b.category] || (b.days ?? -1) - (a.days ?? -1))
+}
+
+/** Page buttons: always first and last, the current page ±1, '…' for gaps. 1-based. */
+export function pageItems(current: number, total: number): (number | '…')[] {
+  if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1)
+  const keep = new Set([1, total, current - 1, current, current + 1].filter((n) => n >= 1 && n <= total))
+  const out: (number | '…')[] = []
+  let prev = 0
+  for (const n of [...keep].sort((a, b) => a - b)) {
+    if (n - prev > 1) out.push('…')
+    out.push(n)
+    prev = n
+  }
+  return out
 }

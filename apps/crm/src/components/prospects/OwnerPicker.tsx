@@ -4,6 +4,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { Check, ChevronDown, Search, UserRound } from 'lucide-react'
 import type { TeamMember } from '@/lib/crm/types'
+import { memberLabel } from '@/lib/crm/team'
 import { vi } from '@/i18n/vi'
 
 type Option = { id: string; label: string }
@@ -19,7 +20,7 @@ export function OwnerPicker({ name, team, meId, isAdmin, defaultValue, onChange 
       .filter((m) => isAdmin || m.id === meId)
       .map((m) => ({
         id: m.id,
-        label: m.full_name ? `${m.full_name}${m.id === meId ? ` ${vi.form.me}` : ''}` : m.id === meId ? vi.form.meNoName : vi.form.noName,
+        label: `${memberLabel(m)}${m.id === meId ? ` ${vi.form.me}` : ''}`,
       })),
   ], [team, meId, isAdmin])
 

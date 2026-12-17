@@ -39,12 +39,15 @@ export function buildToday(prospects: Prospect[], lastQuestions: Map<string, str
   return { appointments, unclaimed, overdue, due }
 }
 
-/** The four KPI cards, from data already loaded (no extra query). `hot` = open hot prospects in the same scope as the queue. */
+/**
+ * The four KPI cards, from data already loaded (no extra query).
+ * needsAction = everyone in the queue; callBack and appointments are parts of it; `hot` = open hot prospects in the same scope.
+ */
 export function todayKpis(s: TodaySections, prospects: Prospect[], mineOnly: string | null): TodayKpis {
   // `hot` uses owner only: a hot prospect is someone's, follow-up assignee aside.
   const queue = [...s.appointments, ...s.unclaimed, ...s.overdue, ...s.due]
   return {
-    needsAction: s.overdue.length + s.due.length + s.unclaimed.length,
+    needsAction: queue.length, // = the four tab counts added up; the tabs never share a prospect
     callBack: queue.filter((r) => r.follow.reason === 'follow_up_today' || r.follow.reason === 'follow_up_overdue').length,
     appointments: s.appointments.length,
     hot: prospects.filter((p) => p.stage === 'hot' && (mineOnly === null || p.owner_id === mineOnly || p.owner_id === null)).length,

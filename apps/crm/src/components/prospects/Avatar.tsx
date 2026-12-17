@@ -4,9 +4,10 @@ function initials(name: string) {
   return (parts[0][0] + (parts.length > 1 ? parts[parts.length - 1][0] : '')).toUpperCase()
 }
 
-export function Avatar({ name }: { name: string }) {
+export function Avatar({ name, size = 'sm' }: { name: string; size?: 'sm' | 'md' }) {
+  const box = size === 'md' ? 'size-9 text-xs' : 'size-6 text-[10px]'
   return (
-    <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-violet-100 text-[10px] font-semibold text-violet-700" aria-hidden>
+    <span className={`flex shrink-0 items-center justify-center rounded-full bg-violet-100 font-semibold text-violet-700 ${box}`} aria-hidden>
       {initials(name)}
     </span>
   )

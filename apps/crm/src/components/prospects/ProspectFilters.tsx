@@ -2,14 +2,37 @@
 
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useTransition } from 'react'
+import type { LucideIcon } from 'lucide-react'
+import { ChevronDown, Layers, Megaphone, RotateCcw, Search, UserRound } from 'lucide-react'
 import { SOURCES, STAGES } from '@/lib/crm/stages'
+import { memberLabel } from '@/lib/crm/team'
 import type { TeamMember } from '@/lib/crm/types'
 import { vi } from '@/i18n/vi'
 
-const selectCls = 'min-h-11 w-full rounded-full border border-neutral-200 bg-white px-3 text-sm md:w-auto'
+function FilterSelect({ id, label, icon: Icon, value, onChange, children }: { id: string; label: string; icon: LucideIcon; value: string; onChange: (v: string) => void; children: React.ReactNode }) {
+  return (
+    <div className="flex min-w-0 flex-col gap-1.5">
+      <label htmlFor={id} className="text-xs font-medium text-neutral-600">{label}</label>
+      <div className="relative">
+        <Icon className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-neutral-400" aria-hidden />
+        <select
+          id={id}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          className={`h-10 w-full appearance-none rounded-[10px] border bg-white pl-9 pr-8 text-sm outline-none transition-colors hover:border-neutral-300 focus:border-violet-500 focus:ring-3 focus:ring-violet-500/15 ${value ? 'border-violet-300 text-violet-800' : 'border-neutral-200 text-neutral-800'}`}
+        >
+          {children}
+        </select>
+        <ChevronDown className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-neutral-400" aria-hidden />
+      </div>
+    </div>
+  )
+}
 
-/** Filters put only keys and uuids in the URL. */
-export function ProspectFilters({ team }: { team: TeamMember[] }) {
+/** Search (browser only, never in the URL) + stage / source / owner (keys and uuids in the URL). */
+export function ProspectFilters({ team, q, onQ, onFiltersChange, onClear, anyActive }: {
+  team: TeamMember[]; q: string; onQ: (q: string) => void; onFiltersChange: () => void; onClear: () => void; anyActive: boolean
+}) {
   const router = useRouter()
   const sp = useSearchParams()
   const [, startTransition] = useTransition()
@@ -18,31 +41,53 @@ export function ProspectFilters({ team }: { team: TeamMember[] }) {
     const next = new URLSearchParams(sp.toString())
     if (value) next.set(key, value)
     else next.delete(key)
-    startTransition(() => router.replace(`/prospects${next.size ? `?${next}` : ''}`))
+    onFiltersChange()
+    startTransition(() => router.replace(`/prospects${next.size ? `?${next}` : ''}`, { scroll: false }))
+  }
+
+  function clear() {
+    onClear()
+    if (['stage', 'source', 'owner'].some((k) => sp.get(k))) startTransition(() => router.replace('/prospects', { scroll: false }))
   }
 
   return (
-    <div className="grid grid-cols-2 gap-2 md:flex md:flex-wrap">
-      <select aria-label={vi.list.stageCol} className={selectCls} value={sp.get('stage') ?? ''} onChange={(e) => set('stage', e.target.value)}>
-        <option value="">{vi.list.allStages}</option>
-        {STAGES.map((s) => <option key={s} value={s}>{vi.stage[s]}</option>)}
-      </select>
-      <select aria-label={vi.form.source} className={selectCls} value={sp.get('source') ?? ''} onChange={(e) => set('source', e.target.value)}>
-        <option value="">{vi.list.allSources}</option>
-        {SOURCES.map((s) => <option key={s} value={s}>{vi.source[s]}</option>)}
-      </select>
-      <select aria-label={vi.list.owner} className={selectCls} value={sp.get('owner') ?? ''} onChange={(e) => set('owner', e.target.value)}>
-        <option value="">{vi.list.allOwners}</option>
-        <option value="me">{vi.list.me}</option>
-        <option value="none">{vi.list.noOwner}</option>
-        {team.map((m) => <option key={m.id} value={m.id}>{m.full_name ?? m.id.slice(0, 8)}</option>)}
-      </select>
-      <select aria-label={vi.list.colorLabel} className={selectCls} value={sp.get('color') ?? ''} onChange={(e) => set('color', e.target.value)}>
-        <option value="">{vi.list.allColors}</option>
-        <option value="red">{vi.follow.red}</option>
-        <option value="yellow">{vi.follow.yellow}</option>
-        <option value="ok">{vi.follow.ok}</option>
-      </select>
+    <div className="flex flex-col gap-3 rounded-xl border border-neutral-200 bg-white p-4 shadow-[0_1px_2px_rgb(0_0_0/0.03)]">
+      <div className="relative">
+        <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-neutral-400" aria-hidden />
+        <input
+          type="search"
+          value={q}
+          onChange={(e) => onQ(e.target.value)}
+          placeholder={vi.list.search}
+          aria-label={vi.list.search}
+          autoComplete="off"
+          className="h-11 w-full rounded-[10px] border border-neutral-200 bg-white pl-9 pr-3 text-sm outline-none transition-colors placeholder:text-neutral-400 hover:border-neutral-300 focus:border-violet-500 focus:ring-3 focus:ring-violet-500/15"
+        />
+      </div>
+      <div className="grid grid-cols-2 items-end gap-3 lg:grid-cols-[1fr_1fr_1fr_auto]">
+        <FilterSelect id="f-stage" label={vi.list.stageFilter} icon={Layers} value={sp.get('stage') ?? ''} onChange={(v) => set('stage', v)}>
+          <option value="">{vi.list.all}</option>
+          {STAGES.map((s) => <option key={s} value={s}>{vi.stage[s]}</option>)}
+        </FilterSelect>
+        <FilterSelect id="f-source" label={vi.list.sourceFilter} icon={Megaphone} value={sp.get('source') ?? ''} onChange={(v) => set('source', v)}>
+          <option value="">{vi.list.all}</option>
+          {SOURCES.map((s) => <option key={s} value={s}>{vi.source[s]}</option>)}
+        </FilterSelect>
+        <FilterSelect id="f-owner" label={vi.list.owner} icon={UserRound} value={sp.get('owner') ?? ''} onChange={(v) => set('owner', v)}>
+          <option value="">{vi.list.all}</option>
+          <option value="me">{vi.list.me}</option>
+          <option value="none">{vi.list.noOwner}</option>
+          {team.map((m) => <option key={m.id} value={m.id}>{memberLabel(m)}</option>)}
+        </FilterSelect>
+        <button
+          type="button"
+          onClick={clear}
+          disabled={!anyActive}
+          className="flex h-10 items-center justify-center gap-1.5 rounded-[10px] border border-neutral-200 bg-white px-4 text-sm font-medium text-neutral-700 transition-colors hover:border-violet-200 hover:bg-violet-50 hover:text-violet-700 disabled:pointer-events-none disabled:opacity-40"
+        >
+          <RotateCcw className="size-4" aria-hidden /> {vi.list.clear}
+        </button>
+      </div>
     </div>
   )
 }

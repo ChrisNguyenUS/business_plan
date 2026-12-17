@@ -1,9 +1,9 @@
 'use client'
 
 import { createContext, useContext } from 'react'
-import { FollowUpBadge } from '@/components/followup/FollowUpBadge'
+import { FollowUpChip } from '@/components/followup/FollowUpChip'
 import { daysSinceContact } from '@/lib/crm/last-contact'
-import { followUpStatus } from '@/lib/followup/status'
+import { followUpView } from '@/lib/followup/view'
 import { formatDate, formatShort } from '@/lib/crm/tz'
 import { useTimeZone } from '@/components/time/TimeZoneContext'
 import { OPEN_STAGES } from '@/lib/crm/stages'
@@ -19,7 +19,7 @@ export function PipelineCard({ prospect: p, task, team, openSchedule = false, no
   const openConvert = useContext(ConvertOpenContext)
   const tz = useTimeZone()
   const now = new Date(nowIso)
-  const follow = followUpStatus(p, now, tz)
+  const view = followUpView(p, now, tz)
   const closed = p.stage === 'signed' || p.stage === 'lost'
   const current = OPEN_STAGES.findIndex((s) => s === p.stage)
   return (
@@ -40,7 +40,7 @@ export function PipelineCard({ prospect: p, task, team, openSchedule = false, no
       <div className="mb-4"><FollowUpBlock prospectId={p.id} task={task} team={team} closed={closed} startEditing={openSchedule && !closed} nowIso={nowIso} /></div>
       <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-3">
         <div className="flex min-w-0 flex-col gap-0.5">
-          <FollowUpBadge follow={follow} />
+          <FollowUpChip view={view} />
           <p className="text-xs text-neutral-500">{vi.detail.lastContact(daysSinceContact(p.last_contacted_at, now, tz))}</p>
         </div>
         <StageControl prospect={p} onPickSigned={openConvert} />

@@ -1,6 +1,7 @@
 // apps/crm/src/lib/ai/context.ts
 // Plain-text views of CRM data for the model. The caller wraps the result in <data>.
 import { vi } from '@/i18n/vi'
+import { memberLabel } from '@/lib/crm/team'
 import { formatDate, formatTime } from '@/lib/crm/tz'
 import type { TodayRow, TodaySections } from '@/lib/crm/today'
 import type { FollowUpTask, Interaction, Prospect, StageEvent, TeamMember } from '@/lib/crm/types'
@@ -17,7 +18,7 @@ function task(t: FollowUpTask | null | undefined, tz: string): string {
 
 function ownerName(p: Prospect, team: TeamMember[]): string {
   if (!p.owner_id) return vi.detail.unclaimed
-  return team.find((m) => m.id === p.owner_id)?.full_name || vi.form.noName
+  return memberLabel(team.find((m) => m.id === p.owner_id))
 }
 
 function line(p: Prospect, team: TeamMember[], now: Date, tz: string, next?: FollowUpTask | null): string {

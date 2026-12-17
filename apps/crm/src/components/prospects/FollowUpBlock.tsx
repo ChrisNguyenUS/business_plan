@@ -8,6 +8,7 @@ import { toast } from '@/components/ui/toaster'
 import { useTimeZone } from '@/components/time/TimeZoneContext'
 import { QUICK_FOLLOW_UPS, formatDayLong, formatTime, fromZoneInput, quickFollowUp, zoneDay, type QuickFollowUp } from '@/lib/crm/tz'
 import type { FollowUpTask, TeamMember } from '@/lib/crm/types'
+import { memberLabel } from '@/lib/crm/team'
 import { vi } from '@/i18n/vi'
 
 const field = 'min-h-10 w-full rounded-lg border border-neutral-200 bg-white px-3 text-sm'
@@ -19,7 +20,7 @@ const TONE = {
 
 export function memberName(team: TeamMember[], id: string | null): string {
   if (!id) return '—'
-  return team.find((m) => m.id === id)?.full_name || vi.form.noName
+  return memberLabel(team.find((m) => m.id === id))
 }
 
 /** The open follow-up: when, how late, who, next step; done / move / cancel. Completing never touches the stage. */

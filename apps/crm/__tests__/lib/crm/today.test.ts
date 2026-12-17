@@ -55,7 +55,12 @@ describe('todayKpis', () => {
 
   it('counts the queue, callbacks, appointments and open hot prospects', () => {
     const s = buildToday(all, new Map(), NOW, null)
-    expect(todayKpis(s, all, null)).toEqual({ needsAction: 4, callBack: 2, appointments: 1, hot: 2 })
+    expect(todayKpis(s, all, null)).toEqual({ needsAction: 5, callBack: 2, appointments: 1, hot: 2 })
+  })
+
+  it('"Cần xử lý" equals the four tab counts added up', () => {
+    const s = buildToday(all, new Map(), NOW, null)
+    expect(todayKpis(s, all, null).needsAction).toBe(s.appointments.length + s.unclaimed.length + s.overdue.length + s.due.length)
   })
 
   it('hot follows the "mine" scope', () => {

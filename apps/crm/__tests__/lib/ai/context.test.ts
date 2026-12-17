@@ -27,7 +27,7 @@ describe('searchText', () => {
     const text = searchText([red, mk({ id: 'x', full_name: 'Anh B', phone: null, owner_id: null, last_contacted_at: null, created_at: '2026-12-16T12:00:00Z' })], team, now, TZ)
     const [a, b] = text.split('\n')
     expect(a).toBe(`id=${red.id} Chị Lan · 0912345678 · Tư vấn · phụ trách Minh · Đỏ ${lvl.days} ngày`)
-    expect(b).toContain('id=x Anh B · - · Tư vấn · phụ trách Chưa ai nhận')
+    expect(b).toContain('id=x Anh B · - · Tư vấn · phụ trách Chưa phân công')
   })
   it('says so when empty and caps at 10', () => {
     expect(searchText([], team, now, TZ)).toBe('Không tìm thấy khách nào.')

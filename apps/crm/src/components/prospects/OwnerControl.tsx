@@ -5,6 +5,7 @@ import { useState, useTransition } from 'react'
 import { claimProspect, setOwner } from '@/actions/prospects'
 import type { Result, TeamMember } from '@/lib/crm/types'
 import { Avatar } from './Avatar'
+import { memberLabel } from '@/lib/crm/team'
 import { vi } from '@/i18n/vi'
 
 /**
@@ -38,7 +39,7 @@ export function OwnerControl({ prospectId, ownerId, team, isAdmin }: { prospectI
         className="min-h-11 rounded-lg border border-neutral-200 bg-white px-3 text-sm"
       >
         <option value="">{vi.detail.unclaimed}</option>
-        {team.map((m) => <option key={m.id} value={m.id}>{m.full_name ?? m.id.slice(0, 8)}</option>)}
+        {team.map((m) => <option key={m.id} value={m.id}>{memberLabel(m)}</option>)}
       </select>
     )
   } else if (ownerId === null) {
@@ -50,7 +51,7 @@ export function OwnerControl({ prospectId, ownerId, team, isAdmin }: { prospectI
   } else {
     control = (
       <span className="flex items-center gap-1.5 text-sm text-neutral-600">
-        {vi.list.owner}: <Avatar name={owner?.full_name ?? '?'} /> {owner?.full_name ?? '—'}
+        {vi.list.owner}: <Avatar name={memberLabel(owner)} /> {memberLabel(owner)}
       </span>
     )
   }

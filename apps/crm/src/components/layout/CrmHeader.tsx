@@ -44,7 +44,7 @@ export function CrmHeader({ userName, role, assistant = false }: Props) {
   return (
     <>
       {/* Desktop sidebar */}
-      <aside className="fixed inset-y-0 left-0 z-20 hidden w-60 flex-col justify-between border-r bg-white p-4 md:flex">
+      <aside className="fixed inset-y-0 left-0 z-20 hidden w-64 flex-col justify-between border-r bg-white p-4 md:flex">
         <div className="flex flex-col gap-6">
           <Logo />
           <CrmNav variant="sidebar" />
