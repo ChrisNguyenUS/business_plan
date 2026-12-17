@@ -46,4 +46,13 @@ describe('quickFollowUp', () => {
     expect(quickFollowUp('1w', now, CHI)).toBe('2026-12-23T15:00:00.000Z')
     expect(quickFollowUp('tomorrow', now, VN)).toBe('2026-12-18T02:00:00.000Z') // 09:00 on the 18th in Vietnam
   })
+  it('day picks use the chosen time of day', () => {
+    expect(quickFollowUp('tomorrow', now, CHI, '14:30')).toBe('2026-12-17T20:30:00.000Z')
+    expect(quickFollowUp('3d', now, VN, '18:05')).toBe('2026-12-20T11:05:00.000Z')
+  })
+  it('an empty or bad time falls back to 09:00; 2h ignores it', () => {
+    expect(quickFollowUp('tomorrow', now, CHI, '')).toBe('2026-12-17T15:00:00.000Z')
+    expect(quickFollowUp('tomorrow', now, CHI, '25:00')).toBe('2026-12-17T15:00:00.000Z')
+    expect(quickFollowUp('2h', now, CHI, '14:30')).toBe('2026-12-16T22:15:00.000Z')
+  })
 })

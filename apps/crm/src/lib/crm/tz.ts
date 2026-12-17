@@ -88,14 +88,23 @@ export function fromZoneInput(s: string, tz: string): string | null {
 export const QUICK_FOLLOW_UPS = ['2h', 'tomorrow', '3d', '1w'] as const
 export type QuickFollowUp = (typeof QUICK_FOLLOW_UPS)[number]
 
-/** Hour of day for "Ngày mai / 3 ngày nữa / 1 tuần nữa". */
-export const FOLLOW_UP_HOUR = 9
+/** Default time of day for "Ngày mai / 3 ngày nữa / 1 tuần nữa". */
+export const FOLLOW_UP_TIME = '09:00'
 
-/** Due time of a quick pick: 2 hours from now, or 09:00 (user zone) 1 / 3 / 7 days later. */
-export function quickFollowUp(kind: QuickFollowUp, now: Date, tz: string): string {
+/** Minutes after midnight of "HH:MM", or null. */
+function timeOfDay(s: string): number | null {
+  const m = /^(\d{2}):(\d{2})$/.exec(s)
+  if (!m) return null
+  const h = Number(m[1]), mi = Number(m[2])
+  return h > 23 || mi > 59 ? null : h * 60 + mi
+}
+
+/** Due time of a quick pick: 2 hours from now, or `time` (user zone, default 09:00) 1 / 3 / 7 days later. */
+export function quickFollowUp(kind: QuickFollowUp, now: Date, tz: string, time: string = FOLLOW_UP_TIME): string {
   if (kind === '2h') return new Date(now.getTime() + 2 * 3_600_000).toISOString()
   const days = kind === 'tomorrow' ? 1 : kind === '3d' ? 3 : 7
-  const target = (zoneDay(now, tz) + days) * 86_400_000 + FOLLOW_UP_HOUR * 3_600_000
+  const minutes = timeOfDay(time) ?? (timeOfDay(FOLLOW_UP_TIME) as number)
+  const target = (zoneDay(now, tz) + days) * 86_400_000 + minutes * 60_000
   return new Date(fromWall(target, tz)).toISOString()
 }
 

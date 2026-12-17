@@ -6,7 +6,7 @@ import { completeFollowUp, scheduleFollowUp } from '@/actions/activity'
 import { Button } from '@/components/ui/button'
 import { toast } from '@/components/ui/toaster'
 import { useTimeZone } from '@/components/time/TimeZoneContext'
-import { QUICK_FOLLOW_UPS, formatDayLong, formatTime, fromZoneInput, quickFollowUp, zoneDay, type QuickFollowUp } from '@/lib/crm/tz'
+import { FOLLOW_UP_TIME, QUICK_FOLLOW_UPS, formatDayLong, formatTime, fromZoneInput, quickFollowUp, zoneDay, type QuickFollowUp } from '@/lib/crm/tz'
 import type { FollowUpTask, TeamMember } from '@/lib/crm/types'
 import { memberLabel } from '@/lib/crm/team'
 import { vi } from '@/i18n/vi'
@@ -30,6 +30,7 @@ export function FollowUpBlock({ prospectId, task, team, closed, startEditing = f
   const [editing, setEditing] = useState(startEditing)
   const [choice, setChoice] = useState<QuickFollowUp | 'custom'>('tomorrow')
   const [customLocal, setCustomLocal] = useState('')
+  const [time, setTime] = useState(FOLLOW_UP_TIME)
   const [nextAction, setNextAction] = useState(startEditing ? (task?.next_action ?? '') : '')
   const [error, setError] = useState('')
   const [pending, startTransition] = useTransition()
@@ -57,13 +58,14 @@ export function FollowUpBlock({ prospectId, task, team, closed, startEditing = f
   function openEditor() {
     setChoice('tomorrow')
     setCustomLocal('')
+    setTime(FOLLOW_UP_TIME)
     setNextAction(task?.next_action ?? '')
     setError('')
     setEditing(true)
   }
 
   function save() {
-    const due = choice === 'custom' ? fromZoneInput(customLocal, tz) : quickFollowUp(choice, new Date(), tz)
+    const due = choice === 'custom' ? fromZoneInput(customLocal, tz) : quickFollowUp(choice, new Date(), tz, time)
     if (!due) return setError(vi.errors.badTime)
     run(() => scheduleFollowUp(prospectId, due, nextAction), vi.followUp.savedSchedule)
   }
@@ -146,6 +148,12 @@ export function FollowUpBlock({ prospectId, task, team, closed, startEditing = f
               </button>
             ))}
           </div>
+          {choice !== 'custom' && choice !== '2h' && (
+            <label className="flex items-center gap-2 text-sm text-neutral-700">
+              {vi.log.atTime} <span className="text-xs text-neutral-500">({vi.timezone[tz]})</span>
+              <input type="time" value={time} onChange={(e) => setTime(e.target.value)} className={`${field} w-auto`} />
+            </label>
+          )}
           {choice === 'custom' && (
             <input type="datetime-local" aria-label={`${vi.log.customAt} (${vi.timezone[tz]})`} value={customLocal} onChange={(e) => setCustomLocal(e.target.value)} className={field} />
           )}

@@ -9,7 +9,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sh
 import { toast } from '@/components/ui/toaster'
 import { useTimeZone } from '@/components/time/TimeZoneContext'
 import { CHANNELS, OUTCOMES, TOPICS, type Outcome, type Stage } from '@/lib/crm/stages'
-import { formatDayLong, formatTime, fromZoneInput, quickFollowUp, zoneInputValue } from '@/lib/crm/tz'
+import { FOLLOW_UP_TIME, formatDayLong, formatTime, fromZoneInput, quickFollowUp, zoneInputValue } from '@/lib/crm/tz'
 import { outcomeDefaults, resolveLogStage, talked, type FollowUpChoice } from '@/lib/crm/log-stage'
 import { isTimeMissing } from '@/lib/crm/time-input'
 import { StageFields, hasBadAppointment } from './StageFields'
@@ -40,10 +40,10 @@ function Group({ title, children }: { title: string; children: React.ReactNode }
 }
 
 /** Due time for a follow-up choice, or null for "Không hẹn" / an unreadable custom time. */
-function dueAt(choice: FollowUpChoice, customLocal: string, now: Date, tz: string): string | null {
+function dueAt(choice: FollowUpChoice, customLocal: string, time: string, now: Date, tz: string): string | null {
   if (choice === 'none') return null
   if (choice === 'custom') return fromZoneInput(customLocal, tz)
-  return quickFollowUp(choice, now, tz)
+  return quickFollowUp(choice, now, tz, time)
 }
 
 /** `startOpen`: opened from a row's "Ghi lần nói chuyện" button (?do=log). */
@@ -58,6 +58,7 @@ export function LogInteractionSheet({ prospectId, stage, onPickSigned, startOpen
   const [outcome, setOutcome] = useState<Outcome>('reached')
   const [followUp, setFollowUp] = useState<FollowUpChoice>('3d')
   const [customLocal, setCustomLocal] = useState('')
+  const [time, setTime] = useState(FOLLOW_UP_TIME)
   const [nextAction, setNextAction] = useState('')
   const [details, setDetails] = useState(false)
   const [formKey, setFormKey] = useState(0)
@@ -76,6 +77,7 @@ export function LogInteractionSheet({ prospectId, stage, onPickSigned, startOpen
     setOutcome('reached')
     setFollowUp(outcomeDefaults('reached').followUp)
     setCustomLocal('')
+    setTime(FOLLOW_UP_TIME)
     setNextAction('')
     setDetails(false)
   }
@@ -94,7 +96,7 @@ export function LogInteractionSheet({ prospectId, stage, onPickSigned, startOpen
     setFollowUp(outcomeDefaults(o).followUp)
   }
 
-  const preview = openedAt && followUp !== 'none' && followUp !== 'custom' ? quickFollowUp(followUp, openedAt, tz) : null
+  const preview = openedAt && followUp !== 'none' && followUp !== 'custom' ? quickFollowUp(followUp, openedAt, tz, time) : null
 
   const form = (
     <form
@@ -108,7 +110,7 @@ export function LogInteractionSheet({ prospectId, stage, onPickSigned, startOpen
         const badAppt = hasBadAppointment(e.currentTarget)
         const when = badWhen ? null : fromZoneInput(whenLocal, tz)
         const now = new Date()
-        const due = dueAt(followUp, customLocal, now, tz)
+        const due = dueAt(followUp, customLocal, time, now, tz)
         const badDue = followUp === 'custom' && due === null
         if (when === null || badAppt || badDue) {
           setError('')
@@ -233,6 +235,12 @@ export function LogInteractionSheet({ prospectId, stage, onPickSigned, startOpen
             </label>
           ))}
         </div>
+        {followUp !== 'none' && followUp !== 'custom' && followUp !== '2h' && (
+          <label className="flex items-center gap-2 text-sm font-medium">
+            {vi.log.atTime} <span className="font-normal text-neutral-500">({vi.timezone[tz]})</span>
+            <input type="time" value={time} onChange={(e) => setTime(e.target.value)} className={`${field} w-auto`} />
+          </label>
+        )}
         {preview && <p className="text-xs text-neutral-500">{vi.log.willRemind(`${formatDayLong(new Date(preview), tz)} ${formatTime(preview, tz)}`)}</p>}
         {followUp === 'custom' && (
           <label className="flex flex-col gap-1 text-sm font-medium">
