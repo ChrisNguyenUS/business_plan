@@ -10,8 +10,10 @@ const select = 'h-10 w-full appearance-none rounded-[10px] border border-neutral
 const dmy = (iso: string) => iso.split('-').reverse().join('/')
 
 /** Range + staff in the URL (keys, dates and uuids only); the server page recomputes. */
-export function OverviewFilters({ range, from, to, staff, staffOptions }: {
+export function OverviewFilters({ range, from, to, staff, staffOptions, basePath = '/overview' }: {
   range: RangeKey; from: string; to: string; staff: string; staffOptions: { value: string; label: string }[]
+  /** Page the filters navigate on: Tổng quan or Báo cáo. */
+  basePath?: '/overview' | '/reports'
 }) {
   const router = useRouter()
   const [pending, start] = useTransition()
@@ -26,7 +28,7 @@ export function OverviewFilters({ range, from, to, staff, staffOptions }: {
     if (r === 'custom') { sp.set('from', next.from ?? f); sp.set('to', next.to ?? t) }
     const s = next.staff ?? staff
     if (s) sp.set('staff', s)
-    start(() => router.push(`/overview${sp.size ? `?${sp}` : ''}`, { scroll: false }))
+    start(() => router.push(`${basePath}${sp.size ? `?${sp}` : ''}`, { scroll: false }))
   }
 
   return (

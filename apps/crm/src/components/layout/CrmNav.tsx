@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { CalendarCheck, LayoutDashboard, Plus, Users } from 'lucide-react'
+import { BarChart3, CalendarCheck, LayoutDashboard, Plus, Users } from 'lucide-react'
 import { vi } from '@/i18n/vi'
 
 const ITEMS = [
@@ -10,6 +10,7 @@ const ITEMS = [
   { href: '/today', label: vi.nav.today, Icon: CalendarCheck },
   { href: '/prospects', label: vi.nav.prospects, Icon: Users },
   { href: '/prospects/new', label: vi.nav.add, Icon: Plus },
+  { href: '/reports', label: vi.nav.reports, Icon: BarChart3 },
 ]
 
 // Exact match for /prospects so "Thêm khách" does not light up two items.
@@ -40,7 +41,7 @@ export function CrmNav({ variant }: { variant: 'sidebar' | 'tabs' }) {
     )
   }
 
-  const [overview, today, prospects, add] = ITEMS
+  const [overview, today, prospects, add, reports] = ITEMS
   const tab = (item: (typeof ITEMS)[number]) => (
     <Link
       href={item.href}
@@ -64,7 +65,7 @@ export function CrmNav({ variant }: { variant: 'sidebar' | 'tabs' }) {
         <Plus className="size-6" aria-hidden />
       </Link>
       {tab(prospects)}
-      <span className="flex-1" aria-hidden />
+      {tab(reports)}
     </nav>
   )
 }

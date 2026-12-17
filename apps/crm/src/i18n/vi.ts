@@ -2,7 +2,7 @@
 // en.ts can be added later without touching components.
 export const vi = {
   appName: 'Manna CRM',
-  nav: { overview: 'Tổng quan', today: 'Hôm nay', prospects: 'Khách hàng', add: 'Thêm khách hàng', signOut: 'Đăng xuất', tagline: 'EB-3 Sales CRM', roleSales: 'Sale', roleAdmin: 'Admin' },
+  nav: { overview: 'Tổng quan', reports: 'Báo cáo', today: 'Hôm nay', prospects: 'Khách hàng', add: 'Thêm khách hàng', signOut: 'Đăng xuất', tagline: 'EB-3 Sales CRM', roleSales: 'Sale', roleAdmin: 'Admin' },
   login: {
     title: 'Đăng nhập CRM',
     email: 'Email',
@@ -66,6 +66,27 @@ export const vi = {
     },
     by: (who: string) => `bởi ${who}`,
     truncated: 'Có quá nhiều dữ liệu, số liệu chỉ tính 20.000 dòng đầu. Báo admin.',
+  },
+  reports: {
+    title: 'Báo cáo',
+    subtitle: 'Tỉ lệ chốt, phễu pipeline, nguồn, nhân viên và điều khách hay hỏi.',
+    cohortNote: 'Tính trên khách được tạo trong khoảng thời gian đã chọn, theo bước hiện tại của họ. Trao đổi tính theo lúc diễn ra.',
+    kpiCohort: 'Khách mới trong kỳ', kpiCloseRate: 'Tỉ lệ chốt', kpiWinRate: 'Tỉ lệ thắng', kpiDays: 'Thời gian chốt',
+    kpiCohortHint: (open: string) => `${open} khách còn đang mở`,
+    kpiCloseHint: (signed: string, total: string) => `${signed} đã ký / ${total} khách`,
+    kpiWinHint: (signed: string, lost: string) => `${signed} đã ký · ${lost} không tiếp tục (bỏ qua khách còn mở)`,
+    kpiDaysHint: 'Trung vị số ngày từ lúc tạo đến Đã ký',
+    days: (n: number) => `${n.toLocaleString('vi-VN', { maximumFractionDigits: 1 })} ngày`,
+    none: '—',
+    funnelTitle: 'Phễu pipeline', funnelHint: 'Số khách đã đi tới ít nhất bước này (khách Không tiếp tục vẫn tính các bước đã qua)',
+    ofTotal: 'so với tổng', ofPrev: 'so với bước trước',
+    sourceTitle: 'Tỉ lệ chốt theo nguồn', ownerTitle: 'Tỉ lệ chốt theo nhân viên',
+    cols: { name: 'Tên', total: 'Khách', open: 'Đang mở', signed: 'Đã ký', lost: 'Không tiếp tục', rate: 'Tỉ lệ chốt' },
+    lostTitle: 'Lý do không tiếp tục', lostHint: (n: string) => `${n} khách không tiếp tục`, unknownReason: 'Chưa ghi lý do',
+    topicsTitle: 'Khách hỏi gì nhiều nhất', topicsHint: (labelled: string, total: string) => `${labelled} / ${total} lần trao đổi có gắn nhãn`,
+    outcomesTitle: 'Kết quả liên hệ', outcomesHint: (rate: string) => `Nói chuyện được: ${rate}`,
+    empty: 'Chưa có dữ liệu trong khoảng thời gian này.',
+    unassigned: 'Chưa phân công',
   },
   today: {
     title: 'Hôm nay',

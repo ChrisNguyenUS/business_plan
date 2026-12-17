@@ -2,6 +2,7 @@
 // The only file that talks to Supabase. Every function takes the client, so
 // pages and actions decide which one (server, per request) is used.
 import type { StatFollowUp, StatInteraction, StatProspect, StatStageEvent } from './overview/metrics'
+import type { ReportEvent, ReportInteraction, ReportProspect } from './reports/metrics'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { dbErrorMessage } from './errors'
 import { withScheme } from './validate'
@@ -248,5 +249,31 @@ export async function overviewData(client: SupabaseClient, start: Date, end: Dat
     events: events.rows,
     followUps: followUps.rows,
     truncated: prospects.truncated || interactions.truncated || events.truncated || followUps.truncated,
+  }
+}
+
+// ── Báo cáo ──────────────────────────────────────────────────────────────────
+
+/**
+ * Customers created in [start, end), every stage change since start (a
+ * customer's changes all come after it was created), and conversations in the
+ * window. Server only; the page sends aggregates to the browser.
+ */
+export async function reportsData(client: SupabaseClient, start: Date, end: Date) {
+  const s = start.toISOString()
+  const e = end.toISOString()
+  const [prospects, events, interactions] = await Promise.all([
+    readAll<ReportProspect>((a, b) =>
+      client.from('crm_prospects').select('id, stage, source, owner_id, lost_reason, created_at').gte('created_at', s).lt('created_at', e).order('id').range(a, b)),
+    readAll<ReportEvent>((a, b) =>
+      client.from('crm_stage_events').select('id, prospect_id, to_stage, created_at').gte('created_at', s).order('id').range(a, b)),
+    readAll<ReportInteraction>((a, b) =>
+      client.from('crm_interactions').select('id, prospect_id, author_id, occurred_at, outcome, topics').gte('occurred_at', s).lt('occurred_at', e).order('id').range(a, b)),
+  ])
+  return {
+    prospects: prospects.rows,
+    events: events.rows,
+    interactions: interactions.rows,
+    truncated: prospects.truncated || events.truncated || interactions.truncated,
   }
 }
