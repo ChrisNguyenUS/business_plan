@@ -22,7 +22,7 @@ const TABS: { key: Key; label: string; Icon: typeof Clock; tone: string }[] = [
   { key: 'due', label: vi.today.due, Icon: Clock, tone: 'text-amber-600' },
   { key: 'overdue', label: vi.today.overdue, Icon: AlarmClock, tone: 'text-red-600' },
   { key: 'appointments', label: vi.today.appointments, Icon: CalendarCheck, tone: 'text-sky-600' },
-  { key: 'unclaimed', label: vi.today.unclaimed, Icon: UserPlus, tone: 'text-violet-600' },
+  { key: 'unclaimed', label: vi.today.unclaimed, Icon: UserPlus, tone: 'text-brand-600' },
 ]
 const EMPTY_ACTION: Partial<Record<Key, { href: string; label: string }>> = {
   unclaimed: { href: '/prospects/new', label: vi.list.add },
@@ -54,12 +54,12 @@ export function TodayBoard({ sections, names, nowIso }: { sections: TodaySection
             aria-selected={active === key}
             onClick={() => setActive(key)}
             className={`-mb-px flex min-h-11 items-center gap-2 whitespace-nowrap border-b-2 text-sm font-medium transition-colors ${
-              active === key ? 'border-violet-600 text-violet-700' : 'border-transparent text-neutral-500 hover:text-neutral-800'
+              active === key ? 'border-brand-600 text-brand-700' : 'border-transparent text-neutral-500 hover:text-neutral-800'
             }`}
           >
-            <Icon className={`size-4 ${active === key ? 'text-violet-600' : tone}`} aria-hidden />
+            <Icon className={`size-4 ${active === key ? 'text-brand-600' : tone}`} aria-hidden />
             {label}
-            <span className={`rounded-full px-1.5 text-xs tabular-nums ${active === key ? 'bg-violet-100 text-violet-700' : 'bg-neutral-100 text-neutral-600'}`}>{sections[key].length}</span>
+            <span className={`rounded-full px-1.5 text-xs tabular-nums ${active === key ? 'bg-brand-100 text-brand-700' : 'bg-neutral-100 text-neutral-600'}`}>{sections[key].length}</span>
           </button>
         ))}
       </div>

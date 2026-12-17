@@ -19,7 +19,7 @@ function FilterSelect({ id, label, icon: Icon, value, onChange, children }: { id
           id={id}
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          className={`h-10 w-full appearance-none rounded-[10px] border bg-white pl-9 pr-8 text-sm outline-none transition-colors hover:border-neutral-300 focus:border-violet-500 focus:ring-3 focus:ring-violet-500/15 ${value ? 'border-violet-300 text-violet-800' : 'border-neutral-200 text-neutral-800'}`}
+          className={`h-10 w-full appearance-none rounded-[10px] border bg-white pl-9 pr-8 text-sm outline-none transition-colors hover:border-neutral-300 focus:border-brand-500 focus:ring-3 focus:ring-brand-500/15 ${value ? 'border-brand-300 text-brand-800' : 'border-neutral-200 text-neutral-800'}`}
         >
           {children}
         </select>
@@ -66,7 +66,7 @@ export function ProspectFilters({ team, q, onQ, onFiltersChange, onClear, anyAct
           placeholder={vi.list.search}
           aria-label={vi.list.search}
           autoComplete="off"
-          className="h-11 w-full rounded-[10px] border border-neutral-200 bg-white pl-9 pr-3 text-sm outline-none transition-colors placeholder:text-neutral-400 hover:border-neutral-300 focus:border-violet-500 focus:ring-3 focus:ring-violet-500/15"
+          className="h-11 w-full rounded-[10px] border border-neutral-200 bg-white pl-9 pr-3 text-sm outline-none transition-colors placeholder:text-neutral-400 hover:border-neutral-300 focus:border-brand-500 focus:ring-3 focus:ring-brand-500/15"
         />
       </div>
       <div className="grid grid-cols-2 items-end gap-3 lg:grid-cols-[1fr_1fr_1fr_auto]">
@@ -88,16 +88,16 @@ export function ProspectFilters({ team, q, onQ, onFiltersChange, onClear, anyAct
           type="button"
           onClick={clear}
           disabled={!anyActive}
-          className="flex h-10 items-center justify-center gap-1.5 rounded-[10px] border border-neutral-200 bg-white px-4 text-sm font-medium text-neutral-700 transition-colors hover:border-violet-200 hover:bg-violet-50 hover:text-violet-700 disabled:pointer-events-none disabled:opacity-40"
+          className="flex h-10 items-center justify-center gap-1.5 rounded-[10px] border border-neutral-200 bg-white px-4 text-sm font-medium text-neutral-700 transition-colors hover:border-brand-200 hover:bg-brand-50 hover:text-brand-700 disabled:pointer-events-none disabled:opacity-40"
         >
           <RotateCcw className="size-4" aria-hidden /> {vi.list.clear}
         </button>
       </div>
       {from && to && (
         <div className="flex">
-          <span className="inline-flex items-center gap-2 rounded-[10px] border border-violet-200 bg-violet-50 py-1 pl-3 pr-1 text-sm text-violet-800">
+          <span className="inline-flex items-center gap-2 rounded-[10px] border border-brand-200 bg-brand-50 py-1 pl-3 pr-1 text-sm text-brand-800">
             <CalendarRange className="size-4" aria-hidden /> {vi.list.createdBetween(dmy(from), dmy(to))}
-            <button type="button" onClick={() => set('from', '')} aria-label={vi.list.clearCreated} className="flex size-7 items-center justify-center rounded-md hover:bg-violet-100">
+            <button type="button" onClick={() => set('from', '')} aria-label={vi.list.clearCreated} className="flex size-7 items-center justify-center rounded-md hover:bg-brand-100">
               <X className="size-4" aria-hidden />
             </button>
           </span>

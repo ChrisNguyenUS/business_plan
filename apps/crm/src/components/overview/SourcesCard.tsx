@@ -8,7 +8,7 @@ import { vi } from '@/i18n/vi'
 
 // Off the red / amber / green status colours.
 const COLOR: Record<SourceKey, string> = {
-  fb_ads: '#7c2cff', tiktok: '#1f2937', referral: '#38bdf8', chatbotx: '#a78bfa', website: '#14b8a6', other: '#a3a3a3', unknown: '#e5e5e5',
+  fb_ads: '#247a71', tiktok: '#1a1a1a', referral: '#38bdf8', chatbotx: '#7ccbc2', website: '#8e99a4', other: '#d4d4d4', unknown: '#e5e5e5',
 }
 
 function Donut({ data }: { data: Sources }) {

@@ -8,7 +8,7 @@ import { vi } from '@/i18n/vi'
 
 // Same hues as StagePill.
 export const STAGE_BAR: Record<OpenStage, string> = {
-  new: 'bg-violet-400', consulting: 'bg-violet-600', hot: 'bg-orange-400', appointment: 'bg-sky-400', deciding: 'bg-indigo-400',
+  new: 'bg-brand-400', consulting: 'bg-brand-600', hot: 'bg-orange-400', appointment: 'bg-sky-400', deciding: 'bg-indigo-400',
 }
 
 export function PipelineCard({ data, scope }: { data: Pipeline; scope: string | null }) {

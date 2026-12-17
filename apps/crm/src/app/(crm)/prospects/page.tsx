@@ -21,7 +21,7 @@ export default async function ProspectsPage({ searchParams }: { searchParams: Pr
           <h1 className="text-2xl font-semibold tracking-tight text-neutral-900">{vi.list.title}</h1>
           <p className="mt-0.5 text-sm text-neutral-500">{vi.list.subtitle}</p>
         </div>
-        <Link href="/prospects/new" className="hidden min-h-11 items-center gap-2 rounded-[10px] bg-violet-600 px-4 text-sm font-medium text-white shadow-sm hover:bg-violet-700 md:flex">
+        <Link href="/prospects/new" className="hidden min-h-11 items-center gap-2 rounded-[10px] bg-brand-600 px-4 text-sm font-medium text-white shadow-sm hover:bg-brand-700 md:flex">
           <Plus className="size-4" aria-hidden /> {vi.list.add}
         </Link>
       </div>

@@ -7,7 +7,7 @@ import { Card, CardEmpty } from './Card'
 import { vi } from '@/i18n/vi'
 
 const ICON: Record<ActivityKind, { Icon: typeof Zap; tone: string }> = {
-  created: { Icon: UserPlus, tone: 'bg-violet-50 text-violet-600' },
+  created: { Icon: UserPlus, tone: 'bg-brand-50 text-brand-600' },
   interaction: { Icon: MessageSquareText, tone: 'bg-sky-50 text-sky-600' },
   follow_up_scheduled: { Icon: CalendarPlus, tone: 'bg-indigo-50 text-indigo-600' },
   follow_up_done: { Icon: CalendarCheck2, tone: 'bg-emerald-50 text-emerald-600' },

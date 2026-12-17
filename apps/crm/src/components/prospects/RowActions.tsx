@@ -5,7 +5,7 @@ import { telHref } from '@/lib/crm/phone'
 import { vi } from '@/i18n/vi'
 
 const btn =
-  'flex size-10 shrink-0 items-center justify-center rounded-lg border border-neutral-200 bg-white text-neutral-600 transition-colors hover:border-violet-200 hover:bg-violet-50 hover:text-violet-700 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-violet-500/30'
+  'flex size-10 shrink-0 items-center justify-center rounded-lg border border-neutral-200 bg-white text-neutral-600 transition-colors hover:border-brand-200 hover:bg-brand-50 hover:text-brand-700 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-brand-500/30'
 
 /** Gọi · Ghi nhận nói chuyện · Đặt lịch liên hệ · Mở chi tiết. The middle two open the detail page with that form already open. */
 export function RowActions({ id, name, phone, open = false }: { id: string; name: string; phone: string | null; open?: boolean }) {

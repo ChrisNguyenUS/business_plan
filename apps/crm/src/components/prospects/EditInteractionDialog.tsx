@@ -13,7 +13,7 @@ import { talked } from '@/lib/crm/log-stage'
 import { vi } from '@/i18n/vi'
 
 const field = 'min-h-10 w-full rounded-lg border border-neutral-200 bg-white px-3 text-base'
-const chip = 'has-[:checked]:border-violet-600 has-[:checked]:bg-violet-50 has-[:checked]:text-violet-700'
+const chip = 'has-[:checked]:border-brand-600 has-[:checked]:bg-brand-50 has-[:checked]:text-brand-700'
 
 /** Edit a logged conversation. Follow-ups are not touched here; the old version is kept. */
 export function EditInteractionDialog({ row, open, onOpenChange }: { row: Interaction; open: boolean; onOpenChange: (o: boolean) => void }) {
@@ -116,7 +116,7 @@ export function EditInteractionDialog({ row, open, onOpenChange }: { row: Intera
           {error && <p className="text-sm font-medium text-red-600">{error}</p>}
           <div className="flex justify-end gap-2">
             <Button type="button" variant="outline" className="min-h-10 px-4" onClick={() => onOpenChange(false)}>{vi.form.cancel}</Button>
-            <Button type="submit" disabled={pending} className="min-h-10 bg-violet-600 px-5 text-white hover:bg-violet-700">{pending ? vi.form.saving : vi.form.save}</Button>
+            <Button type="submit" disabled={pending} className="min-h-10 bg-brand-600 px-5 text-white hover:bg-brand-700">{pending ? vi.form.saving : vi.form.save}</Button>
           </div>
         </form>
       </DialogContent>

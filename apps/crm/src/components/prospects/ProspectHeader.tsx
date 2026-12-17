@@ -32,7 +32,7 @@ export function ProspectHeader({ prospect: p, team, isAdmin, openLog = false, ch
             </div>
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-neutral-600">
               {p.phone && (
-                <a href={telHref(p.phone)} className="flex items-center gap-1 hover:text-violet-700">
+                <a href={telHref(p.phone)} className="flex items-center gap-1 hover:text-brand-700">
                   <Phone className="size-3.5" aria-hidden /> {p.phone}
                 </a>
               )}
@@ -46,7 +46,7 @@ export function ProspectHeader({ prospect: p, team, isAdmin, openLog = false, ch
           </div>
         </div>
         {p.converted_client_id !== null ? (
-          <div className="flex flex-wrap items-center gap-3 rounded-xl border border-violet-200 bg-violet-50 p-3 text-sm text-violet-900">
+          <div className="flex flex-wrap items-center gap-3 rounded-xl border border-brand-200 bg-brand-50 p-3 text-sm text-brand-900">
             <span>{vi.detail.converted}</span>
             {reused && <span>{vi.convert.reused}</span>}
             {isAdmin && (p.converted_eb3_case_id ? (

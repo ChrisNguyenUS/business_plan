@@ -19,7 +19,7 @@ function Messages({ a }: { a: AssistantApi }) {
         return (
           <div key={turn.id} className={`flex flex-col gap-2 ${mine ? 'items-end' : 'items-start'}`}>
             {turn.content !== '' && (
-              <p className={`${BUBBLE} ${mine ? 'rounded-br-md bg-violet-600 text-white' : 'rounded-bl-md bg-neutral-100 text-neutral-900'}`}>{turn.content}</p>
+              <p className={`${BUBBLE} ${mine ? 'rounded-br-md bg-brand-600 text-white' : 'rounded-bl-md bg-neutral-100 text-neutral-900'}`}>{turn.content}</p>
             )}
             {turn.cards?.map((card) => (
               <AssistantCardView key={card.id} card={card} />
@@ -98,7 +98,7 @@ export function AssistantSheet() {
             type="submit"
             aria-label={vi.ai.send}
             disabled={a.busy || a.draft.trim() === ''}
-            className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-violet-600 text-white disabled:opacity-40"
+            className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-brand-600 text-white disabled:opacity-40"
           >
             <SendHorizontal className="size-5" aria-hidden />
           </button>

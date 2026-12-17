@@ -25,7 +25,7 @@ export function PerformanceTable({ rows, names }: { rows: PerfRow[]; names: Reco
     return (
       <th key={col} scope="col" aria-sort={on ? (sort.desc ? 'descending' : 'ascending') : 'none'} className={`px-3 py-3 font-medium ${right ? 'text-right' : 'text-left'}`}>
         <button type="button" aria-label={o.sortBy(label)} onClick={() => setSort({ col, desc: on ? !sort.desc : col !== 'name' })}
-          className={`inline-flex items-center gap-1 hover:text-neutral-900 ${on ? 'text-violet-700' : ''}`}>
+          className={`inline-flex items-center gap-1 hover:text-neutral-900 ${on ? 'text-brand-700' : ''}`}>
           {label}{on && <Icon className="size-3" aria-hidden />}
         </button>
       </th>

@@ -72,7 +72,7 @@ export function ConvertDialog({ prospect, open, onOpenChange, onConverted }: { p
           {error && <p className="text-sm font-medium text-red-600">{error}</p>}
           <div className="flex justify-end gap-2">
             <button type="button" onClick={() => onOpenChange(false)} className="min-h-11 rounded-md border bg-white px-4 text-sm font-medium">{vi.form.cancel}</button>
-            <button type="submit" disabled={pending} className="min-h-11 rounded-md bg-violet-600 px-4 text-sm font-medium text-white disabled:opacity-60">
+            <button type="submit" disabled={pending} className="min-h-11 rounded-md bg-brand-600 px-4 text-sm font-medium text-white disabled:opacity-60">
               {pending ? vi.form.saving : vi.convert.title}
             </button>
           </div>

@@ -1,4 +1,4 @@
-import { Diamond } from 'lucide-react'
+import Image from 'next/image'
 import { vi } from '@/i18n/vi'
 import { CrmNav } from '@/components/layout/CrmNav'
 import { AssistantButton } from '@/components/ai/AssistantButton'
@@ -17,7 +17,7 @@ function initials(name: string) {
 function Logo() {
   return (
     <div className="flex items-center gap-2">
-      <Diamond className="size-6 fill-violet-600 text-violet-600" aria-hidden />
+      <Image src="/logo-mark.png" alt="" width={36} height={36} priority className="size-9 shrink-0" />
       <div className="leading-tight">
         <p className="font-semibold text-neutral-900">{vi.appName}</p>
         <p className="text-xs text-neutral-500">{vi.nav.tagline}</p>
@@ -37,7 +37,7 @@ function SignOut({ className }: { className?: string }) {
 export function CrmHeader({ userName, role, assistant = false }: Props) {
   const roleLabel = role === 'admin' ? vi.nav.roleAdmin : role === 'sales' ? vi.nav.roleSales : ''
   const avatar = (
-    <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-violet-100 text-xs font-semibold text-violet-700" aria-hidden>
+    <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-brand-100 text-xs font-semibold text-brand-700" aria-hidden>
       {initials(userName)}
     </span>
   )

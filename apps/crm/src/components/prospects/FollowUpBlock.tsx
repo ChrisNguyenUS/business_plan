@@ -15,7 +15,7 @@ const field = 'min-h-10 w-full rounded-lg border border-neutral-200 bg-white px-
 const TONE = {
   overdue: 'border-red-200 bg-red-50 text-red-700',
   today: 'border-amber-200 bg-amber-50 text-amber-800',
-  later: 'border-violet-200 bg-violet-50 text-violet-800',
+  later: 'border-brand-200 bg-brand-50 text-brand-800',
 } as const
 
 export function memberName(team: TeamMember[], id: string | null): string {
@@ -108,7 +108,7 @@ export function FollowUpBlock({ prospectId, task, team, closed, startEditing = f
       {!editing && (
         <div className="flex flex-wrap gap-2">
           {task && (
-            <Button type="button" disabled={pending} onClick={() => run(() => completeFollowUp(prospectId, task.id), vi.followUp.savedDone)} className="min-h-9 bg-violet-600 px-3 text-white hover:bg-violet-700">
+            <Button type="button" disabled={pending} onClick={() => run(() => completeFollowUp(prospectId, task.id), vi.followUp.savedDone)} className="min-h-9 bg-brand-600 px-3 text-white hover:bg-brand-700">
               <Check className="size-4" aria-hidden /> {vi.followUp.done}
             </Button>
           )}
@@ -140,7 +140,7 @@ export function FollowUpBlock({ prospectId, task, team, closed, startEditing = f
                 type="button"
                 aria-pressed={choice === c}
                 onClick={() => setChoice(c)}
-                className={`min-h-9 rounded-lg border px-1 text-xs ${choice === c ? 'border-violet-600 bg-violet-50 font-medium text-violet-700' : 'border-neutral-200 text-neutral-700'}`}
+                className={`min-h-9 rounded-lg border px-1 text-xs ${choice === c ? 'border-brand-600 bg-brand-50 font-medium text-brand-700' : 'border-neutral-200 text-neutral-700'}`}
               >
                 {vi.log.quick[c]}
               </button>
@@ -152,7 +152,7 @@ export function FollowUpBlock({ prospectId, task, team, closed, startEditing = f
           <input value={nextAction} onChange={(e) => setNextAction(e.target.value)} maxLength={200} placeholder={`${vi.log.nextAction} — ${vi.log.nextActionHint}`} aria-label={vi.log.nextAction} className={field} />
           <div className="flex justify-end gap-2">
             <Button type="button" variant="outline" className="min-h-9 px-3" onClick={close}>{vi.form.cancel}</Button>
-            <Button type="button" disabled={pending} onClick={save} className="min-h-9 bg-violet-600 px-4 text-white hover:bg-violet-700">{pending ? vi.form.saving : vi.followUp.save}</Button>
+            <Button type="button" disabled={pending} onClick={save} className="min-h-9 bg-brand-600 px-4 text-white hover:bg-brand-700">{pending ? vi.form.saving : vi.followUp.save}</Button>
           </div>
         </div>
       )}

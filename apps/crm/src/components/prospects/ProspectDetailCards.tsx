@@ -36,13 +36,13 @@ export function ProspectDetailCards({ prospect: p, team, meId, isAdmin, readOnly
       <section className={card}>
         <div className="mb-2 flex items-center justify-between">
           <h2 className="font-semibold">{vi.detail.info}</h2>
-          {!readOnly && <button type="button" onClick={() => setEditing(true)} className="min-h-11 px-2 text-sm font-medium text-violet-700 hover:text-violet-800">{vi.detail.edit}</button>}
+          {!readOnly && <button type="button" onClick={() => setEditing(true)} className="min-h-11 px-2 text-sm font-medium text-brand-700 hover:text-brand-800">{vi.detail.edit}</button>}
         </div>
         <dl>
           <Row label={vi.form.phone} value={p.phone} />
           <Row label={vi.form.email} value={p.email} />
           <Row label={vi.form.facebookName} value={p.facebook_name} />
-          <Row label={vi.form.facebookUrl} value={p.facebook_url && <a href={p.facebook_url} target="_blank" rel="noopener noreferrer" className="text-violet-700 underline">Facebook</a>} />
+          <Row label={vi.form.facebookUrl} value={p.facebook_url && <a href={p.facebook_url} target="_blank" rel="noopener noreferrer" className="text-brand-700 underline">Facebook</a>} />
           <Row label={vi.form.birthYear} value={p.birth_year && `${p.birth_year} (${vi.detail.age(age!)})`} />
           <Row label={vi.form.city} value={[p.city, p.state_region].filter(Boolean).join(', ')} />
           <Row label={vi.form.residence} value={p.residence && vi.residence[p.residence]} />

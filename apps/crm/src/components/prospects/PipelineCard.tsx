@@ -28,9 +28,9 @@ export function PipelineCard({ prospect: p, task, team, openSchedule = false, no
       <ol className="mb-4 flex items-start">
         {OPEN_STAGES.map((s, i) => (
           <li key={s} className="relative flex flex-1 flex-col items-center gap-1 text-center">
-            {i > 0 && <span className={`absolute top-2 right-1/2 h-px w-full ${i <= current ? 'bg-violet-300' : 'bg-neutral-200'}`} aria-hidden />}
-            <span className={`relative size-4 rounded-full border-2 ${i === current ? 'border-violet-600 bg-violet-600' : i < current ? 'border-violet-300 bg-violet-300' : 'border-neutral-300 bg-white'}`} aria-current={i === current ? 'step' : undefined} />
-            <span className={`text-[11px] leading-tight ${i === current ? 'font-semibold text-violet-700' : 'text-neutral-500'}`}>{vi.stage[s]}</span>
+            {i > 0 && <span className={`absolute top-2 right-1/2 h-px w-full ${i <= current ? 'bg-brand-300' : 'bg-neutral-200'}`} aria-hidden />}
+            <span className={`relative size-4 rounded-full border-2 ${i === current ? 'border-brand-600 bg-brand-600' : i < current ? 'border-brand-300 bg-brand-300' : 'border-neutral-300 bg-white'}`} aria-current={i === current ? 'step' : undefined} />
+            <span className={`text-[11px] leading-tight ${i === current ? 'font-semibold text-brand-700' : 'text-neutral-500'}`}>{vi.stage[s]}</span>
           </li>
         ))}
       </ol>

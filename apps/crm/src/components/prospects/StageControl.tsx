@@ -13,10 +13,10 @@ export function StageControl({ prospect, onPickSigned }: { prospect: Prospect; o
   const [error, setError] = useState('')
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
 
-  if (prospect.stage === 'signed') return <span className="rounded-full bg-teal-50 px-3 py-1 text-sm font-medium text-teal-700">{vi.stage.signed}</span>
+  if (prospect.stage === 'signed') return <span className="rounded-full bg-charcoal px-3 py-1 text-sm font-medium text-white">{vi.stage.signed}</span>
   if (!open) {
     return (
-      <Button type="button" variant="outline" onClick={() => { setError(''); setFieldErrors({}); setOpen(true) }} className="min-h-11 rounded-lg border-violet-200 px-4 text-violet-700 hover:bg-violet-50">
+      <Button type="button" variant="outline" onClick={() => { setError(''); setFieldErrors({}); setOpen(true) }} className="min-h-11 rounded-lg border-brand-200 px-4 text-brand-700 hover:bg-brand-50">
         {vi.stageControl.change}
       </Button>
     )
@@ -49,7 +49,7 @@ export function StageControl({ prospect, onPickSigned }: { prospect: Prospect; o
       <StageFields current={prospect.stage} allowKeep={false} onPickSigned={() => { setOpen(false); onPickSigned() }} errors={fieldErrors} />
       {error && <p className="text-sm text-red-600">{error}</p>}
       <div className="flex gap-2">
-        <Button type="submit" disabled={pending} className="min-h-11 flex-1 bg-violet-600 text-white hover:bg-violet-700">{vi.stageControl.save}</Button>
+        <Button type="submit" disabled={pending} className="min-h-11 flex-1 bg-brand-600 text-white hover:bg-brand-700">{vi.stageControl.save}</Button>
         <Button type="button" variant="outline" className="min-h-11" onClick={() => setOpen(false)}>{vi.form.cancel}</Button>
       </div>
     </form>

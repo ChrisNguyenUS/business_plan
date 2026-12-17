@@ -74,7 +74,7 @@ export function OwnerPicker({ name, team, meId, isAdmin, defaultValue, onChange 
         aria-expanded={open}
         onClick={() => (open ? setOpen(false) : openList())}
         onKeyDown={(e) => { if (e.key === 'ArrowDown' && !open) { e.preventDefault(); openList() } }}
-        className="flex h-10 w-full items-center gap-2 rounded-[10px] border border-neutral-200 bg-white pl-3 pr-2.5 text-left text-sm text-neutral-900 outline-none transition-colors hover:border-neutral-300 focus-visible:border-violet-500 focus-visible:ring-3 focus-visible:ring-violet-500/15"
+        className="flex h-10 w-full items-center gap-2 rounded-[10px] border border-neutral-200 bg-white pl-3 pr-2.5 text-left text-sm text-neutral-900 outline-none transition-colors hover:border-neutral-300 focus-visible:border-brand-500 focus-visible:ring-3 focus-visible:ring-brand-500/15"
       >
         <UserRound className="size-4 shrink-0 text-neutral-400" aria-hidden />
         <span className={`flex-1 truncate ${value ? '' : 'text-neutral-500'}`}>{current.label}</span>
@@ -108,10 +108,10 @@ export function OwnerPicker({ name, team, meId, isAdmin, defaultValue, onChange 
                 aria-selected={o.id === value}
                 onPointerEnter={() => setActive(i)}
                 onClick={() => choose(o)}
-                className={`flex cursor-pointer items-center gap-2 rounded-md px-2.5 py-2 text-sm ${i === active ? 'bg-violet-50 text-violet-900' : 'text-neutral-800'} ${o.id ? '' : 'text-neutral-500'}`}
+                className={`flex cursor-pointer items-center gap-2 rounded-md px-2.5 py-2 text-sm ${i === active ? 'bg-brand-50 text-brand-900' : 'text-neutral-800'} ${o.id ? '' : 'text-neutral-500'}`}
               >
                 <span className="flex-1 truncate">{o.label}</span>
-                {o.id === value && <Check className="size-4 text-violet-600" aria-hidden />}
+                {o.id === value && <Check className="size-4 text-brand-600" aria-hidden />}
               </li>
             ))}
           </ul>

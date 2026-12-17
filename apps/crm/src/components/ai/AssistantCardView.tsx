@@ -40,7 +40,7 @@ function FieldInput({ cardId, field, value, error, disabled, onChange }: { cardI
     control = (
       <div id={id} role="group" aria-label={field.label} className="flex flex-wrap gap-2">
         {field.options?.map((o) => (
-          <label key={o.value} className="flex min-h-10 items-center gap-2 rounded-full border border-neutral-200 px-3 text-sm has-[:checked]:border-violet-600 has-[:checked]:bg-violet-50 has-[:checked]:text-violet-700">
+          <label key={o.value} className="flex min-h-10 items-center gap-2 rounded-full border border-neutral-200 px-3 text-sm has-[:checked]:border-brand-600 has-[:checked]:bg-brand-50 has-[:checked]:text-brand-700">
             <input
               type="checkbox"
               className="sr-only"
@@ -141,10 +141,10 @@ export function AssistantCardView({ card }: { card: AssistantCard }) {
       ))}
       {saved ? (
         <p className="flex items-center gap-1 text-sm text-neutral-700">
-          <Check className="size-4 text-violet-600" aria-hidden />
+          <Check className="size-4 text-brand-600" aria-hidden />
           {vi.ai.saved}
           {' · '}
-          <Link href={saved.href} className="font-medium text-violet-700 underline">
+          <Link href={saved.href} className="font-medium text-brand-700 underline">
             {vi.ai.openProspect}
           </Link>
         </p>
@@ -160,7 +160,7 @@ export function AssistantCardView({ card }: { card: AssistantCard }) {
               type="button"
               disabled={saving || missing || (dupes.length > 0 && !confirmed)}
               onClick={() => void a.confirm(card)}
-              className="min-h-11 flex-1 rounded-lg bg-violet-600 px-4 text-base font-medium text-white disabled:opacity-50"
+              className="min-h-11 flex-1 rounded-lg bg-brand-600 px-4 text-base font-medium text-white disabled:opacity-50"
             >
               {vi.ai.save}
             </button>

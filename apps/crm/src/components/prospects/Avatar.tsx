@@ -7,7 +7,7 @@ function initials(name: string) {
 export function Avatar({ name, size = 'sm' }: { name: string; size?: 'sm' | 'md' }) {
   const box = size === 'md' ? 'size-9 text-xs' : 'size-6 text-[10px]'
   return (
-    <span className={`flex shrink-0 items-center justify-center rounded-full bg-violet-100 font-semibold text-violet-700 ${box}`} aria-hidden>
+    <span className={`flex shrink-0 items-center justify-center rounded-full bg-brand-100 font-semibold text-brand-700 ${box}`} aria-hidden>
       {initials(name)}
     </span>
   )

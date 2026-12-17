@@ -17,7 +17,7 @@ export function FollowHealth({ counts, scope }: { counts: FollowCounts; scope: s
   return (
     <section className="grid gap-3 rounded-xl border border-neutral-200 bg-white p-4 shadow-[0_1px_2px_rgb(0_0_0/0.03)] md:p-5 lg:grid-cols-[minmax(0,14rem)_repeat(4,minmax(0,1fr))] lg:items-center">
       <div className="flex items-center gap-2.5">
-        <span className="flex size-8 shrink-0 items-center justify-center rounded-[10px] bg-violet-50 text-violet-600"><CalendarClock className="size-4" aria-hidden /></span>
+        <span className="flex size-8 shrink-0 items-center justify-center rounded-[10px] bg-brand-50 text-brand-600"><CalendarClock className="size-4" aria-hidden /></span>
         <div>
           <h2 className="text-[15px] font-semibold text-neutral-900">{vi.overview.followTitle}</h2>
           <p className="text-xs text-neutral-500">{vi.overview.followHint}</p>
@@ -27,7 +27,7 @@ export function FollowHealth({ counts, scope }: { counts: FollowCounts; scope: s
         {FOLLOW_CATEGORIES.map((k) => {
           const { Icon, tone } = TILE[k]
           return (
-            <Link key={k} href={listHref({ owner: scope, follow: k })} className="flex min-w-0 items-center gap-3 rounded-[10px] border border-neutral-200 p-3 transition-colors hover:border-violet-200 hover:bg-violet-50/30">
+            <Link key={k} href={listHref({ owner: scope, follow: k })} className="flex min-w-0 items-center gap-3 rounded-[10px] border border-neutral-200 p-3 transition-colors hover:border-brand-200 hover:bg-brand-50/30">
               <span className={`flex size-9 shrink-0 items-center justify-center rounded-full ${tone}`}><Icon className="size-4" aria-hidden /></span>
               <span className="min-w-0 flex-1">
                 <span className="block text-xs leading-tight text-neutral-600">{vi.followCategory[k]}</span>

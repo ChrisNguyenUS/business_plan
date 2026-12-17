@@ -64,7 +64,7 @@
   --card-foreground: #333333;
   --popover: #ffffff;
   --popover-foreground: #333333;
-  --primary: #7c2cff;
+  --primary: #247a71;
   --primary-foreground: #ffffff;
   --secondary: #f1f1f1;
   --secondary-foreground: #333333;
@@ -75,16 +75,16 @@
   --destructive: #d4544f;
   --border: #ebebeb;
   --input: #ebebeb;
-  --ring: #8b5cf6;
+  --ring: #2f9389;
   --radius: 0.5rem;
   --sidebar: #f7f7f7;
   --sidebar-foreground: #666666;
-  --sidebar-primary: #7c3aed;
+  --sidebar-primary: #247a71;
   --sidebar-primary-foreground: #ffffff;
   --sidebar-accent: rgb(0 0 0 / 0.04);
   --sidebar-accent-foreground: #333333;
   --sidebar-border: #ebebeb;
-  --sidebar-ring: #8b5cf6;
+  --sidebar-ring: #2f9389;
 
   --fg: #333333;
   --fg-secondary: #666666;
@@ -96,8 +96,8 @@
   --canvas: #f7f7f7;
   --surface-secondary: #fcfcfc;
   --hover: rgb(0 0 0 / 0.04);
-  --brand: #8b5cf6;
-  --brand-soft: rgb(124 58 237 / 0.08);
+  --brand: #247a71;
+  --brand-soft: rgb(36 122 113 / 0.08);
   --danger-soft: #fbecec;
   --shadow-menu: 0 2px 4px rgb(0 0 0 / 0.04), 0 0 4px rgb(0 0 0 / 0.08);
 }
@@ -106,9 +106,21 @@
   /* Twenty's base text size is 13px; text-xs stays 12px. */
   --text-sm: 0.8125rem;
   --text-sm--line-height: 1.25rem;
-  /* Manna brand purple #7C2CFF; every violet-600 / 700 in the app follows it. */
-  --color-violet-600: #7c2cff;
-  --color-violet-700: #6a1ee6;
+  /* Manna teal, same as mannaos.com --primary (hsl 174 54% 31%) and the logo. Use brand-* for accents. */
+  --color-brand-50: #effaf8;
+  --color-brand-100: #d6f1ed;
+  --color-brand-200: #ade2db;
+  --color-brand-300: #7ccbc2;
+  --color-brand-400: #4caea4;
+  --color-brand-500: #2f9389;
+  --color-brand-600: #247a71;
+  --color-brand-700: #1d635c;
+  --color-brand-800: #1a504b;
+  --color-brand-900: #17423e;
+  --color-brand-950: #0b2725;
+  /* Logo charcoal and silver. */
+  --color-charcoal: #1a1a1a;
+  --color-silver: #8e99a4;
 }
 
 @theme inline {

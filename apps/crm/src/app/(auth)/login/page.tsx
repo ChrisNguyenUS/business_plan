@@ -2,7 +2,7 @@
 
 import { Suspense, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
-import { Diamond } from 'lucide-react'
+import Image from 'next/image'
 import { createClient } from '@/lib/supabase/client'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -34,12 +34,9 @@ function LoginForm() {
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-sm flex-col justify-center gap-6 p-6">
-      <div className="flex items-center gap-2">
-        <Diamond className="size-7 fill-violet-600 text-violet-600" aria-hidden />
-        <div className="leading-tight">
-          <p className="font-semibold text-neutral-900">{vi.appName}</p>
-          <p className="text-xs text-neutral-500">{vi.nav.tagline}</p>
-        </div>
+      <div className="flex flex-col items-center gap-2 text-center">
+        <Image src="/logo.png" alt={vi.appName} width={160} height={150} priority className="h-auto w-40" />
+        <p className="text-sm text-neutral-500">{vi.nav.tagline}</p>
       </div>
       <h1 className="text-2xl font-semibold">{vi.login.title}</h1>
       {notCrm && <p className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">{vi.login.notCrm}</p>}
@@ -53,7 +50,7 @@ function LoginForm() {
           <Input type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} className="min-h-11" />
         </label>
         {error && <p className="text-sm font-medium text-red-600">{error}</p>}
-        <Button type="submit" disabled={loading} className="min-h-11 bg-violet-600 text-white hover:bg-violet-700">{vi.login.submit}</Button>
+        <Button type="submit" disabled={loading} className="min-h-11 bg-brand-600 text-white hover:bg-brand-700">{vi.login.submit}</Button>
       </form>
     </main>
   )

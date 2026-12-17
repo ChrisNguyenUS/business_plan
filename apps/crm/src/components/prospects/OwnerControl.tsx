@@ -44,7 +44,7 @@ export function OwnerControl({ prospectId, ownerId, team, isAdmin }: { prospectI
     )
   } else if (ownerId === null) {
     control = (
-      <button type="button" disabled={pending} onClick={() => run(() => claimProspect(prospectId))} className="min-h-11 rounded-lg bg-violet-600 px-4 text-sm font-medium text-white hover:bg-violet-700 disabled:opacity-50">
+      <button type="button" disabled={pending} onClick={() => run(() => claimProspect(prospectId))} className="min-h-11 rounded-lg bg-brand-600 px-4 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-50">
         {vi.detail.claim}
       </button>
     )

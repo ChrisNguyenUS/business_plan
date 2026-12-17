@@ -16,7 +16,7 @@ import { StageFields, hasBadAppointment } from './StageFields'
 import { vi } from '@/i18n/vi'
 
 const field = 'min-h-11 w-full rounded-lg border border-neutral-200 bg-white px-3 text-base'
-const chip = 'has-[:checked]:border-violet-600 has-[:checked]:bg-violet-50 has-[:checked]:text-violet-700 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-violet-300'
+const chip = 'has-[:checked]:border-brand-600 has-[:checked]:bg-brand-50 has-[:checked]:text-brand-700 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-300'
 const FOLLOW_UPS: FollowUpChoice[] = ['2h', 'tomorrow', '3d', '1w', 'custom', 'none']
 
 const DESKTOP = '(min-width: 768px)'
@@ -249,7 +249,7 @@ export function LogInteractionSheet({ prospectId, stage, onPickSigned, startOpen
             </label>
             <div className="flex flex-wrap gap-1.5">
               {vi.log.nextActionIdeas.map((idea) => (
-                <button key={idea} type="button" onClick={() => setNextAction(idea)} className="min-h-8 rounded-full border border-dashed border-neutral-300 px-2.5 text-xs text-neutral-600 hover:border-violet-400 hover:text-violet-700">
+                <button key={idea} type="button" onClick={() => setNextAction(idea)} className="min-h-8 rounded-full border border-dashed border-neutral-300 px-2.5 text-xs text-neutral-600 hover:border-brand-400 hover:text-brand-700">
                   {idea}
                 </button>
               ))}
@@ -267,7 +267,7 @@ export function LogInteractionSheet({ prospectId, stage, onPickSigned, startOpen
       {error && <p className="text-sm font-medium text-red-600">{error}</p>}
       <div className="sticky bottom-0 -mx-4 -mb-4 flex justify-end gap-2 border-t bg-white p-4">
         <Button type="button" variant="outline" className="min-h-11 px-5" onClick={() => setOpen(false)}>{vi.form.cancel}</Button>
-        <Button type="submit" disabled={pending} className="min-h-11 bg-violet-600 px-6 text-white hover:bg-violet-700">{pending ? vi.form.saving : vi.form.save}</Button>
+        <Button type="submit" disabled={pending} className="min-h-11 bg-brand-600 px-6 text-white hover:bg-brand-700">{pending ? vi.form.saving : vi.form.save}</Button>
       </div>
     </form>
   )
@@ -275,9 +275,9 @@ export function LogInteractionSheet({ prospectId, stage, onPickSigned, startOpen
   return (
     <>
       {/* Desktop: button in the page header. Mobile: fixed bar just above the tab bar. */}
-      <Button type="button" onClick={openSheet} className="hidden min-h-11 bg-violet-600 px-4 text-white hover:bg-violet-700 md:inline-flex">{vi.log.open}</Button>
+      <Button type="button" onClick={openSheet} className="hidden min-h-11 bg-brand-600 px-4 text-white hover:bg-brand-700 md:inline-flex">{vi.log.open}</Button>
       <div className="fixed inset-x-0 bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-20 border-t bg-white/95 p-3 backdrop-blur md:hidden">
-        <Button type="button" onClick={openSheet} className="flex min-h-12 w-full bg-violet-600 text-base text-white hover:bg-violet-700">{vi.log.open}</Button>
+        <Button type="button" onClick={openSheet} className="flex min-h-12 w-full bg-brand-600 text-base text-white hover:bg-brand-700">{vi.log.open}</Button>
       </div>
       {isDesktop ? (
         <Dialog open={open} onOpenChange={setOpen}>

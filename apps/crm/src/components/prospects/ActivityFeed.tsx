@@ -98,7 +98,7 @@ export function ActivityFeed(props: Props) {
                   </button>
                 )}
                 {canEdit && (
-                  <button type="button" onClick={() => setEditing(r)} className="flex min-h-8 items-center gap-1 px-1 text-violet-700 hover:text-violet-900">
+                  <button type="button" onClick={() => setEditing(r)} className="flex min-h-8 items-center gap-1 px-1 text-brand-700 hover:text-brand-900">
                     <Pencil className="size-3.5" aria-hidden /> {vi.activity.edit}
                   </button>
                 )}
@@ -106,7 +106,7 @@ export function ActivityFeed(props: Props) {
             </div>
             {r.topics.length > 0 && (
               <div className="mt-2 flex flex-wrap gap-1">
-                {r.topics.map((t) => <span key={t} className="rounded-full bg-violet-50 px-2 py-0.5 text-xs text-violet-700">{vi.topic[t]}</span>)}
+                {r.topics.map((t) => <span key={t} className="rounded-full bg-brand-50 px-2 py-0.5 text-xs text-brand-700">{vi.topic[t]}</span>)}
               </div>
             )}
             {r.summary && <p className="mt-2 whitespace-pre-wrap text-sm">{r.summary}</p>}
@@ -137,7 +137,7 @@ export function ActivityFeed(props: Props) {
             type="button"
             aria-pressed={filter === f}
             onClick={() => setFilter(f)}
-            className={`min-h-8 rounded-full border px-3 text-xs ${filter === f ? 'border-violet-600 bg-violet-50 font-medium text-violet-700' : 'border-neutral-200 bg-white text-neutral-600 hover:border-neutral-300'}`}
+            className={`min-h-8 rounded-full border px-3 text-xs ${filter === f ? 'border-brand-600 bg-brand-50 font-medium text-brand-700' : 'border-neutral-200 bg-white text-neutral-600 hover:border-neutral-300'}`}
           >
             {vi.activity.filter[f]} <span className="text-neutral-400">{count(f)}</span>
           </button>
@@ -164,7 +164,7 @@ export function ActivityFeed(props: Props) {
                   <p className="text-xs">
                     {s.occurred_at ? when(s.occurred_at) : ''}{s.channel ? ` · ${vi.channel[s.channel]}` : ''}{s.outcome ? ` · ${vi.outcome[s.outcome]}` : ''}
                   </p>
-                  {s.topics && s.topics.length > 0 && <p className="text-xs text-violet-700">{s.topics.map((t) => vi.topic[t]).join(', ')}</p>}
+                  {s.topics && s.topics.length > 0 && <p className="text-xs text-brand-700">{s.topics.map((t) => vi.topic[t]).join(', ')}</p>}
                   {s.summary && <p className="whitespace-pre-wrap">{s.summary}</p>}
                   {s.customer_questions && <p><span className="font-medium">{vi.detail.questions}: </span>{s.customer_questions}</p>}
                   {s.notes_to_remember && <p><span className="font-medium">{vi.detail.remember}: </span>{s.notes_to_remember}</p>}

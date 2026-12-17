@@ -7,7 +7,7 @@ export function Card({ icon: Icon, title, hint, right, children, className = '' 
       <header className="mb-4 flex flex-wrap items-start justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2.5">
           {Icon && (
-            <span className="flex size-8 shrink-0 items-center justify-center rounded-[10px] bg-violet-50 text-violet-600">
+            <span className="flex size-8 shrink-0 items-center justify-center rounded-[10px] bg-brand-50 text-brand-600">
               <Icon className="size-4" aria-hidden />
             </span>
           )}

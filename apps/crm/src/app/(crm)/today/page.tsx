@@ -29,7 +29,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
       <Link
         href={key === 'all' ? '/today?scope=all' : '/today'}
         aria-current={on ? 'page' : undefined}
-        className={`flex min-h-9 items-center justify-center whitespace-nowrap rounded-lg px-3 md:px-4 text-sm font-medium transition-colors md:flex-none ${on ? 'bg-violet-600 text-white shadow-sm' : 'text-neutral-600 hover:text-neutral-900'}`}
+        className={`flex min-h-9 items-center justify-center whitespace-nowrap rounded-lg px-3 md:px-4 text-sm font-medium transition-colors md:flex-none ${on ? 'bg-brand-600 text-white shadow-sm' : 'text-neutral-600 hover:text-neutral-900'}`}
       >
         {label}
       </Link>

@@ -70,7 +70,7 @@ export function ProspectList({ rows, names, team, nowIso, initialFollow }: { row
         aria-pressed={on}
         onClick={() => pickFollow(key)}
         className={`flex min-h-10 shrink-0 items-center gap-2 rounded-[10px] border px-3.5 text-sm font-medium transition-colors ${
-          on ? 'border-violet-300 bg-violet-50 text-violet-800' : 'border-neutral-200 bg-white text-neutral-700 hover:border-neutral-300'
+          on ? 'border-brand-300 bg-brand-50 text-brand-800' : 'border-neutral-200 bg-white text-neutral-700 hover:border-neutral-300'
         }`}
       >
         {key && <span className={`size-2 rounded-full ${FOLLOW_DOT[key]}`} aria-hidden />}
@@ -107,7 +107,7 @@ export function ProspectList({ rows, names, team, nowIso, initialFollow }: { row
                   aria-label={vi.list.page(n)}
                   aria-current={n === current ? 'page' : undefined}
                   onClick={() => setPage(n)}
-                  className={`hidden size-9 items-center justify-center rounded-lg text-sm tabular-nums sm:flex ${n === current ? 'flex bg-violet-600 font-medium text-white' : 'border border-neutral-200 bg-white hover:bg-neutral-50'}`}
+                  className={`hidden size-9 items-center justify-center rounded-lg text-sm tabular-nums sm:flex ${n === current ? 'flex bg-brand-600 font-medium text-white' : 'border border-neutral-200 bg-white hover:bg-neutral-50'}`}
                 >
                   {n}
                 </button>

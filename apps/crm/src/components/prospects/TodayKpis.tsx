@@ -5,7 +5,7 @@ import { vi } from '@/i18n/vi'
 
 export function TodayKpis({ kpis }: { kpis: Kpis }) {
   const cards = [
-    { label: vi.today.kpiNeeds, hint: vi.today.kpiNeedsHint, value: kpis.needsAction, Icon: ListTodo, tone: 'bg-violet-50 text-violet-700' },
+    { label: vi.today.kpiNeeds, hint: vi.today.kpiNeedsHint, value: kpis.needsAction, Icon: ListTodo, tone: 'bg-brand-50 text-brand-700' },
     { label: vi.today.kpiCallBack, hint: vi.today.kpiCallBackHint, value: kpis.callBack, Icon: PhoneCall, tone: 'bg-amber-50 text-amber-700' },
     { label: vi.today.kpiAppointments, hint: vi.today.kpiAppointmentsHint, value: kpis.appointments, Icon: CalendarCheck, tone: 'bg-sky-50 text-sky-700' },
     { label: vi.today.kpiHot, hint: vi.today.kpiHotHint, value: kpis.hot, Icon: Flame, tone: 'bg-orange-50 text-orange-700' },

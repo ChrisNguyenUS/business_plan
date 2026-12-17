@@ -20,7 +20,7 @@ const MAX_CHILDREN = 15 // same cap as parseProspectInput
 
 const control =
   'h-10 w-full rounded-[10px] border bg-white text-sm text-neutral-900 outline-none transition-colors placeholder:text-neutral-400 focus:ring-3'
-const ok = 'border-neutral-200 hover:border-neutral-300 focus:border-violet-500 focus:ring-violet-500/15'
+const ok = 'border-neutral-200 hover:border-neutral-300 focus:border-brand-500 focus:ring-brand-500/15'
 const bad = 'border-red-400 focus:border-red-500 focus:ring-red-500/15'
 
 type Child = { key: number; age: string }
@@ -33,7 +33,7 @@ function Section({ icon: Icon, title, hint, framed, children }: { icon: LucideIc
   return (
     <section className={framed ? 'rounded-xl border border-neutral-200 bg-white p-5 md:p-6' : 'border-t border-neutral-100 pt-5 first:border-t-0 first:pt-0'}>
       <header className="mb-5 flex items-center gap-3">
-        <span className="flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-violet-50 text-violet-600">
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-brand-50 text-brand-600">
           <Icon className="size-[18px]" aria-hidden />
         </span>
         <div className="min-w-0">
@@ -336,13 +336,13 @@ export function ProspectForm({ mode, team, meId, isAdmin, initial, onDone }: { m
         <div role="group" aria-labelledby="family-title" className="min-w-0 rounded-[10px] border border-neutral-200 bg-neutral-50/70 p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 id="family-title" className="text-[13px] font-semibold text-neutral-900">{vi.form.family}</h3>
-            <span className="rounded-full bg-violet-50 px-2.5 py-0.5 text-xs font-medium text-violet-700">{vi.form.applicantsTotal(applicants)}</span>
+            <span className="rounded-full bg-brand-50 px-2.5 py-0.5 text-xs font-medium text-brand-700">{vi.form.applicantsTotal(applicants)}</span>
           </div>
 
           <label className="mt-3 flex cursor-pointer items-center justify-between gap-3 rounded-lg border border-neutral-200 bg-white px-3 py-2.5">
             <span className="text-sm text-neutral-800">{vi.form.spouse}</span>
             <input type="checkbox" name="has_spouse" checked={hasSpouse} onChange={(e) => setHasSpouse(e.target.checked)} className="peer sr-only" />
-            <span aria-hidden className="relative h-5 w-9 shrink-0 rounded-full bg-neutral-300 transition-colors after:absolute after:left-0.5 after:top-0.5 after:size-4 after:rounded-full after:bg-white after:shadow-sm after:transition-transform peer-checked:bg-violet-600 peer-checked:after:translate-x-4 peer-focus-visible:ring-3 peer-focus-visible:ring-violet-500/30" />
+            <span aria-hidden className="relative h-5 w-9 shrink-0 rounded-full bg-neutral-300 transition-colors after:absolute after:left-0.5 after:top-0.5 after:size-4 after:rounded-full after:bg-white after:shadow-sm after:transition-transform peer-checked:bg-brand-600 peer-checked:after:translate-x-4 peer-focus-visible:ring-3 peer-focus-visible:ring-brand-500/30" />
           </label>
 
           <div className="mt-4">
@@ -366,7 +366,7 @@ export function ProspectForm({ mode, team, meId, isAdmin, initial, onDone }: { m
                         value={c.age}
                         autoFocus={focusKey === c.key}
                         onChange={(e) => updateChildren(children.map((x) => (x.key === c.key ? { ...x, age: e.target.value.replace(/\D/g, '') } : x)))}
-                        className={`h-8 w-16 rounded-lg border bg-white px-2 text-center text-sm outline-none focus:border-violet-500 focus:ring-3 focus:ring-violet-500/15 ${invalid ? 'border-red-400' : 'border-neutral-200'}`}
+                        className={`h-8 w-16 rounded-lg border bg-white px-2 text-center text-sm outline-none focus:border-brand-500 focus:ring-3 focus:ring-brand-500/15 ${invalid ? 'border-red-400' : 'border-neutral-200'}`}
                       />
                       <span className="text-sm text-neutral-500">{vi.form.ageUnit}</span>
                     </div>
@@ -394,7 +394,7 @@ export function ProspectForm({ mode, team, meId, isAdmin, initial, onDone }: { m
                   setFocusKey(key)
                   updateChildren([...children, { key, age: '' }])
                 }}
-                className="mt-2 flex h-9 w-full items-center justify-center gap-1.5 rounded-lg border border-dashed border-violet-300 text-sm font-medium text-violet-700 transition-colors hover:border-violet-400 hover:bg-violet-50"
+                className="mt-2 flex h-9 w-full items-center justify-center gap-1.5 rounded-lg border border-dashed border-brand-300 text-sm font-medium text-brand-700 transition-colors hover:border-brand-400 hover:bg-brand-50"
               >
                 <Plus className="size-4" aria-hidden /> {vi.form.addChild}
               </button>
@@ -435,7 +435,7 @@ export function ProspectForm({ mode, team, meId, isAdmin, initial, onDone }: { m
           <Button type="button" variant="outline" disabled={pending} onClick={cancel} className="h-10 flex-1 rounded-[10px] px-5 sm:flex-none">
             {vi.form.cancel}
           </Button>
-          <Button type="submit" disabled={pending} aria-busy={pending} className="h-10 flex-[2] rounded-[10px] bg-violet-600 px-5 text-white hover:bg-violet-700 sm:flex-none">
+          <Button type="submit" disabled={pending} aria-busy={pending} className="h-10 flex-[2] rounded-[10px] bg-brand-600 px-5 text-white hover:bg-brand-700 sm:flex-none">
             {pending && <LoaderCircle className="size-4 animate-spin" aria-hidden />}
             {pending ? vi.form.saving : mode === 'new' ? vi.form.saveCustomer : vi.form.save}
           </Button>

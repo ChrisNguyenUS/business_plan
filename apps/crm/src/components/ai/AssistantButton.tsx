@@ -6,7 +6,7 @@ import { useAssistant } from './AssistantProvider'
 
 const STYLES = {
   sidebar: 'flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-sm font-medium text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900',
-  header: 'flex size-11 items-center justify-center rounded-full text-violet-700 hover:bg-violet-50',
+  header: 'flex size-11 items-center justify-center rounded-full text-brand-700 hover:bg-brand-50',
 } as const
 
 export function AssistantButton({ variant }: { variant: keyof typeof STYLES }) {
@@ -20,7 +20,7 @@ export function AssistantButton({ variant }: { variant: keyof typeof STYLES }) {
       onClick={() => assistant.setOpen(true)}
       className={STYLES[variant]}
     >
-      <Sparkles className="size-5 text-violet-600" aria-hidden />
+      <Sparkles className="size-5 text-brand-600" aria-hidden />
       {variant === 'sidebar' && (
         <>
           <span className="flex-1 text-left">{vi.ai.open}</span>

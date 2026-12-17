@@ -41,7 +41,7 @@ export function NotesCard({ prospect: p, revisions, team, readOnly }: { prospect
       <div className="mb-2 flex items-center justify-between gap-2">
         <h2 className="font-semibold">{vi.notes.title}</h2>
         {!readOnly && !editing && (
-          <button type="button" onClick={() => { setDraft(p.notes ?? ''); setEditing(true) }} className="flex min-h-9 items-center gap-1 px-1 text-sm text-violet-700 hover:text-violet-900">
+          <button type="button" onClick={() => { setDraft(p.notes ?? ''); setEditing(true) }} className="flex min-h-9 items-center gap-1 px-1 text-sm text-brand-700 hover:text-brand-900">
             <Pencil className="size-3.5" aria-hidden /> {vi.notes.edit}
           </button>
         )}
@@ -57,12 +57,12 @@ export function NotesCard({ prospect: p, revisions, team, readOnly }: { prospect
             maxLength={10000}
             placeholder={vi.notes.placeholder}
             aria-label={vi.notes.title}
-            className="w-full rounded-lg border border-neutral-200 p-3 text-base focus:border-violet-500 focus:outline-none"
+            className="w-full rounded-lg border border-neutral-200 p-3 text-base focus:border-brand-500 focus:outline-none"
           />
           {error && <p className="text-xs text-red-600">{error}</p>}
           <div className="flex justify-end gap-2">
             <Button type="button" variant="outline" className="min-h-9 px-3" onClick={() => { if (!dirty || window.confirm(vi.notes.unsaved)) setEditing(false) }}>{vi.notes.cancel}</Button>
-            <Button type="button" disabled={pending || !dirty} onClick={save} className="min-h-9 bg-violet-600 px-4 text-white hover:bg-violet-700">{pending ? vi.form.saving : vi.notes.save}</Button>
+            <Button type="button" disabled={pending || !dirty} onClick={save} className="min-h-9 bg-brand-600 px-4 text-white hover:bg-brand-700">{pending ? vi.form.saving : vi.notes.save}</Button>
           </div>
         </div>
       ) : p.notes ? (

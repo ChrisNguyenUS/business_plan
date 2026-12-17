@@ -6,7 +6,7 @@ import { CalendarDays, ChevronDown, LoaderCircle, RefreshCw, UserRound } from 'l
 import { RANGE_KEYS, type RangeKey } from '@/lib/crm/overview/range'
 import { vi } from '@/i18n/vi'
 
-const select = 'h-10 w-full appearance-none rounded-[10px] border border-neutral-200 bg-white pl-9 pr-8 text-sm text-neutral-800 outline-none hover:border-neutral-300 focus:border-violet-500 focus:ring-3 focus:ring-violet-500/15'
+const select = 'h-10 w-full appearance-none rounded-[10px] border border-neutral-200 bg-white pl-9 pr-8 text-sm text-neutral-800 outline-none hover:border-neutral-300 focus:border-brand-500 focus:ring-3 focus:ring-brand-500/15'
 const dmy = (iso: string) => iso.split('-').reverse().join('/')
 
 /** Range + staff in the URL (keys, dates and uuids only); the server page recomputes. */
@@ -48,7 +48,7 @@ export function OverviewFilters({ range, from, to, staff, staffOptions }: {
           <ChevronDown className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-neutral-400" aria-hidden />
         </div>
         <button type="button" onClick={() => start(() => router.refresh())} aria-label={vi.overview.refresh} title={vi.overview.refresh}
-          className="flex size-10 shrink-0 items-center justify-center rounded-[10px] border border-neutral-200 bg-white text-neutral-600 hover:bg-violet-50 hover:text-violet-700">
+          className="flex size-10 shrink-0 items-center justify-center rounded-[10px] border border-neutral-200 bg-white text-neutral-600 hover:bg-brand-50 hover:text-brand-700">
           {pending ? <LoaderCircle className="size-4 animate-spin" aria-hidden /> : <RefreshCw className="size-4" aria-hidden />}
         </button>
       </div>
@@ -60,7 +60,7 @@ export function OverviewFilters({ range, from, to, staff, staffOptions }: {
           <label className="flex flex-col gap-1 text-xs text-neutral-600">{vi.overview.to}
             <input type="date" required value={t} min={f} onChange={(e) => setT(e.target.value)} className="h-10 rounded-[10px] border border-neutral-200 bg-white px-3 text-sm" />
           </label>
-          <button type="submit" className="h-10 rounded-[10px] bg-violet-600 px-4 text-sm font-medium text-white hover:bg-violet-700">{vi.overview.apply}</button>
+          <button type="submit" className="h-10 rounded-[10px] bg-brand-600 px-4 text-sm font-medium text-white hover:bg-brand-700">{vi.overview.apply}</button>
         </form>
       )}
     </div>
