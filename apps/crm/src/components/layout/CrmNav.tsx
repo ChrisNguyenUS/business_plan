@@ -2,10 +2,11 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { CalendarCheck, Plus, Users } from 'lucide-react'
+import { CalendarCheck, LayoutDashboard, Plus, Users } from 'lucide-react'
 import { vi } from '@/i18n/vi'
 
 const ITEMS = [
+  { href: '/overview', label: vi.nav.overview, Icon: LayoutDashboard },
   { href: '/today', label: vi.nav.today, Icon: CalendarCheck },
   { href: '/prospects', label: vi.nav.prospects, Icon: Users },
   { href: '/prospects/new', label: vi.nav.add, Icon: Plus },
@@ -39,7 +40,7 @@ export function CrmNav({ variant }: { variant: 'sidebar' | 'tabs' }) {
     )
   }
 
-  const [today, prospects, add] = ITEMS
+  const [overview, today, prospects, add] = ITEMS
   const tab = (item: (typeof ITEMS)[number]) => (
     <Link
       href={item.href}
@@ -53,6 +54,7 @@ export function CrmNav({ variant }: { variant: 'sidebar' | 'tabs' }) {
   )
   return (
     <nav className="fixed inset-x-0 bottom-0 z-30 flex items-center border-t bg-white pb-[env(safe-area-inset-bottom)] md:hidden">
+      {tab(overview)}
       {tab(today)}
       <Link
         href={add.href}
@@ -62,6 +64,7 @@ export function CrmNav({ variant }: { variant: 'sidebar' | 'tabs' }) {
         <Plus className="size-6" aria-hidden />
       </Link>
       {tab(prospects)}
+      <span className="flex-1" aria-hidden />
     </nav>
   )
 }

@@ -98,3 +98,22 @@ export function quickFollowUp(kind: QuickFollowUp, now: Date, tz: string): strin
   const target = (zoneDay(now, tz) + days) * 86_400_000 + FOLLOW_UP_HOUR * 3_600_000
   return new Date(fromWall(target, tz)).toISOString()
 }
+
+/** Instant of 00:00 in the zone on calendar day `day` (zoneDay scale). */
+export function zoneDayStart(day: number, tz: string): Date {
+  return new Date(fromWall(day * 86_400_000, tz))
+}
+
+/** "YYYY-MM-DD" of a zoneDay number. */
+export function dayToIso(day: number): string {
+  return new Date(day * 86_400_000).toISOString().slice(0, 10)
+}
+
+/** zoneDay number of "YYYY-MM-DD", or null. */
+export function isoToDay(s: string): number | null {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s)
+  if (!m) return null
+  const t = Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]))
+  if (dayToIso(t / 86_400_000) !== s) return null
+  return t / 86_400_000
+}

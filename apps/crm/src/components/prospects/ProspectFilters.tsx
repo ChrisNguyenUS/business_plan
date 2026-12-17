@@ -3,7 +3,7 @@
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useTransition } from 'react'
 import type { LucideIcon } from 'lucide-react'
-import { ChevronDown, Layers, Megaphone, RotateCcw, Search, UserRound } from 'lucide-react'
+import { CalendarRange, ChevronDown, Layers, Megaphone, RotateCcw, Search, UserRound, X } from 'lucide-react'
 import { SOURCES, STAGES } from '@/lib/crm/stages'
 import { memberLabel } from '@/lib/crm/team'
 import type { TeamMember } from '@/lib/crm/types'
@@ -37,17 +37,22 @@ export function ProspectFilters({ team, q, onQ, onFiltersChange, onClear, anyAct
   const sp = useSearchParams()
   const [, startTransition] = useTransition()
 
+  const from = sp.get('from')
+  const to = sp.get('to')
+  const dmy = (iso: string) => iso.split('-').reverse().join('/')
+
   function set(key: string, value: string) {
     const next = new URLSearchParams(sp.toString())
     if (value) next.set(key, value)
     else next.delete(key)
+    if (key === 'from') next.delete('to')
     onFiltersChange()
     startTransition(() => router.replace(`/prospects${next.size ? `?${next}` : ''}`, { scroll: false }))
   }
 
   function clear() {
     onClear()
-    if (['stage', 'source', 'owner'].some((k) => sp.get(k))) startTransition(() => router.replace('/prospects', { scroll: false }))
+    if (['stage', 'source', 'owner', 'from'].some((k) => sp.get(k))) startTransition(() => router.replace('/prospects', { scroll: false }))
   }
 
   return (
@@ -88,6 +93,16 @@ export function ProspectFilters({ team, q, onQ, onFiltersChange, onClear, anyAct
           <RotateCcw className="size-4" aria-hidden /> {vi.list.clear}
         </button>
       </div>
+      {from && to && (
+        <div className="flex">
+          <span className="inline-flex items-center gap-2 rounded-[10px] border border-violet-200 bg-violet-50 py-1 pl-3 pr-1 text-sm text-violet-800">
+            <CalendarRange className="size-4" aria-hidden /> {vi.list.createdBetween(dmy(from), dmy(to))}
+            <button type="button" onClick={() => set('from', '')} aria-label={vi.list.clearCreated} className="flex size-7 items-center justify-center rounded-md hover:bg-violet-100">
+              <X className="size-4" aria-hidden />
+            </button>
+          </span>
+        </div>
+      )}
     </div>
   )
 }

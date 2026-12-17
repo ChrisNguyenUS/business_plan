@@ -33,7 +33,7 @@ function writeFollowToUrl(follow: FollowFilter | null) {
 export function ProspectList({ rows, names, team, nowIso, initialFollow }: { rows: Prospect[]; names: Record<string, string>; team: TeamMember[]; nowIso: string; initialFollow: FollowFilter | null }) {
   const tz = useTimeZone()
   const sp = useSearchParams()
-  const urlFiltered = ['stage', 'source', 'owner'].some((k) => sp.get(k))
+  const urlFiltered = ['stage', 'source', 'owner', 'from'].some((k) => sp.get(k))
   const [q, setQ] = useState('')
   const [follow, setFollow] = useState<FollowFilter | null>(initialFollow)
   const [page, setPage] = useState(1)

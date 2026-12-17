@@ -12,7 +12,7 @@ export default async function ProspectsPage({ searchParams }: { searchParams: Pr
   const filters = parseListFilters(await searchParams)
   const client = await createClient()
   const [{ rows: all, truncated }, team, me] = await Promise.all([listProspects(client), getTeam(client), getMe(client)])
-  const rows = filterProspects(all, filters, me?.id ?? null)
+  const rows = filterProspects(all, filters, me?.id ?? null, me?.timezone)
 
   return (
     <div className="flex flex-col gap-4">

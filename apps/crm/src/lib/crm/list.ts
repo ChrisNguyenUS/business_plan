@@ -1,6 +1,7 @@
 // apps/crm/src/lib/crm/list.ts
 import { isFollowFilter, type FollowCategory, type FollowFilter } from '@/lib/followup/view'
 import { normalizePhone } from './phone'
+import { isoToDay, zoneDay } from './tz'
 import { isSource, isStage, type Source, type Stage } from './stages'
 import type { Prospect } from './types'
 
@@ -11,6 +12,8 @@ export type ListFilters = {
   /** Follow-up status chip. Applied in the browser, next to the counts (filterByFollow). */
   follow: FollowFilter | null
   source: Source | null
+  /** Created between these calendar days (inclusive, viewer zone): links from "Tổng quan". */
+  created: { from: string; to: string } | null
 }
 
 // Links from before the status chips (?color=red) still land on the matching chip.
@@ -27,7 +30,14 @@ export function parseListFilters(sp: Record<string, string | string[] | undefine
     owner: owner === 'me' || owner === 'none' || (owner && UUID.test(owner)) ? owner : null,
     follow: isFollowFilter(follow) ? follow : null,
     source: isSource(one(sp.source)) ? (one(sp.source) as Source) : null,
+    created: createdRange(one(sp.from), one(sp.to)),
   }
+}
+
+function createdRange(from: string | undefined, to: string | undefined): ListFilters['created'] {
+  const f = isoToDay(from ?? '')
+  const t = isoToDay(to ?? '')
+  return f !== null && t !== null && f <= t ? { from: from!, to: to! } : null
 }
 
 /** Lowercase, no Vietnamese accents (đ → d), single spaces. */
@@ -36,13 +46,19 @@ function fold(s: string): string {
 }
 
 /** Stage, source and owner. The follow-up chip is applied later, in the browser. */
-export function filterProspects(rows: Prospect[], f: ListFilters, meId: string | null): Prospect[] {
+export function filterProspects(rows: Prospect[], f: ListFilters, meId: string | null, tz = 'America/Chicago'): Prospect[] {
+  const from = f.created ? isoToDay(f.created.from)! : null
+  const to = f.created ? isoToDay(f.created.to)! : null
   return rows.filter((p) => {
     if (f.stage && p.stage !== f.stage) return false
     if (f.source && p.source !== f.source) return false
     if (f.owner === 'me' && p.owner_id !== meId) return false
     if (f.owner === 'none' && p.owner_id !== null) return false
     if (f.owner && f.owner !== 'me' && f.owner !== 'none' && p.owner_id !== f.owner) return false
+    if (from !== null && to !== null) {
+      const day = zoneDay(new Date(p.created_at), tz)
+      if (day < from || day > to) return false
+    }
     return true
   })
 }

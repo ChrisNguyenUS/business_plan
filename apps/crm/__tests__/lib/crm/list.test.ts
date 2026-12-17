@@ -8,9 +8,9 @@ const TZ = 'America/Chicago'
 describe('parseListFilters', () => {
   it('keeps only known keys and uuids, and never reads search text from the URL', () => {
     expect(parseListFilters({ stage: 'hot', owner: 'me', follow: 'overdue', source: 'tiktok', q: '7135550100' }))
-      .toEqual({ stage: 'hot', owner: 'me', follow: 'overdue', source: 'tiktok' })
+      .toEqual({ stage: 'hot', owner: 'me', follow: 'overdue', source: 'tiktok', created: null })
     expect(parseListFilters({ stage: 'x', owner: 'not-a-uuid', follow: 'blue', source: ['a', 'b'] }))
-      .toEqual({ stage: null, owner: null, follow: null, source: null })
+      .toEqual({ stage: null, owner: null, follow: null, source: null, created: null })
   })
   it('maps old ?color= links onto the status chips', () => {
     expect(parseListFilters({ color: 'red' }).follow).toBe('overdue')
@@ -24,7 +24,7 @@ describe('filterProspects', () => {
   const binh = prospect({ full_name: 'Trần Bình', owner_id: OTHER, stage: 'consulting', last_contacted_at: daysAgo(1) })
   const chi = prospect({ full_name: 'Lê Chi', owner_id: null, stage: 'new', created_at: daysAgo(0), last_contacted_at: null })
   const rows = [an, binh, chi]
-  const none = { stage: null, owner: null, follow: null, source: null }
+  const none = { stage: null, owner: null, follow: null, source: null, created: null }
 
   it('searches name without accents, phone digits, Facebook name and email', () => {
     expect(searchProspects(rows, 'nguyen van')).toEqual([an])
@@ -45,6 +45,12 @@ describe('filterProspects', () => {
     expect(filterProspects(rows, { ...none, stage: 'hot' }, ME)).toEqual([an])
     expect(filterProspects(rows, { ...none, source: 'tiktok' }, ME)).toEqual([an])
     expect(filterProspects(rows, { ...none, follow: 'overdue' }, ME)).toEqual(rows)
+  })
+  it('filters by created day in the viewer zone (links from Tổng quan)', () => {
+    // NOW = 2026-12-15 10:00 Chicago; chi was created at NOW, an and binh 30 days earlier.
+    expect(parseListFilters({ from: '2026-12-15', to: '2026-12-15' }).created).toEqual({ from: '2026-12-15', to: '2026-12-15' })
+    expect(parseListFilters({ from: '2026-12-15', to: '2026-12-01' }).created).toBeNull()
+    expect(filterProspects(rows, { ...none, created: { from: '2026-12-15', to: '2026-12-15' } }, ME)).toEqual([chi])
   })
 })
 
