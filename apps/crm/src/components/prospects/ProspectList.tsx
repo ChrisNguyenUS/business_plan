@@ -11,7 +11,8 @@ import { EmptyState } from '@/components/ui/empty-state'
 import { FOLLOW_CATEGORIES, followUpView, type FollowFilter } from '@/lib/followup/view'
 import { countByFollow, pageItems, searchProspects, sortByUrgency } from '@/lib/crm/list'
 import { nameOf } from '@/lib/crm/team'
-import type { Prospect, TeamMember } from '@/lib/crm/types'
+import type { TeamMember } from '@/lib/crm/types'
+import type { ListProspect } from '@/lib/crm/list'
 import { useTimeZone } from '@/components/time/TimeZoneContext'
 import { vi } from '@/i18n/vi'
 
@@ -30,7 +31,7 @@ function writeFollowToUrl(follow: FollowFilter | null) {
  * Rows arrive filtered by stage / source / owner (server). Here: search (never leaves the browser),
  * the follow-up chip with its counts, urgency order and pages.
  */
-export function ProspectList({ rows, names, team, nowIso, initialFollow }: { rows: Prospect[]; names: Record<string, string>; team: TeamMember[]; nowIso: string; initialFollow: FollowFilter | null }) {
+export function ProspectList({ rows, names, team, nowIso, initialFollow }: { rows: ListProspect[]; names: Record<string, string>; team: TeamMember[]; nowIso: string; initialFollow: FollowFilter | null }) {
   const tz = useTimeZone()
   const sp = useSearchParams()
   const urlFiltered = ['stage', 'source', 'owner', 'from'].some((k) => sp.get(k))

@@ -12,6 +12,7 @@ import { FollowUpChip } from '@/components/followup/FollowUpChip'
 import { DataTable, cell } from '@/components/ui/data-table'
 import { EmptyState } from '@/components/ui/empty-state'
 import type { TodayRow, TodaySections } from '@/lib/crm/today'
+import type { ListProspect } from '@/lib/crm/list'
 import { followUpView, type FollowView } from '@/lib/followup/view'
 import { nameOf } from '@/lib/crm/team'
 import { useTimeZone } from '@/components/time/TimeZoneContext'
@@ -29,10 +30,10 @@ const EMPTY_ACTION: Partial<Record<Key, { href: string; label: string }>> = {
   due: { href: '/prospects', label: vi.today.seeAll },
 }
 
-type Row = TodayRow & { view: FollowView; owner: string | null }
+type Row = TodayRow<ListProspect> & { view: FollowView; owner: string | null }
 
 /** Underline tabs; the most urgent non-empty group opens first. Remount (key) when the scope changes. */
-export function TodayBoard({ sections, names, nowIso }: { sections: TodaySections; names: Record<string, string>; nowIso: string }) {
+export function TodayBoard({ sections, names, nowIso }: { sections: TodaySections<ListProspect>; names: Record<string, string>; nowIso: string }) {
   const tz = useTimeZone()
   const first = TABS.find((t) => t.key === 'overdue' && sections.overdue.length > 0) ?? TABS.find((t) => sections[t.key].length > 0)
   const [active, setActive] = useState<Key>(first?.key ?? 'due')

@@ -5,10 +5,10 @@ import { CustomerCell } from './CustomerCell'
 import { FollowUpChip } from '@/components/followup/FollowUpChip'
 import { DataTable, cell } from '@/components/ui/data-table'
 import type { FollowView } from '@/lib/followup/view'
-import type { Prospect } from '@/lib/crm/types'
+import type { ListProspect } from '@/lib/crm/list'
 import { vi } from '@/i18n/vi'
 
-export type ListRow = { p: Prospect; view: FollowView; owner: string | null }
+export type ListRow = { p: ListProspect; view: FollowView; owner: string | null }
 
 export function ProspectTable({ rows, footer }: { rows: ListRow[]; footer: React.ReactNode }) {
   return (

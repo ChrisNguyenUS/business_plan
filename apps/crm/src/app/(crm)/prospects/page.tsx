@@ -4,7 +4,7 @@ import { Plus } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
 import { listProspects } from '@/lib/crm/db'
 import { currentMe, currentTeam } from '@/lib/auth/session'
-import { filterProspects, parseListFilters } from '@/lib/crm/list'
+import { filterProspects, parseListFilters, toListProspect } from '@/lib/crm/list'
 import { teamNames } from '@/lib/crm/team'
 import { ProspectList } from '@/components/prospects/ProspectList'
 import { vi } from '@/i18n/vi'
@@ -13,7 +13,7 @@ export default async function ProspectsPage({ searchParams }: { searchParams: Pr
   const filters = parseListFilters(await searchParams)
   const client = await createClient()
   const [{ rows: all, truncated }, team, me] = await Promise.all([listProspects(client), currentTeam(), currentMe()])
-  const rows = filterProspects(all, filters, me?.id ?? null, me?.timezone)
+  const rows = filterProspects(all, filters, me?.id ?? null, me?.timezone).map(toListProspect)
 
   return (
     <div className="flex flex-col gap-4">

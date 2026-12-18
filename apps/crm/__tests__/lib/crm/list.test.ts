@@ -1,5 +1,5 @@
 // apps/crm/__tests__/lib/crm/list.test.ts
-import { countByFollow, filterProspects, pageItems, parseListFilters, searchProspects, sortByUrgency } from '@/lib/crm/list'
+import { countByFollow, filterProspects, pageItems, parseListFilters, searchProspects, sortByUrgency, toListProspect } from '@/lib/crm/list'
 import { followUpView } from '@/lib/followup/view'
 import { ME, NOW, OTHER, daysAgo, prospect } from './fixtures'
 
@@ -87,5 +87,20 @@ describe('pageItems', () => {
     expect(pageItems(1, 13)).toEqual([1, 2, '…', 13])
     expect(pageItems(6, 13)).toEqual([1, '…', 5, 6, 7, '…', 13])
     expect(pageItems(13, 13)).toEqual([1, '…', 12, 13])
+  })
+})
+
+describe('toListProspect', () => {
+  it('keeps what the list shows and drops notes, family, lost note and conversion ids', () => {
+    const full = prospect({ notes: 'secret note', lost_note: 'why', children_ages: [3], has_spouse: true, birth_year: 1980, city: 'Houston', converted_client_id: ME, phone: '713 555 0100' })
+    const row = toListProspect(full) as Record<string, unknown>
+    for (const k of ['notes', 'lost_note', 'children_ages', 'has_spouse', 'birth_year', 'city', 'state_region', 'residence', 'source_detail', 'converted_client_id', 'converted_eb3_case_id']) {
+      expect(row).not.toHaveProperty(k)
+    }
+    expect(row).toMatchObject({ id: full.id, full_name: full.full_name, phone: '713 555 0100', stage: full.stage, owner_id: full.owner_id })
+  })
+  it('still works with search', () => {
+    const rows = [prospect({ full_name: 'Nguyễn Văn An' }), prospect({ full_name: 'Trần Bình' })].map(toListProspect)
+    expect(searchProspects(rows, 'nguyen').map((r) => r.full_name)).toEqual(['Nguyễn Văn An'])
   })
 })

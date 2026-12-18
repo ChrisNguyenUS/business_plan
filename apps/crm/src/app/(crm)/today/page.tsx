@@ -3,7 +3,7 @@ import { CalendarDays, PartyPopper } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
 import { DEFAULT_TIMEZONE, lastQuestions, listOpenFollowUps, listProspects } from '@/lib/crm/db'
 import { currentMe, currentTeam } from '@/lib/auth/session'
-import { buildToday, todayKpis } from '@/lib/crm/today'
+import { buildToday, toListSections, todayKpis } from '@/lib/crm/today'
 import { teamNames } from '@/lib/crm/team'
 import { formatDayLong } from '@/lib/crm/tz'
 import { TodayBoard } from '@/components/prospects/TodayBoard'
@@ -61,7 +61,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
           <EmptyState icon={PartyPopper} title={vi.today.empty} action={{ href: '/prospects/new', label: vi.list.add }} />
         </div>
       ) : (
-        <TodayBoard key={scope ?? 'mine'} sections={sections} names={teamNames(team)} nowIso={now.toISOString()} />
+        <TodayBoard key={scope ?? 'mine'} sections={toListSections(sections)} names={teamNames(team)} nowIso={now.toISOString()} />
       )}
     </div>
   )

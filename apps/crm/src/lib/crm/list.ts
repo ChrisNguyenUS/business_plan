@@ -22,6 +22,24 @@ const LEGACY_COLOR: Record<string, FollowFilter> = { red: 'overdue', yellow: 'to
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
 const one = (v: string | string[] | undefined) => (typeof v === 'string' ? v : undefined)
 
+/**
+ * The columns the list screens (Danh sách, Hôm nay) send to the browser. Notes,
+ * family, lost note and conversion ids stay on the server: they are not shown
+ * there, and up to LIST_CAP customers travel in one page.
+ */
+export const LIST_PROSPECT_KEYS = [
+  'id', 'full_name', 'phone', 'email', 'facebook_name', 'facebook_url', 'source', 'stage', 'appointment_at', 'lost_reason',
+  'owner_id', 'next_follow_up_on', 'next_follow_up_at', 'last_contacted_at', 'last_attempt_at', 'last_inbound_at', 'stage_changed_at', 'created_at',
+] as const satisfies readonly (keyof Prospect)[]
+
+export type ListProspect = Pick<Prospect, (typeof LIST_PROSPECT_KEYS)[number]>
+
+export function toListProspect(p: Prospect): ListProspect {
+  const out: Record<string, unknown> = {}
+  for (const k of LIST_PROSPECT_KEYS) if (k in p) out[k] = p[k]
+  return out as ListProspect
+}
+
 export function parseListFilters(sp: Record<string, string | string[] | undefined>): ListFilters {
   const owner = one(sp.owner)
   const follow = one(sp.follow) ?? LEGACY_COLOR[one(sp.color) ?? '']
@@ -64,7 +82,7 @@ export function filterProspects(rows: Prospect[], f: ListFilters, meId: string |
 }
 
 /** Runs in the browser (ProspectList); the text is never sent anywhere. */
-export function searchProspects(rows: Prospect[], query: string): Prospect[] {
+export function searchProspects<P extends Pick<Prospect, 'full_name' | 'facebook_name' | 'email' | 'phone'>>(rows: P[], query: string): P[] {
   const q = fold(query)
   if (!q) return rows
   const qDigits = normalizePhone(query)

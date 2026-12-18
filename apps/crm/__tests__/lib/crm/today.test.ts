@@ -1,5 +1,5 @@
 // apps/crm/__tests__/lib/crm/today.test.ts
-import { buildToday, todayKpis } from '@/lib/crm/today'
+import { buildToday, toListSections, todayKpis } from '@/lib/crm/today'
 import { ME, NOW, OTHER, daysAgo, prospect } from './fixtures'
 import type { FollowUpTask } from '@/lib/crm/types'
 
@@ -100,5 +100,16 @@ describe('buildToday with follow-up tasks (041)', () => {
       [late10m.id, task(late10m.id, late10m.next_follow_up_at!, ME)],
     ])
     expect(buildToday([late10m, late5d], new Map(), NOW, null, { tasks: m }).overdue.map((r) => r.prospect.full_name)).toEqual(['5 ngày trễ', '10 phút trễ'])
+  })
+})
+
+describe('toListSections', () => {
+  it('keeps every row and its order, with list columns only', () => {
+    const a = prospect({ owner_id: null, notes: 'private', full_name: 'A' })
+    const s = buildToday([a], new Map(), NOW, null)
+    const out = toListSections(s)
+    expect(out.unclaimed.map((r) => r.prospect.full_name)).toEqual(s.unclaimed.map((r) => r.prospect.full_name))
+    expect(out.unclaimed[0].prospect).not.toHaveProperty('notes')
+    expect(out.unclaimed[0].follow).toBe(s.unclaimed[0].follow)
   })
 })

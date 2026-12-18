@@ -5,10 +5,10 @@ import { StagePill } from './StagePill'
 import { OwnerCell } from './OwnerCell'
 import { FollowUpChip } from '@/components/followup/FollowUpChip'
 import type { FollowView } from '@/lib/followup/view'
-import type { Prospect } from '@/lib/crm/types'
+import type { ListProspect } from '@/lib/crm/list'
 
 /** Mobile row (under 768px) for Today and the list: the same chips and names as the tables. */
-export function ProspectCard({ prospect: p, view, ownerName, todo }: { prospect: Prospect; view: FollowView; ownerName: string | null; todo?: React.ReactNode }) {
+export function ProspectCard({ prospect: p, view, ownerName, todo }: { prospect: ListProspect; view: FollowView; ownerName: string | null; todo?: React.ReactNode }) {
   return (
     <li className="flex flex-col rounded-xl border border-neutral-200 bg-white shadow-[0_1px_2px_rgb(0_0_0/0.03)]">
       <Link href={`/prospects/${p.id}`} className="flex min-w-0 flex-col gap-2 p-3.5 pb-2">
