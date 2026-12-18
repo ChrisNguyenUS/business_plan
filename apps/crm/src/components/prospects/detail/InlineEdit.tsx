@@ -154,10 +154,10 @@ export function useSectionEdit<T extends Record<string, unknown>>(prospectId: st
 }
 
 /** Label on the left, control on the right (stacks on narrow cards), like the view rows. */
-export function EditRow({ label, htmlFor, required, error, children }: { label: string; htmlFor: string; required?: boolean; error?: string; children: React.ReactNode }) {
+export function EditRow({ label, htmlFor, required, error, stacked, children }: { label: string; htmlFor: string; required?: boolean; error?: string; stacked?: boolean; children: React.ReactNode }) {
   return (
-    <div className="grid gap-1.5 py-1.5 @md:grid-cols-[8.5rem_minmax(0,1fr)] @md:items-start @md:gap-3">
-      <label htmlFor={htmlFor} className="text-sm text-neutral-600 @md:pt-2.5">
+    <div className={stacked ? 'grid min-w-0 gap-1.5 py-1.5' : 'grid gap-1.5 py-1.5 @md:grid-cols-[8.5rem_minmax(0,1fr)] @md:items-start @md:gap-3'}>
+      <label htmlFor={htmlFor} className={stacked ? 'text-[13px] font-medium text-neutral-700' : 'text-sm text-neutral-600 @md:pt-2.5'}>
         {label}{required && <span className="ml-0.5 text-red-500" aria-hidden>*</span>}
       </label>
       <div className="min-w-0">

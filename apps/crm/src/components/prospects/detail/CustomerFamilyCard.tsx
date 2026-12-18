@@ -68,20 +68,20 @@ export function CustomerFamilyCard({ prospect: p, readOnly, today }: { prospect:
     return (
       <SectionCard icon={Users} title={vi.inline.familyTitle} canEdit editing onEdit={s.open} onClose={s.cancel}>
         <div onKeyDown={(e) => { if (e.key === 'Escape') s.cancel() }}>
-          <div className="grid gap-x-4 @lg:grid-cols-2">
-            <EditRow label={vi.form.birthYear} htmlFor="family-birth_year" error={s.fieldErrors.birth_year}>
+          <div className="grid gap-x-4 @sm:grid-cols-2">
+            <EditRow label={vi.form.birthYear} htmlFor="family-birth_year" stacked error={s.fieldErrors.birth_year}>
               <TextInput name="family-birth_year" error={s.fieldErrors.birth_year} inputMode="numeric" maxLength={4} placeholder={vi.form.phYear} value={d.birth_year} onChange={(e) => s.set('birth_year', e.target.value.replace(/\D/g, ''))} autoFocus />
             </EditRow>
-            <EditRow label={vi.inline.residence} htmlFor="family-residence" error={s.fieldErrors.residence}>
+            <EditRow label={vi.inline.residence} htmlFor="family-residence" stacked error={s.fieldErrors.residence}>
               <Select name="family-residence" error={s.fieldErrors.residence} icon={Globe} value={d.residence} onChange={(e) => s.set('residence', e.target.value)}>
                 <option value="">{vi.form.none}</option>
                 {RESIDENCES.map((r) => <option key={r} value={r}>{vi.residence[r]}</option>)}
               </Select>
             </EditRow>
-            <EditRow label={vi.form.city} htmlFor="family-city" error={s.fieldErrors.city}>
+            <EditRow label={vi.form.city} htmlFor="family-city" stacked error={s.fieldErrors.city}>
               <TextInput name="family-city" error={s.fieldErrors.city} icon={MapPin} maxLength={100} placeholder={vi.form.phCity} value={d.city} onChange={(e) => s.set('city', e.target.value)} />
             </EditRow>
-            <EditRow label={vi.inline.state} htmlFor="family-state_region" error={s.fieldErrors.state_region}>
+            <EditRow label={vi.inline.state} htmlFor="family-state_region" stacked error={s.fieldErrors.state_region}>
               <TextInput name="family-state_region" error={s.fieldErrors.state_region} icon={MapPin} maxLength={100} placeholder={vi.form.phStateRegion} value={d.state_region} onChange={(e) => s.set('state_region', e.target.value)} />
             </EditRow>
           </div>
@@ -141,7 +141,6 @@ export function CustomerFamilyCard({ prospect: p, readOnly, today }: { prospect:
                           />
                         </span>
                       )}
-                      {age !== null && age >= 0 && isMinorAgeOutCheck(age) && <CspaPill />}
                       <button
                         type="button"
                         aria-label={vi.form.removeChild(i + 1)}
@@ -156,7 +155,10 @@ export function CustomerFamilyCard({ prospect: p, readOnly, today }: { prospect:
                         {c.byAge ? vi.inline.useDob : vi.inline.useAge}
                       </button>
                       {c.byAge && <span className="text-neutral-500">{vi.inline.manualHint}</span>}
-                      {!c.byAge && age !== null && age >= 0 && <span className="text-neutral-500">{vi.inline.ageYears(age)}</span>}
+                      <span className="ml-auto flex items-center gap-2">
+                        {!c.byAge && age !== null && age >= 0 && <span className="text-neutral-500">{vi.inline.ageYears(age)}</span>}
+                        {age !== null && age >= 0 && isMinorAgeOutCheck(age) && <CspaPill />}
+                      </span>
                     </div>
                     {err && <p className="mt-1 pl-6 text-xs text-red-600">{err}</p>}
                   </li>

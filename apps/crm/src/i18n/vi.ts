@@ -244,7 +244,7 @@ export const vi = {
     childName: (i: number) => `Tên con ${i} (không bắt buộc)`, childDob: (i: number) => `Ngày sinh con ${i}`, childAge: (i: number) => `Tuổi con ${i}`,
     namePh: 'Tên (không bắt buộc)', useAge: 'Chỉ biết tuổi', useDob: 'Nhập ngày sinh', manual: 'nhập tay', manualHint: 'Tuổi nhập tay, chưa có ngày sinh',
     ageYears: (n: number) => `${n} tuổi`, cspa: 'Cần kiểm tra CSPA',
-    ageOutWarn: (who: string, age: number) => `${who} ${age} tuổi: cần kiểm tra nguy cơ Age-Out / CSPA`,
+    ageOutWarn: (who: string, age: number) => `${who} (${age} tuổi): cần kiểm tra nguy cơ Age-Out / CSPA`,
     ageOutHint: 'Chỉ là nhắc để luật sư kiểm tra, không phải kết luận về điều kiện hồ sơ.',
     dupTitle: 'Thông tin này trùng với khách khác:', dupConfirm: 'Vẫn lưu',
     tabs: { info: 'Thông tin', pipeline: 'Pipeline', activity: 'Hoạt động' },
