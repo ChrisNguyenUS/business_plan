@@ -266,6 +266,7 @@ export const vi = {
     stale: 'Dữ liệu vừa thay đổi (khách hoặc người phụ trách không còn). Tải lại trang.',
     network: 'Mất kết nối hoặc máy chủ lỗi. Chữ đã nhập vẫn còn, thử lại.',
     followUpDate: 'Chọn từ hôm nay đến 1 năm tới',
+    followUpNotCanceled: 'Đã lưu, nhưng chưa hủy được lịch hẹn liên hệ. Bấm lưu lại để thử lần nữa.',
     callbackTime: 'Khách hẹn gọi lại: chọn giờ khách hẹn',
     badTime: 'Giờ không hợp lệ',
     loadFailed: 'Không tải được dữ liệu.',

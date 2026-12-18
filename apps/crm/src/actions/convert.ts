@@ -15,11 +15,11 @@ export async function convertProspect(prospectId: string, form: FormData): Promi
   if (!parsed.ok) return parsed
   const client = await createClient()
   const result = await convertRpc(client, prospectId, parsed.value)
-  if (result.ok) {
-    await scheduleFollowUpRpc(client, prospectId, null, null) // signed: no more follow-ups
-    revalidatePath('/today')
-    revalidatePath('/prospects')
-    revalidatePath(`/prospects/${prospectId}`)
-  }
+  if (!result.ok) return result
+  revalidatePath('/today')
+  revalidatePath('/prospects')
+  revalidatePath(`/prospects/${prospectId}`)
+  // Signed: no more follow-ups. Converting again is idempotent (L4 §B3), so a retry is safe.
+  if (!(await scheduleFollowUpRpc(client, prospectId, null, null)).ok) return { ok: false, error: vi.errors.followUpNotCanceled }
   return result
 }

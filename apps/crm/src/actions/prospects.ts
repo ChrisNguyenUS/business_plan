@@ -83,8 +83,10 @@ export async function changeStage(id: string, form: FormData): Promise<Result<nu
   const client = await createClient()
   const result = await applyStageChange(client, id, parsed.value)
   if (!result.ok) return result
-  // A closed prospect has nobody to call back.
-  if (parsed.value.stage === 'lost') await scheduleFollowUpRpc(client, id, null, null)
   refresh(id)
+  // A closed prospect has nobody to call back. Saving again is safe (same stage, cancel again).
+  if (parsed.value.stage === 'lost' && !(await scheduleFollowUpRpc(client, id, null, null)).ok) {
+    return { ok: false, error: vi.errors.followUpNotCanceled }
+  }
   return result
 }
