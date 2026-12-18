@@ -29,6 +29,8 @@ export interface TeamMember {
   email: string | null
   role: ListedRole
   createdAt: string | null
+  /** true = signed out for good (banned in Supabase Auth); null = could not tell. */
+  locked: boolean | null
 }
 
 export const TEAM_MESSAGES = {
@@ -40,7 +42,20 @@ export const TEAM_MESSAGES = {
   exists: 'An account with this email already exists.',
   weakPassword: 'This password is too weak. Use a longer one with letters and numbers.',
   failed: "Couldn't create the account. Try again.",
+  unknown: 'Unknown account.',
+  protectedAccount: 'Only staff and sales accounts can be changed here.',
+  updateFailed: "Couldn't update the account. Try again.",
 } as const
+
+/** Supabase ban length for a locked account (about 100 years); 'none' lifts it. */
+export const LOCK_DURATION = '876000h'
+
+/** True while Supabase Auth's banned_until lies in the future. */
+export function isLocked(bannedUntil: string | null | undefined, now: Date = new Date()): boolean {
+  if (!bannedUntil) return false
+  const until = Date.parse(bannedUntil)
+  return Number.isFinite(until) && until > now.getTime()
+}
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
@@ -53,6 +68,17 @@ export function isTeamRole(value: unknown): value is TeamRole {
   return typeof value === 'string' && (TEAM_ROLES as readonly string[]).includes(value)
 }
 
+function checkPassword(password: string): Result<string> {
+  return password.length < MIN_PASSWORD_LENGTH || password.length > MAX_PASSWORD_LENGTH
+    ? { ok: false, error: TEAM_MESSAGES.password }
+    : { ok: true, value: password }
+}
+
+/** The New password form: the password, exactly as typed. */
+export function parseNewPassword(form: FormData): Result<string> {
+  return checkPassword(text(form, 'password'))
+}
+
 /** Checks the Create account form. The password is kept exactly as typed. */
 export function parseNewAccount(form: FormData): Result<NewAccount> {
   const fullName = text(form, 'fullName').trim().replace(/\s+/g, ' ')
@@ -62,9 +88,7 @@ export function parseNewAccount(form: FormData): Result<NewAccount> {
 
   if (!fullName || fullName.length > MAX_NAME_LENGTH) return { ok: false, error: TEAM_MESSAGES.name }
   if (!EMAIL.test(email) || email.length > 254) return { ok: false, error: TEAM_MESSAGES.email }
-  if (password.length < MIN_PASSWORD_LENGTH || password.length > MAX_PASSWORD_LENGTH) {
-    return { ok: false, error: TEAM_MESSAGES.password }
-  }
+  if (!checkPassword(password).ok) return { ok: false, error: TEAM_MESSAGES.password }
   if (!isTeamRole(role)) return { ok: false, error: TEAM_MESSAGES.role }
   return { ok: true, value: { fullName, email, password, role } }
 }

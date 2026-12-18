@@ -319,6 +319,9 @@ export const MESSAGES: Entry[] = [
   ['An account with this email already exists.', 'Email này đã có tài khoản.'],
   ['This password is too weak. Use a longer one with letters and numbers.', 'Mật khẩu này quá yếu. Hãy dùng mật khẩu dài hơn, có cả chữ và số.'],
   ["Couldn't create the account. Try again.", 'Không tạo được tài khoản. Hãy thử lại.'],
+  ['Unknown account.', 'Không tìm thấy tài khoản này.'],
+  ['Only staff and sales accounts can be changed here.', 'Ở đây chỉ đổi được tài khoản nhân viên và sale.'],
+  ["Couldn't update the account. Try again.", 'Không cập nhật được tài khoản. Hãy thử lại.'],
 
   // AI
   ['AI is not set up on this server.', 'Máy chủ này chưa thiết lập AI.'],

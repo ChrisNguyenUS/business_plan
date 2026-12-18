@@ -1,7 +1,7 @@
-import { createTeamAccount } from '@/actions/team'
+import { createTeamAccount, setTeamAccountLocked, setTeamAccountPassword } from '@/actions/team'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
-import { parseNewAccount, TEAM_MESSAGES } from '@/lib/team/accounts'
+import { isLocked, parseNewAccount, TEAM_MESSAGES } from '@/lib/team/accounts'
 import { revalidatePath } from 'next/cache'
 import { fakeSupabase, has, type Reply, type Op } from '../lib/deletion/fake-supabase'
 
@@ -36,6 +36,7 @@ function adminClient(reply: (op: Op) => Reply, createResult: unknown) {
     admin: {
       createUser: jest.fn().mockResolvedValue(createResult),
       deleteUser: jest.fn().mockResolvedValue({ error: null }),
+      updateUserById: jest.fn().mockResolvedValue({ data: { user: {} }, error: null }),
     },
   }
   ;(createAdminClient as jest.Mock).mockReturnValue(Object.assign(fake.client, { auth }))
@@ -125,5 +126,62 @@ describe('createTeamAccount', () => {
       expect(admin.auth.admin.deleteUser).toHaveBeenCalledWith(NEW)
     }
     expect(revalidatePath).not.toHaveBeenCalled()
+  })
+})
+
+describe('isLocked', () => {
+  const now = new Date('2026-12-17T00:00:00Z')
+  it('is true only while banned_until is in the future', () => {
+    expect(isLocked('2126-01-01T00:00:00Z', now)).toBe(true)
+    expect(isLocked('2026-01-01T00:00:00Z', now)).toBe(false)
+    expect(isLocked(null, now)).toBe(false)
+    expect(isLocked('garbage', now)).toBe(false)
+  })
+})
+
+describe('setTeamAccountLocked / setTeamAccountPassword', () => {
+  const pw = (password: string) => form({ password })
+
+  it('refuses non-admins before touching the service role', async () => {
+    signedIn('staff')
+    expect(await setTeamAccountLocked(NEW, true)).toEqual({ ok: false, error: 'Only an admin can do this.' })
+    expect(await setTeamAccountPassword(NEW, pw('new-secret'))).toEqual({ ok: false, error: 'Only an admin can do this.' })
+    expect(createAdminClient).not.toHaveBeenCalled()
+  })
+
+  it('refuses a bad id, the admin themself, admins and clients', async () => {
+    signedIn('admin')
+    expect(await setTeamAccountLocked('nope', true)).toEqual({ ok: false, error: TEAM_MESSAGES.unknown })
+    expect(await setTeamAccountLocked(ME, true)).toEqual({ ok: false, error: TEAM_MESSAGES.protectedAccount })
+    for (const role of ['admin', 'client']) {
+      const admin = adminClient(() => ({ data: { role } }), created)
+      expect(await setTeamAccountLocked(NEW, true)).toEqual({ ok: false, error: TEAM_MESSAGES.protectedAccount })
+      expect(await setTeamAccountPassword(NEW, pw('new-secret'))).toEqual({ ok: false, error: TEAM_MESSAGES.protectedAccount })
+      expect(admin.auth.admin.updateUserById).not.toHaveBeenCalled()
+    }
+    const missing = adminClient(() => ({ data: null }), created)
+    expect(await setTeamAccountLocked(NEW, true)).toEqual({ ok: false, error: TEAM_MESSAGES.unknown })
+    expect(missing.auth.admin.updateUserById).not.toHaveBeenCalled()
+  })
+
+  it('bans to lock and lifts the ban to unlock', async () => {
+    signedIn('admin')
+    const admin = adminClient(() => ({ data: { role: 'sales' } }), created)
+    expect(await setTeamAccountLocked(NEW, true)).toEqual({ ok: true, value: null })
+    expect(admin.auth.admin.updateUserById).toHaveBeenLastCalledWith(NEW, { ban_duration: '876000h' })
+    expect(await setTeamAccountLocked(NEW, false)).toEqual({ ok: true, value: null })
+    expect(admin.auth.admin.updateUserById).toHaveBeenLastCalledWith(NEW, { ban_duration: 'none' })
+    expect(revalidatePath).toHaveBeenCalledWith('/team')
+  })
+
+  it('sets a new password after checking its length', async () => {
+    signedIn('admin')
+    const admin = adminClient(() => ({ data: { role: 'staff' } }), created)
+    expect(await setTeamAccountPassword(NEW, pw('short'))).toEqual({ ok: false, error: TEAM_MESSAGES.password })
+    expect(admin.auth.admin.updateUserById).not.toHaveBeenCalled()
+    expect(await setTeamAccountPassword(NEW, pw('new-secret'))).toEqual({ ok: true, value: null })
+    expect(admin.auth.admin.updateUserById).toHaveBeenCalledWith(NEW, { password: 'new-secret' })
+    admin.auth.admin.updateUserById.mockResolvedValueOnce({ data: { user: null }, error: { code: 'weak_password', message: 'weak' } })
+    expect(await setTeamAccountPassword(NEW, pw('new-secret'))).toEqual({ ok: false, error: TEAM_MESSAGES.weakPassword })
   })
 })

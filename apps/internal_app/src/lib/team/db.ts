@@ -1,6 +1,7 @@
 import 'server-only'
 import { createClient } from '@/lib/supabase/server'
-import { LISTED_ROLES, type ListedRole, type TeamMember } from './accounts'
+import { createAdminClient } from '@/lib/supabase/admin'
+import { isLocked, LISTED_ROLES, type ListedRole, type TeamMember } from './accounts'
 
 /**
  * Everyone who signs in to an internal app, for the admin Team page.
@@ -19,7 +20,32 @@ export async function getTeamMembers(): Promise<TeamMember[]> {
     console.error('[team] list failed', error)
     return []
   }
-  return ((data ?? []) as { id: string; full_name: string | null; email: string | null; role: ListedRole; created_at: string | null }[]).map(
-    (row) => ({ id: row.id, fullName: row.full_name, email: row.email, role: row.role, createdAt: row.created_at }),
+  const rows = (data ?? []) as { id: string; full_name: string | null; email: string | null; role: ListedRole; created_at: string | null }[]
+  const locked = await lockStates(rows.map((row) => row.id))
+  return rows.map((row) => ({
+    id: row.id,
+    fullName: row.full_name,
+    email: row.email,
+    role: row.role,
+    createdAt: row.created_at,
+    locked: locked.get(row.id) ?? null,
+  }))
+}
+
+/**
+ * Lock state lives in Supabase Auth (banned_until), which only the service role
+ * reads. One lookup per member, in parallel; the team is a handful of people.
+ */
+async function lockStates(ids: string[]): Promise<Map<string, boolean>> {
+  const states = new Map<string, boolean>()
+  const admin = createAdminClient()
+  if (!admin || ids.length === 0) return states
+  const now = new Date()
+  await Promise.all(
+    ids.map(async (id) => {
+      const { data, error } = await admin.auth.admin.getUserById(id)
+      if (!error && data.user) states.set(id, isLocked(data.user.banned_until, now))
+    }),
   )
+  return states
 }
