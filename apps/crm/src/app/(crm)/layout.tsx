@@ -1,7 +1,7 @@
 import { CrmHeader } from '@/components/layout/CrmHeader'
 import { Toaster } from '@/components/ui/toaster'
-import { createClient } from '@/lib/supabase/server'
-import { DEFAULT_TIMEZONE, getMe } from '@/lib/crm/db'
+import { DEFAULT_TIMEZONE } from '@/lib/crm/db'
+import { currentMe } from '@/lib/auth/session'
 import { memberLabel } from '@/lib/crm/team'
 import { TimeZoneProvider } from '@/components/time/TimeZoneContext'
 import { aiEnabled } from '@/actions/ai-assistant'
@@ -10,7 +10,7 @@ import { AssistantProvider } from '@/components/ai/AssistantProvider'
 export const dynamic = 'force-dynamic'
 
 export default async function CrmLayout({ children }: { children: React.ReactNode }) {
-  const me = await getMe(await createClient())
+  const me = await currentMe()
   const enabled = await aiEnabled()
   const shell = (
     <TimeZoneProvider tz={me?.timezone ?? DEFAULT_TIMEZONE}>

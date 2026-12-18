@@ -1,5 +1,6 @@
 import { createClient } from '@/lib/supabase/server'
-import { DEFAULT_TIMEZONE, getMe, getTeam, reportsData } from '@/lib/crm/db'
+import { DEFAULT_TIMEZONE, reportsData } from '@/lib/crm/db'
+import { currentMe, currentTeam } from '@/lib/auth/session'
 import { parseRange } from '@/lib/crm/overview/range'
 import { byOwner, bySource, closeSummary, funnel, lostReasons, outcomeStats, topicStats } from '@/lib/crm/reports/metrics'
 import { memberLabel, teamNames } from '@/lib/crm/team'
@@ -14,7 +15,7 @@ import { vi } from '@/i18n/vi'
 export default async function ReportsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const sp = await searchParams
   const client = await createClient()
-  const [me, team] = await Promise.all([getMe(client), getTeam(client)])
+  const [me, team] = await Promise.all([currentMe(), currentTeam()])
   const tz = me?.timezone ?? DEFAULT_TIMEZONE
   const range = parseRange(sp, new Date(), tz)
   const isAdmin = me?.role === 'admin'

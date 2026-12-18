@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
-import { getMe, getProspectDetail, getTeam } from '@/lib/crm/db'
+import { getProspectDetail } from '@/lib/crm/db'
+import { currentMe, currentTeam } from '@/lib/auth/session'
 import { ProspectHeader } from '@/components/prospects/ProspectHeader'
 import { ProspectDetailCards } from '@/components/prospects/ProspectDetailCards'
 import { PipelineCard, QuickInfoCard } from '@/components/prospects/PipelineCard'
@@ -15,7 +16,7 @@ export default async function ProspectPage({ params, searchParams }: { params: P
   const [{ id }, { do: open }] = await Promise.all([params, searchParams])
   if (!UUID.test(id)) notFound()
   const client = await createClient()
-  const [detail, team, me] = await Promise.all([getProspectDetail(client, id), getTeam(client), getMe(client)])
+  const [detail, team, me] = await Promise.all([getProspectDetail(client, id), currentTeam(), currentMe()])
   if (!detail) notFound()
   const { prospect, interactions, events, ownerEvents, followUps, noteRevisions, interactionRevisions } = detail
   const openTask = followUps.find((f) => f.status === 'open') ?? null

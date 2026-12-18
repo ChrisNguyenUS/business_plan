@@ -2,7 +2,8 @@ import Link from 'next/link'
 import { Suspense } from 'react'
 import { Plus } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
-import { getMe, getTeam, listProspects } from '@/lib/crm/db'
+import { listProspects } from '@/lib/crm/db'
+import { currentMe, currentTeam } from '@/lib/auth/session'
 import { filterProspects, parseListFilters } from '@/lib/crm/list'
 import { teamNames } from '@/lib/crm/team'
 import { ProspectList } from '@/components/prospects/ProspectList'
@@ -11,7 +12,7 @@ import { vi } from '@/i18n/vi'
 export default async function ProspectsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const filters = parseListFilters(await searchParams)
   const client = await createClient()
-  const [{ rows: all, truncated }, team, me] = await Promise.all([listProspects(client), getTeam(client), getMe(client)])
+  const [{ rows: all, truncated }, team, me] = await Promise.all([listProspects(client), currentTeam(), currentMe()])
   const rows = filterProspects(all, filters, me?.id ?? null, me?.timezone)
 
   return (

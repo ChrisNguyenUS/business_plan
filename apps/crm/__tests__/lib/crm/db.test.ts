@@ -1,5 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { LIST_CAP, applyStageChange, claimRpc, completeFollowUpRpc, convertRpc, findDuplicates, lastQuestions, listOpenFollowUps, listProspects, logInteractionRpc, scheduleFollowUpRpc, setMyTimezoneRpc, updateInteraction } from '@/lib/crm/db'
+import { LIST_CAP, applyStageChange, claimRpc, completeFollowUpRpc, convertRpc, findDuplicates, getMe, lastQuestions, listOpenFollowUps, listProspects, logInteractionRpc, scheduleFollowUpRpc, setMyTimezoneRpc, updateInteraction } from '@/lib/crm/db'
 
 type Call = { op: string; args: unknown[] }
 
@@ -185,5 +185,30 @@ describe('updateInteraction', () => {
     const ok = fake({ data: [{ id: PID }] })
     expect(await updateInteraction(ok.client, PID, patch)).toEqual({ ok: true, value: null })
     expect(ok.calls.find((c) => c.op === 'update')?.args[0]).toEqual(patch)
+  })
+})
+
+describe('getMe', () => {
+  const ME = { id: PID, full_name: 'An', role: 'sales' }
+  function withClaims(sub: string | null) {
+    const { client, calls } = fake({ data: { timezone: 'Asia/Ho_Chi_Minh' } })
+    ;(client as unknown as { auth: unknown }).auth = { getClaims: async () => ({ data: sub ? { claims: { sub } } : null }) }
+    return { client, calls }
+  }
+  it('reuses a team list it is given instead of calling crm_team again', async () => {
+    const { client, calls } = withClaims(PID)
+    const me = await getMe(client, async () => [ME] as never)
+    expect(me).toEqual({ ...ME, timezone: 'Asia/Ho_Chi_Minh' })
+    expect(calls.some((c) => c.op === 'rpc')).toBe(false)
+  })
+  it('reads crm_team itself when no list is given', async () => {
+    const { client, calls } = withClaims(PID)
+    await getMe(client).catch(() => null) // the fake answers every call with the profile row
+    expect(calls.filter((c) => c.op === 'rpc').map((c) => c.args[0])).toEqual(['crm_team'])
+  })
+  it('signed out: no reads', async () => {
+    const { client, calls } = withClaims(null)
+    expect(await getMe(client)).toBeNull()
+    expect(calls).toEqual([])
   })
 })

@@ -1,5 +1,6 @@
 import { createClient } from '@/lib/supabase/server'
-import { DEFAULT_TIMEZONE, getMe, getTeam, overviewData } from '@/lib/crm/db'
+import { DEFAULT_TIMEZONE, overviewData } from '@/lib/crm/db'
+import { currentMe, currentTeam } from '@/lib/auth/session'
 import { parseRange } from '@/lib/crm/overview/range'
 import { followHealth, growth, overviewKpis, performance, pipeline, recentActivity, sources } from '@/lib/crm/overview/metrics'
 import { memberLabel, teamNames } from '@/lib/crm/team'
@@ -20,7 +21,7 @@ import { vi } from '@/i18n/vi'
 export default async function OverviewPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const sp = await searchParams
   const client = await createClient()
-  const [me, team] = await Promise.all([getMe(client), getTeam(client)])
+  const [me, team] = await Promise.all([currentMe(), currentTeam()])
   const tz = me?.timezone ?? DEFAULT_TIMEZONE
   const now = new Date()
   const range = parseRange(sp, now, tz)

@@ -27,13 +27,16 @@ export async function getTeam(client: SupabaseClient): Promise<TeamMember[]> {
 
 export const DEFAULT_TIMEZONE: TimeZone = 'America/Chicago'
 
-/** The caller, with their own time zone (profiles RLS shows a user their own row). */
-export async function getMe(client: SupabaseClient): Promise<Me | null> {
+/**
+ * The caller, with their own time zone (profiles RLS shows a user their own row).
+ * `loadTeam` lets a page reuse a team list it already reads (lib/auth/session.ts).
+ */
+export async function getMe(client: SupabaseClient, loadTeam: () => Promise<TeamMember[]> = () => getTeam(client)): Promise<Me | null> {
   const { data } = await client.auth.getClaims()
   const id = data?.claims?.sub
   if (!id) return null
   const [team, profile] = await Promise.all([
-    getTeam(client),
+    loadTeam(),
     client.from('profiles').select('timezone').eq('id', id).maybeSingle(),
   ])
   const member = team.find((m) => m.id === id)

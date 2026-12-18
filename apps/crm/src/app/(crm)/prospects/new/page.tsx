@@ -1,13 +1,11 @@
 import Link from 'next/link'
 import { ArrowLeft } from 'lucide-react'
-import { createClient } from '@/lib/supabase/server'
-import { getMe, getTeam } from '@/lib/crm/db'
+import { currentMe, currentTeam } from '@/lib/auth/session'
 import { ProspectForm } from '@/components/prospects/ProspectForm'
 import { vi } from '@/i18n/vi'
 
 export default async function NewProspectPage() {
-  const client = await createClient()
-  const [team, me] = await Promise.all([getTeam(client), getMe(client)])
+  const [team, me] = await Promise.all([currentTeam(), currentMe()])
   return (
     <div className="mx-auto flex w-full max-w-[1000px] flex-col gap-6">
       <header className="flex items-start gap-3">

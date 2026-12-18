@@ -1,7 +1,8 @@
 import Link from 'next/link'
 import { CalendarDays, PartyPopper } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
-import { DEFAULT_TIMEZONE, getMe, getTeam, lastQuestions, listOpenFollowUps, listProspects } from '@/lib/crm/db'
+import { DEFAULT_TIMEZONE, lastQuestions, listOpenFollowUps, listProspects } from '@/lib/crm/db'
+import { currentMe, currentTeam } from '@/lib/auth/session'
 import { buildToday, todayKpis } from '@/lib/crm/today'
 import { teamNames } from '@/lib/crm/team'
 import { formatDayLong } from '@/lib/crm/tz'
@@ -14,7 +15,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
   const { scope } = await searchParams
   const client = await createClient()
   const [{ rows: prospects, truncated }, questions, me, openTasks, team] = await Promise.all([
-    listProspects(client), lastQuestions(client), getMe(client), listOpenFollowUps(client), getTeam(client),
+    listProspects(client), lastQuestions(client), currentMe(), listOpenFollowUps(client), currentTeam(),
   ])
   const tz = me?.timezone ?? DEFAULT_TIMEZONE
   const tasks = new Map(openTasks.map((t) => [t.prospect_id, t]))
