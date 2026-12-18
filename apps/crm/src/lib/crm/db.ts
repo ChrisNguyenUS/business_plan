@@ -174,6 +174,13 @@ export async function updateProspect(client: SupabaseClient, id: string, patch: 
   return { ok: true, value: null }
 }
 
+export async function deleteProspectRow(client: SupabaseClient, id: string): Promise<Result<null>> {
+  const { data, error } = await client.from('crm_prospects').delete().eq('id', id).select('id')
+  if (error) return { ok: false, error: dbErrorMessage(error) }
+  if (!data || (data as unknown[]).length === 0) return { ok: false, error: vi.errors.notFound }
+  return { ok: true, value: null }
+}
+
 export async function claimRpc(client: SupabaseClient, id: string): Promise<Result<null>> {
   const { error } = await client.rpc('crm_claim_prospect', { p_prospect_id: id })
   if (error) return { ok: false, error: dbErrorMessage(error) }

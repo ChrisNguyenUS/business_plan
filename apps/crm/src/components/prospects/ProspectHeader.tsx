@@ -10,6 +10,7 @@ import { StagePill } from './StagePill'
 import { OwnerControl } from './OwnerControl'
 import { LogInteractionSheet } from './LogInteractionSheet'
 import { ConvertDialog } from './ConvertDialog'
+import { DeleteProspectButton } from './DeleteProspectButton'
 import { UnsignButton } from './UnsignButton'
 import { ConvertOpenContext } from './PipelineCard'
 import { vi } from '@/i18n/vi'
@@ -61,6 +62,7 @@ export function ProspectHeader({ prospect: p, team, isAdmin, openLog = false, ch
         ) : (
           <ConvertDialog prospect={p} open={convertOpen} onOpenChange={setConvertOpen} onConverted={(r) => setReused(r.already)} />
         )}
+        {isAdmin && p.converted_client_id === null && <DeleteProspectButton prospectId={p.id} />}
       </header>
       {children}
     </ConvertOpenContext.Provider>

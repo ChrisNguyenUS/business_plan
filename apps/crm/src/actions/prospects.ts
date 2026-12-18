@@ -2,7 +2,7 @@
 
 import { refreshProspect as refresh } from './refresh'
 import { createClient } from '@/lib/supabase/server'
-import { applyStageChange, claimRpc, findDuplicates, getMe, insertProspect, updateProspect, scheduleFollowUpRpc } from '@/lib/crm/db'
+import { applyStageChange, deleteProspectRow, claimRpc, findDuplicates, getMe, insertProspect, updateProspect, scheduleFollowUpRpc } from '@/lib/crm/db'
 import { parseProspectInput, parseStageChange, isUuid } from '@/lib/crm/validate'
 import type { ProspectInput, Result } from '@/lib/crm/types'
 import { vi } from '@/i18n/vi'
@@ -65,6 +65,23 @@ export async function unsignProspect(id: string): Promise<Result<null>> {
   if (me?.role !== 'admin') return { ok: false, error: vi.errors.unsignAdminOnly }
   const result = await applyStageChange(client, id, { stage: 'deciding' })
   if (result.ok) refresh(id)
+  return result
+}
+
+/**
+ * Admin only (RLS "admin delete" enforces it too). Interactions, notes history,
+ * follow-ups and stage events go with the prospect (ON DELETE CASCADE). A signed
+ * prospect must be unsigned first so the client link is never dropped silently.
+ */
+export async function deleteProspect(id: string): Promise<Result<null>> {
+  if (!isUuid(id)) return UNKNOWN
+  const client = await createClient()
+  const me = await getMe(client)
+  if (me?.role !== 'admin') return { ok: false, error: vi.errors.deleteAdminOnly }
+  const { data } = await client.from('crm_prospects').select('converted_client_id').eq('id', id).maybeSingle()
+  if ((data as { converted_client_id: string | null } | null)?.converted_client_id) return { ok: false, error: vi.errors.deleteSigned }
+  const result = await deleteProspectRow(client, id)
+  if (result.ok) refresh()
   return result
 }
 
