@@ -23,7 +23,7 @@ export const vi = {
   lostReason: {
     not_eligible: 'Không đủ điều kiện', declined: 'Từ chối', no_response: 'Mất liên lạc', price: 'Chi phí', other: 'Khác',
   },
-  source: { fb_ads: 'Quảng cáo FB', tiktok: 'TikTok', referral: 'Giới thiệu', chatbotx: 'ChatbotX', website: 'Website', other: 'Khác' },
+  source: { fb_ads: 'Quảng cáo FB', tiktok: 'TikTok', referral: 'Giới thiệu', chatbotx: 'ChatbotX', website: 'Website', chris_fb: 'Chris FB', other: 'Khác' },
   residence: { vn: 'Việt Nam', us: 'Mỹ' },
   follow: { red: 'Đỏ', yellow: 'Vàng', ok: 'Xanh', none: '' },
   followCategory: { overdue: 'Quá hạn', today: 'Đến hạn hôm nay', scheduled: 'Đã lên lịch', none: 'Chưa có lịch' },
