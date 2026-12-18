@@ -1,25 +1,18 @@
 'use server'
 
-import { revalidatePath } from 'next/cache'
+import { refreshProspect as refresh } from './refresh'
 import { createClient } from '@/lib/supabase/server'
 import { completeFollowUpRpc, scheduleFollowUpRpc, updateInteraction, updateNotes } from '@/lib/crm/db'
-import { parseInteractionInput } from '@/lib/crm/validate'
+import { parseInteractionInput, isUuid } from '@/lib/crm/validate'
 import type { Result } from '@/lib/crm/types'
 import { vi } from '@/i18n/vi'
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
 const UNKNOWN = { ok: false, error: vi.errors.notFound } as const
 const YEAR_MS = 366 * 86_400_000
 
-function refresh(prospectId: string) {
-  revalidatePath('/today')
-  revalidatePath('/prospects')
-  revalidatePath(`/prospects/${prospectId}`)
-}
-
 /** New or moved follow-up (replaces the open one); dueAt null = "Không hẹn" (cancels it). */
 export async function scheduleFollowUp(prospectId: string, dueAt: string | null, nextAction: string): Promise<Result<null>> {
-  if (!UUID.test(prospectId)) return UNKNOWN
+  if (!isUuid(prospectId)) return UNKNOWN
   if (dueAt !== null && typeof dueAt !== 'string') return { ok: false, error: vi.errors.invalid }
   if (dueAt !== null) {
     const t = new Date(dueAt).getTime()
@@ -35,14 +28,14 @@ export async function scheduleFollowUp(prospectId: string, dueAt: string | null,
 
 /** Done. Never changes the stage. */
 export async function completeFollowUp(prospectId: string, followUpId: string): Promise<Result<null>> {
-  if (!UUID.test(prospectId) || !UUID.test(followUpId)) return UNKNOWN
+  if (!isUuid(prospectId) || !isUuid(followUpId)) return UNKNOWN
   const r = await completeFollowUpRpc(await createClient(), followUpId)
   if (r.ok) refresh(prospectId)
   return r
 }
 
 export async function saveNotes(prospectId: string, notes: string): Promise<Result<null>> {
-  if (!UUID.test(prospectId)) return UNKNOWN
+  if (!isUuid(prospectId)) return UNKNOWN
   if (typeof notes !== 'string') return { ok: false, error: vi.errors.invalid }
   const text = notes.trim()
   if (text.length > 10000) return { ok: false, error: vi.errors.tooLong(10000) }
@@ -53,7 +46,7 @@ export async function saveNotes(prospectId: string, notes: string): Promise<Resu
 
 /** Author or admin (RLS) edits a logged conversation; the old version is kept by the database. */
 export async function editInteraction(prospectId: string, interactionId: string, form: FormData): Promise<Result<null>> {
-  if (!UUID.test(prospectId) || !UUID.test(interactionId)) return UNKNOWN
+  if (!isUuid(prospectId) || !isUuid(interactionId)) return UNKNOWN
   const raw = { ...Object.fromEntries(form), topics: form.getAll('topics') }
   delete (raw as Record<string, unknown>).follow_up_at
   delete (raw as Record<string, unknown>).next_follow_up_on

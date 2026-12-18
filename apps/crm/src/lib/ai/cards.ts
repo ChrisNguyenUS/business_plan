@@ -5,7 +5,7 @@ import { vi } from '@/i18n/vi'
 import { fromZoneInput } from '@/lib/crm/tz'
 import { CHANNELS, LOST_REASONS, OUTCOMES, SOURCES, TOPICS, RESIDENCES } from '@/lib/crm/stages'
 import type { Prospect } from '@/lib/crm/types'
-import { parseInteractionInput, parseProspectInput, parseStageChange } from '@/lib/crm/validate'
+import { parseInteractionInput, parseProspectInput, parseStageChange, isUuid } from '@/lib/crm/validate'
 
 export const CARD_TYPES = ['create_prospect', 'update_prospect', 'log_interaction'] as const
 export type CardType = (typeof CARD_TYPES)[number]
@@ -81,7 +81,6 @@ const TITLES: Record<CardType, string> = {
   log_interaction: vi.ai.cardLog,
 }
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
 const RAW_MAX = 200
 const LIST_KEYS = new Set(['topics', 'children_ages'])
 
@@ -125,7 +124,7 @@ export function toCard(type: CardType, args: Record<string, unknown>, newId: () 
     source = args
     specs = PROSPECT_SPECS
   } else {
-    if (typeof args.prospect_id !== 'string' || !UUID.test(args.prospect_id)) return null
+    if (!isUuid(args.prospect_id)) return null
     prospectId = args.prospect_id
     if (type === 'update_prospect') {
       const fields = record(args.fields)

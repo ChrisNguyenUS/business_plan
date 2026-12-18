@@ -9,12 +9,12 @@ import { NotesCard } from '@/components/prospects/NotesCard'
 import { ActivityFeed } from '@/components/prospects/ActivityFeed'
 import { talkStats } from '@/lib/crm/activity'
 import { vi } from '@/i18n/vi'
+import { isUuid } from '@/lib/crm/validate'
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
 
 export default async function ProspectPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ do?: string }> }) {
   const [{ id }, { do: open }] = await Promise.all([params, searchParams])
-  if (!UUID.test(id)) notFound()
+  if (!isUuid(id)) notFound()
   const client = await createClient()
   const [detail, team, me] = await Promise.all([getProspectDetail(client, id), currentTeam(), currentMe()])
   if (!detail) notFound()

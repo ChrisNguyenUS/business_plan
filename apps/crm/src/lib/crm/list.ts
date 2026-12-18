@@ -4,6 +4,7 @@ import { normalizePhone } from './phone'
 import { isoToDay, zoneDay } from './tz'
 import { isSource, isStage, type Source, type Stage } from './stages'
 import type { Prospect } from './types'
+import { isUuid } from './validate'
 
 /** Only keys and uuids: these travel in the URL. Search text never does. */
 export type ListFilters = {
@@ -19,7 +20,6 @@ export type ListFilters = {
 // Links from before the status chips (?color=red) still land on the matching chip.
 const LEGACY_COLOR: Record<string, FollowFilter> = { red: 'overdue', yellow: 'today' }
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
 const one = (v: string | string[] | undefined) => (typeof v === 'string' ? v : undefined)
 
 /**
@@ -45,7 +45,7 @@ export function parseListFilters(sp: Record<string, string | string[] | undefine
   const follow = one(sp.follow) ?? LEGACY_COLOR[one(sp.color) ?? '']
   return {
     stage: isStage(one(sp.stage)) ? (one(sp.stage) as Stage) : null,
-    owner: owner === 'me' || owner === 'none' || (owner && UUID.test(owner)) ? owner : null,
+    owner: owner === 'me' || owner === 'none' || (owner && isUuid(owner)) ? owner : null,
     follow: isFollowFilter(follow) ? follow : null,
     source: isSource(one(sp.source)) ? (one(sp.source) as Source) : null,
     created: createdRange(one(sp.from), one(sp.to)),

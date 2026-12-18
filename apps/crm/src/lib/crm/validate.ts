@@ -9,6 +9,11 @@ import type { ConvertInput, DependentInput, InteractionInput, ProspectInput, Res
 export type FormLike = Record<string, unknown>
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
+
+/** A database id (uuid v1–8). The one check every action, page and AI tool uses. */
+export function isUuid(v: unknown): v is string {
+  return typeof v === 'string' && UUID.test(v)
+}
 const SKEW_MS = 5 * 60 * 1000
 const FOLLOW_UP_MAX_DAYS = 365
 
@@ -87,7 +92,7 @@ export function parseProspectInput(raw: FormLike): Result<ProspectInput> {
   const source = text(raw.source)
   if (source !== null && !isSource(source)) e.source = vi.errors.invalid
   const owner_id = text(raw.owner_id)
-  if (owner_id !== null && !UUID.test(owner_id)) e.owner_id = vi.errors.invalid
+  if (owner_id !== null && !isUuid(owner_id)) e.owner_id = vi.errors.invalid
 
   const phone = limited(e, 'phone', text(raw.phone), 40)
   if (phone !== null && !e.phone && !isPhone(phone)) e.phone = vi.errors.phone

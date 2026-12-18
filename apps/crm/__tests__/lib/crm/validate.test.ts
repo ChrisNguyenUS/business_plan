@@ -1,5 +1,5 @@
 // apps/crm/__tests__/lib/crm/validate.test.ts
-import { parseConvertInput, parseInteractionInput, parseProspectInput, parseStageChange } from '@/lib/crm/validate'
+import { isUuid, parseConvertInput, parseInteractionInput, parseProspectInput, parseStageChange } from '@/lib/crm/validate'
 
 const NOW = new Date('2026-12-15T16:00:00Z')
 const OWNER = '11111111-1111-4111-8111-111111111111'
@@ -198,5 +198,15 @@ describe('parseConvertInput — dependents (043)', () => {
   })
   it('no field means no dependents', () => {
     expect(parseConvertInput(base, NOW)).toMatchObject({ ok: true, value: { dependents: [] } })
+  })
+})
+
+describe('isUuid', () => {
+  it('accepts a database id and nothing else', () => {
+    expect(isUuid('11111111-1111-4111-8111-111111111111')).toBe(true)
+    expect(isUuid('11111111-1111-4111-8111-11111111111')).toBe(false)
+    expect(isUuid("1' or 1=1")).toBe(false)
+    expect(isUuid(null)).toBe(false)
+    expect(isUuid(42)).toBe(false)
   })
 })

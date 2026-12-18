@@ -11,6 +11,7 @@ import { prospectText, searchText, todayText } from './context'
 import type { ToolCall, ToolChatMessage, ToolCompletion, ToolDefinition } from './openrouter'
 import { assistantSystemPrompt } from './prompt'
 import { NOTE_STEPS_TOOL, TOOL_DEFINITIONS, isMetaTool, isReadTool, isWriteTool } from './tools'
+import { isUuid } from '@/lib/crm/validate'
 
 export const MAX_MESSAGE_CHARS = 2000
 export const MAX_TURNS = 16
@@ -91,7 +92,6 @@ const clip = (s: string) => (s.length > MAX_RESULT_CHARS ? `${s.slice(0, MAX_RES
 /** Stored text is data: a stored '</data>' must not end the wrapper early. */
 const wrap = (text: string) => `<data>\n${clip(text.replace(/</g, '‹'))}\n</data>`
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
 const NO_PROSPECT = 'Không có khách này.'
 
 async function runRead(deps: AssistantDeps, session: Session, call: ToolCall): Promise<string> {
@@ -103,7 +103,7 @@ async function runRead(deps: AssistantDeps, session: Session, call: ToolCall): P
     return wrap(searchText(searchProspects(rows, args.query).slice(0, 10), team, now, session.tz))
   }
   if (call.name === 'get_prospect') {
-    if (typeof args.prospect_id !== 'string' || !UUID.test(args.prospect_id)) return NO_PROSPECT
+    if (!isUuid(args.prospect_id)) return NO_PROSPECT
     const [detail, team] = await Promise.all([deps.getDetail(args.prospect_id), deps.team()])
     return detail ? wrap(prospectText(detail, team, now, session.tz)) : NO_PROSPECT
   }
