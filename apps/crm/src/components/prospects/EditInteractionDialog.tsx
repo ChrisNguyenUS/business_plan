@@ -11,6 +11,7 @@ import { fromZoneInput, zoneInputValue } from '@/lib/crm/tz'
 import type { Interaction } from '@/lib/crm/types'
 import { talked } from '@/lib/crm/log-stage'
 import { vi } from '@/i18n/vi'
+import { actionErrorMessage } from '@/lib/crm/action-error'
 
 const field = 'min-h-10 w-full rounded-lg border border-neutral-200 bg-white px-3 text-base'
 const chip = 'has-[:checked]:border-brand-600 has-[:checked]:bg-brand-50 has-[:checked]:text-brand-700'
@@ -47,8 +48,8 @@ export function EditInteractionDialog({ row, open, onOpenChange }: { row: Intera
                 }
                 onOpenChange(false)
                 toast('success', vi.activity.saved)
-              } catch {
-                setError(vi.errors.network)
+              } catch (e) {
+                setError(actionErrorMessage(e))
               }
             })
           }}

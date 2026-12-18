@@ -14,6 +14,7 @@ import { RESIDENCES, SOURCES } from '@/lib/crm/stages'
 import type { Prospect, TeamMember } from '@/lib/crm/types'
 import { parseProspectInput } from '@/lib/crm/validate'
 import { vi } from '@/i18n/vi'
+import { actionErrorMessage } from '@/lib/crm/action-error'
 import { OwnerPicker } from './OwnerPicker'
 
 const MAX_CHILDREN = 15 // same cap as parseProspectInput
@@ -229,9 +230,9 @@ export function ProspectForm({ mode, team, meId, isAdmin, initial, onDone }: { m
         toast('success', mode === 'new' ? vi.form.saved : vi.form.savedEdit)
         if (mode === 'new' && result.value && 'id' in result.value) router.push(`/prospects/${result.value.id}`)
         else onDone?.()
-      } catch {
-        setError(vi.errors.network) // what was typed stays in the form
-        toast('error', vi.errors.network)
+      } catch (e) {
+        setError(actionErrorMessage(e)) // what was typed stays in the form
+        toast('error', actionErrorMessage(e))
       }
     })
   }

@@ -3,6 +3,7 @@
 import { useState, useTransition } from 'react'
 import { unsignProspect } from '@/actions/prospects'
 import { vi } from '@/i18n/vi'
+import { actionErrorMessage } from '@/lib/crm/action-error'
 
 /** Two taps on purpose: the first explains, the second does it. Admin only (server re-checks). */
 export function UnsignButton({ prospectId }: { prospectId: string }) {
@@ -27,8 +28,8 @@ export function UnsignButton({ prospectId }: { prospectId: string }) {
                 const r = await unsignProspect(prospectId)
                 if (!r.ok) setError(r.error)
                 else setConfirming(false)
-              } catch {
-                setError(vi.errors.network)
+              } catch (e) {
+                setError(actionErrorMessage(e))
               }
             })
           }

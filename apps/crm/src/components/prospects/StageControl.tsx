@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button'
 import { StageFields, hasBadAppointment } from './StageFields'
 import type { Prospect } from '@/lib/crm/types'
 import { vi } from '@/i18n/vi'
+import { actionErrorMessage } from '@/lib/crm/action-error'
 
 export function StageControl({ prospect, onPickSigned }: { prospect: Prospect; onPickSigned: () => void }) {
   const [open, setOpen] = useState(false)
@@ -40,8 +41,8 @@ export function StageControl({ prospect, onPickSigned }: { prospect: Prospect; o
               return
             }
             setOpen(false)
-          } catch {
-            setError(vi.errors.network)
+          } catch (e) {
+            setError(actionErrorMessage(e))
           }
         })
       }}

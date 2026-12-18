@@ -7,6 +7,7 @@ import { Dialog, DialogContent } from '@/components/ui/dialog'
 import type { ConvertResult, Prospect } from '@/lib/crm/types'
 import { MAX_DEPENDENTS } from '@/lib/crm/validate'
 import { vi } from '@/i18n/vi'
+import { actionErrorMessage } from '@/lib/crm/action-error'
 
 const field = 'min-h-11 w-full rounded-md border bg-white px-3 text-base'
 
@@ -49,8 +50,8 @@ export function ConvertDialog({ prospect, open, onOpenChange, onConverted }: { p
                 }
                 onConverted(r.value)
                 onOpenChange(false)
-              } catch {
-                setError(vi.errors.network)
+              } catch (e) {
+                setError(actionErrorMessage(e))
               }
             })
           }}

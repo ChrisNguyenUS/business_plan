@@ -14,6 +14,7 @@ import { outcomeDefaults, resolveLogStage, talked, type FollowUpChoice } from '@
 import { isTimeMissing } from '@/lib/crm/time-input'
 import { StageFields, hasBadAppointment } from './StageFields'
 import { vi } from '@/i18n/vi'
+import { actionErrorMessage } from '@/lib/crm/action-error'
 
 const field = 'min-h-11 w-full rounded-lg border border-neutral-200 bg-white px-3 text-base'
 const chip = 'has-[:checked]:border-brand-600 has-[:checked]:bg-brand-50 has-[:checked]:text-brand-700 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-300'
@@ -144,8 +145,8 @@ export function LogInteractionSheet({ prospectId, stage, onPickSigned, startOpen
             reset()
             toast('success', vi.log.saved)
             if (thenConvert) onPickSigned()
-          } catch {
-            setError(vi.errors.network) // keep what was typed
+          } catch (e) {
+            setError(actionErrorMessage(e)) // keep what was typed
           }
         })
       }}

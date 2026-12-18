@@ -4,6 +4,7 @@ import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { deleteProspect } from '@/actions/prospects'
 import { vi } from '@/i18n/vi'
+import { actionErrorMessage } from '@/lib/crm/action-error'
 
 /** Two taps on purpose: the first explains, the second deletes. Admin only (server re-checks). */
 export function DeleteProspectButton({ prospectId }: { prospectId: string }) {
@@ -29,8 +30,8 @@ export function DeleteProspectButton({ prospectId }: { prospectId: string }) {
                 const r = await deleteProspect(prospectId)
                 if (!r.ok) setError(r.error)
                 else router.replace('/prospects')
-              } catch {
-                setError(vi.errors.network)
+              } catch (e) {
+                setError(actionErrorMessage(e))
               }
             })
           }

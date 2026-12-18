@@ -7,6 +7,7 @@ import type { AssistantCard } from '@/lib/ai/cards'
 import type { Created } from '@/lib/ai/confirm'
 import { continueMessage, shouldAutoContinue } from '@/lib/ai/continue'
 import { vi } from '@/i18n/vi'
+import { actionErrorMessage } from '@/lib/crm/action-error'
 import { AssistantSheet } from './AssistantSheet'
 
 // One assistant for the whole app. The conversation lives here (not in the sheet), so closing
@@ -101,8 +102,8 @@ export function AssistantProvider({ children }: { children: React.ReactNode }) {
         const { reply, cards, remaining } = result.value
         commit((t) => [...t, { id: nextId(), role: 'assistant', content: reply, cards, remaining }])
       }
-    } catch {
-      setError(vi.ai.failed)
+    } catch (e) {
+      setError(actionErrorMessage(e, vi.ai.failed))
     } finally {
       busyRef.current = false
       setBusy(false)
@@ -145,8 +146,8 @@ export function AssistantProvider({ children }: { children: React.ReactNode }) {
         } else {
           setCardStates((s) => ({ ...s, [card.id]: { status: 'error', message: result.error, fieldErrors: result.fieldErrors } }))
         }
-      } catch {
-        setCardStates((s) => ({ ...s, [card.id]: { status: 'error', message: vi.ai.failed } }))
+      } catch (e) {
+        setCardStates((s) => ({ ...s, [card.id]: { status: 'error', message: actionErrorMessage(e, vi.ai.failed) } }))
       }
       if (saved === null) return
 

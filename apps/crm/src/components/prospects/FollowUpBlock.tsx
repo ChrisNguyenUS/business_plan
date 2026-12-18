@@ -10,6 +10,7 @@ import { FOLLOW_UP_TIME, QUICK_FOLLOW_UPS, formatDayLong, formatTime, fromZoneIn
 import type { FollowUpTask, TeamMember } from '@/lib/crm/types'
 import { memberLabel } from '@/lib/crm/team'
 import { vi } from '@/i18n/vi'
+import { actionErrorMessage } from '@/lib/crm/action-error'
 
 const field = 'min-h-10 w-full rounded-lg border border-neutral-200 bg-white px-3 text-sm'
 const TONE = {
@@ -49,8 +50,8 @@ export function FollowUpBlock({ prospectId, task, team, closed, startEditing = f
         if (!r.ok) return setError(r.error ?? vi.errors.generic)
         close()
         toast('success', success)
-      } catch {
-        setError(vi.errors.network)
+      } catch (e) {
+        setError(actionErrorMessage(e))
       }
     })
   }

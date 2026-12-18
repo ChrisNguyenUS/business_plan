@@ -11,6 +11,7 @@ import { formatShort } from '@/lib/crm/tz'
 import type { NoteRevision, Prospect, TeamMember } from '@/lib/crm/types'
 import { memberName } from './FollowUpBlock'
 import { vi } from '@/i18n/vi'
+import { actionErrorMessage } from '@/lib/crm/action-error'
 
 /** "Ghi chú khách hàng": edited in place; every earlier text is kept by the database (041). */
 export function NotesCard({ prospect: p, revisions, team, readOnly }: { prospect: Prospect; revisions: NoteRevision[]; team: TeamMember[]; readOnly: boolean }) {
@@ -30,8 +31,8 @@ export function NotesCard({ prospect: p, revisions, team, readOnly }: { prospect
         if (!r.ok) return setError(r.error)
         setEditing(false)
         toast('success', vi.notes.saved)
-      } catch {
-        setError(vi.errors.network)
+      } catch (e) {
+        setError(actionErrorMessage(e))
       }
     })
   }

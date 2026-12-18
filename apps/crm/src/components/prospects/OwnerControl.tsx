@@ -7,6 +7,7 @@ import type { Result, TeamMember } from '@/lib/crm/types'
 import { Avatar } from './Avatar'
 import { memberLabel } from '@/lib/crm/team'
 import { vi } from '@/i18n/vi'
+import { actionErrorMessage } from '@/lib/crm/action-error'
 
 /**
  * Admin: always a select (anyone or "Chưa ai nhận").
@@ -22,8 +23,8 @@ export function OwnerControl({ prospectId, ownerId, team, isAdmin }: { prospectI
       try {
         const r = await action()
         if (!r.ok) setError(r.error)
-      } catch {
-        setError(vi.errors.network)
+      } catch (e) {
+        setError(actionErrorMessage(e))
       }
     })
   const owner = team.find((m) => m.id === ownerId)

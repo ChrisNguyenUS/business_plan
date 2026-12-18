@@ -8,6 +8,7 @@ import { TIMEZONES, type TimeZone } from '@/lib/crm/stages'
 import { toast } from '@/components/ui/toaster'
 import { useTimeZone } from './TimeZoneContext'
 import { vi } from '@/i18n/vi'
+import { actionErrorMessage } from '@/lib/crm/action-error'
 
 /** Each staff member picks the zone every time in the CRM is shown and typed in. */
 export function TimeZoneSelect({ className = '', compact = false }: { className?: string; compact?: boolean }) {
@@ -25,9 +26,13 @@ export function TimeZoneSelect({ className = '', compact = false }: { className?
         onChange={(e) => {
           const next = e.target.value as TimeZone
           startTransition(async () => {
-            const r = await setMyTimezone(next)
-            if (!r.ok) toast('error', r.error)
-            else router.refresh()
+            try {
+              const r = await setMyTimezone(next)
+              if (!r.ok) toast('error', r.error)
+              else router.refresh()
+            } catch (err) {
+              toast('error', actionErrorMessage(err))
+            }
           })
         }}
         className="min-h-9 min-w-0 flex-1 rounded-md border border-neutral-200 bg-white px-2 text-xs text-neutral-700"
