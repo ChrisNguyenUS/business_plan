@@ -14,7 +14,7 @@ import { actionErrorMessage } from '@/lib/crm/action-error'
  * Sale: unowned → "Nhận khách" (atomic claim); owned → just the name.
  * The database enforces the same rule (crm_guard_owner).
  */
-export function OwnerControl({ prospectId, ownerId, team, isAdmin }: { prospectId: string; ownerId: string | null; team: TeamMember[]; isAdmin: boolean }) {
+export function OwnerControl({ prospectId, ownerId, team, isAdmin, showLabel = true }: { prospectId: string; ownerId: string | null; team: TeamMember[]; isAdmin: boolean; showLabel?: boolean }) {
   const [pending, startTransition] = useTransition()
   const [error, setError] = useState('')
   const run = (action: () => Promise<Result<null>>) =>
@@ -52,7 +52,7 @@ export function OwnerControl({ prospectId, ownerId, team, isAdmin }: { prospectI
   } else {
     control = (
       <span className="flex items-center gap-1.5 text-sm text-neutral-600">
-        {vi.list.owner}: <Avatar name={memberLabel(owner)} /> {memberLabel(owner)}
+        {showLabel && `${vi.list.owner}: `}<Avatar name={memberLabel(owner)} /> {memberLabel(owner)}
       </span>
     )
   }

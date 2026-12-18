@@ -5,14 +5,15 @@ import { DropdownMenu } from 'radix-ui'
 import type { LucideIcon } from 'lucide-react'
 import {
   ArrowRight, CalendarCheck, CalendarClock, CalendarX, ChevronDown, ChevronUp, History, Info, Layers, MessageCircle,
-  MessagesSquare, MoreHorizontal, Pencil, Phone, SquarePen, UserCheck, UserPlus, Users,
+  MessagesSquare, MoreHorizontal, Pencil, PencilLine, Phone, SquarePen, UserCheck, UserPlus, Users,
 } from 'lucide-react'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
 import { Tip } from '@/components/ui/tip'
 import { useTimeZone } from '@/components/time/TimeZoneContext'
 import { ACTIVITY_FILTERS, buildActivity, filterActivity, isClaim, type ActivityFilter, type ActivityItem } from '@/lib/crm/activity'
 import { formatShort } from '@/lib/crm/tz'
-import type { FollowUpTask, Interaction, InteractionRevision, NoteRevision, OwnerEvent, StageEvent, TeamMember } from '@/lib/crm/types'
+import { editLines, editSection } from '@/lib/crm/edits'
+import type { FollowUpTask, Interaction, InteractionRevision, NoteRevision, OwnerEvent, ProspectEdit, StageEvent, TeamMember } from '@/lib/crm/types'
 import { EditInteractionDialog } from './EditInteractionDialog'
 import { memberName } from './FollowUpBlock'
 import { StagePill } from './StagePill'
@@ -41,6 +42,7 @@ function itemIcon(item: ActivityItem): LucideIcon {
     case 'created': return UserPlus
     case 'owner': return UserCheck
     case 'note': return SquarePen
+    case 'edit': return PencilLine
     case 'follow_up': return item.event === 'scheduled' ? CalendarClock : item.event === 'done' ? CalendarCheck : CalendarX
   }
 }
@@ -68,6 +70,7 @@ type Props = {
   interactions: Interaction[]
   events: StageEvent[]
   ownerEvents?: OwnerEvent[]
+  edits?: ProspectEdit[]
   followUps: FollowUpTask[]
   noteRevisions: NoteRevision[]
   interactionRevisions: InteractionRevision[]
@@ -106,6 +109,7 @@ export function ActivityFeed(props: Props) {
       case 'created': return t.created
       case 'owner': return isClaim(item.row) ? t.claim : t.owner
       case 'note': return t.note
+      case 'edit': return t.edit
       case 'follow_up': return t[item.event]
     }
   }
@@ -113,6 +117,10 @@ export function ActivityFeed(props: Props) {
   function badge(item: ActivityItem): React.ReactNode {
     if (item.kind === 'talk')
       return <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${OUTCOME_TONE[item.row.outcome]}`}>{vi.outcome[item.row.outcome]}</span>
+    if (item.kind === 'edit') {
+      const section = editSection(item.row)
+      return section ? <span className="rounded-full bg-neutral-100 px-2 py-0.5 text-xs text-neutral-600">{vi.edits.sections[section]}</span> : null
+    }
     if (item.kind === 'stage')
       return (
         <span className="flex items-center gap-1.5">
@@ -141,6 +149,17 @@ export function ActivityFeed(props: Props) {
         return item.row.notes ? <SubRow><span className="font-medium text-neutral-800">{vi.activity.oldNotes}: </span>{item.row.notes}</SubRow> : null
       case 'follow_up':
         return item.event === 'scheduled' ? <FollowUpLine f={item.row} when={when} /> : null
+      case 'edit': {
+        const lines = editLines(item.row)
+        return (
+          <SubRow>
+            {lines.slice(0, 2).map((l) => (
+              <span key={l.field} className="block truncate"><span className="font-medium text-neutral-800">{l.label}:</span> {l.from} → {l.to}</span>
+            ))}
+            {lines.length > 2 && <span className="block text-neutral-500">{vi.edits.more(lines.length - 2)}</span>}
+          </SubRow>
+        )
+      }
       case 'owner': {
         if (isClaim(item.row)) return null
         const name = (id: string | null) => (id === null ? vi.activity.unassigned : who(id))
@@ -151,7 +170,7 @@ export function ActivityFeed(props: Props) {
     }
   }
 
-  const hasDetail = (item: ActivityItem) => item.kind === 'talk' || (item.kind === 'note' && !!item.row.notes)
+  const hasDetail = (item: ActivityItem) => item.kind === 'talk' || item.kind === 'edit' || (item.kind === 'note' && !!item.row.notes)
 
   function row(item: ActivityItem, last: boolean) {
     const Icon = itemIcon(item)
@@ -262,6 +281,19 @@ export function ActivityFeed(props: Props) {
       <Dialog open={detail !== null} onOpenChange={(o) => { if (!o) setDetail(null) }}>
         <DialogContent title={vi.activity.detailTitle} className="max-h-[80dvh] max-w-lg overflow-y-auto">
           {detail?.kind === 'talk' && <TalkDetail r={detail.row} followUp={detail.followUp} who={who} when={when} />}
+          {detail?.kind === 'edit' && (
+            <div className="flex flex-col gap-3 text-sm">
+              <p className="text-xs text-neutral-500">{when(detail.at)} · {vi.activity.byLine(who(detail.by))}</p>
+              <ul className="flex flex-col gap-2">
+                {editLines(detail.row).map((l) => (
+                  <li key={l.field} className="rounded-lg bg-neutral-50 p-3">
+                    <p className="font-medium">{l.label}</p>
+                    <p className="mt-1 whitespace-pre-wrap text-neutral-700"><span className="text-neutral-500 line-through">{l.from}</span> → {l.to}</p>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
           {detail?.kind === 'note' && (
             <div className="flex flex-col gap-2 text-sm">
               <p className="text-xs text-neutral-500">{when(detail.at)} · {vi.activity.byLine(who(detail.by))}</p>

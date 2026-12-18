@@ -3,9 +3,14 @@ import { createClient } from '@/lib/supabase/server'
 import { getProspectDetail } from '@/lib/crm/db'
 import { currentMe, currentTeam } from '@/lib/auth/session'
 import { ProspectHeader } from '@/components/prospects/ProspectHeader'
-import { ProspectDetailCards } from '@/components/prospects/ProspectDetailCards'
 import { PipelineCard, QuickInfoCard } from '@/components/prospects/PipelineCard'
-import { NotesCard } from '@/components/prospects/NotesCard'
+import { CustomerContactCard } from '@/components/prospects/detail/CustomerContactCard'
+import { LeadSourceCard } from '@/components/prospects/detail/LeadSourceCard'
+import { CustomerFamilyCard } from '@/components/prospects/detail/CustomerFamilyCard'
+import { CustomerNotesCard } from '@/components/prospects/detail/CustomerNotesCard'
+import { DetailTabs } from '@/components/prospects/detail/DetailTabs'
+import { chicagoDay } from '@/lib/followup/status'
+import { dayToIso } from '@/lib/crm/tz'
 import { ActivityFeed } from '@/components/prospects/ActivityFeed'
 import { talkStats } from '@/lib/crm/activity'
 import { vi } from '@/i18n/vi'
@@ -18,10 +23,12 @@ export default async function ProspectPage({ params, searchParams }: { params: P
   const client = await createClient()
   const [detail, team, me] = await Promise.all([getProspectDetail(client, id), currentTeam(), currentMe()])
   if (!detail) notFound()
-  const { prospect, interactions, events, ownerEvents, followUps, noteRevisions, interactionRevisions } = detail
+  const { prospect, interactions, events, ownerEvents, followUps, noteRevisions, interactionRevisions, edits } = detail
   const openTask = followUps.find((f) => f.status === 'open') ?? null
   const stats = talkStats(interactions)
-  const nowIso = new Date().toISOString() // one clock for server and client render
+  const now = new Date()
+  const nowIso = now.toISOString() // one clock for server and client render
+  const today = dayToIso(chicagoDay(now)) // Chicago date for children's ages
   const converted = prospect.converted_client_id !== null
   const isAdmin = me?.role === 'admin'
 
@@ -29,14 +36,19 @@ export default async function ProspectPage({ params, searchParams }: { params: P
     <div className="flex flex-col gap-4 pb-20 md:pb-0">
       <ProspectHeader prospect={prospect} team={team} isAdmin={isAdmin} openLog={open === 'log'}>
         {converted && <p className="text-sm text-neutral-500">{vi.detail.convertedNote}</p>}
-        <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2">
-          <div className="flex flex-col gap-4">
-            <ProspectDetailCards prospect={prospect} team={team} meId={me?.id ?? null} isAdmin={isAdmin} readOnly={converted} />
-            <NotesCard prospect={prospect} revisions={noteRevisions} team={team} readOnly={converted} />
-          </div>
-          <div className="flex flex-col gap-4">
+        <DetailTabs
+          initial={open === 'followup' ? 'pipeline' : 'info'}
+          info={<>
+            <CustomerContactCard prospect={prospect} readOnly={converted} />
+            <LeadSourceCard prospect={prospect} team={team} isAdmin={isAdmin} readOnly={converted} />
+            <CustomerFamilyCard prospect={prospect} readOnly={converted} today={today} />
+            <CustomerNotesCard prospect={prospect} revisions={noteRevisions} team={team} readOnly={converted} />
+          </>}
+          pipeline={<>
             <PipelineCard prospect={prospect} task={openTask} team={team} openSchedule={open === 'followup'} nowIso={nowIso} />
             <QuickInfoCard total={stats.total} last={stats.last} task={openTask} />
+          </>}
+          activity={
             <ActivityFeed
               interactions={interactions}
               events={events}
@@ -44,12 +56,13 @@ export default async function ProspectPage({ params, searchParams }: { params: P
               followUps={followUps}
               noteRevisions={noteRevisions}
               interactionRevisions={interactionRevisions}
+              edits={edits}
               team={team}
               meId={me?.id ?? null}
               isAdmin={isAdmin}
             />
-          </div>
-        </div>
+          }
+        />
       </ProspectHeader>
     </div>
   )
