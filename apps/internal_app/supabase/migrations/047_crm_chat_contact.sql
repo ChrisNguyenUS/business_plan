@@ -27,6 +27,12 @@ ALTER TABLE public.crm_messages
   ADD COLUMN sent_by uuid REFERENCES public.profiles(id) ON DELETE SET NULL;
 CREATE INDEX crm_messages_sent_by_idx ON public.crm_messages (sent_by);
 
+-- Bring existing rows to the new rule (no-op on prod today, kept for correctness).
+UPDATE public.crm_prospects
+   SET last_contacted_at = last_human_reply_at
+ WHERE last_human_reply_at IS NOT NULL
+   AND (last_contacted_at IS NULL OR last_human_reply_at > last_contacted_at);
+
 -- ── interactions trigger function ────────────────────────────────────────
 CREATE OR REPLACE FUNCTION public.crm_touch_last_contacted()
 RETURNS trigger
@@ -94,6 +100,38 @@ BEGIN
     END IF;
   END IF;
 
+  -- sent_by marks a message the CRM itself sent. Checked here, before the lock and any cast:
+  -- a string in uuid shape (JSON null = absent), on an outbound 'user' message, by an admin/sales profile.
+  IF EXISTS (
+    SELECT 1
+      FROM jsonb_array_elements(p -> 'messages') AS e(j)
+     WHERE jsonb_typeof(e.j -> 'sent_by') IS NOT NULL
+       AND jsonb_typeof(e.j -> 'sent_by') <> 'null'
+       AND (jsonb_typeof(e.j -> 'sent_by') <> 'string'
+            OR (e.j ->> 'sent_by') !~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$')
+  ) THEN
+    RAISE EXCEPTION 'crm_ingest_invalid' USING ERRCODE = 'check_violation';
+  END IF;
+  IF EXISTS (
+    SELECT 1
+      FROM jsonb_to_recordset(p -> 'messages') AS m(direction text, sender_type text, sent_by uuid)
+     WHERE m.sent_by IS NOT NULL
+       AND (m.direction <> 'out' OR m.sender_type <> 'user')
+  ) THEN
+    RAISE EXCEPTION 'crm_ingest_invalid' USING ERRCODE = 'check_violation';
+  END IF;
+  IF EXISTS (
+    SELECT 1
+      FROM jsonb_to_recordset(p -> 'messages') AS m(sent_by uuid)
+     WHERE m.sent_by IS NOT NULL
+       AND NOT EXISTS (
+             SELECT 1 FROM public.profiles pf
+              WHERE pf.id = m.sent_by AND pf.role IN ('admin', 'sales')
+           )
+  ) THEN
+    RAISE EXCEPTION 'crm_ingest_invalid' USING ERRCODE = 'check_violation';
+  END IF;
+
   -- Two batches for the same contact must not both create a prospect.
   PERFORM pg_advisory_xact_lock(hashtext('chatbotx:' || v_contact_id));
 
@@ -148,27 +186,6 @@ BEGIN
     RETURNING id INTO v_link_id;
   END IF;
 
-  -- sent_by marks a message the CRM itself sent: it must be a human reply by an admin/sales user.
-  IF EXISTS (
-    SELECT 1
-      FROM jsonb_to_recordset(p -> 'messages') AS m(direction text, sender_type text, sent_by uuid)
-     WHERE m.sent_by IS NOT NULL
-       AND (m.direction <> 'out' OR m.sender_type <> 'user')
-  ) THEN
-    RAISE EXCEPTION 'crm_ingest_invalid' USING ERRCODE = 'check_violation';
-  END IF;
-  IF EXISTS (
-    SELECT 1
-      FROM jsonb_to_recordset(p -> 'messages') AS m(sent_by uuid)
-     WHERE m.sent_by IS NOT NULL
-       AND NOT EXISTS (
-             SELECT 1 FROM public.profiles pf
-              WHERE pf.id = m.sent_by AND pf.role IN ('admin', 'sales')
-           )
-  ) THEN
-    RAISE EXCEPTION 'crm_ingest_invalid' USING ERRCODE = 'check_violation';
-  END IF;
-
   -- DISTINCT ON: one row per external id, or ON CONFLICT DO UPDATE would hit a row twice
   -- (the copy carrying sent_by wins). If sync stored a CRM send first (sender 'api', no
   -- sent_by), the conflict branch relabels it. 'inserted' counts only new rows:
@@ -187,7 +204,7 @@ BEGIN
              sent_at            timestamptz,
              sent_by            uuid
            )
-     ORDER BY m.external_id, (m.sent_by IS NOT NULL) DESC
+     ORDER BY m.external_id, (m.sent_by IS NOT NULL) DESC, m.sent_by, m.sent_at DESC
   ), up AS (
     INSERT INTO public.crm_messages (
       channel_link_id, provider, external_message_id, external_conversation_id, channel,
@@ -200,6 +217,10 @@ BEGIN
     ON CONFLICT (provider, external_message_id) DO UPDATE
       SET sent_by = EXCLUDED.sent_by, sender_type = 'user'
       WHERE crm_messages.sent_by IS NULL AND EXCLUDED.sent_by IS NOT NULL
+        AND crm_messages.channel_link_id = EXCLUDED.channel_link_id
+        AND crm_messages.direction = 'out'
+        AND crm_messages.sender_type IN ('api', 'user')
+    -- xmax = 0 is the standard Postgres idiom for "row was inserted, not updated".
     RETURNING (xmax = 0) AS is_new
   )
   SELECT count(*) FILTER (WHERE is_new) INTO v_inserted FROM up;

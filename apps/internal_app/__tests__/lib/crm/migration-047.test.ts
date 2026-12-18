@@ -139,3 +139,32 @@ describe('migration 047 crm_move_channel_link', () => {
     expect(x).toMatch(/last_contacted_at\s*=\s*GREATEST\(s\.reached_at, s\.human_at\)/)
   })
 })
+
+describe('migration 047 review fixes', () => {
+  const b = () => fn('crm_ingest_chat')
+  it('inserts sent_by and guards the relabel', () => {
+    expect(b()).toMatch(/sender_type, sender_external_id, body, attachments, sent_at, sent_by\s*\)/)
+    const w = /ON CONFLICT \(provider[\s\S]*?RETURNING/.exec(b())![0]
+    expect(w).toMatch(/crm_messages\.channel_link_id = EXCLUDED\.channel_link_id/)
+    expect(w).toMatch(/crm_messages\.direction = 'out'/)
+    expect(w).toMatch(/crm_messages\.sender_type IN \('api', 'user'\)/)
+  })
+  it('dedupes deterministically', () => {
+    expect(b()).toMatch(/ORDER BY m\.external_id, \(m\.sent_by IS NOT NULL\) DESC, m\.sent_by, m\.sent_at DESC/)
+  })
+  it('validates sent_by shape and all sent_by checks before the advisory lock', () => {
+    const x = b()
+    const lock = x.indexOf('pg_advisory_xact_lock')
+    const re = x.indexOf('[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}')
+    expect(re).toBeGreaterThan(-1)
+    expect(re).toBeLessThan(lock)
+    expect(x).toMatch(/!~\* '\^\[0-9a-f\]/)
+    expect(x).toMatch(/jsonb_typeof\(e\.j -> 'sent_by'\) <> 'string'/)
+    expect(x.indexOf("role IN ('admin', 'sales')")).toBeLessThan(lock)
+    expect(x.indexOf("m.direction <> 'out'")).toBeLessThan(lock)
+  })
+  it('backfills last_contacted_at right after the column is added', () => {
+    expect(sql).toMatch(/UPDATE public\.crm_prospects\s+SET last_contacted_at = last_human_reply_at\s+WHERE last_human_reply_at IS NOT NULL\s+AND \(last_contacted_at IS NULL OR last_human_reply_at > last_contacted_at\);/)
+    expect(sql.indexOf('SET last_contacted_at = last_human_reply_at')).toBeGreaterThan(sql.indexOf('ADD COLUMN sent_by'))
+  })
+})
