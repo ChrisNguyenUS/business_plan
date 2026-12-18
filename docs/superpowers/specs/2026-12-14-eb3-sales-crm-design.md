@@ -342,7 +342,7 @@ L4 bắt buộc (webhook, retry, idempotency, ghi đồng thời): xem `crm-L4.m
 | Riêng tư | Dữ liệu khách (số điện thoại, tuổi, gia đình) không bao giờ vào URL hay log; chỉ lọc theo id |
 | Thiết bị | Ưu tiên điện thoại (375px), dùng được trên máy tính; vùng chạm ≥ 44px |
 | Ngôn ngữ | Tiếng Việt; chuỗi để trong `src/i18n/vi.ts` để sau thêm tiếng Anh |
-| Múi giờ | Hiển thị và đếm ngày theo America/Chicago |
+| Múi giờ | Mỗi người chọn múi giờ của mình (`profiles.timezone`, migration 041; mặc định America/Chicago). Hiển thị, đếm ngày, ô ngày giờ đều theo múi giờ đó (`lib/crm/tz.ts`) |
 
 ---
 
@@ -452,30 +452,54 @@ Mọi policy `TO authenticated`, gọi helper dạng `(SELECT public.is_crm_user
 - RPC `crm_claim_prospect(p_prospect_id uuid) RETURNS void`, **SECURITY INVOKER**: lỗi `crm_already_claimed` / `crm_not_found`.
 - View `crm_last_questions` (`security_invoker = true`): câu "khách hỏi gì" mới nhất của mỗi khách (DISTINCT ON), GRANT SELECT authenticated, không cho anon.
 
-### Cấu trúc code `apps/crm/src`
+### Cấu trúc code `apps/crm/src` (cập nhật 2026-12-17, khớp code trên main)
 
 ```
-app/(auth)/login/            đăng nhập
-app/(crm)/today/             Hôm nay
-app/(crm)/prospects/         danh sách, new, [id]
-app/api/ingest/messages/     GĐ 5
-actions/prospects.ts         server actions: CRUD khách
-actions/interactions.ts      logInteraction
-actions/convert.ts           convertProspect
-lib/crm/stages.ts            key + nhãn bước, nguồn, nhãn hỏi, lý do (khớp DB, có test)
-lib/crm/validate.ts          kiểm tra form (khớp CHECK của DB)
-lib/crm/phone.ts             chuẩn hóa số điện thoại
-lib/crm/family.ts            tổng người nộp, con từ 17 tuổi cần kiểm tra Age-Out / CSPA
-lib/followup/thresholds.ts   mốc vàng/đỏ
-lib/followup/status.ts       followUpStatus() — hàm thuần
-lib/ingest/                  GĐ 5: signature.ts, inbound.ts, adapters/
-lib/supabase/                server/client/service(GĐ 5)
-components/                  giao diện, không gọi DB trực tiếp
-i18n/vi.ts                   chuỗi tiếng Việt
-proxy.ts                     chặn vai trò khác admin/sales
+proxy.ts                        chặn vai trò khác admin/sales (luật ở lib/auth/crm-gate.ts)
+app/(auth)/login/               đăng nhập
+app/(crm)/layout.tsx            khung: header, múi giờ, trợ lý AI
+app/(crm)/today/                Hôm nay
+app/(crm)/prospects/            danh sách, new, [id]
+app/(crm)/overview/             Tổng quan (dashboard)
+app/(crm)/reports/              Báo cáo (GĐ 6)
+app/api/auth/signout/           đăng xuất
+app/api/ingest/messages/        GĐ 5 (chưa làm)
+
+actions/                        server action: cửa vào duy nhất để GHI (kiểm input rồi gọi lib/crm/db)
+  prospects.ts                  tạo/sửa khách, nhận khách, đổi người phụ trách, đổi bước
+  interactions.ts               ghi lần nói chuyện
+  activity.ts                   lịch hẹn liên hệ, ghi chú, sửa lần nói chuyện
+  convert.ts                    chuyển thành client
+  me.ts                         đổi múi giờ của mình
+  ai-assistant.ts               trợ lý AI: chỉ nối phụ thuộc, logic ở lib/ai
+  refresh.ts                    (không phải action) làm mới các trang có khách
+
+lib/supabase/                   tạo client (server/browser); không có service role
+lib/auth/
+  crm-gate.ts                   luật vai trò cho proxy (hàm thuần, có test)
+  session.ts                    người đang đăng nhập + đội, đọc 1 lần mỗi request (React cache)
+lib/crm/db.ts                   TẦNG DỮ LIỆU: file duy nhất gọi .from()/.rpc(); mọi hàm nhận client
+lib/crm/                        logic thuần, không I/O, có test:
+  stages.ts types.ts            key + nhãn (khớp CHECK của DB), kiểu dữ liệu
+  validate.ts                   kiểm form (khớp CHECK của DB), isUuid
+  list.ts today.ts              lọc/tìm/sắp xếp danh sách, hàng việc Hôm nay, cột gửi xuống trình duyệt
+  tz.ts time-input.ts           múi giờ, ô ngày giờ, nút hẹn nhanh
+  activity.ts timeline.ts       dòng thời gian hoạt động
+  overview/ reports/            số liệu Tổng quan / Báo cáo (tính ở server)
+  phone.ts family.ts format.ts errors.ts last-contact.ts log-stage.ts next-action.ts team.ts
+lib/followup/                   status.ts (màu/mốc), view.ts (nguồn trạng thái follow-up duy nhất), thresholds.ts
+lib/ai/                         trợ lý AI: run.ts/confirm.ts/cards.ts/context.ts thuần (phụ thuộc tiêm vào);
+                                openrouter.ts (fetch), runtime.ts (phiên + giới hạn ngày) là chỗ có I/O
+components/                     giao diện; client component chỉ gọi actions/, không import lib/crm/db
+i18n/vi.ts                      chuỗi tiếng Việt
 ```
 
-Tách lớp: component chỉ hiển thị; `actions/` là nơi duy nhất gọi Supabase; `lib/` là logic thuần, không I/O, có test.
+**Tách tầng (luật đang áp dụng):**
+1. **Trang (server component)** đọc qua `lib/auth/session.ts` (người dùng, đội) và `lib/crm/db.ts` (dữ liệu), tính bằng `lib/` thuần, rồi đưa xuống component.
+2. **Ghi** chỉ qua `actions/`: kiểm input bằng `lib/crm/validate.ts` → gọi `lib/crm/db.ts` → `refreshProspect`. Quyền thật nằm ở DB (RLS, `is_crm_user()`, trigger); kiểm ở app chỉ để báo lỗi sớm.
+3. **`lib/crm/db.ts`** là nơi duy nhất gọi Supabase. Không ghép chuỗi lọc từ dữ liệu người dùng (chỉ `.eq()/.ilike()` có escape).
+4. **Gửi xuống trình duyệt ít nhất có thể:** màn danh sách chỉ gửi `LIST_PROSPECT_KEYS` (không ghi chú, gia đình, lý do mất, id chuyển đổi); Tổng quan/Báo cáo chỉ gửi số đã tính.
+5. **Không chép code** quá 2 lần: UUID dùng `isUuid`, làm mới trang dùng `refreshProspect`.
 
 ### Test
 - **Unit (jest):** `followUpStatus` (từng bước × trước mốc/đúng mốc/sau mốc, hẹn hôm nay/quá hẹn, chưa có lần nói chuyện, qua nửa đêm giờ Chicago), `phone`, `family`, `validate`, GĐ 5: `signature` (đúng/sai/hết hạn), adapter.
