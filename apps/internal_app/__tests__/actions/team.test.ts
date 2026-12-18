@@ -109,6 +109,14 @@ describe('createTeamAccount', () => {
     expect(admin.auth.admin.deleteUser).not.toHaveBeenCalled()
   })
 
+  it("explains Supabase's own password and email refusals", async () => {
+    signedIn('admin')
+    adminClient(() => ({}), { data: { user: null }, error: { code: 'weak_password', message: 'weak' } })
+    expect(await createTeamAccount(form(GOOD))).toEqual({ ok: false, error: TEAM_MESSAGES.weakPassword })
+    adminClient(() => ({}), { data: { user: null }, error: { code: 'email_address_invalid', message: 'bad' } })
+    expect(await createTeamAccount(form(GOOD))).toEqual({ ok: false, error: TEAM_MESSAGES.email })
+  })
+
   it('deletes the new user again when the role cannot be set', async () => {
     signedIn('admin')
     for (const reply of [{ error: { message: 'denied' } }, { data: [] }]) {

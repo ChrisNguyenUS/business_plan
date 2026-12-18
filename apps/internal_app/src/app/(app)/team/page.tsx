@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation'
 import { UserCog } from 'lucide-react'
-import { getTeamMembers } from '@/actions/team'
+import { getTeamMembers } from '@/lib/team/db'
 import { isCurrentUserAdmin } from '@/lib/auth/is-admin'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { CreateAccountButton } from '@/components/team/CreateAccountButton'

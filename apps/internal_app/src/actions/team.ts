@@ -4,26 +4,9 @@ import { revalidatePath } from 'next/cache'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import type { Result } from '@/lib/jobs/types'
-import { LISTED_ROLES, parseNewAccount, TEAM_MESSAGES, type ListedRole, type TeamMember } from '@/lib/team/accounts'
+import { parseNewAccount, TEAM_MESSAGES } from '@/lib/team/accounts'
 
 const NOT_ADMIN = 'Only an admin can do this.'
-
-/** Everyone who signs in to an internal app. RLS (admins_read_all_profiles) shows admins all of them. */
-export async function getTeamMembers(): Promise<TeamMember[]> {
-  const db = await createClient()
-  const { data, error } = await db
-    .from('profiles')
-    .select('id, full_name, email, role, created_at')
-    .in('role', [...LISTED_ROLES])
-    .order('created_at', { ascending: false })
-  if (error) {
-    console.error('[team] list failed', error)
-    return []
-  }
-  return ((data ?? []) as { id: string; full_name: string | null; email: string | null; role: ListedRole; created_at: string | null }[]).map(
-    (row) => ({ id: row.id, fullName: row.full_name, email: row.email, role: row.role, createdAt: row.created_at }),
-  )
-}
 
 /** A fresh check with the Auth server (getUser, not cached claims): this action hands out sign-ins. */
 async function currentAdminId(): Promise<string | null> {
@@ -43,7 +26,8 @@ async function currentAdminId(): Promise<string | null> {
  * left untouched (it may be a client's).
  */
 export async function createTeamAccount(form: FormData): Promise<Result<{ id: string }>> {
-  if (!(await currentAdminId())) return { ok: false, error: NOT_ADMIN }
+  const actorId = await currentAdminId()
+  if (!actorId) return { ok: false, error: NOT_ADMIN }
 
   const parsed = parseNewAccount(form)
   if (!parsed.ok) return parsed
@@ -61,6 +45,9 @@ export async function createTeamAccount(form: FormData): Promise<Result<{ id: st
   if (created.error || !created.data.user) {
     const code = (created.error as { code?: string } | null)?.code
     if (code === 'email_exists' || code === 'user_already_exists') return { ok: false, error: TEAM_MESSAGES.exists }
+    // Supabase's own password rules (Auth settings) can be stricter than ours.
+    if (code === 'weak_password') return { ok: false, error: TEAM_MESSAGES.weakPassword }
+    if (code === 'email_address_invalid') return { ok: false, error: TEAM_MESSAGES.email }
     console.error('[team] create user failed', created.error)
     return { ok: false, error: TEAM_MESSAGES.failed }
   }
@@ -78,6 +65,8 @@ export async function createTeamAccount(form: FormData): Promise<Result<{ id: st
     return { ok: false, error: TEAM_MESSAGES.failed }
   }
 
+  // Who handed out which sign-in, in the server log (ids only, never the email or password).
+  console.info('[team] account created', { by: actorId, id, role })
   revalidatePath('/team')
   return { ok: true, value: { id } }
 }

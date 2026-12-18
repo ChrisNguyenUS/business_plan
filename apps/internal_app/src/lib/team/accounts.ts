@@ -38,6 +38,7 @@ export const TEAM_MESSAGES = {
   role: 'Pick a role.',
   notSetUp: "Account creation isn't set up on this server.",
   exists: 'An account with this email already exists.',
+  weakPassword: 'This password is too weak. Use a longer one with letters and numbers.',
   failed: "Couldn't create the account. Try again.",
 } as const
 

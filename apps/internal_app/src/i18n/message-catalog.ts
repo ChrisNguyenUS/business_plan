@@ -317,6 +317,7 @@ export const MESSAGES: Entry[] = [
   ['Pick a role.', 'Hãy chọn vai trò.'],
   ["Account creation isn't set up on this server.", 'Máy chủ này chưa thiết lập tính năng tạo tài khoản.'],
   ['An account with this email already exists.', 'Email này đã có tài khoản.'],
+  ['This password is too weak. Use a longer one with letters and numbers.', 'Mật khẩu này quá yếu. Hãy dùng mật khẩu dài hơn, có cả chữ và số.'],
   ["Couldn't create the account. Try again.", 'Không tạo được tài khoản. Hãy thử lại.'],
 
   // AI
