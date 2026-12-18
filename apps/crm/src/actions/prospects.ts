@@ -3,8 +3,10 @@
 import { refreshProspect as refresh } from './refresh'
 import { createClient } from '@/lib/supabase/server'
 import { applyStageChange, deleteProspectRow, claimRpc, findDuplicates, getMe, insertProspect, updateProspect, scheduleFollowUpRpc } from '@/lib/crm/db'
-import { parseProspectInput, parseStageChange, isUuid } from '@/lib/crm/validate'
-import type { ProspectInput, Result } from '@/lib/crm/types'
+import { parseProspectInput, parseProspectSection, parseStageChange, isUuid } from '@/lib/crm/validate'
+import { chicagoDay } from '@/lib/followup/status'
+import { dayToIso } from '@/lib/crm/tz'
+import type { ProspectInput, ProspectSection, Result } from '@/lib/crm/types'
 import { vi } from '@/i18n/vi'
 
 const UNKNOWN = { ok: false, error: vi.errors.notFound } as const
@@ -25,6 +27,21 @@ export async function saveProspect(id: string, form: FormData): Promise<Result<n
   const patch: Partial<ProspectInput> = { ...parsed.value }
   delete patch.owner_id
   const result = await updateProspect(await createClient(), id, patch)
+  if (result.ok) refresh(id)
+  return result
+}
+
+const SECTIONS: readonly ProspectSection[] = ['contact', 'source', 'family']
+
+/**
+ * One card of the prospect page (contact / source / family). Only that card's
+ * columns are written; the 045 trigger records the change in crm_prospect_edits.
+ */
+export async function saveProspectSection(id: string, section: ProspectSection, form: FormData): Promise<Result<null>> {
+  if (!isUuid(id) || !SECTIONS.includes(section)) return UNKNOWN
+  const parsed = parseProspectSection(section, Object.fromEntries(form), dayToIso(chicagoDay(new Date())))
+  if (!parsed.ok) return parsed
+  const result = await updateProspect(await createClient(), id, parsed.value)
   if (result.ok) refresh(id)
   return result
 }

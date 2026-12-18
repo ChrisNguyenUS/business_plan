@@ -7,7 +7,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { dbErrorMessage } from './errors'
 import { withScheme } from './validate'
 import { normalizePhone } from './phone'
-import type { ConvertInput, ConvertResult, FollowUpTask, Interaction, InteractionInput, InteractionRevision, Me, NoteRevision, OwnerEvent, Prospect, ProspectInput, Result, StageChange, StageEvent, TeamMember } from './types'
+import type { ConvertInput, ConvertResult, FollowUpTask, Interaction, InteractionInput, InteractionRevision, Me, NoteRevision, OwnerEvent, Prospect, ProspectEdit, ProspectInput, ProspectSectionPatch, Result, StageChange, StageEvent, TeamMember } from './types'
 import { isTimeZone, type TimeZone } from './stages'
 import { vi } from '@/i18n/vi'
 
@@ -17,7 +17,7 @@ export type { TeamMember }
 export const LIST_CAP = 2000
 
 const PROSPECT_COLUMNS =
-  'id, full_name, phone, email, facebook_name, facebook_url, birth_year, city, state_region, residence, has_spouse, children_ages, source, source_detail, stage, appointment_at, lost_reason, lost_note, owner_id, notes, next_follow_up_on, next_follow_up_at, notes_updated_at, notes_updated_by, last_contacted_at, last_attempt_at, last_inbound_at, stage_changed_at, converted_client_id, converted_eb3_case_id, created_at'
+  'id, full_name, phone, email, facebook_name, facebook_url, birth_year, city, state_region, residence, has_spouse, children_ages, children, source, source_detail, stage, appointment_at, lost_reason, lost_note, owner_id, notes, next_follow_up_on, next_follow_up_at, notes_updated_at, notes_updated_by, last_contacted_at, last_attempt_at, last_inbound_at, stage_changed_at, converted_client_id, converted_eb3_case_id, created_at'
 
 export async function getTeam(client: SupabaseClient): Promise<TeamMember[]> {
   const { data, error } = await client.rpc('crm_team')
@@ -72,10 +72,11 @@ export type ProspectDetail = {
   followUps: FollowUpTask[]
   noteRevisions: NoteRevision[]
   interactionRevisions: InteractionRevision[]
+  edits: ProspectEdit[]
 }
 
 export async function getProspectDetail(client: SupabaseClient, id: string): Promise<ProspectDetail | null> {
-  const [p, i, e, f, n, r, o] = await Promise.all([
+  const [p, i, e, f, n, r, o, x] = await Promise.all([
     client.from('crm_prospects').select(PROSPECT_COLUMNS).eq('id', id).maybeSingle(),
     client.from('crm_interactions').select(INTERACTION_COLUMNS).eq('prospect_id', id).order('occurred_at', { ascending: false }),
     client.from('crm_stage_events').select('id, prospect_id, from_stage, to_stage, author_id, created_at').eq('prospect_id', id).order('created_at', { ascending: false }),
@@ -83,14 +84,16 @@ export async function getProspectDetail(client: SupabaseClient, id: string): Pro
     client.from('crm_note_revisions').select('id, prospect_id, notes, edited_by, edited_at').eq('prospect_id', id).order('edited_at', { ascending: false }),
     client.from('crm_interaction_revisions').select('id, interaction_id, snapshot, edited_by, edited_at, crm_interactions!inner(prospect_id)').eq('crm_interactions.prospect_id', id).order('edited_at', { ascending: false }),
     client.from('crm_owner_events').select('id, prospect_id, from_owner, to_owner, author_id, created_at').eq('prospect_id', id).order('created_at', { ascending: false }),
+    client.from('crm_prospect_edits').select('id, prospect_id, changes, author_id, created_at').eq('prospect_id', id).order('created_at', { ascending: false }),
   ])
-  for (const q of [p, i, e, f, n, r, o]) if (q.error) throw q.error
+  for (const q of [p, i, e, f, n, r, o, x]) if (q.error) throw q.error
   if (!p.data) return null
   return {
     prospect: p.data as Prospect,
     interactions: (i.data ?? []) as Interaction[],
     events: (e.data ?? []) as StageEvent[],
     ownerEvents: (o.data ?? []) as OwnerEvent[],
+    edits: (x.data ?? []) as ProspectEdit[],
     followUps: (f.data ?? []) as FollowUpTask[],
     noteRevisions: (n.data ?? []) as NoteRevision[],
     interactionRevisions: ((r.data ?? []) as InteractionRevision[]).map(({ id, interaction_id, snapshot, edited_by, edited_at }) => ({ id, interaction_id, snapshot, edited_by, edited_at })),
@@ -167,7 +170,7 @@ export async function insertProspect(client: SupabaseClient, input: ProspectInpu
   return { ok: true, value: { id: (data as { id: string }).id } }
 }
 
-export async function updateProspect(client: SupabaseClient, id: string, patch: Partial<ProspectInput>): Promise<Result<null>> {
+export async function updateProspect(client: SupabaseClient, id: string, patch: Partial<ProspectInput> | ProspectSectionPatch): Promise<Result<null>> {
   const { data, error } = await client.from('crm_prospects').update(patch).eq('id', id).select('id')
   if (error) return { ok: false, error: dbErrorMessage(error) }
   if (!data || (data as unknown[]).length === 0) return { ok: false, error: vi.errors.notFound }

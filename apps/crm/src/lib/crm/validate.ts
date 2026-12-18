@@ -4,7 +4,7 @@
 import { vi } from '@/i18n/vi'
 import { chicagoDay, dayOfDate } from '@/lib/followup/status'
 import { isChannel, isLostReason, isOutcome, isResidence, isSource, isTopic, type Topic } from './stages'
-import type { ConvertInput, DependentInput, InteractionInput, ProspectInput, Result, StageChange } from './types'
+import type { ChildEntry, ConvertInput, DependentInput, InteractionInput, ProspectInput, ProspectSection, ProspectSectionPatch, Result, StageChange } from './types'
 
 export type FormLike = Record<string, unknown>
 
@@ -121,6 +121,74 @@ export function parseProspectInput(raw: FormLike): Result<ProspectInput> {
     notes: limited(e, 'notes', text(raw.notes), 10000),
   }
   return Object.keys(e).length ? fail(e) : { ok: true, value }
+}
+
+const MAX_CHILDREN = 15
+
+/** Calendar-date distance in whole years (a - b), birthday-aware. */
+function yearsBetween(later: string, earlier: string): number {
+  const [ly, lm, ld] = later.split('-').map(Number)
+  const [ey, em, ed] = earlier.split('-').map(Number)
+  return ly - ey - (lm < em || (lm === em && ld < ed) ? 1 : 0)
+}
+
+/**
+ * The family card posts its children as one JSON string. Each row needs a date of
+ * birth (preferred) or an age; same rules as crm_sync_children (045).
+ * `today` is the Chicago date 'YYYY-MM-DD'.
+ */
+export function parseChildren(v: unknown, today: string): Result<ChildEntry[]> {
+  const t = text(v)
+  if (t === null) return { ok: true, value: [] }
+  let rows: unknown
+  try { rows = JSON.parse(t) } catch { return fail({ children: vi.errors.invalid }) }
+  if (!Array.isArray(rows) || rows.length > MAX_CHILDREN) return fail({ children: vi.errors.childrenMax })
+  const e: Record<string, string> = {}
+  const value = rows.map((r, i): ChildEntry => {
+    const row = (r && typeof r === 'object' ? r : {}) as Record<string, unknown>
+    const name = text(row.name)
+    const dob = text(row.dob)
+    const ageText = text(typeof row.age === 'number' ? String(row.age) : row.age)
+    if (name !== null && name.length > 100) e[`children.${i}`] = vi.errors.tooLong(100)
+    if (dob !== null) {
+      if (!isRealDate(dob) || dob > today || yearsBetween(today, dob) > 60) e[`children.${i}`] = vi.errors.childDob
+      return { name, dob, age: null }
+    }
+    if (ageText === null) { e[`children.${i}`] = vi.errors.childNeedsAge; return { name, dob: null, age: null } }
+    if (!/^\d{1,2}$/.test(ageText) || Number(ageText) > 60) e[`children.${i}`] = vi.form.childAgeError
+    return { name, dob: null, age: Number(ageText) }
+  })
+  return Object.keys(e).length ? fail(e) : { ok: true, value }
+}
+
+const SECTION_FIELDS = {
+  contact: ['full_name', 'phone', 'email', 'facebook_name', 'facebook_url'],
+  source: ['source', 'source_detail'],
+  family: ['birth_year', 'residence', 'city', 'state_region', 'has_spouse'],
+} as const satisfies Record<ProspectSection, readonly (keyof ProspectInput)[]>
+
+/**
+ * One card of the prospect page: same rules as parseProspectInput, but only that
+ * card's columns come out, so a save never touches another card's fields.
+ */
+export function parseProspectSection(section: ProspectSection, raw: FormLike, today: string): Result<ProspectSectionPatch> {
+  // full_name is only posted by the contact card; the placeholder keeps the full parser's required rule quiet.
+  const full = parseProspectInput(section === 'contact' ? raw : { ...raw, full_name: '-', children_ages: '' })
+  const keys: readonly string[] = SECTION_FIELDS[section]
+  const errors: Record<string, string> = {}
+  if (!full.ok) for (const [k, msg] of Object.entries(full.fieldErrors ?? {})) if (keys.includes(k)) errors[k] = msg
+  let children: ChildEntry[] | undefined
+  if (section === 'family') {
+    const c = parseChildren(raw.children, today)
+    if (c.ok) children = c.value
+    else Object.assign(errors, c.fieldErrors)
+  }
+  if (Object.keys(errors).length) return fail(errors)
+  if (!full.ok) return full // an error outside this card's fields cannot happen; stay safe
+  const patch: Record<string, unknown> = {}
+  for (const k of keys) patch[k] = full.value[k as keyof ProspectInput]
+  if (children) patch.children = children
+  return { ok: true, value: patch as ProspectSectionPatch }
 }
 
 export function parseInteractionInput(raw: FormLike, now: Date, { requireCallbackTime = true }: { requireCallbackTime?: boolean } = {}): Result<InteractionInput> {

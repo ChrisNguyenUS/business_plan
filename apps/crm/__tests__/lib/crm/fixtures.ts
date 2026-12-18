@@ -12,7 +12,7 @@ export function prospect(over: Partial<Prospect> = {}): Prospect {
   return {
     id: `00000000-0000-4000-8000-${String(seq).padStart(12, '0')}`,
     full_name: `Khách ${seq}`, phone: null, email: null, facebook_name: null, facebook_url: null,
-    birth_year: null, city: null, state_region: null, residence: null, has_spouse: false, children_ages: [],
+    birth_year: null, city: null, state_region: null, residence: null, has_spouse: false, children_ages: [], children: [],
     source: null, source_detail: null, owner_id: ME, notes: null,
     stage: 'consulting', appointment_at: null, lost_reason: null, lost_note: null,
     next_follow_up_on: null, last_contacted_at: daysAgo(1), last_attempt_at: daysAgo(1),

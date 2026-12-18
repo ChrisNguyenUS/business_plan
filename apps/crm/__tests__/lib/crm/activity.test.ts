@@ -66,3 +66,12 @@ describe('owner changes (042)', () => {
     expect(isClaim({ ...claim, author_id: 'admin' })).toBe(false)
   })
 })
+
+describe('customer info edits', () => {
+  const edit = { id: 'x1', prospect_id: P, changes: [{ field: 'phone', from: '1', to: '2' }], author_id: 'u1', created_at: '2026-12-16T10:00:00Z' }
+  const items = buildActivity({ interactions: [], events: [], followUps: [], noteRevisions: [note], edits: [edit] })
+  it('is one item per saved change, shown with the notes', () => {
+    expect(items.map((i) => i.id)).toEqual(['x-x1', 'n-n1'])
+    expect(filterActivity(items, 'note').map((i) => i.id)).toEqual(['x-x1', 'n-n1'])
+  })
+})

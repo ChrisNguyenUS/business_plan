@@ -2,7 +2,7 @@
 // One newest-first activity feed for the prospect page, built from the rows
 // getProspectDetail returns. Pure: no clock, no zone.
 import { compareTimeline } from './timeline'
-import type { FollowUpTask, Interaction, NoteRevision, OwnerEvent, StageEvent } from './types'
+import type { FollowUpTask, Interaction, NoteRevision, OwnerEvent, ProspectEdit, StageEvent } from './types'
 
 export type ActivityItem =
   | { kind: 'talk'; id: string; at: string; created_at: string; by: string | null; row: Interaction; followUp: FollowUpTask | null }
@@ -11,6 +11,7 @@ export type ActivityItem =
   | { kind: 'created'; id: string; at: string; created_at: string; by: string | null }
   | { kind: 'follow_up'; id: string; at: string; created_at: string; by: string | null; row: FollowUpTask; event: 'scheduled' | 'done' | 'canceled' }
   | { kind: 'note'; id: string; at: string; created_at: string; by: string | null; row: NoteRevision }
+  | { kind: 'edit'; id: string; at: string; created_at: string; by: string | null; row: ProspectEdit }
 
 export const ACTIVITY_FILTERS = ['all', 'talk', 'follow_up', 'stage', 'note'] as const
 export type ActivityFilter = (typeof ACTIVITY_FILTERS)[number]
@@ -25,7 +26,7 @@ export function isClaim(e: OwnerEvent): boolean {
  * - A follow-up closed by the next log ('done' in the same transaction) is implied by that log: hidden.
  * - 'rescheduled' rows are hidden: the new 'scheduled' row says it.
  */
-export function buildActivity(rows: { interactions: Interaction[]; events: StageEvent[]; followUps: FollowUpTask[]; noteRevisions: NoteRevision[]; ownerEvents?: OwnerEvent[] }): ActivityItem[] {
+export function buildActivity(rows: { interactions: Interaction[]; events: StageEvent[]; followUps: FollowUpTask[]; noteRevisions: NoteRevision[]; ownerEvents?: OwnerEvent[]; edits?: ProspectEdit[] }): ActivityItem[] {
   const logTimes = new Set(rows.interactions.map((i) => new Date(i.created_at).getTime()))
   const fromLog = new Map(rows.followUps.filter((f) => f.source_interaction_id).map((f) => [f.source_interaction_id!, f]))
   const items: ActivityItem[] = []
@@ -51,6 +52,9 @@ export function buildActivity(rows: { interactions: Interaction[]; events: Stage
   for (const row of rows.noteRevisions)
     items.push({ kind: 'note', id: `n-${row.id}`, at: row.edited_at, created_at: row.edited_at, by: row.edited_by, row })
 
+  for (const row of rows.edits ?? [])
+    items.push({ kind: 'edit', id: `x-${row.id}`, at: row.created_at, created_at: row.created_at, by: row.author_id, row })
+
   return items.sort((a, b) => compareTimeline(
     { kind: a.kind === 'stage' ? 'stage' : 'talk', at: a.at, created_at: a.created_at },
     { kind: b.kind === 'stage' ? 'stage' : 'talk', at: b.at, created_at: b.created_at },
@@ -60,6 +64,7 @@ export function buildActivity(rows: { interactions: Interaction[]; events: Stage
 export function filterActivity(items: ActivityItem[], f: ActivityFilter): ActivityItem[] {
   if (f === 'all') return items
   if (f === 'stage') return items.filter((i) => i.kind === 'stage' || i.kind === 'created' || i.kind === 'owner')
+  if (f === 'note') return items.filter((i) => i.kind === 'note' || i.kind === 'edit')
   return items.filter((i) => i.kind === f)
 }
 

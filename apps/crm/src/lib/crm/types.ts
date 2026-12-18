@@ -29,7 +29,20 @@ export type ProspectInput = {
   notes: string | null
 }
 
+/** One child in crm_prospects.children (045). dob preferred; age only when dob is unknown. */
+export type ChildEntry = { name: string | null; dob: string | null; age: number | null }
+
+/** The cards of the prospect page that save on their own. Notes have their own action (saveNotes). */
+export type ProspectSection = 'contact' | 'source' | 'family'
+
+/** Fields one section save may write; children is kept apart from ProspectInput (older paths write children_ages). */
+export type ProspectSectionPatch = Partial<Omit<ProspectInput, 'owner_id' | 'notes' | 'children_ages'>> & { children?: ChildEntry[] }
+
+/** crm_prospect_edits (045): one saved change of the customer fields. from/to are the raw column values. */
+export type ProspectEdit = { id: string; prospect_id: string; changes: { field: string; from: unknown; to: unknown }[]; author_id: string | null; created_at: string }
+
 export type Prospect = ProspectInput & {
+  children: ChildEntry[]
   id: string
   stage: Stage
   appointment_at: string | null

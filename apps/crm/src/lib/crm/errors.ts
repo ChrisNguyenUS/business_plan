@@ -10,6 +10,7 @@ const BY_MESSAGE: [string, string][] = [
   ['crm_owner_admin_only', vi.errors.ownerAdminOnly],
   ['crm_already_claimed', vi.errors.alreadyClaimed],
   ['crm_follow_up_date', vi.errors.followUpDate],
+  ['crm_children_invalid', vi.errors.children],
   ['prospect_lost', vi.errors.prospectLost],
   ['crm_not_found', vi.errors.notFound],
   ['not_found', vi.errors.notFound],
