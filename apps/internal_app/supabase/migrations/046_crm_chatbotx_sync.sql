@@ -11,6 +11,10 @@
 --   crm_ingest_chat(jsonb)             one conversation per call: find or create the prospect +
 --                                      link, insert new messages (idempotent), raise the
 --                                      last_inbound / last_outbound / last_human_reply stamps
+--   crm_move_channel_link(link, prospect)  admin: re-point a link at another prospect and
+--                                      recompute the stamps of both. The UI must use this RPC,
+--                                      never delete + insert, to move a chatbotx link (delete
+--                                      would cascade away the whole message history).
 --
 -- Access: CRM users (admin + sales) read messages, admin deletes; nobody but service_role
 -- inserts or updates. crm_chat_sync_state is readable by admin only. crm_ingest_chat is
@@ -102,11 +106,25 @@ DECLARE
   v_out         timestamptz;
   v_human       timestamptz;
 BEGIN
-  IF v_contact_id IS NULL
-     OR v_conv_id IS NULL
-     OR jsonb_typeof(p -> 'messages') IS DISTINCT FROM 'array'
-     OR jsonb_array_length(p -> 'messages') > 500 THEN
+  IF v_contact_id IS NULL THEN
     RAISE EXCEPTION 'crm_ingest_invalid' USING ERRCODE = 'check_violation';
+  END IF;
+  IF v_conv_id IS NULL THEN
+    RAISE EXCEPTION 'crm_ingest_invalid' USING ERRCODE = 'check_violation';
+  END IF;
+  IF v_channel IS NULL THEN
+    RAISE EXCEPTION 'crm_ingest_invalid' USING ERRCODE = 'check_violation';
+  ELSE
+    IF v_channel !~ '^[a-z_]{1,40}$' THEN
+      RAISE EXCEPTION 'crm_ingest_invalid' USING ERRCODE = 'check_violation';
+    END IF;
+  END IF;
+  IF jsonb_typeof(p -> 'messages') IS DISTINCT FROM 'array' THEN
+    RAISE EXCEPTION 'crm_ingest_invalid' USING ERRCODE = 'check_violation';
+  ELSE
+    IF jsonb_array_length(p -> 'messages') > 500 THEN
+      RAISE EXCEPTION 'crm_ingest_invalid' USING ERRCODE = 'check_violation';
+    END IF;
   END IF;
 
   -- Two batches for the same contact must not both create a prospect.
@@ -117,13 +135,22 @@ BEGIN
     FROM public.crm_channel_links l
    WHERE l.provider = 'chatbotx' AND l.external_id = v_contact_id;
 
+  -- Nothing to store and no link yet: do not create a prospect for an empty batch.
+  IF v_link_id IS NULL AND jsonb_array_length(p -> 'messages') = 0 THEN
+    RETURN jsonb_build_object('prospect_id', NULL, 'created_prospect', false, 'inserted', 0);
+  END IF;
+
   IF v_link_id IS NULL THEN
-    -- Same person already typed in by hand? Phone first (7+ digits), then email. Never a lost prospect.
+    -- Same person already typed in by hand? Phone first (9+ digits), then email. Never a lost prospect.
     v_digits := regexp_replace(COALESCE(v_phone, ''), '\D', '', 'g');
-    IF char_length(v_digits) >= 7 THEN
+    -- Compare the last 9 digits on both sides: the same number shows up as +84 912... / 0912...
+    -- (VN) or +1 555... / 555... (US), so a full-string match would miss it.
+    IF char_length(v_digits) >= 9 THEN
       SELECT pr.id INTO v_prospect_id
         FROM public.crm_prospects pr
-       WHERE pr.phone_normalized = v_digits AND pr.stage <> 'lost'
+       WHERE pr.phone_normalized IS NOT NULL
+         AND right(pr.phone_normalized, 9) = right(v_digits, 9)
+         AND pr.stage <> 'lost'
        ORDER BY pr.created_at
        LIMIT 1;
     END IF;
@@ -174,9 +201,10 @@ BEGIN
   GET DIAGNOSTICS v_inserted = ROW_COUNT;
 
   -- Stamps come from the whole batch (not only new rows) and only ever move forward.
-  SELECT max(m.sent_at) FILTER (WHERE m.direction = 'in'),
-         max(m.sent_at) FILTER (WHERE m.direction = 'out'),
-         max(m.sent_at) FILTER (WHERE m.direction = 'out' AND m.sender_type = 'user')
+  -- LEAST(sent_at, now()): a future-dated message must not pin a stamp ahead of real time.
+  SELECT max(LEAST(m.sent_at, now())) FILTER (WHERE m.direction = 'in'),
+         max(LEAST(m.sent_at, now())) FILTER (WHERE m.direction = 'out'),
+         max(LEAST(m.sent_at, now())) FILTER (WHERE m.direction = 'out' AND m.sender_type = 'user')
     INTO v_in, v_out, v_human
     FROM jsonb_to_recordset(p -> 'messages') AS m(
            direction   text,
@@ -202,5 +230,58 @@ END;
 $$;
 REVOKE EXECUTE ON FUNCTION public.crm_ingest_chat(jsonb) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.crm_ingest_chat(jsonb) TO service_role;
+
+-- ── move a link (admin) ──────────────────────────────────────────────────
+-- Messages hang off the link, so re-pointing the link moves the history. The stamps are
+-- rebuilt for both prospects from all of their links (NULL when none are left).
+CREATE FUNCTION public.crm_move_channel_link(p_link_id uuid, p_prospect_id uuid)
+RETURNS void
+LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = public AS $$
+DECLARE
+  v_old_prospect uuid;
+BEGIN
+  IF NOT public.is_admin() THEN
+    RAISE EXCEPTION 'crm_admin_only' USING ERRCODE = 'insufficient_privilege';
+  END IF;
+
+  SELECT l.prospect_id INTO v_old_prospect
+    FROM public.crm_channel_links l
+   WHERE l.id = p_link_id;
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'crm_not_found' USING ERRCODE = 'no_data_found';
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM public.crm_prospects pr WHERE pr.id = p_prospect_id) THEN
+    RAISE EXCEPTION 'crm_not_found' USING ERRCODE = 'no_data_found';
+  END IF;
+
+  UPDATE public.crm_channel_links SET prospect_id = p_prospect_id WHERE id = p_link_id;
+
+  UPDATE public.crm_prospects pr
+     SET last_inbound_at     = s.in_at,
+         last_outbound_at    = s.out_at,
+         last_human_reply_at = s.human_at
+    FROM (
+      SELECT t.id,
+             (SELECT max(LEAST(m.sent_at, now()))
+                FROM public.crm_messages m
+                JOIN public.crm_channel_links l ON l.id = m.channel_link_id
+               WHERE l.prospect_id = t.id AND m.direction = 'in') AS in_at,
+             (SELECT max(LEAST(m.sent_at, now()))
+                FROM public.crm_messages m
+                JOIN public.crm_channel_links l ON l.id = m.channel_link_id
+               WHERE l.prospect_id = t.id AND m.direction = 'out') AS out_at,
+             (SELECT max(LEAST(m.sent_at, now()))
+                FROM public.crm_messages m
+                JOIN public.crm_channel_links l ON l.id = m.channel_link_id
+               WHERE l.prospect_id = t.id AND m.direction = 'out' AND m.sender_type = 'user') AS human_at
+        FROM (SELECT DISTINCT x AS id FROM unnest(ARRAY[v_old_prospect, p_prospect_id]) AS x) t
+       WHERE t.id IS NOT NULL
+    ) s
+   WHERE pr.id = s.id;
+END;
+$$;
+-- is_admin() inside guards the call; authenticated may execute, anon and PUBLIC may not.
+REVOKE EXECUTE ON FUNCTION public.crm_move_channel_link(uuid, uuid) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.crm_move_channel_link(uuid, uuid) TO authenticated;
 
 COMMIT;
