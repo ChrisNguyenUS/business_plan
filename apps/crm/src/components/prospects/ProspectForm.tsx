@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect, useRef, useState, useTransition } from 'react'
 import type { LucideIcon } from 'lucide-react'
-import { CircleAlert, Globe, Link2, LoaderCircle, Mail, MapPin, Megaphone, NotebookPen, Phone, Plus, Trash2, UserRound, Users } from 'lucide-react'
+import { ChevronDown, CircleAlert, Globe, Link2, LoaderCircle, Mail, MapPin, Megaphone, NotebookPen, Phone, Plus, Trash2, UserRound, Users } from 'lucide-react'
 import { checkDuplicates, createProspect, saveProspect } from '@/actions/prospects'
 import { Button } from '@/components/ui/button'
 import { toast } from '@/components/ui/toaster'
@@ -86,11 +86,12 @@ function Select({ name, error, icon: Icon, children, ...props }: { name: string;
         name={name}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? `${name}-error` : undefined}
-        className={`${control} ${error ? bad : ok} ${Icon ? 'pl-9' : 'pl-3'} pr-8`}
+        className={`${control} ${error ? bad : ok} ${Icon ? 'pl-9' : 'pl-3'} appearance-none pr-8`}
         {...props}
       >
         {children}
       </select>
+      <ChevronDown className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-neutral-400" aria-hidden />
     </div>
   )
 }
