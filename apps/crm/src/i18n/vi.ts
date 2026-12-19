@@ -21,7 +21,7 @@ export const vi = {
     location: 'Bang/nơi làm', dependents: 'Người nộp kèm', visa_bulletin: 'Visa Bulletin', other: 'Khác',
   },
   lostReason: {
-    not_eligible: 'Không đủ điều kiện', declined: 'Từ chối', no_response: 'Mất liên lạc', price: 'Chi phí', other: 'Khác',
+    not_eligible: 'Không đủ điều kiện', declined: 'Từ chối', no_response: 'Mất liên lạc', price: 'Chi phí', other_service: 'Không hỏi EB-3 / hỏi dịch vụ khác', other: 'Khác',
   },
   source: { fb_ads: 'Quảng cáo FB', tiktok: 'TikTok', referral: 'Giới thiệu', chatbotx: 'ChatbotX', website: 'Website', chris_fb: 'Chris FB', other: 'Khác' },
   residence: { vn: 'Việt Nam', us: 'Mỹ' },
