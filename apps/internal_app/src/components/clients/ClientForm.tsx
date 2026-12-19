@@ -161,7 +161,6 @@ export function ClientForm({ defaultValues, clientId, sourceLeadId, aiEnabled }:
             name="date_of_birth"
             type="date"
             defaultValue={d.date_of_birth}
-            required
           />
           <Field
             label={t.countryOfBirth}

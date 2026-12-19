@@ -162,6 +162,10 @@ describe('parseConvertInput', () => {
     expect(parseConvertInput({ first_name: ' An ', last_name: 'Nguyen', dob: '1985-03-02', path: 'vn_consular' }, NOW))
       .toEqual({ ok: true, value: { first_name: 'An', last_name: 'Nguyen', dob: '1985-03-02', path: 'vn_consular', dependents: [] } })
     expect(parseConvertInput({ first_name: 'An', last_name: 'Nguyen', dob: '2026-12-15', path: 'vn_consular' }, NOW).ok).toBe(false)
+    // Date of birth is optional: blank or missing converts with dob null.
+    expect(parseConvertInput({ first_name: 'An', last_name: 'Nguyen', dob: '', path: 'vn_consular' }, NOW))
+      .toEqual({ ok: true, value: { first_name: 'An', last_name: 'Nguyen', dob: null, path: 'vn_consular', dependents: [] } })
+    expect(parseConvertInput({ first_name: 'An', last_name: 'Nguyen', path: 'us_aos' }, NOW).ok).toBe(true)
     expect(parseConvertInput({ first_name: 'An', last_name: '', dob: '1985-03-02', path: 'us_aos' }, NOW).ok).toBe(false)
     expect(parseConvertInput({ first_name: 'An', last_name: 'N', dob: '1985-02-30', path: 'us_aos' }, NOW).ok).toBe(false)
     expect(parseConvertInput({ first_name: 'An', last_name: 'N', dob: '1985-03-02', path: 'mars' }, NOW).ok).toBe(false)

@@ -72,8 +72,8 @@ export function ConvertDialog({ prospect, open, onOpenChange, onConverted }: { p
             </label>
           </div>
           <label className="flex flex-col gap-1 text-sm font-medium">
-            {vi.convert.dob} *
-            <input type="date" name="dob" required min="1900-01-01" className={field} />
+            {vi.convert.dob}
+            <input type="date" name="dob" min="1900-01-01" className={field} />
             {fieldErrors.dob && <span className="text-xs text-red-600">{fieldErrors.dob}</span>}
           </label>
           <label className="flex flex-col gap-1 text-sm font-medium">

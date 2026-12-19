@@ -2,10 +2,12 @@
 // The only file that talks to Supabase. Every function takes the client, so
 // pages and actions decide which one (server, per request) is used.
 import type { StatFollowUp, StatInteraction, StatProspect, StatStageEvent } from './overview/metrics'
+import type { ReportMessage } from './reports/chat-metrics'
 import type { ReportEvent, ReportInteraction, ReportProspect } from './reports/metrics'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { dbErrorMessage } from './errors'
 import { withScheme } from './validate'
+import { ilikePattern, type InboxLink, type InboxProspect, type SearchHit } from './chat-inbox'
 import { normalizePhone } from './phone'
 import type { ChatMessage, ConvertInput, ConvertResult, FollowUpTask, Interaction, InteractionInput, InteractionRevision, Me, NoteRevision, OwnerEvent, Prospect, ProspectEdit, ProspectInput, ProspectSectionPatch, Result, StageChange, StageEvent, TeamMember } from './types'
 import { isTimeZone, type TimeZone } from './stages'
@@ -299,6 +301,65 @@ export async function latestChats(client: SupabaseClient, prospectIds: string[])
   return out
 }
 
+// ── Trang Chat (step E1) ─────────────────────────────────────────────────────
+
+const INBOX_PROSPECT_COLUMNS = 'id, full_name, phone, facebook_name, stage, owner_id, stage_changed_at, last_inbound_at, last_human_reply_at'
+/** Newest matching messages read for one search; more than this and the page says the list is cut. */
+export const SEARCH_HIT_CAP = 1000
+
+type RawInboxLink = {
+  id: string
+  prospect: InboxProspect | InboxProspect[] | null
+  last: (EmbeddedMessage & { direction: 'in' | 'out'; sender_type: ChatMessage['sender_type']; sent_by: string | null })[] | null
+}
+
+/**
+ * Every ChatbotX conversation (one crm_channel_links row each) with its customer and newest non-failed
+ * message, read in pages of 1000 (at most STATS_CAP links; `truncated` says so). Only that one message
+ * per link is read (never the thread), so cost grows with the number of customers, not messages.
+ * With a search `q`, also the newest matching message per link: one ilike query on crm_messages.body,
+ * newest SEARCH_HIT_CAP matches. Any failure: empty lists and `failed` (the page still renders).
+ */
+export async function chatInboxData(client: SupabaseClient, q: string | null): Promise<{ links: InboxLink[]; hits: Map<string, SearchHit>; truncated: boolean; hitsTruncated: boolean; hitsFailed: boolean; failed: boolean }> {
+  try {
+    const cols = 'external_conversation_id, channel, direction, sender_type, sent_by, body, attachments, sent_at'
+    const [links, hitRows] = await Promise.all([
+      readAll<RawInboxLink>((a, b) =>
+        client.from('crm_channel_links').select(`id, prospect:crm_prospects(${INBOX_PROSPECT_COLUMNS}), last:crm_messages(${cols})`)
+          .eq('provider', 'chatbotx')
+          .is('last.delivery_failed_at', null)
+          .order('sent_at', { ascending: false, referencedTable: 'last' })
+          .limit(1, { referencedTable: 'last' })
+          .order('id').range(a, b)),
+      q
+        ? client.from('crm_messages').select('channel_link_id, body, sent_at').ilike('body', ilikePattern(q)).is('delivery_failed_at', null)
+            .order('sent_at', { ascending: false }).limit(SEARCH_HIT_CAP + 1)
+        : Promise.resolve({ data: [] as unknown[], error: null }),
+    ])
+    // A failed message search only drops the message hits; name and phone matches still work.
+    if (hitRows.error) logChatError(hitRows.error)
+    const hitsFailed = !!hitRows.error
+    const out: InboxLink[] = []
+    for (const l of links.rows) {
+      const p = Array.isArray(l.prospect) ? l.prospect[0] : l.prospect
+      if (!p) continue
+      const m = l.last?.[0]
+      out.push({
+        linkId: l.id,
+        prospect: p,
+        last: m ? { channel: m.channel, conversationId: m.external_conversation_id, direction: m.direction, sender_type: m.sender_type, sent_by: m.sent_by, body: m.body, sent_at: m.sent_at, hasAttachment: (m.attachments?.length ?? 0) > 0 } : null,
+      })
+    }
+    const hitList = (hitsFailed ? [] : hitRows.data ?? []) as { channel_link_id: string; body: string; sent_at: string }[]
+    const hits = new Map<string, SearchHit>()
+    for (const h of hitList.slice(0, SEARCH_HIT_CAP)) if (!hits.has(h.channel_link_id)) hits.set(h.channel_link_id, { body: h.body, sentAt: h.sent_at })
+    return { links: out, hits, truncated: links.truncated, hitsTruncated: hitList.length > SEARCH_HIT_CAP, hitsFailed, failed: false }
+  } catch (error) {
+    logChatError(error)
+    return { links: [], hits: new Map(), truncated: false, hitsTruncated: false, hitsFailed: false, failed: true }
+  }
+}
+
 // ── Tổng quan (dashboard) ────────────────────────────────────────────────────
 // Read in pages of 1000 (the PostgREST row cap) on the server only; the page
 // turns them into a few aggregates, so no customer list reaches the browser.
@@ -369,5 +430,43 @@ export async function reportsData(client: SupabaseClient, start: Date, end: Date
     events: events.rows,
     interactions: interactions.rows,
     truncated: prospects.truncated || events.truncated || interactions.truncated,
+  }
+}
+
+/** Look-back before the range start (to know when a run really began) and look-ahead after the end (a run may be answered later). */
+const REPLY_LOOKAHEAD_MS = 7 * 86_400_000
+
+type RawReportMessage = {
+  external_conversation_id: string; direction: ReportMessage['direction']; sender_type: ReportMessage['sender_type']
+  sent_by: string | null; sent_at: string; delivery_failed_at: string | null
+  link: { prospect: { owner_id: string | null } | { owner_id: string | null }[] | null } | { prospect: unknown }[] | null
+}
+
+/**
+ * Message metadata (never the body) for [start - 7 days, end + 7 days), oldest first, paged 1000 at a time, STATS_CAP
+ * at most (a cut keeps the earliest rows, flagged by `truncated`); the owner of each conversation's customer comes along through the link. Any failure:
+ * no rows and `failed` (the card says so; the rest of the report still renders).
+ */
+export async function reportMessages(client: SupabaseClient, start: Date, end: Date): Promise<{ rows: ReportMessage[]; truncated: boolean; failed: boolean }> {
+  try {
+    const lower = new Date(start.getTime() - REPLY_LOOKAHEAD_MS).toISOString()
+    const upper = new Date(end.getTime() + REPLY_LOOKAHEAD_MS).toISOString()
+    const raw = await readAll<RawReportMessage>((a, b) =>
+      client.from('crm_messages')
+        .select('id, external_conversation_id, direction, sender_type, sent_by, sent_at, delivery_failed_at, link:crm_channel_links(prospect:crm_prospects(owner_id))')
+        .gte('sent_at', lower).lt('sent_at', upper).order('sent_at').order('id').range(a, b))
+    const first = <T,>(v: T | T[] | null | undefined): T | null => (Array.isArray(v) ? (v[0] ?? null) : (v ?? null))
+    const rows = raw.rows.map((m): ReportMessage => {
+      const link = first(m.link as { prospect: unknown } | { prospect: unknown }[] | null)
+      const prospect = first(link?.prospect as { owner_id: string | null } | { owner_id: string | null }[] | null | undefined)
+      return {
+        conversation: m.external_conversation_id, direction: m.direction, sender_type: m.sender_type, sent_by: m.sent_by,
+        sent_at: m.sent_at, failed: m.delivery_failed_at !== null, owner_id: prospect?.owner_id ?? null,
+      }
+    })
+    return { rows, truncated: raw.truncated, failed: false }
+  } catch (error) {
+    logChatError(error)
+    return { rows: [], truncated: false, failed: true }
   }
 }

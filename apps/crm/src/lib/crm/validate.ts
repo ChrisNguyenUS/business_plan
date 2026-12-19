@@ -335,7 +335,7 @@ export function parseConvertInput(raw: FormLike, today: Date): Result<ConvertInp
   const dob = text(raw.dob)
   const d = dob !== null && /^\d{4}-\d{2}-\d{2}$/.test(dob) ? new Date(`${dob}T00:00:00Z`) : null
   const real = d !== null && !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === dob
-  if (!real || d!.getUTCFullYear() < 1900 || dob! >= today.toISOString().slice(0, 10)) e.dob = vi.errors.dob
+  if (dob !== null && (!real || d!.getUTCFullYear() < 1900 || dob >= today.toISOString().slice(0, 10))) e.dob = vi.errors.dob
 
   const path = text(raw.path)
   if (path !== 'vn_consular' && path !== 'us_aos') e.path = vi.errors.required
@@ -344,5 +344,5 @@ export function parseConvertInput(raw: FormLike, today: Date): Result<ConvertInp
 
   return Object.keys(e).length
     ? fail(e)
-    : { ok: true, value: { first_name: first_name!, last_name: last_name!, dob: dob!, path: path as ConvertInput['path'], dependents } }
+    : { ok: true, value: { first_name: first_name!, last_name: last_name!, dob, path: path as ConvertInput['path'], dependents } }
 }

@@ -2,7 +2,7 @@
 // en.ts can be added later without touching components.
 export const vi = {
   appName: 'Manna CRM',
-  nav: { overview: 'Tổng quan', reports: 'Báo cáo', today: 'Hôm nay', prospects: 'Khách hàng', add: 'Thêm khách hàng', signOut: 'Đăng xuất', tagline: 'EB-3 Sales CRM', roleSales: 'Sale', roleAdmin: 'Admin' },
+  nav: { chat: 'Chat', overview: 'Tổng quan', reports: 'Báo cáo', today: 'Hôm nay', prospects: 'Khách hàng', add: 'Thêm khách hàng', signOut: 'Đăng xuất', tagline: 'EB-3 Sales CRM', roleSales: 'Sale', roleAdmin: 'Admin' },
   login: {
     title: 'Đăng nhập CRM',
     email: 'Email',
@@ -90,6 +90,18 @@ export const vi = {
     truncated: 'Có quá nhiều dữ liệu, số liệu chỉ tính 20.000 dòng đầu. Báo admin.',
   },
   reports: {
+    chat: {
+      title: 'Tin nhắn', hint: 'Tin ChatbotX trong khoảng thời gian đã chọn (không tính tin gửi không thành công).',
+      customer: 'Khách nhắn', staff: 'Nhân viên trả lời', bot: 'Bot', conversations: 'Hội thoại có tin', newFromChat: 'Khách mới từ chat',
+      hintStaffFilter: 'Khách nhắn, bot, hội thoại: khách do nhân viên này phụ trách. Trả lời: tin nhân viên này đã gửi.',
+      responseTitle: 'Thời gian phản hồi', responseHint: 'Từ tin đầu của khách (chưa được người trả lời) đến lúc nhân viên trả lời. Bot không tính. Chỉ xét lượt khách nhắn bắt đầu trong kỳ, tìm câu trả lời tới 7 ngày sau kỳ. Lượt chưa đủ 1 giờ / 24 giờ thì chưa tính vào tỉ lệ tương ứng.',
+      median: 'Trung vị', within1h: 'Trong 1 giờ', within24h: 'Trong 24 giờ', unanswered: 'Chưa trả lời', runs: (n: string) => `${n} lượt khách nhắn`,
+      minutes: (n: number) => `${n} phút`, hours: (n: number, rest: number) => (rest ? `${n} giờ ${rest} phút` : `${n} giờ`), days: (n: number) => `${n} ngày`,
+      perStaffTitle: 'Theo nhân viên', otherStaff: 'Nhân viên khác (nhắn trực tiếp trong ChatbotX)', replies: 'Đã trả lời', failed: 'Gửi không thành công',
+      empty: 'Chưa có tin nhắn trong khoảng thời gian này.',
+      loadFailed: 'Chưa tải được số liệu tin nhắn, thử tải lại sau.',
+      truncated: 'Có rất nhiều tin nhắn: số liệu tin nhắn chỉ tính phần đầu của kỳ.',
+    },
     title: 'Báo cáo',
     subtitle: 'Tỉ lệ chốt, phễu pipeline, nguồn, nhân viên và điều khách hay hỏi.',
     cohortNote: 'Tính trên khách được tạo trong khoảng thời gian đã chọn, theo bước hiện tại của họ. Trao đổi tính theo lúc diễn ra.',
@@ -219,6 +231,22 @@ export const vi = {
       recordedLater: 'Đã gửi, tin sẽ hiện sau lần đồng bộ tới.',
       count: (n: number, max: number) => `${n}/${max}`,
     },
+  },
+  chatPage: {
+    title: 'Chat', subtitle: 'Mọi hội thoại ChatbotX của khách, tin mới nhất ở trên.',
+    searchLabel: 'Tìm khách hoặc nội dung tin nhắn', searchPlaceholder: 'Tên, số điện thoại hoặc nội dung tin…', searchHint: 'Nhập ít nhất 2 ký tự.',
+    statusLabel: 'Trạng thái', staffLabel: 'Nhân viên phụ trách', channelLabel: 'Kênh', allChannels: 'Tất cả kênh',
+    status: { all: 'Tất cả', needs_reply: 'Cần trả lời', silent: 'Khách chưa phản hồi', lost_returned: 'Khách cũ nhắn lại' },
+    apply: 'Lọc', reset: 'Xóa lọc',
+    customer: 'Khách', ago: (t: string) => `${t} trước`, noMessages: 'Chưa có tin nhắn', matchedMessage: 'Tin khớp:',
+    count: (n: number) => `${n} hội thoại`, empty: 'Không có hội thoại nào khớp.', emptyAll: 'Chưa có hội thoại ChatbotX nào được đồng bộ.',
+    page: (p: number, n: number) => `Trang ${p} / ${n}`, prev: 'Trang trước', next: 'Trang sau', pagination: 'Phân trang',
+    loadFailed: 'Chưa tải được danh sách chat, thử tải lại sau.',
+    truncated: 'Danh sách quá dài, chỉ hiện phần đầu. Hãy dùng ô tìm kiếm.',
+    hitsFailed: 'Chưa tìm được trong nội dung tin nhắn, chỉ hiện kết quả theo tên và số điện thoại.',
+    mineOnly: 'Khách tôi phụ trách',
+    hitsTruncated: 'Có rất nhiều tin khớp: chỉ xét 1.000 tin mới nhất, tin cũ hơn có thể không hiện.',
+    seeAll: 'Xem tất cả hội thoại',
   },
   detail: {
     lastContact: (n: number | null) => (n === null ? 'Chưa nói chuyện lần nào' : n === 0 ? 'Nói chuyện hôm nay' : `Nói chuyện lần cuối cách đây ${n} ngày`),

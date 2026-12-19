@@ -6,7 +6,7 @@ import { formatDate, zoneDay } from './tz'
 import type { ChatMessage, Prospect } from './types'
 import { vi } from '@/i18n/vi'
 
-type ChatFields = Pick<Prospect, 'id' | 'stage' | 'owner_id' | 'stage_changed_at' | 'last_inbound_at' | 'last_human_reply_at'>
+export type ChatFields = Pick<Prospect, 'id' | 'stage' | 'owner_id' | 'stage_changed_at' | 'last_inbound_at' | 'last_human_reply_at'>
 export type ChatRow<P extends ChatFields = Prospect> = { prospect: P; since: string; ms: number }
 export type ChatLists<P extends ChatFields = Prospect> = { needsReply: ChatRow<P>[]; silent: ChatRow<P>[]; lostReturned: ChatRow<P>[] }
 

@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { BarChart3, CalendarCheck, LayoutDashboard, Plus, Users } from 'lucide-react'
+import { BarChart3, CalendarCheck, LayoutDashboard, MessagesSquare, Plus, Users } from 'lucide-react'
 import { vi } from '@/i18n/vi'
 
 const ITEMS = [
@@ -12,6 +12,10 @@ const ITEMS = [
   { href: '/prospects/new', label: vi.nav.add, Icon: Plus },
   { href: '/reports', label: vi.nav.reports, Icon: BarChart3 },
 ]
+
+// Chat is sidebar-only: the mobile bar keeps its four tabs and the add button (Today links to Chat).
+const CHAT = { href: '/chat', label: vi.nav.chat, Icon: MessagesSquare }
+const SIDEBAR_ITEMS = [ITEMS[0], ITEMS[1], CHAT, ...ITEMS.slice(2)]
 
 // Exact match for /prospects so "Thêm khách" does not light up two items.
 function isActive(pathname: string, href: string) {
@@ -25,7 +29,7 @@ export function CrmNav({ variant }: { variant: 'sidebar' | 'tabs' }) {
   if (variant === 'sidebar') {
     return (
       <nav className="flex flex-col gap-1">
-        {ITEMS.map(({ href, label, Icon }) => (
+        {SIDEBAR_ITEMS.map(({ href, label, Icon }) => (
           <Link
             key={href}
             href={href}
