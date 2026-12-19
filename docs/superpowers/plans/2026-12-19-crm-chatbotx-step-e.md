@@ -1,6 +1,7 @@
 # CRM × ChatbotX step E: Chat page + chat numbers in Báo cáo (no Zalo)
 
 Design: `docs/crm/chatbotx-sync-design.md` §6.3 ("trang Chat có lọc + tìm từ khóa; số liệu trong Báo cáo").
+Status 2026-12-19: E1 (ad66ae80) and E2 implemented on this branch; not deployed, no migration.
 Owner 2026-12-19: do E now, **Zalo OA later** (not in this step). Branch `claude/crm-chatbotx-step-e`. **No migration**
 (crm_messages / crm_channel_links / prospect stamps are already readable by CRM users through RLS — confirm in 046/047).
 

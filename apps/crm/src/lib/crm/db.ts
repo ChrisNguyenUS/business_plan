@@ -2,6 +2,7 @@
 // The only file that talks to Supabase. Every function takes the client, so
 // pages and actions decide which one (server, per request) is used.
 import type { StatFollowUp, StatInteraction, StatProspect, StatStageEvent } from './overview/metrics'
+import type { ReportMessage } from './reports/chat-metrics'
 import type { ReportEvent, ReportInteraction, ReportProspect } from './reports/metrics'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { dbErrorMessage } from './errors'
@@ -427,5 +428,42 @@ export async function reportsData(client: SupabaseClient, start: Date, end: Date
     events: events.rows,
     interactions: interactions.rows,
     truncated: prospects.truncated || events.truncated || interactions.truncated,
+  }
+}
+
+/** Replies are looked up this long after the range end (a run that starts inside the range may be answered later). */
+const REPLY_LOOKAHEAD_MS = 7 * 86_400_000
+
+type RawReportMessage = {
+  external_conversation_id: string; direction: ReportMessage['direction']; sender_type: ReportMessage['sender_type']
+  sent_by: string | null; sent_at: string; delivery_failed_at: string | null
+  link: { prospect: { owner_id: string | null } | { owner_id: string | null }[] | null } | { prospect: unknown }[] | null
+}
+
+/**
+ * Message metadata (never the body) for [start, end + 7 days), paged 1000 at a time, newest STATS_CAP
+ * at most; the owner of each conversation's customer comes along through the link. Any failure:
+ * no rows and `failed` (the card says so; the rest of the report still renders).
+ */
+export async function reportMessages(client: SupabaseClient, start: Date, end: Date): Promise<{ rows: ReportMessage[]; truncated: boolean; failed: boolean }> {
+  try {
+    const upper = new Date(end.getTime() + REPLY_LOOKAHEAD_MS).toISOString()
+    const raw = await readAll<RawReportMessage>((a, b) =>
+      client.from('crm_messages')
+        .select('id, external_conversation_id, direction, sender_type, sent_by, sent_at, delivery_failed_at, link:crm_channel_links(prospect:crm_prospects(owner_id))')
+        .gte('sent_at', start.toISOString()).lt('sent_at', upper).order('id').range(a, b))
+    const first = <T,>(v: T | T[] | null | undefined): T | null => (Array.isArray(v) ? (v[0] ?? null) : (v ?? null))
+    const rows = raw.rows.map((m): ReportMessage => {
+      const link = first(m.link as { prospect: unknown } | { prospect: unknown }[] | null)
+      const prospect = first(link?.prospect as { owner_id: string | null } | { owner_id: string | null }[] | null | undefined)
+      return {
+        conversation: m.external_conversation_id, direction: m.direction, sender_type: m.sender_type, sent_by: m.sent_by,
+        sent_at: m.sent_at, failed: m.delivery_failed_at !== null, owner_id: prospect?.owner_id ?? null,
+      }
+    })
+    return { rows, truncated: raw.truncated, failed: false }
+  } catch (error) {
+    logChatError(error)
+    return { rows: [], truncated: false, failed: true }
   }
 }

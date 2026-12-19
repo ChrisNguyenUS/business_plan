@@ -90,6 +90,18 @@ export const vi = {
     truncated: 'Có quá nhiều dữ liệu, số liệu chỉ tính 20.000 dòng đầu. Báo admin.',
   },
   reports: {
+    chat: {
+      title: 'Tin nhắn', hint: 'Tin ChatbotX trong khoảng thời gian đã chọn (không tính tin gửi không thành công).',
+      customer: 'Khách nhắn', staff: 'Nhân viên trả lời', bot: 'Bot', conversations: 'Hội thoại có tin', newFromChat: 'Khách mới từ chat',
+      hintStaffFilter: 'Khách nhắn, bot, hội thoại: khách do nhân viên này phụ trách. Trả lời: tin nhân viên này đã gửi.',
+      responseTitle: 'Thời gian phản hồi', responseHint: 'Từ tin đầu của khách (chưa được người trả lời) đến lúc nhân viên trả lời. Bot không tính. Chỉ xét lượt khách nhắn bắt đầu trong kỳ, tìm câu trả lời tới 7 ngày sau kỳ.',
+      median: 'Trung vị', within1h: 'Trong 1 giờ', within24h: 'Trong 24 giờ', unanswered: 'Chưa trả lời', runs: (n: string) => `${n} lượt khách nhắn`,
+      minutes: (n: number) => `${n} phút`, hours: (n: number, rest: number) => (rest ? `${n} giờ ${rest} phút` : `${n} giờ`), days: (n: number) => `${n} ngày`,
+      perStaffTitle: 'Theo nhân viên', otherStaff: 'Nhân viên khác (nhắn trực tiếp trong ChatbotX)', replies: 'Đã trả lời', failed: 'Gửi không thành công',
+      empty: 'Chưa có tin nhắn trong khoảng thời gian này.',
+      loadFailed: 'Chưa tải được số liệu tin nhắn, thử tải lại sau.',
+      truncated: 'Có rất nhiều tin nhắn: số liệu tin nhắn chỉ tính phần đầu của kỳ.',
+    },
     title: 'Báo cáo',
     subtitle: 'Tỉ lệ chốt, phễu pipeline, nguồn, nhân viên và điều khách hay hỏi.',
     cohortNote: 'Tính trên khách được tạo trong khoảng thời gian đã chọn, theo bước hiện tại của họ. Trao đổi tính theo lúc diễn ra.',

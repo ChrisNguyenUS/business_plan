@@ -1,9 +1,11 @@
 import Link from 'next/link'
 import type { LucideIcon } from 'lucide-react'
-import { CircleSlash, Filter, Hourglass, Megaphone, MessageSquareText, PhoneCall, Target, Trophy, UserRound, Users } from 'lucide-react'
+import { MessagesSquare, CircleSlash, Filter, Hourglass, Megaphone, MessageSquareText, PhoneCall, Target, Trophy, UserRound, Users } from 'lucide-react'
 import { Card, CardEmpty } from '@/components/overview/Card'
 import { listHref, num } from '@/components/overview/links'
 import type { CloseSummary, FunnelRow, GroupRow, ReasonKey, SourceKey } from '@/lib/crm/reports/metrics'
+import type { ChatReport } from '@/lib/crm/reports/chat-metrics'
+import { durationParts } from '@/lib/crm/reports/chat-metrics'
 import type { Outcome, Topic } from '@/lib/crm/stages'
 import { vi } from '@/i18n/vi'
 
@@ -158,6 +160,82 @@ export function OutcomesCard({ data }: { data: { rows: { outcome: Outcome; count
     <Card icon={PhoneCall} title={r.outcomesTitle} hint={r.outcomesHint(pct(data.reachRate))}>
       {data.total === 0 ? <CardEmpty text={r.empty} /> : (
         <CountList rows={data.rows.map((x) => ({ key: x.outcome, count: x.count }))} total={data.total} tone="bg-sky-400" label={(k) => vi.outcome[k]} />
+      )}
+    </Card>
+  )
+}
+
+const cr = r.chat
+function waitText(ms: number | null): string {
+  if (ms === null) return r.none
+  const d = durationParts(ms)
+  return d.unit === 'minutes' ? cr.minutes(d.n) : d.unit === 'hours' ? cr.hours(d.n, d.rest) : cr.days(d.n)
+}
+
+function Stat({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex min-w-0 flex-col gap-1 rounded-lg bg-neutral-50 px-3 py-2.5">
+      <span className="text-xs text-neutral-500">{label}</span>
+      <span className="text-xl font-semibold tabular-nums text-neutral-900">{value}</span>
+    </div>
+  )
+}
+
+/** Chat numbers: volume, response time, and (admin overview) replies per staff. `names`: id -> shown name. */
+export function ChatReportCard({ data, newFromChat, names, scoped, failed, truncated }: { data: ChatReport; newFromChat: number; names: Record<string, string>; scoped: boolean; failed: boolean; truncated: boolean }) {
+  const res = data.response
+  const empty = data.customer + data.staff + data.bot === 0
+  return (
+    <Card icon={MessagesSquare} title={cr.title} hint={scoped ? cr.hintStaffFilter : cr.hint}>
+      {failed ? <CardEmpty text={cr.loadFailed} /> : (
+        <div className="flex flex-col gap-4">
+          {truncated && <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">{cr.truncated}</p>}
+          {empty && newFromChat === 0 ? <CardEmpty text={cr.empty} /> : (
+            <>
+              <div className="grid grid-cols-2 gap-2 md:grid-cols-5">
+                <Stat label={cr.customer} value={num(data.customer)} />
+                <Stat label={cr.staff} value={num(data.staff)} />
+                <Stat label={cr.bot} value={num(data.bot)} />
+                <Stat label={cr.conversations} value={num(data.conversations)} />
+                <Stat label={cr.newFromChat} value={num(newFromChat)} />
+              </div>
+              <div>
+                <h3 className="text-sm font-medium text-neutral-900">{cr.responseTitle}</h3>
+                <p className="mb-2 text-xs text-neutral-500">{cr.responseHint}</p>
+                <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
+                  <Stat label={cr.median} value={waitText(res.medianMs)} />
+                  <Stat label={cr.within1h} value={pct(res.within1h)} />
+                  <Stat label={cr.within24h} value={pct(res.within24h)} />
+                  <Stat label={cr.unanswered} value={num(res.unanswered)} />
+                </div>
+                <p className="mt-1.5 text-xs text-neutral-500">{cr.runs(num(res.runs))}</p>
+              </div>
+              {data.perStaff.length > 0 && (
+                <div className="-mx-4 overflow-x-auto md:-mx-5">
+                  <table className="w-full min-w-[24rem] text-sm">
+                    <caption className="px-4 pb-1 text-left text-sm font-medium text-neutral-900 md:px-5">{cr.perStaffTitle}</caption>
+                    <thead>
+                      <tr className="border-b border-neutral-100 text-left text-xs text-neutral-500">
+                        <th className="px-4 py-2 font-medium md:px-5">{r.cols.name}</th>
+                        <th className="px-2 py-2 text-right font-medium">{cr.replies}</th>
+                        <th className="px-4 py-2 text-right font-medium md:px-5">{cr.failed}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {data.perStaff.map((row) => (
+                        <tr key={row.id ?? 'other'} className="border-b border-neutral-50 last:border-0">
+                          <td className="px-4 py-2 md:px-5">{row.id === null ? cr.otherStaff : names[row.id] ?? vi.team.unknown}</td>
+                          <td className="px-2 py-2 text-right tabular-nums">{num(row.replies)}</td>
+                          <td className="px-4 py-2 text-right tabular-nums md:px-5">{num(row.failed)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </>
+          )}
+        </div>
       )}
     </Card>
   )
