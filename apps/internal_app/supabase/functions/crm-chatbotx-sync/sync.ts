@@ -29,6 +29,19 @@ export interface RunResult {
   backfillDone: boolean // new value
   backfillBefore: string | null // new value
   partial: boolean
+  sendFailed: number // CRM sends marked failed this run
+}
+
+/** A CRM send that is old enough that the channel has had its say. */
+export interface CheckableSend {
+  external_message_id: string
+  external_conversation_id: string
+  sent_at: string
+}
+/** Injected I/O for the failed-send check (service-role select + crm_mark_send_failed). */
+export interface SendChecker {
+  due(): Promise<CheckableSend[]>
+  mark(externalMessageId: string): Promise<boolean>
 }
 
 type Conv = Awaited<ReturnType<ChatbotxClient['listConversations']>>['data'][number]
@@ -41,6 +54,7 @@ export async function runSync(a: {
   budgetMs: number
   historyFloor: Date
   clock?: () => number
+  sends?: SendChecker
 }): Promise<RunResult> {
   const { client, ingest, state, now } = a
   const clock = a.clock ?? Date.now
@@ -48,7 +62,7 @@ export async function runSync(a: {
   const r: RunResult = {
     conversations: 0, inserted: 0, created_prospects: 0, skipped: 0, errors: [],
     incrementalDone: true, incrementalTo: null, backfillDone: state.backfill_done,
-    backfillBefore: state.backfill_before, partial: false,
+    backfillBefore: state.backfill_before, partial: false, sendFailed: 0,
   }
   const contacts = new Map<string, CbxContact | null>()
   const seen = new Set<string>()
@@ -156,7 +170,38 @@ export async function runSync(a: {
       }
     }
   }
+  if (a.sends) await checkSends(a.sends, client, r, deadline, clock)
   return r
+}
+
+/**
+ * ChatbotX deletes a message the channel finally rejects, so it answers 404 (or returns deletedAt).
+ * Only those two outcomes mark a message; any other error leaves it for the next run. Never logs ids or text.
+ */
+async function checkSends(sends: SendChecker, client: ChatbotxClient, r: RunResult, deadline: number, clock: () => number) {
+  let rows: CheckableSend[]
+  try {
+    rows = await sends.due()
+  } catch {
+    r.errors.push('send check: list failed')
+    return
+  }
+  for (const s of rows) {
+    if (clock() > deadline) break
+    let gone = false
+    try {
+      const msg = await client.getMessage(s.external_conversation_id, s.external_message_id, new Date(s.sent_at).toISOString())
+      gone = msg === null || !!msg.deletedAt
+    } catch {
+      continue // other errors: try again next run
+    }
+    if (!gone) continue
+    try {
+      if (await sends.mark(s.external_message_id)) r.sendFailed++
+    } catch {
+      r.errors.push('send check: mark failed')
+    }
+  }
 }
 
 /** Columns to write back to crm_chat_sync_state after a run. runStart anchors last_synced_at; end is for bookkeeping. */

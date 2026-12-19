@@ -42,3 +42,17 @@ Deno.test('4xx other than 429 is permanent, no retry', async () => {
   await assertRejects(() => c.getContact('9'), PermanentError)
   assertEquals(urls.length, 1)
 })
+
+Deno.test('getMessage: path, createdAt param; 404 -> null; other 4xx stay permanent', async () => {
+  const ok = client([res(200, { id: '9', createdAt: 'x', deletedAt: null })])
+  const msg = await ok.c.getMessage('5', '9', '2026-12-18T11:30:00.000Z')
+  assertEquals(msg?.id, '9')
+  const u = new URL(ok.urls[0])
+  assertEquals(u.pathname, '/api/v1/conversations/5/messages/9')
+  assertEquals(u.searchParams.get('createdAt'), '2026-12-18T11:30:00.000Z')
+  const nf = client([res(404)])
+  assertEquals(await nf.c.getMessage('5', '9', 'z'), null)
+  assertEquals(nf.urls.length, 1)
+  const bad = client([res(403)])
+  await assertRejects(() => bad.c.getMessage('5', '9', 'z'), PermanentError)
+})

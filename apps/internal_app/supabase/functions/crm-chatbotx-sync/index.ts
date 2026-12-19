@@ -3,7 +3,7 @@
 // Logs only counts and error codes, never message text, names, phones, emails or the token.
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { createClient as createChatbotx, TransientError } from './chatbotx.ts'
-import { InvalidInputError, nextState, runSync } from './sync.ts'
+import { InvalidInputError, nextState, runSync, type CheckableSend } from './sync.ts'
 import type { SyncState } from './map.ts'
 
 const BUDGET_MS = 110_000
@@ -49,6 +49,29 @@ Deno.serve(async (req) => {
         state: state as SyncState,
         now: runStart,
         budgetMs: BUDGET_MS,
+        sends: {
+          due: async () => {
+            const now = Date.now()
+            const { data, error } = await db
+              .from('crm_messages')
+              .select('external_message_id, external_conversation_id, sent_at')
+              .eq('provider', 'chatbotx')
+              .eq('direction', 'out')
+              .not('sent_by', 'is', null)
+              .is('delivery_failed_at', null)
+              .gte('sent_at', new Date(now - 60 * 60_000).toISOString())
+              .lte('sent_at', new Date(now - 2 * 60_000).toISOString())
+              .order('sent_at', { ascending: true })
+              .limit(50)
+            if (error) throw new TransientError(`sends ${error.code ?? 'error'}`)
+            return (data ?? []) as CheckableSend[]
+          },
+          mark: async (id) => {
+            const { data, error } = await db.rpc('crm_mark_send_failed', { p_external_message_id: id })
+            if (error) throw new TransientError(`mark ${error.code ?? 'error'}`)
+            return data === true
+          },
+        },
         historyFloor: Number.isNaN(floor.getTime()) ? new Date('2025-01-01') : floor,
         ingest: async (p) => {
           const { data, error } = await db.rpc('crm_ingest_chat', { p })
@@ -85,6 +108,7 @@ Deno.serve(async (req) => {
       skipped: result.skipped,
       backfill_done: result.backfillDone,
       partial: result.partial,
+      send_failed: result.sendFailed,
     })
   } finally {
     await db.rpc('crm_chat_sync_release')

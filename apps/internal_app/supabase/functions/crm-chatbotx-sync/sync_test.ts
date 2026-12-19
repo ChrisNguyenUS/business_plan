@@ -24,6 +24,7 @@ function fakeClient(over: Partial<ChatbotxClient> = {}, convs: Record<string, Cb
     },
     listMessages: () => Promise.resolve({ data: [m('m1')], nextCursor: null }),
     getContact: () => Promise.resolve(contact),
+    getMessage: () => Promise.resolve(null),
     ...over,
   }
 }
@@ -160,4 +161,59 @@ Deno.test('embedded contact missing: fetched once per contact', async () => {
   await runSync({ client, ingest: (p) => (payloads.push(p.contact.name), okIngest(p)), state, now, budgetMs: 1e6, historyFloor: floor })
   assertEquals(calls, 1)
   assertEquals(payloads, ['A', 'A'])
+})
+
+// ── failed-send check ──
+const sendRow = (id: string) => ({ external_message_id: id, external_conversation_id: '77', sent_at: '2026-12-18T11:30:00Z' })
+const idle = { last_synced_at: '2026-12-18T11:59:00Z', backfill_before: null, backfill_done: true }
+
+function checker(rows: ReturnType<typeof sendRow>[], marked: string[]) {
+  return { due: () => Promise.resolve(rows), mark: (id: string) => { marked.push(id); return Promise.resolve(true) } }
+}
+const base = { ingest: okIngest, state: idle, now, budgetMs: 1e6, historyFloor: floor }
+
+Deno.test('send check: 404 and deletedAt mark the message, a live one does not', async () => {
+  const marked: string[] = []
+  const seen: string[][] = []
+  const client = fakeClient({
+    getMessage: (c, id, createdAt) => {
+      seen.push([c, id, createdAt])
+      if (id === 'gone') return Promise.resolve(null)
+      if (id === 'deleted') return Promise.resolve({ ...m(id), deletedAt: '2026-12-18T11:40:00Z' })
+      return Promise.resolve(m(id))
+    },
+  })
+  const r = await runSync({ ...base, client, sends: checker([sendRow('gone'), sendRow('live'), sendRow('deleted')], marked) })
+  assertEquals(marked, ['gone', 'deleted'])
+  assertEquals(r.sendFailed, 2)
+  assertEquals(seen[0], ['77', 'gone', '2026-12-18T11:30:00.000Z'])
+})
+
+Deno.test('send check: other errors mark nothing and do not fail the run', async () => {
+  const marked: string[] = []
+  const client = fakeClient({
+    getMessage: (_c, id) => id === 'a' ? Promise.reject(new TransientError('chatbotx 500')) : Promise.reject(new PermanentError('chatbotx 403')),
+  })
+  const r = await runSync({ ...base, client, sends: checker([sendRow('a'), sendRow('b')], marked) })
+  assertEquals(marked, [])
+  assertEquals([r.sendFailed, r.errors], [0, []])
+})
+
+Deno.test('send check: a failing list or mark is recorded, not thrown', async () => {
+  const client = fakeClient({ getMessage: () => Promise.resolve(null) })
+  const r1 = await runSync({ ...base, client, sends: { due: () => Promise.reject(new Error('x')), mark: () => Promise.resolve(true) } })
+  assertEquals(r1.errors, ['send check: list failed'])
+  const r2 = await runSync({ ...base, client, sends: { due: () => Promise.resolve([sendRow('a')]), mark: () => Promise.reject(new Error('x')) } })
+  assertEquals([r2.sendFailed, r2.errors], [0, ['send check: mark failed']])
+})
+
+Deno.test('send check: an already-marked row (mark returns false) is not counted; time budget stops the loop', async () => {
+  const client = fakeClient({ getMessage: () => Promise.resolve(null) })
+  const r = await runSync({ ...base, client, sends: { due: () => Promise.resolve([sendRow('a')]), mark: () => Promise.resolve(false) } })
+  assertEquals(r.sendFailed, 0)
+  let t = 0
+  const marked: string[] = []
+  const r2 = await runSync({ ...base, budgetMs: 2, clock: () => t++, client, sends: checker([sendRow('a'), sendRow('b'), sendRow('c')], marked) })
+  assertEquals(marked.length < 3, true)
+  assertEquals(r2.sendFailed, marked.length)
 })

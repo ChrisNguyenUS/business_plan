@@ -3,6 +3,8 @@
 
 export class TransientError extends Error {}
 export class PermanentError extends Error {}
+/** HTTP 404: the thing does not exist (a message the channel rejected is deleted). */
+export class NotFoundError extends PermanentError {}
 
 export interface CbxContact {
   id: string
@@ -59,6 +61,8 @@ export interface ChatbotxClient {
   listConversations(a: { from: string; to: string; cursor?: string | null }): Promise<Page<CbxConversation>>
   listMessages(conversationId: string, cursor?: string | null): Promise<Page<CbxMessage>>
   getContact(id: string): Promise<CbxContact>
+  /** One message; null when ChatbotX answers 404 (the message no longer exists). createdAt = ISO time of the message. */
+  getMessage(conversationId: string, messageId: string, createdAt: string): Promise<CbxMessage | null>
 }
 
 const DEFAULT_BASE = 'https://chat.mannaos.com/api'
@@ -93,7 +97,7 @@ export function createClient(cfg: ClientConfig): ChatbotxClient {
       }
       const status = res?.status ?? 0
       if (res && status >= 400 && status < 500 && status !== 429) {
-        throw new PermanentError(`chatbotx ${status}`)
+        throw status === 404 ? new NotFoundError('chatbotx 404') : new PermanentError(`chatbotx ${status}`)
       }
       if (attempt >= MAX_ATTEMPTS) throw new TransientError(`chatbotx ${status || 'network'}`)
       await sleep(500 * 2 ** (attempt - 1))
@@ -116,5 +120,16 @@ export function createClient(cfg: ClientConfig): ChatbotxClient {
     listMessages: (conversationId, cursor) =>
       get<Page<CbxMessage>>(`/v1/conversations/${encodeURIComponent(conversationId)}/messages`, { perPage: 50, cursor }),
     getContact: (id) => get<CbxContact>(`/v1/contacts/${encodeURIComponent(`id:${id}`)}`),
+    getMessage: async (conversationId, messageId, createdAt) => {
+      try {
+        return await get<CbxMessage>(
+          `/v1/conversations/${encodeURIComponent(conversationId)}/messages/${encodeURIComponent(messageId)}`,
+          { createdAt },
+        )
+      } catch (e) {
+        if (e instanceof NotFoundError) return null
+        throw e
+      }
+    },
   }
 }
