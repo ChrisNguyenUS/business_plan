@@ -14,7 +14,7 @@ are already set on the Supabase project. **Never print, log or commit the token.
 ## Task 1 — Edge Function `crm-chatbotx-send`
 Folder `apps/internal_app/supabase/functions/crm-chatbotx-send/` (Deno, same style as `crm-chatbotx-sync`; you may import
 its `chatbotx.ts` only if it stays simple — otherwise a small `post` helper here). `config.toml`: `verify_jwt = true`.
-- POST only. Body `{ prospect_id: uuid, conversation_id: string, text: string }`; text trimmed, 1–2000 chars; else 400.
+- POST only. Body `{ prospect_id: uuid, conversation_id: string, text: string }`; text trimmed, 1–1000 chars (ChatbotX cap, UTF-16 units); else 400.
 - User client = `createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { global: { headers: { Authorization: req auth header } } })`.
   `auth.getUser()` → user id (401 if none). `rpc('is_crm_user')` must be true (403 otherwise).
 - With the **user** client (RLS applies): the conversation must belong to the prospect — a `crm_messages` row with that
@@ -38,7 +38,7 @@ its `chatbotx.ts` only if it stays simple — otherwise a small `post` helper he
 - `src/lib/crm/chat.ts`: `sendWindow(conversation, now)` → `{ open: boolean, humanTagged: boolean }`: Messenger/Instagram
   closed when the newest **inbound** message of that conversation is > 7 days old (or none); 24 h–7 d = open but show a
   hint "Ngoài 24 giờ: tin gửi kèm nhãn hỗ trợ của Meta". Other channels always open. Jest tests.
-- MessagesCard: a composer under the **newest** conversation only (client component): textarea (max 2000, Enter = newline,
+- MessagesCard: a composer under the **newest** conversation only (client component): textarea (max 1000, Enter = newline,
   button "Gửi"), pending state, error line, clears on success. Closed window → disabled, text
   "Khung chat đã đóng — gọi điện thay". Hide the composer for converted (read-only) prospects.
 - Strings in `src/i18n/vi.ts`. jest + `tsc --noEmit` + eslint green.

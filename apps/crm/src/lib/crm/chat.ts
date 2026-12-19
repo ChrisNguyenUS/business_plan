@@ -107,6 +107,8 @@ const META_CHANNELS = ['messenger', 'instagram']
  * Can we send into this conversation? Messenger/Instagram: closed when the newest inbound message is
  * more than 7 days old (or there is none); between 24 h and 7 d it is open but goes out with Meta's
  * human-agent tag (`humanTagged`, shown as a hint). Other channels are always open.
+ * This is deliberately conservative (it only knows messages we synced): the server's 409
+ * messagingWindowClosed answer is the source of truth and is shown if it disagrees.
  */
 export function sendWindow(conversation: Pick<ChatMessage, 'channel' | 'direction' | 'sent_at'>[], now: Date): { open: boolean; humanTagged: boolean } {
   const channel = conversation[0]?.channel

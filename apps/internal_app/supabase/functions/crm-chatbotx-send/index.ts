@@ -38,6 +38,12 @@ Deno.serve(async (req) => {
   const { data: isCrm, error: crmErr } = await user.rpc('is_crm_user')
   if (crmErr || isCrm !== true) return json(403, { error: 'forbidden' })
 
+  // A converted prospect lives in the internal app now: no sending from the CRM.
+  const { data: pros, error: prosErr } = await user.from('crm_prospects').select('converted_client_id').eq('id', input.prospectId).maybeSingle()
+  if (prosErr) return json(500, { error: 'lookup_failed' })
+  if (!pros) return json(404, { error: 'not_found' })
+  if (pros.converted_client_id !== null) return json(409, { error: 'converted' })
+
   // The conversation must belong to this prospect (through one of its chatbotx links).
   const { data: links, error: linkErr } = await user
     .from('crm_channel_links')
@@ -58,11 +64,14 @@ Deno.serve(async (req) => {
   const link = found ? links.find((l) => l.id === found.channel_link_id) : undefined
   if (!found || !link) return json(404, { error: 'not_found' })
 
-  const sent = await postMessage({ token, workspaceId }, input.conversationId, input.text)
+  const sent = await postMessage({ token, workspaceId }, input.conversationId, input.text, input.key)
   if (!sent.ok) {
-    console.error('chatbotx send failed', sent.failure.error)
+    console.error('chatbotx send failed', sent.upstream.status, sent.upstream.code ?? '-')
     return json(sent.failure.status, { error: sent.failure.error })
   }
+
+  // Accepted but no readable id: it was sent, the next sync stores it.
+  if (!sent.message) return json(200, { ok: true, recorded: false })
 
   const db = createClient(url, serviceKey, { auth: { persistSession: false } })
   const { error: ingestErr } = await db.rpc('crm_ingest_chat', {
