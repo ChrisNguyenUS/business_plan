@@ -7,7 +7,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { dbErrorMessage } from './errors'
 import { withScheme } from './validate'
 import { normalizePhone } from './phone'
-import type { ConvertInput, ConvertResult, FollowUpTask, Interaction, InteractionInput, InteractionRevision, Me, NoteRevision, OwnerEvent, Prospect, ProspectEdit, ProspectInput, ProspectSectionPatch, Result, StageChange, StageEvent, TeamMember } from './types'
+import type { ChatMessage, ConvertInput, ConvertResult, FollowUpTask, Interaction, InteractionInput, InteractionRevision, Me, NoteRevision, OwnerEvent, Prospect, ProspectEdit, ProspectInput, ProspectSectionPatch, Result, StageChange, StageEvent, TeamMember } from './types'
 import { isTimeZone, type TimeZone } from './stages'
 import { vi } from '@/i18n/vi'
 
@@ -17,7 +17,7 @@ export type { TeamMember }
 export const LIST_CAP = 2000
 
 const PROSPECT_COLUMNS =
-  'id, full_name, phone, email, facebook_name, facebook_url, birth_year, city, state_region, residence, has_spouse, children_ages, children, source, source_detail, stage, appointment_at, lost_reason, lost_note, owner_id, notes, next_follow_up_on, next_follow_up_at, notes_updated_at, notes_updated_by, last_contacted_at, last_attempt_at, last_inbound_at, stage_changed_at, converted_client_id, converted_eb3_case_id, created_at'
+  'id, full_name, phone, email, facebook_name, facebook_url, birth_year, city, state_region, residence, has_spouse, children_ages, children, source, source_detail, stage, appointment_at, lost_reason, lost_note, owner_id, notes, next_follow_up_on, next_follow_up_at, notes_updated_at, notes_updated_by, last_contacted_at, last_attempt_at, last_inbound_at, last_outbound_at, last_human_reply_at, stage_changed_at, converted_client_id, converted_eb3_case_id, created_at'
 
 export async function getTeam(client: SupabaseClient): Promise<TeamMember[]> {
   const { data, error } = await client.rpc('crm_team')
@@ -218,6 +218,53 @@ export async function convertRpc(client: SupabaseClient, prospectId: string, inp
   })
   if (error) return { ok: false, error: dbErrorMessage(error) }
   return { ok: true, value: data as ConvertResult }
+}
+
+// ── Chat (046/047, read-only) ────────────────────────────────────────────────
+
+const MESSAGE_COLUMNS = 'id, external_conversation_id, channel, direction, sender_type, sent_by, body, attachments, sent_at'
+const THREAD_LIMIT = 500
+const ID_CHUNK = 100 // ids per .in() filter, to keep the request URL short
+
+/** A prospect's chat, newest `limit` messages (via crm_channel_links), oldest first. Empty when not linked. */
+export async function listProspectMessages(client: SupabaseClient, prospectId: string, limit = THREAD_LIMIT): Promise<ChatMessage[]> {
+  const links = await client.from('crm_channel_links').select('id').eq('prospect_id', prospectId)
+  if (links.error) throw links.error
+  const linkIds = ((links.data ?? []) as { id: string }[]).map((l) => l.id)
+  if (linkIds.length === 0) return []
+  const { data, error } = await client.from('crm_messages').select(MESSAGE_COLUMNS).in('channel_link_id', linkIds).order('sent_at', { ascending: false }).limit(limit)
+  if (error) throw error
+  return ((data ?? []) as ChatMessage[]).reverse()
+}
+
+export type LatestChat = { conversationId: string; channel: string; body: string | null; hasAttachment: boolean }
+
+/**
+ * The newest message of each prospect's chat (its conversation id and text), for
+ * the Today rows. One query for the links and one for the messages per chunk of
+ * ids; the newest rows are read first, so a quiet chat falls outside the cap
+ * and simply shows no snippet or ChatbotX button.
+ */
+export async function latestChats(client: SupabaseClient, prospectIds: string[]): Promise<Map<string, LatestChat>> {
+  const out = new Map<string, LatestChat>()
+  for (let i = 0; i < prospectIds.length; i += ID_CHUNK) {
+    const links = await client.from('crm_channel_links').select('id, prospect_id').in('prospect_id', prospectIds.slice(i, i + ID_CHUNK))
+    if (links.error) throw links.error
+    const owner = new Map(((links.data ?? []) as { id: string; prospect_id: string }[]).map((l) => [l.id, l.prospect_id]))
+    if (owner.size === 0) continue
+    const { data, error } = await client
+      .from('crm_messages')
+      .select('channel_link_id, external_conversation_id, channel, body, attachments, sent_at')
+      .in('channel_link_id', [...owner.keys()])
+      .order('sent_at', { ascending: false })
+      .limit(LIST_CAP)
+    if (error) throw error
+    for (const m of (data ?? []) as { channel_link_id: string; external_conversation_id: string; channel: string; body: string | null; attachments: unknown[] | null }[]) {
+      const pid = owner.get(m.channel_link_id)
+      if (pid && !out.has(pid)) out.set(pid, { conversationId: m.external_conversation_id, channel: m.channel, body: m.body, hasAttachment: (m.attachments?.length ?? 0) > 0 })
+    }
+  }
+  return out
 }
 
 // ── Tổng quan (dashboard) ────────────────────────────────────────────────────
