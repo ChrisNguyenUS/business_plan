@@ -7,6 +7,9 @@ import { actionErrorMessage } from '@/lib/crm/action-error'
 import { MAX_SEND } from '@/lib/crm/send'
 import { vi } from '@/i18n/vi'
 
+/** Meta Business Suite inbox (Messenger + Instagram of the Page last opened there). */
+const META_INBOX_URL = 'https://business.facebook.com/latest/inbox/all'
+
 /** Text box under the newest conversation. Enter = new line; the button sends. Clears on success. */
 export function ChatComposer({ prospectId, conversationId, open, humanTagged }: { prospectId: string; conversationId: string; open: boolean; humanTagged: boolean }) {
   const [text, setText] = useState('')
@@ -16,7 +19,17 @@ export function ChatComposer({ prospectId, conversationId, open, humanTagged }: 
   // One key per message: a retry of the same text reuses it, so ChatbotX never sends it twice.
   const key = useRef<string | null>(null)
 
-  if (!open) return <p className="rounded-lg bg-neutral-50 px-3 py-2 text-sm text-neutral-500">{vi.chat.send.windowClosed}</p>
+  if (!open) {
+    // Meta blocks API sends after 7 days, but a person can still reply from Meta's own inbox.
+    return (
+      <div className="flex flex-col items-start gap-2 rounded-lg bg-neutral-50 px-3 py-2">
+        <p className="text-sm text-neutral-500">{vi.chat.send.windowClosed}</p>
+        <Button asChild size="sm" variant="outline">
+          <a href={META_INBOX_URL} target="_blank" rel="noopener noreferrer">{vi.chat.send.openInMeta}</a>
+        </Button>
+      </div>
+    )
+  }
 
   const empty = text.trim() === ''
   function send() {

@@ -222,7 +222,8 @@ export const vi = {
     channel: { messenger: 'Messenger', instagram: 'Instagram', zalo: 'Zalo' } as Record<string, string>,
     send: {
       label: 'Soạn tin nhắn', placeholder: 'Nhập tin nhắn…', button: 'Gửi', sending: 'Đang gửi…',
-      windowClosed: 'Khung chat đã đóng — gọi điện thay',
+      windowClosed: 'Khung chat đã đóng: khách nhắn lần cuối quá 7 ngày. Trả lời trong Messenger, hoặc gọi điện.',
+      openInMeta: 'Trả lời trong Facebook Messenger',
       humanTag: 'Ngoài 24 giờ: tin gửi kèm nhãn hỗ trợ của Meta',
       inProgress: 'Tin đang được gửi, chờ chút rồi tải lại.',
       converted: 'Khách đã chuyển hồ sơ, không gửi từ đây.',
