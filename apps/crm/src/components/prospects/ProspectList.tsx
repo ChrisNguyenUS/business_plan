@@ -11,7 +11,7 @@ import { FOLLOW_DOT } from '@/components/followup/FollowUpChip'
 import { EmptyState } from '@/components/ui/empty-state'
 import { FOLLOW_CATEGORIES, followUpView } from '@/lib/followup/view'
 import { countByFollow, matchesChip, pageItems, searchProspects, sortByUrgency, type ListChip } from '@/lib/crm/list'
-import { byOldestContact, isColdLead, lastContactView } from '@/lib/crm/last-contact'
+import { byNewestContact, byOldestContact, isColdLead, lastContactView } from '@/lib/crm/last-contact'
 import { nameOf } from '@/lib/crm/team'
 import type { TeamMember } from '@/lib/crm/types'
 import type { ListProspect } from '@/lib/crm/list'
@@ -53,7 +53,9 @@ export function ProspectList({ rows, names, team, nowIso, initialFollow }: { row
         never: p.last_contacted_at === null && view.category !== 'closed',
       }
     })
-    return sort === 'oldest' ? built.sort((a, b) => byOldestContact(a.p, b.p)) : sortByUrgency(built)
+    if (sort === 'oldest') return built.sort((a, b) => byOldestContact(a.p, b.p))
+    if (sort === 'newest') return built.sort((a, b) => byNewestContact(a.p, b.p))
+    return sortByUrgency(built)
   }, [rows, q, nowIso, tz, names, sort])
   const counts = useMemo(() => countByFollow(items), [items])
   const shown = items.filter((i) => matchesChip(i, follow))
@@ -155,6 +157,7 @@ export function ProspectList({ rows, names, team, nowIso, initialFollow }: { row
             className="h-10 appearance-none rounded-[10px] border border-neutral-200 bg-white pl-9 pr-3 text-sm font-medium text-neutral-700 hover:border-neutral-300"
           >
             <option value="urgency">{vi.lastContact.sort.urgency}</option>
+            <option value="newest">{vi.lastContact.sort.newest}</option>
             <option value="oldest">{vi.lastContact.sort.oldest}</option>
           </select>
         </label>

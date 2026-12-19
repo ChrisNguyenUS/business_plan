@@ -1,4 +1,4 @@
-import { byOldestContact, daysSinceContact, isColdLead, lastContactView, temperatureOf } from '@/lib/crm/last-contact'
+import { byNewestContact, byOldestContact, daysSinceContact, isColdLead, lastContactView, temperatureOf } from '@/lib/crm/last-contact'
 
 describe('daysSinceContact', () => {
   const now = new Date('2026-12-15T18:00:00Z')
@@ -55,5 +55,17 @@ describe('byOldestContact', () => {
       { id: 'a', last_contacted_at: '2026-11-01T00:00:00Z' },
     ]
     expect([...rows].sort(byOldestContact).map((r) => r.id)).toEqual(['n', 'a', 'b'])
+  })
+})
+
+describe('byNewestContact', () => {
+  it('puts the most recent contact first, never-contacted last', () => {
+    const rows = [
+      { id: 'a', last_contacted_at: '2026-11-01T00:00:00Z' },
+      { id: 'n', last_contacted_at: null },
+      { id: 't', last_contacted_at: '2026-12-18T15:00:00Z' },
+      { id: 'b', last_contacted_at: '2026-12-10T00:00:00Z' },
+    ]
+    expect([...rows].sort(byNewestContact).map((r) => r.id)).toEqual(['t', 'b', 'a', 'n'])
   })
 })

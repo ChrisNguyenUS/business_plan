@@ -2,7 +2,7 @@ import { RowActions } from './RowActions'
 import { StagePill } from './StagePill'
 import { OwnerCell } from './OwnerCell'
 import { CustomerCell } from './CustomerCell'
-import { ArrowDown } from 'lucide-react'
+import { ArrowDown, ArrowUp } from 'lucide-react'
 import { LastContactCell } from './LastContactCell'
 import { FollowUpChip } from '@/components/followup/FollowUpChip'
 import { DataTable, cell } from '@/components/ui/data-table'
@@ -12,10 +12,12 @@ import type { ListProspect } from '@/lib/crm/list'
 import { vi } from '@/i18n/vi'
 
 export type ListRow = { p: ListProspect; view: FollowView; owner: string | null; last: LastContact }
-export type ListSort = 'urgency' | 'oldest'
+export type ListSort = 'urgency' | 'oldest' | 'newest'
 
 export function ProspectTable({ rows, footer, sort, onSort }: { rows: ListRow[]; footer: React.ReactNode; sort: ListSort; onSort: (s: ListSort) => void }) {
   const oldest = sort === 'oldest'
+  const newest = sort === 'newest'
+  const byContact = oldest || newest
   return (
     <DataTable
       footer={footer}
@@ -25,17 +27,17 @@ export function ProspectTable({ rows, footer, sort, onSort }: { rows: ListRow[];
         { label: vi.list.sourceCol, className: 'w-[11%]' },
         {
           label: vi.lastContact.column,
-          className: `w-[15%] ${oldest ? 'bg-brand-50/70' : ''}`,
-          ariaSort: oldest ? 'ascending' : 'none',
+          className: `w-[15%] ${byContact ? 'bg-brand-50/70' : ''}`,
+          ariaSort: oldest ? 'ascending' : newest ? 'descending' : 'none',
           header: (
             <button
               type="button"
-              onClick={() => onSort(oldest ? 'urgency' : 'oldest')}
-              title={vi.lastContact.sortByThis}
-              className={`-mx-1 inline-flex items-center gap-1 rounded px-1 font-medium hover:text-neutral-800 ${oldest ? 'text-brand-800' : ''}`}
+              onClick={() => onSort(newest ? 'oldest' : oldest ? 'urgency' : 'newest')}
+              title={newest ? vi.lastContact.sort.newest : oldest ? vi.lastContact.sort.oldest : vi.lastContact.sortByThis}
+              className={`-mx-1 inline-flex items-center gap-1 rounded px-1 font-medium hover:text-neutral-800 ${byContact ? 'text-brand-800' : ''}`}
             >
               {vi.lastContact.column}
-              <ArrowDown className={`size-3.5 ${oldest ? '' : 'opacity-30'}`} aria-hidden />
+              {newest ? <ArrowUp className="size-3.5" aria-hidden /> : <ArrowDown className={`size-3.5 ${oldest ? '' : 'opacity-30'}`} aria-hidden />}
             </button>
           ),
         },

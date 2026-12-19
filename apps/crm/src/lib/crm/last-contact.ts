@@ -47,3 +47,11 @@ export function byOldestContact(a: { last_contacted_at: string | null }, b: { la
   if (b.last_contacted_at === null) return 1
   return new Date(a.last_contacted_at).getTime() - new Date(b.last_contacted_at).getTime()
 }
+
+/** Most recent contact first (today on top); never-contacted customers last. */
+export function byNewestContact(a: { last_contacted_at: string | null }, b: { last_contacted_at: string | null }): number {
+  if (a.last_contacted_at === b.last_contacted_at) return 0
+  if (a.last_contacted_at === null) return 1
+  if (b.last_contacted_at === null) return -1
+  return new Date(b.last_contacted_at).getTime() - new Date(a.last_contacted_at).getTime()
+}

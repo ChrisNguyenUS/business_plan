@@ -161,8 +161,8 @@ export const vi = {
     legendTitle: 'Mức độ lead (theo lần liên hệ cuối):',
     coldChip: 'Lead nguội', neverChip: 'Chưa từng liên hệ',
     sortLabel: 'Sắp xếp',
-    sort: { urgency: 'Ưu tiên liên hệ', oldest: 'Liên hệ cũ nhất trước' },
-    sortByThis: 'Sắp xếp theo lần liên hệ cuối, cũ nhất trước',
+    sort: { urgency: 'Ưu tiên liên hệ', oldest: 'Liên hệ cũ nhất trước', newest: 'Liên hệ gần nhất trước' },
+    sortByThis: 'Sắp xếp theo lần liên hệ cuối (bấm để đổi: gần nhất → cũ nhất → ưu tiên)',
   },
   list: {
     title: 'Khách hàng',
