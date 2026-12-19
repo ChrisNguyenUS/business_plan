@@ -13,6 +13,7 @@ import { ConvertDialog } from './ConvertDialog'
 import { DeleteProspectButton } from './DeleteProspectButton'
 import { UnsignButton } from './UnsignButton'
 import { ConvertOpenContext } from './PipelineCard'
+import { isLostReturned } from '@/lib/crm/chat'
 import { vi } from '@/i18n/vi'
 
 /** Header plus the page body (children), so cards in the body can open the convert dialog. */
@@ -30,6 +31,7 @@ export function ProspectHeader({ prospect: p, team, isAdmin, openLog = false, ch
             <div className="flex flex-wrap items-center gap-3">
               <h1 className="text-2xl font-semibold">{p.full_name}</h1>
               <StagePill stage={p.stage} />
+              {isLostReturned(p) && <span className="rounded-md bg-sky-50 px-2 py-1 text-xs font-medium text-sky-700">{vi.chat.lostReturned}</span>}
             </div>
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-neutral-600">
               {p.phone && (

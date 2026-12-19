@@ -4,15 +4,15 @@
 import { useState } from 'react'
 import { vi } from '@/i18n/vi'
 
-type Tab = 'info' | 'pipeline' | 'activity'
-const TABS: Tab[] = ['info', 'pipeline', 'activity']
+type Tab = 'info' | 'pipeline' | 'activity' | 'messages'
+const TABS: Tab[] = ['info', 'pipeline', 'activity', 'messages']
 
 /**
  * Desktop (md+): two columns, info left; pipeline + activity right.
- * Phone: one tab at a time (Thông tin / Pipeline / Hoạt động), nothing re-mounts
+ * Phone: one tab at a time (Thông tin / Pipeline / Hoạt động / Tin nhắn), nothing re-mounts
  * when switching, so an open edit keeps its draft.
  */
-export function DetailTabs({ info, pipeline, activity, initial = 'info' }: { info: React.ReactNode; pipeline: React.ReactNode; activity: React.ReactNode; initial?: Tab }) {
+export function DetailTabs({ info, pipeline, activity, messages, initial = 'info' }: { info: React.ReactNode; pipeline: React.ReactNode; activity: React.ReactNode; messages: React.ReactNode; initial?: Tab }) {
   const [tab, setTab] = useState<Tab>(initial)
   const shown = (t: Tab) => (tab === t ? 'flex' : 'hidden md:flex')
   return (
@@ -36,6 +36,7 @@ export function DetailTabs({ info, pipeline, activity, initial = 'info' }: { inf
         <div className="flex min-w-0 flex-col gap-4">
           <div className={`${shown('pipeline')} flex-col gap-4`}>{pipeline}</div>
           <div className={`${shown('activity')} flex-col gap-4 md:rounded-xl md:border md:border-neutral-200 md:bg-white md:p-4`}>{activity}</div>
+          <div className={`${shown('messages')} flex-col gap-4`}>{messages}</div>
         </div>
       </div>
     </>
