@@ -7,7 +7,7 @@ import { vi } from '@/i18n/vi'
 const sql = readFileSync(join(__dirname, '../../../../internal_app/supabase/migrations/038_crm_core.sql'), 'utf8')
 const sql041 = readFileSync(join(__dirname, '../../../../internal_app/supabase/migrations/041_crm_activity.sql'), 'utf8')
 const sql040 = readFileSync(join(__dirname, '../../../../internal_app/supabase/migrations/040_crm_followup_owner.sql'), 'utf8')
-const sql052 = readFileSync(join(__dirname, '../../../../internal_app/supabase/migrations/052_crm_lost_reason_other_service.sql'), 'utf8')
+const sql053 = readFileSync(join(__dirname, '../../../../internal_app/supabase/migrations/053_crm_lost_reason_other_service.sql'), 'utf8')
 const sql044 = readFileSync(join(__dirname, '../../../../internal_app/supabase/migrations/044_crm_source_chris_fb.sql'), 'utf8')
 
 function quotedList(re: RegExp, text = sql): string[] {
@@ -20,7 +20,7 @@ describe('CRM keys match migration 038', () => {
   it('stages', () => expect(quotedList(/crm_prospects_stage_known CHECK \(stage IN \(([^)]*)\)\)/)).toEqual([...STAGES]))
   it('channels', () => expect(quotedList(/channel\s+text NOT NULL CHECK \(channel IN \(([^)]*)\)\)/)).toEqual([...CHANNELS]))
   it('topics', () => expect(quotedList(/topics <@ ARRAY\[([^\]]*)\]::text\[\]/)).toEqual([...TOPICS]))
-  it('lost reasons (052, widened from 038)', () => expect(quotedList(/lost_reason IN \(([^)]*)\)/, sql052)).toEqual([...LOST_REASONS]))
+  it('lost reasons (053, widened from 038)', () => expect(quotedList(/lost_reason IN \(([^)]*)\)/, sql053)).toEqual([...LOST_REASONS]))
   it('sources (044, widened from 038)', () => expect(quotedList(/source IN \(([^)]*)\)/, sql044)).toEqual([...SOURCES]))
   it('outcomes (040, widened in 041)', () => {
     expect(quotedList(/crm_interactions_outcome_known CHECK \(outcome IN \(([^)]*)\)\)/, sql041)).toEqual([...OUTCOMES])
