@@ -1,10 +1,12 @@
 import Link from 'next/link'
 import { CalendarDays, PartyPopper } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
-import { DEFAULT_TIMEZONE, lastQuestions, listOpenFollowUps, listProspects } from '@/lib/crm/db'
+import { DEFAULT_TIMEZONE, latestChats, lastQuestions, listOpenFollowUps, listProspects } from '@/lib/crm/db'
 import { currentMe, currentTeam } from '@/lib/auth/session'
 import { buildToday, toListSections, todayKpis } from '@/lib/crm/today'
-import { teamNames } from '@/lib/crm/team'
+import { teamNames, nameOf } from '@/lib/crm/team'
+import { chatLists, chatUrl, waitLabel, type ChatRow } from '@/lib/crm/chat'
+import { ChatLists, type ChatViewRow } from '@/components/chat/ChatLists'
 import { formatDayLong } from '@/lib/crm/tz'
 import { TodayBoard } from '@/components/prospects/TodayBoard'
 import { TodayKpis } from '@/components/prospects/TodayKpis'
@@ -23,6 +25,21 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
   const now = new Date()
   const sections = buildToday(prospects, questions, now, mineOnly, { tz, tasks })
   const kpis = todayKpis(sections, prospects, mineOnly)
+  const chat = chatLists(prospects, now, mineOnly, tasks)
+  const latest = await latestChats(client, [...chat.needsReply, ...chat.silent, ...chat.lostReturned].map((r) => r.prospect.id))
+  const names = teamNames(team)
+  const workspace = process.env.NEXT_PUBLIC_CHATBOTX_WORKSPACE_ID
+  const view = (rows: ChatRow[], word: (t: string) => string): ChatViewRow[] =>
+    rows.map(({ prospect: p, ms }) => {
+      const last = latest.get(p.id)
+      const text = last?.body?.replace(/\s+/g, ' ').trim()
+      return {
+        id: p.id, name: p.full_name, phone: p.phone, owner: nameOf(names, tasks.get(p.id)?.assigned_to ?? p.owner_id), time: word(waitLabel(ms)),
+        snippet: text ? (text.length > 80 ? `${text.slice(0, 80)}…` : text) : last?.hasAttachment ? vi.chat.noMessageText : null,
+        url: chatUrl(workspace, last?.conversationId),
+      }
+    })
+  const chatView = { needsReply: view(chat.needsReply, vi.chat.waiting), silent: view(chat.silent, vi.chat.silentFor), lostReturned: view(chat.lostReturned, vi.chat.waiting) }
 
   const tab = (key: 'mine' | 'all', label: string) => {
     const on = (key === 'all') === (scope === 'all')
@@ -55,13 +72,14 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
         </div>
       </div>
       {truncated && <p className="rounded-[10px] bg-amber-50 p-3 text-sm text-amber-900">{vi.list.truncated}</p>}
+      <ChatLists sections={chatView} />
       <TodayKpis kpis={kpis} />
       {kpis.needsAction === 0 ? (
         <div className="rounded-xl border border-neutral-200 bg-white">
           <EmptyState icon={PartyPopper} title={vi.today.empty} action={{ href: '/prospects/new', label: vi.list.add }} />
         </div>
       ) : (
-        <TodayBoard key={scope ?? 'mine'} sections={toListSections(sections)} names={teamNames(team)} nowIso={now.toISOString()} />
+        <TodayBoard key={scope ?? 'mine'} sections={toListSections(sections)} names={names} nowIso={now.toISOString()} />
       )}
     </div>
   )
