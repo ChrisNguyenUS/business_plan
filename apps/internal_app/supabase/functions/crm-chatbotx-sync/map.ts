@@ -1,0 +1,117 @@
+// Pure mapping + window helpers. No I/O.
+import type { CbxContact, CbxConversation, CbxMessage } from './chatbotx.ts'
+
+export interface IngestMessage {
+  external_id: string
+  direction: 'in' | 'out'
+  sender_type: 'contact' | 'bot' | 'user' | 'api' | 'system'
+  sender_external_id: string | null
+  body: string
+  attachments: { type: string; url: string }[]
+  sent_at: string
+}
+export interface IngestPayload {
+  contact: { external_id: string; name: string; phone: string; email: string; page_name: string }
+  conversation: { external_id: string; channel: string }
+  messages: IngestMessage[]
+}
+export interface SyncState {
+  last_synced_at: string | null
+  backfill_before: string | null
+  backfill_done: boolean
+}
+export interface Window {
+  from: Date
+  to: Date
+}
+
+export const MAX_BODY = 5000
+export const CHUNK = 500
+const SENDER_TYPES = ['contact', 'bot', 'user', 'api', 'system']
+const OVERLAP_MS = 10 * 60 * 1000
+const BACKFILL_MS = 92 * 24 * 60 * 60 * 1000
+
+export function mapChannel(raw: unknown): string {
+  const c = String(raw ?? '').toLowerCase().replace(/[^a-z_]/g, '_').slice(0, 40)
+  return c === '' ? 'unknown' : c
+}
+
+const LABELS: Record<string, string> = {
+  image: '[ảnh]',
+  gif: '[ảnh]',
+  video: '[video]',
+  audio: '[âm thanh]',
+  file: '[tệp]',
+}
+
+export function mapMessage(m: CbxMessage): IngestMessage | null {
+  if (m.type !== 'message') return null
+  if (m.deletedAt) return null
+  const direction = m.messageType === 'incoming' ? 'in' : m.messageType === 'outgoing' ? 'out' : null
+  if (!direction) return null
+  if (!SENDER_TYPES.includes(m.senderType)) return null
+
+  const attachments: { type: string; url: string }[] = []
+  const labels: string[] = []
+  for (const a of m.attachments ?? []) {
+    const label = LABELS[a.fileType] ?? '[tệp]'
+    if (!labels.includes(label)) labels.push(label)
+    const url = a.url ?? a.fallbackUrl
+    if (url) attachments.push({ type: a.fileType, url })
+  }
+  const text = (m.text ?? '').trim()
+  if (labels.length === 0 && m.contentType !== 'text') labels.push('[tin nhắn]')
+  let body = [labels.join(' '), text].filter(Boolean).join(' ')
+  if (body === '') body = '[tin nhắn]'
+
+  return {
+    external_id: String(m.id),
+    direction,
+    sender_type: m.senderType as IngestMessage['sender_type'],
+    sender_external_id: m.senderId === null || m.senderId === undefined ? null : String(m.senderId),
+    body: body.slice(0, MAX_BODY),
+    attachments,
+    sent_at: new Date(m.createdAt).toISOString(),
+  }
+}
+
+export function mapContact(c: CbxContact | null, conv: CbxConversation) {
+  const name = c?.fullName || [c?.firstName, c?.lastName].filter(Boolean).join(' ')
+  return {
+    external_id: String(conv.contactId),
+    name: name ?? '',
+    phone: c?.phoneNumber ?? '',
+    email: c?.email ?? '',
+    page_name: conv.contactInboxes?.[0]?.inbox?.name ?? '',
+  }
+}
+
+export function buildPayloads(
+  contact: IngestPayload['contact'],
+  conversation: IngestPayload['conversation'],
+  messages: IngestMessage[],
+): IngestPayload[] {
+  const out: IngestPayload[] = []
+  for (let i = 0; i < messages.length; i += CHUNK) {
+    out.push({ contact, conversation, messages: messages.slice(i, i + CHUNK) })
+  }
+  return out
+}
+
+/** Recent changes: [last_synced_at - 10 min, now]. Null before the first run. */
+export function incrementalWindow(state: SyncState, now: Date): Window | null {
+  if (!state.last_synced_at) return null
+  return { from: new Date(new Date(state.last_synced_at).getTime() - OVERLAP_MS), to: now }
+}
+
+/** Older history, 92 days at a time, walking back. Null when finished. */
+export function nextBackfillWindow(state: SyncState, now: Date): Window | null {
+  if (state.backfill_done) return null
+  const before = state.backfill_before ? new Date(state.backfill_before) : now
+  return { from: new Date(before.getTime() - BACKFILL_MS), to: before }
+}
+
+/** Message paging stops once a page is older than this (incremental only, after backfill is done). */
+export function messageCutoff(win: Window): Date {
+  return new Date(win.from.getTime() - OVERLAP_MS)
+}

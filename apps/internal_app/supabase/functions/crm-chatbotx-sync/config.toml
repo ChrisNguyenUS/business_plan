@@ -1,0 +1,4 @@
+# Auth is the x-sync-secret header checked against the vault (migration 048), not a Supabase JWT.
+# Deploy with: supabase functions deploy crm-chatbotx-sync --no-verify-jwt
+[functions.crm-chatbotx-sync]
+verify_jwt = false
