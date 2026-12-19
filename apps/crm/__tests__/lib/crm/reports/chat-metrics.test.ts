@@ -72,8 +72,24 @@ describe('response runs', () => {
       m('a', 'c', at(3, 0)), m('a', 'u', at(3, 5)), // within 24 h
       m('b', 'c', at(2, 0)), m('b', 'u', at(4, 0)), // 48 h
       m('c', 'c', at(2, 0)), // unanswered
-    ], START, END, null)
+    ], START, END, null, END)
     expect(r.response).toMatchObject({ runs: 4, answered: 3, unanswered: 1, within1h: 25, within24h: 50 })
+  })
+})
+
+describe('run start and young runs', () => {
+  it('a run that began before the range (look-back rows) is not counted, even if more customer messages come inside', () => {
+    const r = chatReport([m('a', 'c', new Date(START.getTime() - 3 * 3_600_000).toISOString()), m('a', 'c', new Date(START.getTime() + 3_600_000).toISOString()), m('a', 'u', new Date(START.getTime() + 2 * 3_600_000).toISOString())], START, END, null, END)
+    expect(r.response.runs).toBe(0)
+  })
+  it('a waiting run younger than 1 h / 24 h is left out of that percentage', () => {
+    const now = new Date(at(5, 12))
+    const msgs = [m('a', 'c', at(2, 0)), m('a', 'u', at(2, 0, 10)), m('b', 'c', at(5, 11, 30))]
+    const r = chatReport(msgs, START, END, null, now)
+    expect(r.response).toMatchObject({ runs: 2, unanswered: 1, within1h: 100, within24h: 100 })
+    const later = chatReport(msgs, START, END, null, new Date(at(5, 13)))
+    expect(later.response.within1h).toBe(50)
+    expect(later.response.within24h).toBe(100)
   })
 })
 

@@ -68,6 +68,7 @@ describe('matchesPerson', () => {
     expect(matchesPerson(p, '214555')).toBe(true)
     expect(matchesPerson(p, '(214) 555')).toBe(true)
     expect(matchesPerson(p, '999')).toBe(false)
+    expect(matchesPerson({ ...p, full_name: 'Bình', phone: '0912345678', facebook_name: null }, 'Lan 0912')).toBe(false)
   })
 })
 

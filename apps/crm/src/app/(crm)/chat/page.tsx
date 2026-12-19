@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { MessagesSquare } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
 import { chatInboxData } from '@/lib/crm/db'
 import { currentMe, currentTeam } from '@/lib/auth/session'
@@ -7,7 +8,6 @@ import { chatUrl, senderLabel } from '@/lib/crm/chat'
 import { memberLabel, nameOf, teamNames } from '@/lib/crm/team'
 import { ChatInboxFilters, ChatInboxList, type InboxViewRow } from '@/components/chat/ChatInbox'
 import { EmptyState } from '@/components/ui/empty-state'
-import { MessagesSquare } from 'lucide-react'
 import { vi } from '@/i18n/vi'
 
 const c = vi.chatPage
@@ -37,7 +37,7 @@ export default async function ChatPage({ searchParams }: { searchParams: Promise
   const channels = [...new Set(data.links.map((l) => l.last?.channel).filter((x): x is string => !!x))].sort()
   const staffOptions = [
     { value: '', label: vi.overview.allStaff },
-    ...(isAdmin ? team.map((m) => ({ value: m.id, label: memberLabel(m) })) : me ? [{ value: me.id, label: vi.overview.meOnly }] : []),
+    ...(isAdmin ? team.map((m) => ({ value: m.id, label: memberLabel(m) })) : me ? [{ value: me.id, label: c.mineOnly }] : []),
   ]
 
   const rows: InboxViewRow[] = inbox.rows.map(({ link, status, hit }) => {
@@ -45,7 +45,8 @@ export default async function ChatPage({ searchParams }: { searchParams: Promise
     const last = link.last
     const text = hit ? hit.body : last?.body ?? ''
     const snippet = hit || text ? highlight(text, hit ? params.q : null) : last?.hasAttachment ? [{ text: vi.chat.attachment, hit: false }] : null
-    const ago = last ? agoParts(Math.max(0, now.getTime() - new Date(last.sent_at).getTime())) : null
+    const shownAt = hit ? hit.sentAt : last?.sent_at
+    const ago = shownAt ? agoParts(Math.max(0, now.getTime() - new Date(shownAt).getTime())) : null
     const agoText = ago ? c.ago(ago.unit === 'lessThanHour' ? vi.chat.lessThanHour : ago.unit === 'hours' ? vi.chat.hours(ago.n) : vi.chat.days(ago.n)) : null
     return {
       id: link.linkId, prospectId: p.id, name: p.full_name, phone: p.phone, stage: p.stage, owner: nameOf(names, p.owner_id), status,
@@ -66,6 +67,7 @@ export default async function ChatPage({ searchParams }: { searchParams: Promise
       <ChatInboxFilters params={params} staffOptions={staffOptions} channels={channels} />
       {data.failed && <p role="alert" className="rounded-[10px] bg-amber-50 p-3 text-sm text-amber-900">{c.loadFailed}</p>}
       {data.truncated && <p className="rounded-[10px] bg-amber-50 p-3 text-sm text-amber-900">{c.truncated}</p>}
+      {data.hitsFailed && <p className="rounded-[10px] bg-amber-50 p-3 text-sm text-amber-900">{c.hitsFailed}</p>}
       {data.hitsTruncated && <p className="rounded-[10px] bg-amber-50 p-3 text-sm text-amber-900">{c.hitsTruncated}</p>}
       {rows.length === 0 ? (
         <div className="rounded-xl border border-neutral-200 bg-white">
@@ -78,7 +80,7 @@ export default async function ChatPage({ searchParams }: { searchParams: Promise
           {inbox.pages > 1 && (
             <nav aria-label={c.pagination} className="flex items-center justify-between gap-3 text-sm">
               {inbox.page > 1 ? <Link href={pageHref(params, inbox.page - 1)} className="rounded-[10px] border border-neutral-200 bg-white px-4 py-2 font-medium hover:bg-neutral-50">{c.prev}</Link> : <span />}
-              <span className="text-neutral-500">{c.page(inbox.page, inbox.pages)}</span>
+              <span aria-current="page" className="text-neutral-500">{c.page(inbox.page, inbox.pages)}</span>
               {inbox.page < inbox.pages ? <Link href={pageHref(params, inbox.page + 1)} className="rounded-[10px] border border-neutral-200 bg-white px-4 py-2 font-medium hover:bg-neutral-50">{c.next}</Link> : <span />}
             </nav>
           )}

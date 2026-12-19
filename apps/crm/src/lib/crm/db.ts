@@ -320,7 +320,7 @@ type RawInboxLink = {
  * With a search `q`, also the newest matching message per link: one ilike query on crm_messages.body,
  * newest SEARCH_HIT_CAP matches. Any failure: empty lists and `failed` (the page still renders).
  */
-export async function chatInboxData(client: SupabaseClient, q: string | null): Promise<{ links: InboxLink[]; hits: Map<string, SearchHit>; truncated: boolean; hitsTruncated: boolean; failed: boolean }> {
+export async function chatInboxData(client: SupabaseClient, q: string | null): Promise<{ links: InboxLink[]; hits: Map<string, SearchHit>; truncated: boolean; hitsTruncated: boolean; hitsFailed: boolean; failed: boolean }> {
   try {
     const cols = 'external_conversation_id, channel, direction, sender_type, sent_by, body, attachments, sent_at'
     const [links, hitRows] = await Promise.all([
@@ -336,7 +336,9 @@ export async function chatInboxData(client: SupabaseClient, q: string | null): P
             .order('sent_at', { ascending: false }).limit(SEARCH_HIT_CAP + 1)
         : Promise.resolve({ data: [] as unknown[], error: null }),
     ])
-    if (hitRows.error) throw hitRows.error
+    // A failed message search only drops the message hits; name and phone matches still work.
+    if (hitRows.error) logChatError(hitRows.error)
+    const hitsFailed = !!hitRows.error
     const out: InboxLink[] = []
     for (const l of links.rows) {
       const p = Array.isArray(l.prospect) ? l.prospect[0] : l.prospect
@@ -348,13 +350,13 @@ export async function chatInboxData(client: SupabaseClient, q: string | null): P
         last: m ? { channel: m.channel, conversationId: m.external_conversation_id, direction: m.direction, sender_type: m.sender_type, sent_by: m.sent_by, body: m.body, sent_at: m.sent_at, hasAttachment: (m.attachments?.length ?? 0) > 0 } : null,
       })
     }
-    const hitList = (hitRows.data ?? []) as { channel_link_id: string; body: string; sent_at: string }[]
+    const hitList = (hitsFailed ? [] : hitRows.data ?? []) as { channel_link_id: string; body: string; sent_at: string }[]
     const hits = new Map<string, SearchHit>()
     for (const h of hitList.slice(0, SEARCH_HIT_CAP)) if (!hits.has(h.channel_link_id)) hits.set(h.channel_link_id, { body: h.body, sentAt: h.sent_at })
-    return { links: out, hits, truncated: links.truncated, hitsTruncated: hitList.length > SEARCH_HIT_CAP, failed: false }
+    return { links: out, hits, truncated: links.truncated, hitsTruncated: hitList.length > SEARCH_HIT_CAP, hitsFailed, failed: false }
   } catch (error) {
     logChatError(error)
-    return { links: [], hits: new Map(), truncated: false, hitsTruncated: false, failed: true }
+    return { links: [], hits: new Map(), truncated: false, hitsTruncated: false, hitsFailed: false, failed: true }
   }
 }
 
@@ -431,7 +433,7 @@ export async function reportsData(client: SupabaseClient, start: Date, end: Date
   }
 }
 
-/** Replies are looked up this long after the range end (a run that starts inside the range may be answered later). */
+/** Look-back before the range start (to know when a run really began) and look-ahead after the end (a run may be answered later). */
 const REPLY_LOOKAHEAD_MS = 7 * 86_400_000
 
 type RawReportMessage = {
@@ -441,17 +443,18 @@ type RawReportMessage = {
 }
 
 /**
- * Message metadata (never the body) for [start, end + 7 days), paged 1000 at a time, newest STATS_CAP
- * at most; the owner of each conversation's customer comes along through the link. Any failure:
+ * Message metadata (never the body) for [start - 7 days, end + 7 days), oldest first, paged 1000 at a time, STATS_CAP
+ * at most (a cut keeps the earliest rows, flagged by `truncated`); the owner of each conversation's customer comes along through the link. Any failure:
  * no rows and `failed` (the card says so; the rest of the report still renders).
  */
 export async function reportMessages(client: SupabaseClient, start: Date, end: Date): Promise<{ rows: ReportMessage[]; truncated: boolean; failed: boolean }> {
   try {
+    const lower = new Date(start.getTime() - REPLY_LOOKAHEAD_MS).toISOString()
     const upper = new Date(end.getTime() + REPLY_LOOKAHEAD_MS).toISOString()
     const raw = await readAll<RawReportMessage>((a, b) =>
       client.from('crm_messages')
         .select('id, external_conversation_id, direction, sender_type, sent_by, sent_at, delivery_failed_at, link:crm_channel_links(prospect:crm_prospects(owner_id))')
-        .gte('sent_at', start.toISOString()).lt('sent_at', upper).order('id').range(a, b))
+        .gte('sent_at', lower).lt('sent_at', upper).order('sent_at').order('id').range(a, b))
     const first = <T,>(v: T | T[] | null | undefined): T | null => (Array.isArray(v) ? (v[0] ?? null) : (v ?? null))
     const rows = raw.rows.map((m): ReportMessage => {
       const link = first(m.link as { prospect: unknown } | { prospect: unknown }[] | null)

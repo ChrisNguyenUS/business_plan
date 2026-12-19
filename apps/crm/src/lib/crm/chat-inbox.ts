@@ -73,7 +73,8 @@ export function matchesPerson(p: Pick<InboxProspect, 'full_name' | 'phone' | 'fa
   if (plain(p.full_name).includes(needle)) return true
   if (p.facebook_name && plain(p.facebook_name).includes(needle)) return true
   const d = digits(q)
-  return d.length >= MIN_QUERY && p.phone !== null && digits(p.phone).includes(d)
+  // Phone digits only when the query looks like a phone number, so "Lan 0912" does not match on the number alone.
+  return /^[\d\s().+-]+$/.test(q) && d.length >= MIN_QUERY && p.phone !== null && digits(p.phone).includes(d)
 }
 
 export type InboxRow = {

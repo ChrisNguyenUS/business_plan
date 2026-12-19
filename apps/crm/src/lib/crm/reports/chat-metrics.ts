@@ -32,7 +32,7 @@ export type ChatReport = {
     answered: number
     unanswered: number
     medianMs: number | null
-    /** % of all runs answered within 1 h / 24 h */
+    /** % of runs answered within 1 h / 24 h (waiting runs younger than that are left out) */
     within1h: number | null
     within24h: number | null
   }
@@ -45,7 +45,7 @@ const t = (iso: string) => new Date(iso).getTime()
 const isStaffReply = (m: ReportMessage) => m.direction === 'out' && m.sender_type === 'user'
 
 /** @param scope staff filter: customer/bot/conversation/response figures cover that person's customers; reply counts are the messages they sent. */
-export function chatReport(messages: ReportMessage[], start: Date, end: Date, scope: string | null): ChatReport {
+export function chatReport(messages: ReportMessage[], start: Date, end: Date, scope: string | null, now: Date = new Date()): ChatReport {
   const s = start.getTime()
   const e = end.getTime()
   const inRange = (m: ReportMessage) => t(m.sent_at) >= s && t(m.sent_at) < e
@@ -89,6 +89,7 @@ export function chatReport(messages: ReportMessage[], start: Date, end: Date, sc
     else byConv.set(m.conversation, [m])
   }
   const waits: number[] = []
+  const open: number[] = [] // start times of runs still waiting for a staff reply
   let unanswered = 0
   for (const list of byConv.values()) {
     list.sort((a, b) => t(a.sent_at) - t(b.sent_at))
@@ -101,7 +102,7 @@ export function chatReport(messages: ReportMessage[], start: Date, end: Date, sc
         runStart = null
       }
     }
-    if (runStart !== null && runStart >= s && runStart < e) unanswered++
+    if (runStart !== null && runStart >= s && runStart < e) { unanswered++; open.push(runStart) }
   }
 
   const runs = waits.length + unanswered
@@ -113,11 +114,18 @@ export function chatReport(messages: ReportMessage[], start: Date, end: Date, sc
     response: {
       runs, answered: waits.length, unanswered,
       medianMs: median(waits),
-      within1h: rate(waits.filter((w) => w <= HOUR).length, runs),
-      within24h: rate(waits.filter((w) => w <= 24 * HOUR).length, runs),
+      within1h: within(waits, open, HOUR, now.getTime()),
+      within24h: within(waits, open, 24 * HOUR, now.getTime()),
     },
     perStaff,
   }
+}
+
+/** Share answered within `limit`; a still-waiting run younger than `limit` is not yet a miss, so it stays out of the denominator. */
+function within(waits: number[], open: number[], limit: number, nowMs: number): number | null {
+  const hit = waits.filter((w) => w <= limit).length
+  const missed = waits.length - hit + open.filter((st) => nowMs - st >= limit).length
+  return rate(hit, hit + missed)
 }
 
 /** "12 phút", "3 giờ 20 phút", "2 ngày": parts for the card to word. */
