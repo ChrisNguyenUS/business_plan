@@ -14,7 +14,7 @@ export const STAGE_BAR: Record<OpenStage, string> = {
 export function PipelineCard({ data, scope }: { data: Pipeline; scope: string | null }) {
   const o = vi.overview
   return (
-    <Card icon={Layers} title={o.pipelineTitle} right={<span className="text-xs text-neutral-500">{o.pipelineTotal(num(data.active))}</span>}>
+    <Card icon={Layers} title={o.pipelineTitle} hint={o.pipelineHint} right={<span className="text-xs text-neutral-500">{o.pipelineTotal(num(data.active))}</span>}>
       <ul className="flex flex-col gap-1">
         {data.stages.map(({ stage, count }) => {
           const pct = data.active ? Math.round((count / data.active) * 100) : 0
@@ -30,7 +30,12 @@ export function PipelineCard({ data, scope }: { data: Pipeline; scope: string | 
           )
         })}
       </ul>
-      <p className="mt-3 border-t border-neutral-100 pt-3 text-xs text-neutral-500">{o.pipelineClosed(num(data.signed), num(data.lost))}</p>
+      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-neutral-100 pt-3 text-xs text-neutral-500">
+        <span>{o.pipelineClosedLabel}</span>
+        <Link href={listHref({ owner: scope, stage: 'signed' })} className="font-medium text-neutral-800 hover:text-brand-700">{vi.stage.signed}: {num(data.signed)}</Link>
+        <Link href={listHref({ owner: scope, stage: 'lost' })} className="font-medium text-neutral-800 hover:text-brand-700">{vi.stage.lost}: {num(data.lost)}</Link>
+        {data.unassigned > 0 && <Link href={listHref({ owner: 'none' })} className="ml-auto hover:text-brand-700">{o.pipelineUnassigned(num(data.unassigned))}</Link>}
+      </div>
     </Card>
   )
 }

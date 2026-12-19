@@ -240,18 +240,20 @@ async function readAll<T>(page: (from: number, to: number) => PromiseLike<{ data
 }
 
 const STAT_PROSPECT_COLUMNS =
-  'id, full_name, stage, source, owner_id, created_at, created_by, converted_eb3_case_id, appointment_at, next_follow_up_on, next_follow_up_at, last_contacted_at'
+  'id, full_name, phone, stage, source, owner_id, created_at, created_by, converted_eb3_case_id, appointment_at, next_follow_up_on, next_follow_up_at, last_contacted_at'
 
 /** Everything the overview needs, for [start, end). Interactions, stage changes and follow-ups are limited to that window. */
-export async function overviewData(client: SupabaseClient, start: Date, end: Date) {
+/** `prevStart`: stage events are read from there, for the "Đã ký" comparison with the previous period. */
+export async function overviewData(client: SupabaseClient, start: Date, end: Date, prevStart: Date = start) {
   const s = start.toISOString()
   const e = end.toISOString()
+  const ps = prevStart.toISOString()
   const [prospects, interactions, events, followUps] = await Promise.all([
     readAll<StatProspect>((a, b) => client.from('crm_prospects').select(STAT_PROSPECT_COLUMNS).order('id').range(a, b)),
     readAll<StatInteraction>((a, b) =>
       client.from('crm_interactions').select('id, prospect_id, author_id, occurred_at, outcome').gte('occurred_at', s).lt('occurred_at', e).order('id').range(a, b)),
     readAll<StatStageEvent>((a, b) =>
-      client.from('crm_stage_events').select('id, prospect_id, from_stage, to_stage, author_id, created_at').gte('created_at', s).lt('created_at', e).order('id').range(a, b)),
+      client.from('crm_stage_events').select('id, prospect_id, from_stage, to_stage, author_id, created_at').gte('created_at', ps).lt('created_at', e).order('id').range(a, b)),
     readAll<StatFollowUp>((a, b) =>
       client.from('crm_follow_ups').select('id, prospect_id, status, due_at, created_by, created_at, closed_by, closed_at')
         .or(`and(created_at.gte.${s},created_at.lt.${e}),and(closed_at.gte.${s},closed_at.lt.${e})`).order('id').range(a, b)),

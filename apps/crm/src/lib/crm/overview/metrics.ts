@@ -7,7 +7,8 @@
 // pending follow-ups come from the open task only (done / canceled never count).
 import { followUpView } from '@/lib/followup/view'
 import { countByFollow, type FollowCounts } from '@/lib/crm/list'
-import { isColdLead } from '@/lib/crm/last-contact'
+import { daysSinceContact, isColdLead } from '@/lib/crm/last-contact'
+import type { FollowView } from '@/lib/followup/view'
 import { OPEN_STAGES, SOURCES, type OpenStage, type Source, type Stage } from '@/lib/crm/stages'
 import { zoneDay } from '@/lib/crm/tz'
 import type { Outcome } from '@/lib/crm/stages'
@@ -16,7 +17,7 @@ import type { DateRange } from './range'
 
 export type StatProspect = Pick<
   Prospect,
-  'id' | 'full_name' | 'stage' | 'source' | 'owner_id' | 'created_at' | 'converted_eb3_case_id'
+  'id' | 'full_name' | 'phone' | 'stage' | 'source' | 'owner_id' | 'created_at' | 'converted_eb3_case_id'
   | 'appointment_at' | 'next_follow_up_on' | 'next_follow_up_at' | 'last_contacted_at'
 > & { created_by: string | null }
 export type StatInteraction = { id: string; prospect_id: string; author_id: string | null; occurred_at: string; outcome: Outcome }
@@ -42,9 +43,10 @@ export type Kpis = {
   newCount: Compared
   consulting: number
   hot: number
-  eb3: { value: number; inPeriod: number }
-  /** Open prospects nobody owns, whole CRM (a staff filter cannot apply to "nobody"). */
-  unassigned: number
+  /** Customers moved to Đã ký during the period (each customer once). */
+  signed: Compared
+  /** Open customers whose last completed contact is more than 10 days old (snapshot, see last-contact.ts). */
+  cold: number
 }
 
 /** Percent change, or null when there is nothing to compare with. */
@@ -53,28 +55,85 @@ export function percentChange(c: Compared): number | null {
   return Math.round(((c.value - c.prev) / c.prev) * 100)
 }
 
-export function overviewKpis(all: StatProspect[], range: DateRange, scope: Scope, events: StatStageEvent[]): Kpis {
+/**
+ * Snapshot numbers (consulting, hot, cold) are "now"; total, new and signed belong to the period and are
+ * compared with the period of the same length right before it. `events` must reach back to range.prevStart.
+ */
+export function overviewKpis(all: StatProspect[], range: DateRange, scope: Scope, events: StatStageEvent[], now: Date, tz: string): Kpis {
   const rows = all.filter((p) => mine(p, scope))
   const firstData = all.reduce((min, p) => Math.min(min, t(p.created_at)), Infinity)
   const createdBefore = (d: Date) => rows.filter((p) => t(p.created_at) < d.getTime()).length
   const ids = new Set(rows.map((p) => p.id))
+  const signedIn = (start: Date, end: Date) =>
+    new Set(events.filter((e) => e.to_stage === 'signed' && ids.has(e.prospect_id) && inRange(e.created_at, start, end)).map((e) => e.prospect_id)).size
+  const hasPrev = firstData <= range.prevStart.getTime()
   return {
     total: { value: createdBefore(range.end), prev: firstData < range.start.getTime() ? createdBefore(range.start) : null },
     newCount: {
       value: rows.filter((p) => inRange(p.created_at, range.start, range.end)).length,
-      prev: firstData <= range.prevStart.getTime() ? rows.filter((p) => inRange(p.created_at, range.prevStart, range.prevEnd)).length : null,
+      prev: hasPrev ? rows.filter((p) => inRange(p.created_at, range.prevStart, range.prevEnd)).length : null,
     },
     consulting: rows.filter((p) => p.stage === 'consulting').length,
     hot: rows.filter((p) => p.stage === 'hot').length,
-    eb3: {
-      value: rows.filter((p) => p.converted_eb3_case_id !== null).length,
-      inPeriod: new Set(events.filter((e) => e.to_stage === 'signed' && ids.has(e.prospect_id) && inRange(e.created_at, range.start, range.end)).map((e) => e.prospect_id)).size,
-    },
-    unassigned: all.filter((p) => p.owner_id === null && isOpen(p.stage)).length,
+    signed: { value: signedIn(range.start, range.end), prev: hasPrev ? signedIn(range.prevStart, range.prevEnd) : null },
+    cold: rows.filter((p) => isColdLead(p, now, tz)).length,
   }
 }
 
-export type Pipeline = { stages: { stage: OpenStage; count: number }[]; active: number; signed: number; lost: number }
+/** Open customers by how long since the last completed contact. Each customer is in exactly one group. */
+export type ContactHealth = { active: number; atRisk: number; cold: number; never: number; total: number }
+
+/** 0–7 days active · 8–10 at risk · over 10 cold · no contact ever = never (no made-up day count). */
+export function contactBand(days: number | null): keyof Omit<ContactHealth, 'total'> {
+  if (days === null) return 'never'
+  if (days <= 7) return 'active'
+  if (days <= 10) return 'atRisk'
+  return 'cold'
+}
+
+export function contactHealth(all: StatProspect[], scope: Scope, now: Date, tz: string): ContactHealth {
+  const h: ContactHealth = { active: 0, atRisk: 0, cold: 0, never: 0, total: 0 }
+  for (const p of all) {
+    if (!mine(p, scope) || !isOpen(p.stage)) continue
+    h[contactBand(daysSinceContact(p.last_contacted_at, now, tz))]++
+    h.total++
+  }
+  return h
+}
+
+export type AttentionRow = {
+  id: string; full_name: string; phone: string | null; stage: OpenStage; owner_id: string | null
+  last_contacted_at: string | null; days: number | null; follow: FollowView
+  /** A call-back or meeting is booked (the follow chip shows it); false = nothing scheduled. */
+  scheduled: boolean
+}
+
+/**
+ * Open customers who need a call: 8+ days since the last completed contact (oldest first), and,
+ * as their own group, customers never contacted (oldest record first). The next follow-up is shown
+ * beside them and never changes which group they are in.
+ */
+export function attention(all: StatProspect[], scope: Scope, now: Date, tz: string, cap = 200): { stale: AttentionRow[]; never: AttentionRow[] } {
+  type Keyed = { row: AttentionRow; key: number }
+  const stale: Keyed[] = []
+  const never: Keyed[] = []
+  for (const p of all) {
+    if (!mine(p, scope) || !isOpen(p.stage)) continue
+    const days = daysSinceContact(p.last_contacted_at, now, tz)
+    if (days !== null && days < 8) continue
+    const row = {
+      id: p.id, full_name: p.full_name, phone: p.phone, stage: p.stage, owner_id: p.owner_id,
+      last_contacted_at: p.last_contacted_at, days, follow: followUpView(p, now, tz),
+      scheduled: Boolean(p.next_follow_up_at || p.next_follow_up_on || (p.stage === 'appointment' && p.appointment_at)),
+    }
+    if (days === null) never.push({ row, key: t(p.created_at) })
+    else stale.push({ row, key: t(p.last_contacted_at!) })
+  }
+  const done = (rows: Keyed[]) => rows.sort((a, b) => a.key - b.key).slice(0, cap).map((k) => k.row)
+  return { stale: done(stale), never: done(never) }
+}
+
+export type Pipeline = { stages: { stage: OpenStage; count: number }[]; active: number; signed: number; lost: number; unassigned: number }
 
 /** Current state (not date-bound): where every customer stands now. */
 export function pipeline(all: StatProspect[], scope: Scope): Pipeline {
@@ -85,6 +144,8 @@ export function pipeline(all: StatProspect[], scope: Scope): Pipeline {
     active: stages.reduce((n, s) => n + s.count, 0),
     signed: rows.filter((p) => p.stage === 'signed').length,
     lost: rows.filter((p) => p.stage === 'lost').length,
+    /** Open customers nobody owns, whole CRM (a staff filter cannot apply to "nobody"). */
+    unassigned: all.filter((p) => p.owner_id === null && isOpen(p.stage)).length,
   }
 }
 
@@ -146,7 +207,7 @@ export function growth(all: StatProspect[], range: DateRange, scope: Scope, tz: 
 
 /** Follow-up health right now, open customers only; same categories and counts as the list chips. */
 export function followHealth(all: StatProspect[], scope: Scope, now: Date, tz: string): FollowCounts {
-  return countByFollow(all.filter((p) => mine(p, scope) && isOpen(p.stage)).map((p) => ({ category: followUpView(p, now, tz).category, cold: isColdLead(p, now, tz) })))
+  return countByFollow(all.filter((p) => mine(p, scope) && isOpen(p.stage)).map((p) => ({ category: followUpView(p, now, tz).category, cold: isColdLead(p, now, tz), never: p.last_contacted_at === null })))
 }
 
 const RANK: Record<Stage, number> = { new: 0, consulting: 1, hot: 2, appointment: 3, deciding: 4, signed: 5, lost: -1 }
@@ -157,7 +218,7 @@ export type PerfRow = {
   assigned: number
   /** Owned now and created in the range. */
   newCount: number
-  /** Conversations they logged in the range (every outcome). */
+  /** Completed contacts they logged in the range: outcome reached or refused (the last-contact rule). */
   conversations: number
   /** Follow-ups they marked done in the range. */
   followUpsDone: number
@@ -165,16 +226,23 @@ export type PerfRow = {
   advanced: number
   /** Owned now and at "Quan tâm cao". */
   hot: number
+  /** Owned now, open, last completed contact over 10 days ago. */
+  cold: number
+  /** Owned now and open: the base of the cold-lead rate. */
+  open: number
 }
 
-export function performance(team: TeamMember[], all: StatProspect[], interactions: StatInteraction[], events: StatStageEvent[], followUps: StatFollowUp[], range: DateRange): PerfRow[] {
+/** Cold leads / open customers, as a whole percent; null when they own no open customer. */
+export const coldRate = (r: Pick<PerfRow, 'cold' | 'open'>): number | null => (r.open === 0 ? null : Math.round((r.cold / r.open) * 100))
+
+export function performance(team: TeamMember[], all: StatProspect[], interactions: StatInteraction[], events: StatStageEvent[], followUps: StatFollowUp[], range: DateRange, now: Date, tz: string): PerfRow[] {
   return team.map(({ id }) => {
     const owned = all.filter((p) => p.owner_id === id)
     return {
       id,
       assigned: owned.length,
       newCount: owned.filter((p) => inRange(p.created_at, range.start, range.end)).length,
-      conversations: interactions.filter((i) => i.author_id === id && inRange(i.occurred_at, range.start, range.end)).length,
+      conversations: interactions.filter((i) => i.author_id === id && (i.outcome === 'reached' || i.outcome === 'refused') && inRange(i.occurred_at, range.start, range.end)).length,
       followUpsDone: followUps.filter((f) => f.status === 'done' && f.closed_by === id && inRange(f.closed_at, range.start, range.end)).length,
       advanced: new Set(
         events
@@ -182,6 +250,8 @@ export function performance(team: TeamMember[], all: StatProspect[], interaction
           .map((e) => e.prospect_id),
       ).size,
       hot: owned.filter((p) => p.stage === 'hot').length,
+      cold: owned.filter((p) => isColdLead(p, now, tz)).length,
+      open: owned.filter((p) => isOpen(p.stage)).length,
     }
   })
 }
@@ -201,7 +271,7 @@ export type ActivityItem = {
 }
 
 /** Newest first, in the range; with a staff filter, only what that person did. */
-export function recentActivity(all: StatProspect[], interactions: StatInteraction[], events: StatStageEvent[], followUps: StatFollowUp[], range: DateRange, scope: Scope, limit = 8): ActivityItem[] {
+export function recentActivity(all: StatProspect[], interactions: StatInteraction[], events: StatStageEvent[], followUps: StatFollowUp[], range: DateRange, scope: Scope, limit = 30): ActivityItem[] {
   const names = new Map(all.map((p) => [p.id, p.full_name]))
   const items: ActivityItem[] = []
   const push = (i: Omit<ActivityItem, 'prospectName'>) => {

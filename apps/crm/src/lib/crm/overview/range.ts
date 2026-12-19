@@ -3,7 +3,7 @@
 // the range is [startDay, endDay) — endDay is the first day NOT included.
 import { dayToIso, isoToDay, zoneDay, zoneDayStart } from '@/lib/crm/tz'
 
-export const RANGE_KEYS = ['today', '7d', '30d', 'month', 'last_month', 'custom'] as const
+export const RANGE_KEYS = ['today', 'week', '7d', 'month', '30d', 'last_month', 'custom'] as const
 export type RangeKey = (typeof RANGE_KEYS)[number]
 
 export type DateRange = {
@@ -35,6 +35,7 @@ export function parseRange(sp: Record<string, string | string[] | undefined>, no
   let endDay = today + 1
   switch (key) {
     case 'today': startDay = today; break
+    case 'week': startDay = today - ((new Date(today * 86_400_000).getUTCDay() + 6) % 7); break // Monday
     case '7d': startDay = today - 6; break
     case '30d': startDay = today - 29; break
     case 'last_month': startDay = monthStartDay(today, 1); endDay = monthStartDay(today); break

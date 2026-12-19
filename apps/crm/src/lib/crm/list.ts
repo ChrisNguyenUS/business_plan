@@ -20,9 +20,12 @@ export type ListFilters = {
 // Links from before the status chips (?color=red) still land on the matching chip.
 const LEGACY_COLOR: Record<string, FollowFilter> = { red: 'overdue', yellow: 'today' }
 
-/** The chips above the list: the four follow-up statuses, and "Lead nguội" (last contact over 10 days ago). */
-export type ListChip = FollowFilter | 'cold'
-export const isListChip = (x: unknown): x is ListChip => x === 'cold' || isFollowFilter(x)
+/** The chips above the list: the four follow-up statuses, "Lead nguội" (last contact over 10 days ago), and open leads never contacted. */
+export type ListChip = FollowFilter | 'cold' | 'never'
+export const isListChip = (x: unknown): x is ListChip => x === 'cold' || x === 'never' || isFollowFilter(x)
+
+/** What a row needs for the chips. `never` = open and no completed contact yet. */
+export type ChipRow = { category: FollowCategory; cold: boolean; never: boolean }
 
 const one = (v: string | string[] | undefined) => (typeof v === 'string' ? v : undefined)
 
@@ -100,19 +103,22 @@ export function searchProspects<P extends Pick<Prospect, 'full_name' | 'facebook
 export type FollowCounts = Record<ListChip | 'all', number>
 
 /** Chip counts; closed prospects count only in "Tất cả" (and are never cold leads). */
-export function countByFollow(rows: { category: FollowCategory; cold: boolean }[]): FollowCounts {
-  const c: FollowCounts = { all: rows.length, overdue: 0, today: 0, scheduled: 0, none: 0, cold: 0 }
+export function countByFollow(rows: ChipRow[]): FollowCounts {
+  const c: FollowCounts = { all: rows.length, overdue: 0, today: 0, scheduled: 0, none: 0, cold: 0, never: 0 }
   for (const r of rows) {
     if (r.category !== 'closed') c[r.category]++
     if (r.cold) c.cold++
+    if (r.never) c.never++
   }
   return c
 }
 
 /** Rows a chip keeps. */
-export function matchesChip(r: { category: FollowCategory; cold: boolean }, chip: ListChip | null): boolean {
+export function matchesChip(r: ChipRow, chip: ListChip | null): boolean {
   if (chip === null) return true
-  return chip === 'cold' ? r.cold : r.category === chip
+  if (chip === 'cold') return r.cold
+  if (chip === 'never') return r.never
+  return r.category === chip
 }
 
 const RANK: Record<FollowCategory, number> = { overdue: 0, today: 1, scheduled: 2, none: 3, closed: 4 }

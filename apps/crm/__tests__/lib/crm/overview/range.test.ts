@@ -19,6 +19,11 @@ describe('parseRange', () => {
     expect(parseRange({ range: '7d' }, NOW, TZ).from).toBe('2026-12-10')
     expect(parseRange({ range: '30d' }, NOW, TZ).from).toBe('2026-11-17')
   })
+  it('this week starts on Monday', () => {
+    // 2026-12-16 is a Wednesday
+    expect(parseRange({ range: 'week' }, NOW, TZ)).toMatchObject({ from: '2026-12-14', to: '2026-12-16' })
+    expect(parseRange({ range: 'week' }, new Date('2026-12-14T16:00:00Z'), TZ).from).toBe('2026-12-14')
+  })
   it('last month is the whole previous calendar month', () => {
     const r = parseRange({ range: 'last_month' }, NOW, TZ)
     expect([r.from, r.to]).toEqual(['2026-11-01', '2026-11-30'])

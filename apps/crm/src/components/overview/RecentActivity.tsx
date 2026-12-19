@@ -30,16 +30,35 @@ export function RecentActivity({ items, names, tz }: { items: ActivityItem[]; na
   return (
     <Card icon={Zap} title={o.activityTitle}>
       {items.length === 0 ? <CardEmpty text={o.activityEmpty} /> : (
-        <ol className="-mx-2 flex flex-col">
+        <ActivityList items={items.slice(0, SHOWN)} names={names} tz={tz} />
+      )}
+      {items.length > SHOWN && (
+        <details className="group mt-1">
+          <summary className="flex min-h-9 cursor-pointer list-none items-center gap-1 text-sm font-medium text-brand-700 hover:text-brand-800 [&::-webkit-details-marker]:hidden">
+            <span className="group-open:hidden">{o.activityAll(items.length)}</span><span className="hidden group-open:inline">{o.activityLess}</span>
+          </summary>
+          <ActivityList items={items.slice(SHOWN)} names={names} tz={tz} />
+        </details>
+      )}
+    </Card>
+  )
+}
+
+const SHOWN = 6
+
+function ActivityList({ items, names, tz }: { items: ActivityItem[]; names: Record<string, string>; tz: string }) {
+  const o = vi.overview
+  return (
+        <ol className="-mx-2 grid gap-x-6 lg:grid-cols-2">
           {items.map((a) => {
             const { Icon, tone } = ICON[a.kind]
             return (
               <li key={a.key}>
-                <Link href={`/prospects/${a.prospectId}`} className="flex items-start gap-3 rounded-lg p-2 hover:bg-neutral-50">
-                  <span className={`flex size-8 shrink-0 items-center justify-center rounded-full ${tone}`}><Icon className="size-4" aria-hidden /></span>
+                <Link href={`/prospects/${a.prospectId}`} className="flex items-start gap-3 rounded-lg px-2 py-1.5 hover:bg-neutral-50">
+                  <span className={`flex size-7 shrink-0 items-center justify-center rounded-full ${tone}`}><Icon className="size-3.5" aria-hidden /></span>
                   <span className="min-w-0 flex-1">
                     <span className="line-clamp-2 text-sm font-medium text-neutral-900">{text(a, tz)}</span>
-                    <span className="text-xs text-neutral-500">{o.by(nameOf(names, a.actorId) ?? vi.team.unknown)}</span>
+                    <span className="text-xs text-neutral-500">{o.by(a.actorId ? nameOf(names, a.actorId) ?? vi.team.unknown : o.system)}</span>
                   </span>
                   <time dateTime={a.at} className="shrink-0 text-xs tabular-nums text-neutral-500">{formatShort(a.at, tz)}</time>
                 </Link>
@@ -47,7 +66,5 @@ export function RecentActivity({ items, names, tz }: { items: ActivityItem[]; na
             )
           })}
         </ol>
-      )}
-    </Card>
   )
 }

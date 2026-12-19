@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { TrendingUp } from 'lucide-react'
-import type { GrowthPoint, GrowthUnit } from '@/lib/crm/overview/metrics'
+import { percentChange, type Compared, type GrowthPoint, type GrowthUnit } from '@/lib/crm/overview/metrics'
 import { Card, CardEmpty } from './Card'
 import { num } from './links'
 import { vi } from '@/i18n/vi'
@@ -55,7 +55,7 @@ function Chart({ points, W }: { points: GrowthPoint[]; W: number }) {
   )
 }
 
-export function GrowthCard({ data }: { data: Record<GrowthUnit, GrowthPoint[]> }) {
+export function GrowthCard({ data, newCount }: { data: Record<GrowthUnit, GrowthPoint[]>; newCount: Compared }) {
   // Draw at the real width, so text keeps its size whether the card is narrow or full width.
   const box = useRef<HTMLDivElement>(null)
   const [width, setWidth] = useState(560)
@@ -66,16 +66,18 @@ export function GrowthCard({ data }: { data: Record<GrowthUnit, GrowthPoint[]> }
     ro.observe(el)
     return () => ro.disconnect()
   }, [])
-  const [unit, setUnit] = useState<GrowthUnit>(data.day.length > 31 ? 'week' : 'day')
+  // Grouping that fits the period: days up to a month, then weeks, then months.
+  const [unit, setUnit] = useState<GrowthUnit>(data.day.length <= 31 ? 'day' : data.day.length <= 120 ? 'week' : 'month')
   const points = data[unit]
   const total = points.at(-1)?.total ?? 0
+  const pct = percentChange(newCount)
   const empty = points.every((p) => p.newCount === 0)
   const o = vi.overview
   return (
     <Card
       icon={TrendingUp}
       title={o.growthTitle}
-      hint={o.growthTotal(num(total))}
+      hint={`${o.growthNew(num(newCount.value))}${pct === null ? '' : ` · ${pct >= 0 ? '+' : ''}${pct}% ${o.vsPrev}`} · ${o.growthTotal(num(total))}`}
       right={
         <div role="group" aria-label={o.growthTitle} className="flex rounded-lg border border-neutral-200 p-0.5">
           {(['day', 'week', 'month'] as const).map((u) => (

@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
-import { ArrowUpDown, ChevronLeft, ChevronRight, Flame, SearchX, Users } from 'lucide-react'
+import { ArrowUpDown, ChevronLeft, ChevronRight, Flame, SearchX, UserRoundX, Users } from 'lucide-react'
 import { ProspectCard } from './ProspectCard'
 import { ProspectFilters } from './ProspectFilters'
 import { ProspectTable, type ListRow, type ListSort } from './ProspectTable'
@@ -43,13 +43,14 @@ export function ProspectList({ rows, names, team, nowIso, initialFollow }: { row
   const [page, setPage] = useState(1)
   const [size, setSize] = useState<number>(20)
 
-  const items: (ListRow & { category: ListRow['view']['category']; days: number | null; cold: boolean })[] = useMemo(() => {
+  const items: (ListRow & { category: ListRow['view']['category']; days: number | null; cold: boolean; never: boolean })[] = useMemo(() => {
     const now = new Date(nowIso)
     const built = searchProspects(rows, q).map((p) => {
       const view = followUpView(p, now, tz)
       return {
         p, view, owner: nameOf(names, p.owner_id), category: view.category, days: view.follow.days,
         last: lastContactView(p.last_contacted_at, now, tz), cold: isColdLead(p, now, tz),
+        never: p.last_contacted_at === null && view.category !== 'closed',
       }
     })
     return sort === 'oldest' ? built.sort((a, b) => byOldestContact(a.p, b.p)) : sortByUrgency(built)
@@ -81,7 +82,7 @@ export function ProspectList({ rows, names, team, nowIso, initialFollow }: { row
             : on ? 'border-brand-300 bg-brand-50 text-brand-800' : 'border-neutral-200 bg-white text-neutral-700 hover:border-neutral-300'
         }`}
       >
-        {key === 'cold' ? <Flame className="size-4" aria-hidden /> : key && <span className={`size-2 rounded-full ${FOLLOW_DOT[key]}`} aria-hidden />}
+        {key === 'cold' ? <Flame className="size-4" aria-hidden /> : key === 'never' ? <UserRoundX className="size-4 text-neutral-500" aria-hidden /> : key && <span className={`size-2 rounded-full ${FOLLOW_DOT[key]}`} aria-hidden />}
         {label}
         <span className="tabular-nums text-neutral-500">({count})</span>
       </button>
@@ -144,6 +145,7 @@ export function ProspectList({ rows, names, team, nowIso, initialFollow }: { row
         {chip(null, vi.list.all, counts.all)}
         {FOLLOW_CATEGORIES.map((k) => chip(k, vi.followCategory[k], counts[k]))}
         {chip('cold', vi.lastContact.coldChip, counts.cold)}
+        {chip('never', vi.lastContact.neverChip, counts.never)}
         <label className="relative ml-auto flex shrink-0 items-center">
           <span className="sr-only">{vi.lastContact.sortLabel}</span>
           <ArrowUpDown className="pointer-events-none absolute left-3 size-4 text-neutral-500" aria-hidden />

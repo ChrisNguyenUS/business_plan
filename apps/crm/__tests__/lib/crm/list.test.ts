@@ -17,8 +17,9 @@ describe('parseListFilters', () => {
     expect(parseListFilters({ color: 'yellow' }).follow).toBe('today')
     expect(parseListFilters({ color: 'ok' }).follow).toBeNull()
   })
-  it('accepts the "Lead nguội" chip', () => {
+  it('accepts the "Lead nguội" and "Chưa từng liên hệ" chips', () => {
     expect(parseListFilters({ follow: 'cold' }).follow).toBe('cold')
+    expect(parseListFilters({ follow: 'never' }).follow).toBe('never')
   })
 })
 
@@ -59,12 +60,14 @@ describe('filterProspects', () => {
 
 describe('countByFollow', () => {
   it('counts each chip; closed rows only in "all"', () => {
-    const r = (category: FollowCategory, cold = false) => ({ category, cold })
-    expect(countByFollow([r('overdue', true), r('overdue'), r('today'), r('scheduled', true), r('none'), r('closed')]))
-      .toEqual({ all: 6, overdue: 2, today: 1, scheduled: 1, none: 1, cold: 2 })
+    const r = (category: FollowCategory, cold = false, never = false) => ({ category, cold, never })
+    expect(countByFollow([r('overdue', true), r('overdue'), r('today'), r('scheduled', true), r('none', false, true), r('closed')]))
+      .toEqual({ all: 6, overdue: 2, today: 1, scheduled: 1, none: 1, cold: 2, never: 1 })
   })
   it('keeps a cold lead under its follow-up chip too: a booked call does not warm it up', () => {
-    const row = { category: 'scheduled' as const, cold: true }
+    const row = { category: 'scheduled' as const, cold: true, never: false }
+    expect(matchesChip({ category: 'none', cold: false, never: true }, 'never')).toBe(true)
+    expect(matchesChip(row, 'never')).toBe(false)
     expect(matchesChip(row, 'cold')).toBe(true)
     expect(matchesChip(row, 'scheduled')).toBe(true)
     expect(matchesChip(row, 'overdue')).toBe(false)
