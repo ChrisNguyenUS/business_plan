@@ -205,6 +205,7 @@ export const vi = {
     hours: (n: number) => `${n} giờ`, days: (n: number) => `${n} ngày`, lessThanHour: 'dưới 1 giờ',
     more: (n: number) => `Xem thêm (${n})`, less: 'Thu gọn',
     messagesTitle: 'Tin nhắn', empty: 'Chưa có tin nhắn',
+    sendFailed: 'Gửi không thành công',
     bot: 'Bot', staff: 'Nhân viên', crm: 'CRM', attachment: 'Tệp đính kèm', image: 'Ảnh', video: 'Video', audio: 'Âm thanh',
     channel: { messenger: 'Messenger', instagram: 'Instagram', zalo: 'Zalo' } as Record<string, string>,
     send: {

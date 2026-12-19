@@ -1,4 +1,4 @@
-import { Bot, Paperclip } from 'lucide-react'
+import { AlertCircle, Bot, Paperclip } from 'lucide-react'
 import { ChatbotxLink } from './ChatbotxLink'
 import { ChatComposer } from './ChatComposer'
 import { chatUrl, groupThread, senderLabel, sendWindow } from '@/lib/crm/chat'
@@ -18,6 +18,7 @@ function attachmentLabel(type: string | undefined): string {
 function Bubble({ m, who, tz }: { m: ChatMessage; who: string; tz: string }) {
   const mine = m.sender_type !== 'contact'
   const bot = m.sender_type === 'bot' || m.sender_type === 'system'
+  const failed = !!m.delivery_failed_at
   const files = (m.attachments ?? []).filter((a) => safeUrl(a.url))
   return (
     <li className={`flex flex-col gap-0.5 ${mine ? 'items-end' : 'items-start'}`}>
@@ -25,7 +26,7 @@ function Bubble({ m, who, tz }: { m: ChatMessage; who: string; tz: string }) {
         {bot && <Bot className="size-3" aria-hidden />} {who}
       </span>
       <div className={`max-w-[85%] whitespace-pre-wrap break-words rounded-2xl px-3 py-2 text-sm ${
-        !mine ? 'bg-neutral-100 text-neutral-900' : bot ? 'bg-neutral-50 text-neutral-500 ring-1 ring-neutral-200' : 'bg-brand-600 text-white'
+        failed ? 'bg-neutral-100 text-neutral-500 ring-1 ring-red-200' : !mine ? 'bg-neutral-100 text-neutral-900' : bot ? 'bg-neutral-50 text-neutral-500 ring-1 ring-neutral-200' : 'bg-brand-600 text-white'
       }`}>
         {m.body}
         {files.map((a, i) => (
@@ -34,6 +35,11 @@ function Bubble({ m, who, tz }: { m: ChatMessage; who: string; tz: string }) {
           </a>
         ))}
       </div>
+      {failed && (
+        <span className="flex items-center gap-1 px-1 text-xs font-medium text-red-600">
+          <AlertCircle className="size-3.5" aria-hidden /> {vi.chat.sendFailed}
+        </span>
+      )}
       <span className="px-1 text-[11px] tabular-nums text-neutral-400">{formatTime(m.sent_at, tz)}</span>
     </li>
   )

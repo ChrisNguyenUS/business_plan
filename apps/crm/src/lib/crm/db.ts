@@ -222,7 +222,7 @@ export async function convertRpc(client: SupabaseClient, prospectId: string, inp
 
 // ── Chat (046/047, read-only) ────────────────────────────────────────────────
 
-const MESSAGE_COLUMNS = 'id, external_conversation_id, channel, direction, sender_type, sent_by, body, attachments, sent_at'
+const MESSAGE_COLUMNS = 'id, external_conversation_id, channel, direction, sender_type, sent_by, body, attachments, sent_at, delivery_failed_at'
 const THREAD_LIMIT = 500
 const ID_CHUNK = 100 // ids per .in() filter, to keep the request URL short
 
