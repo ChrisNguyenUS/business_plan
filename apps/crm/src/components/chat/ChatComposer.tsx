@@ -1,0 +1,54 @@
+'use client'
+
+import { useState, useTransition } from 'react'
+import { sendChatMessage } from '@/actions/chat'
+import { Button } from '@/components/ui/button'
+import { actionErrorMessage } from '@/lib/crm/action-error'
+import { MAX_SEND } from '@/lib/crm/send'
+import { vi } from '@/i18n/vi'
+
+/** Text box under the newest conversation. Enter = new line; the button sends. Clears on success. */
+export function ChatComposer({ prospectId, conversationId, open, humanTagged }: { prospectId: string; conversationId: string; open: boolean; humanTagged: boolean }) {
+  const [text, setText] = useState('')
+  const [error, setError] = useState('')
+  const [pending, startTransition] = useTransition()
+
+  if (!open) return <p className="rounded-lg bg-neutral-50 px-3 py-2 text-sm text-neutral-500">{vi.chat.send.windowClosed}</p>
+
+  const empty = text.trim() === ''
+  function send() {
+    if (empty || pending) return
+    setError('')
+    startTransition(async () => {
+      try {
+        const r = await sendChatMessage(prospectId, conversationId, text)
+        if (!r.ok) return setError(r.error)
+        setText('')
+        if (!r.value.recorded) setError(vi.chat.send.recordedLater)
+      } catch (e) {
+        setError(actionErrorMessage(e, vi.chat.send.unavailable))
+      }
+    })
+  }
+
+  return (
+    <form className="flex flex-col gap-1.5" onSubmit={(e) => { e.preventDefault(); send() }}>
+      <textarea
+        aria-label={vi.chat.send.label}
+        placeholder={vi.chat.send.placeholder}
+        value={text}
+        maxLength={MAX_SEND}
+        rows={3}
+        disabled={pending}
+        onChange={(e) => setText(e.target.value)}
+        className="w-full resize-y rounded-lg border border-neutral-200 px-3 py-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-60"
+      />
+      {humanTagged && <p className="text-xs text-neutral-500">{vi.chat.send.humanTag}</p>}
+      {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-[11px] tabular-nums text-neutral-400">{vi.chat.send.count(Array.from(text).length, MAX_SEND)}</span>
+        <Button type="submit" size="sm" disabled={empty || pending}>{pending ? vi.chat.send.sending : vi.chat.send.button}</Button>
+      </div>
+    </form>
+  )
+}

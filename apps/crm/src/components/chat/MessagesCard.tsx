@@ -1,6 +1,7 @@
 import { Bot, Paperclip } from 'lucide-react'
 import { ChatbotxLink } from './ChatbotxLink'
-import { chatUrl, groupThread, senderLabel } from '@/lib/crm/chat'
+import { ChatComposer } from './ChatComposer'
+import { chatUrl, groupThread, senderLabel, sendWindow } from '@/lib/crm/chat'
 import { formatTime } from '@/lib/crm/tz'
 import type { ChatMessage } from '@/lib/crm/types'
 import { vi } from '@/i18n/vi'
@@ -39,13 +40,14 @@ function Bubble({ m, who, tz }: { m: ChatMessage; who: string; tz: string }) {
 }
 
 /** Read-only chat history of a customer, one block per conversation (newest first); newest message at the bottom of each. */
-export function MessagesCard({ messages, customerName, names, tz, workspaceId }: { messages: ChatMessage[]; customerName: string; names: Record<string, string>; tz: string; workspaceId: string | undefined }) {
+export function MessagesCard({ prospectId, messages, customerName, names, tz, workspaceId, readOnly = false }: { prospectId: string; messages: ChatMessage[]; customerName: string; names: Record<string, string>; tz: string; workspaceId: string | undefined; readOnly?: boolean }) {
   const conversations = groupThread(messages, tz)
+  const now = new Date()
   return (
     <section className="flex flex-col gap-3 rounded-xl border border-neutral-200 bg-white p-4">
       <h2 className="text-sm font-semibold text-neutral-900">{vi.chat.messagesTitle}</h2>
       {conversations.length === 0 && <p className="text-sm text-neutral-500">{vi.chat.empty}</p>}
-      {conversations.map((c) => (
+      {conversations.map((c, i) => (
         <div key={c.conversationId} className="flex flex-col gap-2">
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-medium text-neutral-600">{vi.chat.channel[c.channel] ?? c.channel}</span>
@@ -64,6 +66,10 @@ export function MessagesCard({ messages, customerName, names, tz, workspaceId }:
               ))}
             </div>
           </div>
+          {i === 0 && !readOnly && (() => {
+            const w = sendWindow(messages.filter((m) => m.external_conversation_id === c.conversationId), now)
+            return <ChatComposer prospectId={prospectId} conversationId={c.conversationId} open={w.open} humanTagged={w.humanTagged} />
+          })()}
         </div>
       ))}
     </section>

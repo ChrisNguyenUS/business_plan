@@ -50,7 +50,7 @@ export default async function ProspectPage({ params, searchParams }: { params: P
             <PipelineCard prospect={prospect} task={openTask} team={team} openSchedule={open === 'followup'} nowIso={nowIso} />
             <QuickInfoCard total={stats.total} last={stats.last} task={openTask} chatAt={prospect.last_human_reply_at ?? null} />
           </>}
-          messages={<MessagesCard messages={messages} customerName={prospect.full_name} names={teamNames(team)} tz={me?.timezone ?? DEFAULT_TIMEZONE} workspaceId={process.env.CHATBOTX_WORKSPACE_ID ?? process.env.NEXT_PUBLIC_CHATBOTX_WORKSPACE_ID} />}
+          messages={<MessagesCard prospectId={prospect.id} readOnly={converted} messages={messages} customerName={prospect.full_name} names={teamNames(team)} tz={me?.timezone ?? DEFAULT_TIMEZONE} workspaceId={process.env.CHATBOTX_WORKSPACE_ID ?? process.env.NEXT_PUBLIC_CHATBOTX_WORKSPACE_ID} />}
           activity={
             <ActivityFeed
               interactions={interactions}

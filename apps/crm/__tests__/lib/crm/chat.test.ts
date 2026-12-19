@@ -1,5 +1,5 @@
 // apps/crm/__tests__/lib/crm/chat.test.ts
-import { chatLists, chatUrl, groupThread, isLostReturned, senderLabel, waitLabel } from '@/lib/crm/chat'
+import { chatLists, chatUrl, groupThread, isLostReturned, senderLabel, sendWindow, waitLabel } from '@/lib/crm/chat'
 import type { ChatMessage } from '@/lib/crm/types'
 import { ME, NOW, OTHER, daysAgo, prospect } from './fixtures'
 
@@ -108,5 +108,24 @@ describe('senderLabel', () => {
     expect(senderLabel({ ...base, sender_type: 'user', sent_by: ME }, 'Khách A', names)).toBe('Linh')
     expect(senderLabel({ ...base, sender_type: 'user', sent_by: null }, 'Khách A', names)).toBe('Nhân viên')
     expect(senderLabel({ ...base, sender_type: 'api' }, 'Khách A', names)).toBe('CRM')
+  })
+})
+
+describe('sendWindow', () => {
+  const msg = (channel: string, direction: 'in' | 'out', hours: number) => ({ channel, direction, sent_at: hoursAgo(hours) })
+  it('Messenger: open within 24 h, tagged 24 h to 7 d, closed after 7 d or with no inbound', () => {
+    expect(sendWindow([msg('messenger', 'in', 2)], NOW)).toEqual({ open: true, humanTagged: false })
+    expect(sendWindow([msg('messenger', 'in', 30)], NOW)).toEqual({ open: true, humanTagged: true })
+    expect(sendWindow([msg('messenger', 'in', 24 * 7 - 1)], NOW)).toEqual({ open: true, humanTagged: true })
+    expect(sendWindow([msg('messenger', 'in', 24 * 7 + 1)], NOW)).toEqual({ open: false, humanTagged: false })
+    expect(sendWindow([msg('messenger', 'out', 1)], NOW)).toEqual({ open: false, humanTagged: false })
+  })
+  it('uses the newest inbound; our own replies do not reopen it', () => {
+    expect(sendWindow([msg('instagram', 'in', 300), msg('instagram', 'in', 3), msg('instagram', 'out', 1)], NOW)).toEqual({ open: true, humanTagged: false })
+    expect(sendWindow([msg('instagram', 'in', 300), msg('instagram', 'out', 1)], NOW).open).toBe(false)
+  })
+  it('other channels are always open', () => {
+    expect(sendWindow([msg('zalo', 'in', 999)], NOW)).toEqual({ open: true, humanTagged: false })
+    expect(sendWindow([], NOW)).toEqual({ open: true, humanTagged: false })
   })
 })

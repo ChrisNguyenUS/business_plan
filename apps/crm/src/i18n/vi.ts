@@ -207,6 +207,16 @@ export const vi = {
     messagesTitle: 'Tin nhắn', empty: 'Chưa có tin nhắn',
     bot: 'Bot', staff: 'Nhân viên', crm: 'CRM', attachment: 'Tệp đính kèm', image: 'Ảnh', video: 'Video', audio: 'Âm thanh',
     channel: { messenger: 'Messenger', instagram: 'Instagram', zalo: 'Zalo' } as Record<string, string>,
+    send: {
+      label: 'Soạn tin nhắn', placeholder: 'Nhập tin nhắn…', button: 'Gửi', sending: 'Đang gửi…',
+      windowClosed: 'Khung chat đã đóng — gọi điện thay',
+      humanTag: 'Ngoài 24 giờ: tin gửi kèm nhãn hỗ trợ của Meta',
+      windowClosedError: 'Khung chat đã đóng — gọi điện thay.',
+      rejected: 'Kênh từ chối tin nhắn này.', notFound: 'Không tìm thấy hội thoại này.',
+      unavailable: 'Chưa gửi được, thử lại sau.',
+      recordedLater: 'Đã gửi. Tin sẽ hiện sau lần đồng bộ tới.',
+      count: (n: number, max: number) => `${n}/${max}`,
+    },
   },
   detail: {
     lastContact: (n: number | null) => (n === null ? 'Chưa nói chuyện lần nào' : n === 0 ? 'Nói chuyện hôm nay' : `Nói chuyện lần cuối cách đây ${n} ngày`),

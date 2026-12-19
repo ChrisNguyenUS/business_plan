@@ -98,3 +98,23 @@ export function senderLabel(m: Pick<ChatMessage, 'sender_type' | 'sent_by'>, cus
     default: return vi.chat.bot
   }
 }
+
+const DAY = 24 * HOUR
+/** Meta channels only allow replies within 7 days of the customer's last message. */
+const META_CHANNELS = ['messenger', 'instagram']
+
+/**
+ * Can we send into this conversation? Messenger/Instagram: closed when the newest inbound message is
+ * more than 7 days old (or there is none); between 24 h and 7 d it is open but goes out with Meta's
+ * human-agent tag (`humanTagged`, shown as a hint). Other channels are always open.
+ */
+export function sendWindow(conversation: Pick<ChatMessage, 'channel' | 'direction' | 'sent_at'>[], now: Date): { open: boolean; humanTagged: boolean } {
+  const channel = conversation[0]?.channel
+  if (!channel || !META_CHANNELS.includes(channel)) return { open: true, humanTagged: false }
+  let lastIn = 0
+  for (const m of conversation) if (m.direction === 'in') lastIn = Math.max(lastIn, t(m.sent_at))
+  if (lastIn === 0) return { open: false, humanTagged: false }
+  const age = now.getTime() - lastIn
+  if (age > 7 * DAY) return { open: false, humanTagged: false }
+  return { open: true, humanTagged: age > DAY }
+}
