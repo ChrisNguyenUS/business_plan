@@ -29,42 +29,64 @@ Deno.serve(async (req) => {
   const workspaceId = Deno.env.get('CHATBOTX_WORKSPACE_ID')
   if (!token || !workspaceId) return json(500, { error: 'not_configured' })
 
-  const { data: state, error: stateErr } = await db
-    .from('crm_chat_sync_state')
-    .select('last_synced_at, backfill_before, backfill_done')
-    .eq('id', 1)
-    .single()
-  if (stateErr || !state) return json(500, { error: 'state_unreadable' })
+  const { data: got, error: leaseErr } = await db.rpc('crm_chat_sync_acquire', { p_seconds: 170 })
+  if (leaseErr) return json(500, { error: 'lease_failed' })
+  if (got !== true) return json(200, { skipped: 'busy' })
 
-  const result = await runSync({
-    client: createChatbotx({ token, workspaceId }),
-    state: state as SyncState,
-    now: runStart,
-    budgetMs: BUDGET_MS,
-    ingest: async (p) => {
-      const { data, error } = await db.rpc('crm_ingest_chat', { p })
-      if (error) {
-        if (error.code === '23514') throw new InvalidInputError('crm_ingest_invalid')
-        throw new TransientError(`ingest ${error.code ?? 'error'}`)
-      }
-      return data as { inserted: number; created_prospect: boolean }
-    },
-  }).catch((e: unknown) => {
-    // Unexpected failure: leave the state untouched so the same window is retried.
-    console.error('sync failed', e instanceof Error ? e.name : 'unknown')
-    return null
-  })
-  if (!result) return json(500, { error: 'sync_failed' })
+  try {
+    const { data: state, error: stateErr } = await db
+      .from('crm_chat_sync_state')
+      .select('last_synced_at, backfill_before, backfill_done')
+      .eq('id', 1)
+      .single()
+    if (stateErr || !state) return json(500, { error: 'state_unreadable' })
 
-  const { error: writeErr } = await db.from('crm_chat_sync_state').update(nextState(state as SyncState, result, new Date())).eq('id', 1)
-  if (writeErr) console.error('state write failed', writeErr.code)
+    const floor = new Date(Deno.env.get('CHATBOTX_HISTORY_START') ?? '2025-01-01')
+    let result
+    try {
+      result = await runSync({
+        client: createChatbotx({ token, workspaceId }),
+        state: state as SyncState,
+        now: runStart,
+        budgetMs: BUDGET_MS,
+        historyFloor: Number.isNaN(floor.getTime()) ? new Date('2025-01-01') : floor,
+        ingest: async (p) => {
+          const { data, error } = await db.rpc('crm_ingest_chat', { p })
+          if (error) {
+            // 23514 = crm_ingest_invalid, 22xxx = bad data (NUL byte, bad text/uuid): skip that conversation.
+            if (error.code === '23514' || error.code?.startsWith('22')) throw new InvalidInputError('crm_ingest_invalid')
+            throw new TransientError(`ingest ${error.code ?? 'error'}`)
+          }
+          return data as { inserted: number; created_prospect: boolean }
+        },
+      })
+    } catch (e) {
+      // Leave the sync position alone, but record the failure (short code only, no details).
+      const code = e instanceof Error && /^chatbotx \d+$/.test(e.message) ? e.message : `error ${e instanceof Error ? e.name : 'unknown'}`
+      console.error('sync failed', code)
+      const end = new Date().toISOString()
+      await db.from('crm_chat_sync_state').update({ last_run_at: end, last_error: code, updated_at: end }).eq('id', 1)
+      return json(500, { error: 'sync_failed' })
+    }
 
-  return json(200, {
-    conversations: result.conversations,
-    inserted: result.inserted,
-    created_prospects: result.created_prospects,
-    skipped: result.skipped,
-    backfill_done: result.backfillDone,
-    partial: result.partial,
-  })
+    const { error: writeErr } = await db
+      .from('crm_chat_sync_state')
+      .update(nextState(state as SyncState, result, runStart, new Date()))
+      .eq('id', 1)
+    if (writeErr) {
+      console.error('state write failed', writeErr.code)
+      return json(500, { error: 'state_write_failed' })
+    }
+
+    return json(200, {
+      conversations: result.conversations,
+      inserted: result.inserted,
+      created_prospects: result.created_prospects,
+      skipped: result.skipped,
+      backfill_done: result.backfillDone,
+      partial: result.partial,
+    })
+  } finally {
+    await db.rpc('crm_chat_sync_release')
+  }
 })

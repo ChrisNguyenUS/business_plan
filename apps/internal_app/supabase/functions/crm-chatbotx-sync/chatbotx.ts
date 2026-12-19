@@ -20,6 +20,7 @@ export interface CbxConversation {
   id: string
   contactId: string
   updatedAt: string
+  lastActivityAt?: string | null
   kind: string
   contact: CbxContact | null
   contactInboxes: CbxContactInbox[]
@@ -78,6 +79,7 @@ export function createClient(cfg: ClientConfig): ChatbotxClient {
       try {
         res = await doFetch(url, {
           headers: { Authorization: `Bearer ${cfg.token}`, 'x-workspace-id': cfg.workspaceId, Accept: 'application/json' },
+          signal: AbortSignal.timeout(15_000),
         })
       } catch {
         res = null // network error: treat like a 5xx

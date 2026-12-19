@@ -26,6 +26,7 @@ export interface Window {
 }
 
 export const MAX_BODY = 5000
+const clean = (s: string) => s.replaceAll('\u0000', '')
 export const CHUNK = 500
 const SENDER_TYPES = ['contact', 'bot', 'user', 'api', 'system']
 const OVERLAP_MS = 10 * 60 * 1000
@@ -47,6 +48,7 @@ const LABELS: Record<string, string> = {
 export function mapMessage(m: CbxMessage): IngestMessage | null {
   if (m.type !== 'message') return null
   if (m.deletedAt) return null
+  if (Number.isNaN(new Date(m.createdAt).getTime())) return null
   const direction = m.messageType === 'incoming' ? 'in' : m.messageType === 'outgoing' ? 'out' : null
   if (!direction) return null
   if (!SENDER_TYPES.includes(m.senderType)) return null
@@ -56,10 +58,10 @@ export function mapMessage(m: CbxMessage): IngestMessage | null {
   for (const a of m.attachments ?? []) {
     const label = LABELS[a.fileType] ?? '[tệp]'
     if (!labels.includes(label)) labels.push(label)
-    const url = a.url ?? a.fallbackUrl
+    const url = a.fallbackUrl ?? a.url
     if (url) attachments.push({ type: a.fileType, url })
   }
-  const text = (m.text ?? '').trim()
+  const text = clean(m.text ?? '').trim()
   if (labels.length === 0 && m.contentType !== 'text') labels.push('[tin nhắn]')
   let body = [labels.join(' '), text].filter(Boolean).join(' ')
   if (body === '') body = '[tin nhắn]'
@@ -69,7 +71,7 @@ export function mapMessage(m: CbxMessage): IngestMessage | null {
     direction,
     sender_type: m.senderType as IngestMessage['sender_type'],
     sender_external_id: m.senderId === null || m.senderId === undefined ? null : String(m.senderId),
-    body: body.slice(0, MAX_BODY),
+    body: Array.from(body).slice(0, MAX_BODY).join(''),
     attachments,
     sent_at: new Date(m.createdAt).toISOString(),
   }
@@ -79,10 +81,10 @@ export function mapContact(c: CbxContact | null, conv: CbxConversation) {
   const name = c?.fullName || [c?.firstName, c?.lastName].filter(Boolean).join(' ')
   return {
     external_id: String(conv.contactId),
-    name: name ?? '',
-    phone: c?.phoneNumber ?? '',
-    email: c?.email ?? '',
-    page_name: conv.contactInboxes?.[0]?.inbox?.name ?? '',
+    name: clean(name ?? ''),
+    phone: clean(c?.phoneNumber ?? ''),
+    email: clean(c?.email ?? ''),
+    page_name: clean(conv.contactInboxes?.[0]?.inbox?.name ?? ''),
   }
 }
 
@@ -98,10 +100,15 @@ export function buildPayloads(
   return out
 }
 
-/** Recent changes: [last_synced_at - 10 min, now]. Null before the first run. */
+/**
+ * Recent changes: [last_synced_at - 10 min, min(from + 92 days, now)]. Null before the first run.
+ * The API allows at most 92 days; after a longer outage the run catches up one slice at a time
+ * (last_synced_at advances to the slice end), so nothing is skipped.
+ */
 export function incrementalWindow(state: SyncState, now: Date): Window | null {
   if (!state.last_synced_at) return null
-  return { from: new Date(new Date(state.last_synced_at).getTime() - OVERLAP_MS), to: now }
+  const from = new Date(new Date(state.last_synced_at).getTime() - OVERLAP_MS)
+  return { from, to: new Date(Math.min(from.getTime() + BACKFILL_MS, now.getTime())) }
 }
 
 /** Older history, 92 days at a time, walking back. Null when finished. */

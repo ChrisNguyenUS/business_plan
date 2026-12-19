@@ -1,7 +1,7 @@
 import { assertEquals } from '@std/assert'
 import type { CbxMessage } from './chatbotx.ts'
 import {
-  buildPayloads, incrementalWindow, mapChannel, mapMessage, messageCutoff, nextBackfillWindow,
+  buildPayloads, incrementalWindow, mapChannel, mapContact, mapMessage, messageCutoff, nextBackfillWindow,
 } from './map.ts'
 
 const msg = (o: Partial<CbxMessage> = {}): CbxMessage => ({
@@ -36,7 +36,7 @@ Deno.test('mapMessage skip rules', () => {
 Deno.test('mapMessage labels attachments and keeps {type,url} only', () => {
   const m = mapMessage(msg({
     text: 'xem nhé',
-    attachments: [{ fileType: 'image', url: 'https://x/a.jpg', fallbackUrl: null }, { fileType: 'file', url: null, fallbackUrl: 'https://x/b.pdf' }],
+    attachments: [{ fileType: 'image', url: 'https://x/a.jpg', fallbackUrl: null }, { fileType: 'file', url: 'https://x/old.pdf', fallbackUrl: 'https://x/b.pdf' }],
   }))
   assertEquals(m?.body, '[ảnh] [tệp] xem nhé')
   assertEquals(m?.attachments, [{ type: 'image', url: 'https://x/a.jpg' }, { type: 'file', url: 'https://x/b.pdf' }])
@@ -81,4 +81,16 @@ Deno.test('nextBackfillWindow: first run, continuing, done', () => {
   assertEquals(next.to.toISOString(), '2026-09-17T12:00:00.000Z')
   assertEquals(next.from.toISOString(), '2026-06-17T12:00:00.000Z')
   assertEquals(nextBackfillWindow({ last_synced_at: 'x', backfill_before: null, backfill_done: true }, now), null)
+})
+
+Deno.test('mapMessage strips NUL, cuts by code points, skips bad dates', () => {
+  assertEquals(mapMessage(msg({ text: 'a\u0000b' }))?.body, 'ab')
+  const emoji = mapMessage(msg({ text: '😀'.repeat(6000) }))!
+  assertEquals(Array.from(emoji.body).length, 5000)
+  assertEquals(mapMessage(msg({ createdAt: 'nope' })), null)
+})
+
+Deno.test('mapContact strips NUL', () => {
+  const c = mapContact({ id: '1', fullName: 'A\u0000B', firstName: null, lastName: null, phoneNumber: '1\u00002', email: null }, { id: '1', contactId: '9', updatedAt: '', kind: 'direct', contact: null, contactInboxes: [{ channel: 'x', inbox: { name: 'P\u0000' } }] })
+  assertEquals([c.name, c.phone, c.page_name], ['AB', '12', 'P'])
 })

@@ -15,7 +15,7 @@ import {
 } from './map.ts'
 
 export class InvalidInputError extends Error {}
-/** Returns {inserted, created_prospect}. Throws InvalidInputError for crm_ingest_invalid, anything else = transient. */
+/** Returns {inserted, created_prospect}. Throws InvalidInputError for bad data, anything else = transient. */
 export type Ingest = (p: IngestPayload) => Promise<{ inserted: number; created_prospect: boolean }>
 
 export interface RunResult {
@@ -25,12 +25,13 @@ export interface RunResult {
   skipped: number
   errors: string[]
   incrementalDone: boolean // true when there was none to do, or it finished
+  incrementalTo: Date | null // end of the incremental slice (new last_synced_at when done)
   backfillDone: boolean // new value
   backfillBefore: string | null // new value
   partial: boolean
 }
 
-type WindowOutcome = { finished: boolean; seen: number }
+type Conv = Awaited<ReturnType<ChatbotxClient['listConversations']>>['data'][number]
 
 export async function runSync(a: {
   client: ChatbotxClient
@@ -38,6 +39,7 @@ export async function runSync(a: {
   state: SyncState
   now: Date
   budgetMs: number
+  historyFloor: Date
   clock?: () => number
 }): Promise<RunResult> {
   const { client, ingest, state, now } = a
@@ -45,16 +47,20 @@ export async function runSync(a: {
   const deadline = clock() + a.budgetMs
   const r: RunResult = {
     conversations: 0, inserted: 0, created_prospects: 0, skipped: 0, errors: [],
-    incrementalDone: true, backfillDone: state.backfill_done, backfillBefore: state.backfill_before, partial: false,
+    incrementalDone: true, incrementalTo: null, backfillDone: state.backfill_done,
+    backfillBefore: state.backfill_before, partial: false,
   }
   const contacts = new Map<string, CbxContact | null>()
   const seen = new Set<string>()
   const fullHistory = !state.backfill_done // until backfill finishes, never cut message paging short
+  let lastActivity: number | null = null // activity time of the last fully processed conversation
 
-  async function processConversation(conv: Awaited<ReturnType<ChatbotxClient['listConversations']>>['data'][number], win: Window) {
+  /** Returns false when the time budget ended the conversation early. */
+  async function processConversation(conv: Conv, win: Window): Promise<boolean> {
     const cutoff = fullHistory ? null : messageCutoff(win).getTime()
     const mapped: IngestMessage[] = []
     let cursor: string | null = null
+    let complete = true
     do {
       const page = await client.listMessages(conv.id, cursor)
       for (const m of page.data) {
@@ -63,10 +69,14 @@ export async function runSync(a: {
       }
       cursor = page.nextCursor
       if (cutoff !== null && page.data.length > 0 && page.data.every((m) => new Date(m.createdAt).getTime() < cutoff)) break
+      if (cursor && clock() > deadline) {
+        complete = false
+        break
+      }
     } while (cursor)
     if (mapped.length === 0) {
       r.skipped++
-      return
+      return complete
     }
     let c = conv.contact
     if (!c) {
@@ -79,21 +89,22 @@ export async function runSync(a: {
       r.inserted += res.inserted
       if (res.created_prospect) r.created_prospects++
     }
+    return complete
   }
 
-  async function processWindow(win: Window): Promise<WindowOutcome> {
+  /** True when the whole window was processed. */
+  async function processWindow(win: Window): Promise<boolean> {
     let cursor: string | null = null
-    let count = 0
     do {
       const page = await client.listConversations({ from: win.from.toISOString(), to: win.to.toISOString(), cursor })
       for (const conv of page.data) {
         if (seen.has(conv.id)) continue
         seen.add(conv.id)
-        count++
-        if (clock() > deadline) return { finished: false, seen: count }
+        if (clock() > deadline) return false
+        let complete = true
         try {
-          await processConversation(conv, win)
-          r.conversations++
+          complete = await processConversation(conv, win)
+          if (complete) r.conversations++
         } catch (e) {
           if (e instanceof InvalidInputError || e instanceof PermanentError) {
             r.skipped++
@@ -102,19 +113,23 @@ export async function runSync(a: {
             throw e
           }
         }
+        if (!complete) return false
+        const t = new Date(conv.lastActivityAt ?? conv.updatedAt).getTime()
+        if (!Number.isNaN(t)) lastActivity = t
       }
       cursor = page.nextCursor
     } while (cursor)
-    return { finished: true, seen: count }
+    return true
   }
 
-  async function guarded(win: Window): Promise<WindowOutcome> {
+  // Transient errors end the window as unfinished; anything else propagates to the caller.
+  async function guarded(win: Window): Promise<boolean> {
     try {
       return await processWindow(win)
     } catch (e) {
       if (e instanceof TransientError) {
         r.errors.push(e.message)
-        return { finished: false, seen: 0 }
+        return false
       }
       throw e
     }
@@ -122,28 +137,39 @@ export async function runSync(a: {
 
   const inc = incrementalWindow(state, now)
   if (inc) {
-    r.incrementalDone = (await guarded(inc)).finished
+    r.incrementalTo = inc.to
+    r.incrementalDone = await guarded(inc)
     if (!r.incrementalDone) r.partial = true
   }
   const back = r.partial ? null : nextBackfillWindow(state, now)
   if (back) {
-    const o = await guarded(back)
-    if (!o.finished) r.partial = true
-    else if (o.seen === 0) r.backfillDone = true
-    else r.backfillBefore = back.from.toISOString()
+    lastActivity = null
+    const done = await guarded(back)
+    if (done) {
+      if (back.from.getTime() <= a.historyFloor.getTime()) r.backfillDone = true
+      else r.backfillBefore = back.from.toISOString()
+    } else {
+      r.partial = true
+      // Resume just below the last conversation we finished (list is newest activity first). Only ever move down.
+      if (lastActivity !== null && lastActivity + 1 < back.to.getTime()) {
+        r.backfillBefore = new Date(lastActivity + 1).toISOString()
+      }
+    }
   }
   return r
 }
 
-/** Columns to write back to crm_chat_sync_state after a run. */
-export function nextState(state: SyncState, r: RunResult, now: Date) {
-  const advance = state.last_synced_at === null || r.incrementalDone
+/** Columns to write back to crm_chat_sync_state after a run. runStart anchors last_synced_at; end is for bookkeeping. */
+export function nextState(state: SyncState, r: RunResult, runStart: Date, end: Date) {
+  const lastSynced = state.last_synced_at === null
+    ? runStart
+    : r.incrementalDone && r.incrementalTo ? r.incrementalTo : null
   return {
-    last_run_at: now.toISOString(),
+    last_run_at: end.toISOString(),
     last_error: r.errors.length ? r.errors.join('; ').slice(0, 2000) : null,
-    last_synced_at: advance ? now.toISOString() : state.last_synced_at,
+    ...(lastSynced ? { last_synced_at: lastSynced.toISOString() } : {}),
     backfill_before: r.backfillBefore,
     backfill_done: r.backfillDone,
-    updated_at: now.toISOString(),
+    updated_at: end.toISOString(),
   }
 }

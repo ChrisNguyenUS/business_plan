@@ -56,3 +56,25 @@ describe('migration 048 crm_chat_sync_authorized', () => {
     }
   })
 })
+
+describe('migration 048 sync lease', () => {
+  it('adds a lease column idempotently', () => {
+    expect(sql).toMatch(/ALTER TABLE public\.crm_chat_sync_state ADD COLUMN IF NOT EXISTS lease_until timestamptz;/)
+  })
+  it('acquire is atomic, pinned and service_role only', () => {
+    expect(sql).toMatch(/CREATE OR REPLACE FUNCTION public\.crm_chat_sync_acquire\(p_seconds int\)\s+RETURNS boolean/)
+    expect(sql).toMatch(/WHERE id = 1 AND \(lease_until IS NULL OR lease_until < now\(\)\)/)
+    expect(sql).toMatch(/RETURN v_rows = 1;/)
+    expect(sql).toMatch(/REVOKE EXECUTE ON FUNCTION public\.crm_chat_sync_acquire\(int\) FROM PUBLIC, anon, authenticated;/)
+    expect(sql).toMatch(/GRANT EXECUTE ON FUNCTION public\.crm_chat_sync_acquire\(int\) TO service_role;/)
+  })
+  it('release clears the lease, pinned and service_role only', () => {
+    expect(sql).toMatch(/CREATE OR REPLACE FUNCTION public\.crm_chat_sync_release\(\)\s+RETURNS void/)
+    expect(sql).toMatch(/SET lease_until = NULL WHERE id = 1/)
+    expect(sql).toMatch(/REVOKE EXECUTE ON FUNCTION public\.crm_chat_sync_release\(\) FROM PUBLIC, anon, authenticated;/)
+    expect(sql).toMatch(/GRANT EXECUTE ON FUNCTION public\.crm_chat_sync_release\(\) TO service_role;/)
+  })
+  it('both new functions are SECURITY DEFINER with a pinned search_path', () => {
+    expect((sql.match(/SECURITY DEFINER SET search_path = public/g) ?? []).length).toBe(3)
+  })
+})

@@ -3,6 +3,7 @@ import { PermanentError, TransientError, type CbxConversation, type CbxMessage, 
 import { InvalidInputError, nextState, runSync, type Ingest } from './sync.ts'
 
 const now = new Date('2026-12-18T12:00:00Z')
+const floor = new Date('2025-01-01')
 const conv = (id: string): CbxConversation => ({
   id, contactId: 'c' + id, updatedAt: '2026-12-18T11:00:00Z', kind: 'direct', contact: null,
   contactInboxes: [{ channel: 'messenger', inbox: { name: 'Page' } }],
@@ -31,37 +32,80 @@ const okIngest: Ingest = () => Promise.resolve({ inserted: 1, created_prospect: 
 Deno.test('first run: backfill only, sets last_synced_at, backfill_before moves back', async () => {
   const state = { last_synced_at: null, backfill_before: null, backfill_done: false }
   const client = fakeClient({}, { '0': [conv('1'), conv('2')] })
-  const r = await runSync({ client, ingest: okIngest, state, now, budgetMs: 1e6 })
+  const r = await runSync({ client, ingest: okIngest, state, now, budgetMs: 1e6, historyFloor: floor })
   assertEquals([r.conversations, r.inserted, r.created_prospects, r.partial, r.backfillDone], [2, 2, 2, false, false])
   assertEquals(client.windows.length, 1)
-  const s = nextState(state, r, now)
+  const s = nextState(state, r, now, now)
   assertEquals(s.last_synced_at, now.toISOString())
   assertEquals(s.backfill_done, false)
   assertEquals(s.backfill_before, new Date(now.getTime() - 92 * 86400_000).toISOString())
 })
 
-Deno.test('empty backfill window marks backfill done', async () => {
-  const state = { last_synced_at: '2026-12-18T11:00:00Z', backfill_before: '2026-06-01T00:00:00Z', backfill_done: false }
-  const r = await runSync({ client: fakeClient(), ingest: okIngest, state, now, budgetMs: 1e6 })
-  assertEquals(r.backfillDone, true)
+Deno.test('empty windows above the floor keep going; reaching the floor marks backfill done', async () => {
+  const mid = { last_synced_at: '2026-12-18T11:00:00Z', backfill_before: '2026-06-01T00:00:00Z', backfill_done: false }
+  const r1 = await runSync({ client: fakeClient(), ingest: okIngest, state: mid, now, budgetMs: 1e6, historyFloor: floor })
+  assertEquals([r1.backfillDone, r1.backfillBefore], [false, '2026-03-01T00:00:00.000Z'])
+  const low = { ...mid, backfill_before: '2025-03-01T00:00:00Z' }
+  const r2 = await runSync({ client: fakeClient(), ingest: okIngest, state: low, now, budgetMs: 1e6, historyFloor: floor })
+  assertEquals(r2.backfillDone, true)
+})
+
+Deno.test('partial backfill resumes below the last finished conversation, never up', async () => {
+  const state = { last_synced_at: '2026-12-18T11:00:00Z', backfill_before: '2026-11-01T00:00:00Z', backfill_done: false }
+  const c1 = { ...conv('1'), lastActivityAt: '2026-10-30T10:00:00Z' }
+  const c2 = { ...conv('2'), lastActivityAt: '2026-10-20T10:00:00Z' }
+  const c3 = { ...conv('3'), lastActivityAt: '2026-10-10T10:00:00Z' }
+  let t = 0
+  const client = fakeClient({}, { '1': [c1, c2, c3] })
+  // each clock() call advances 1; budget lets exactly two conversations start
+  const r = await runSync({ client, ingest: okIngest, state, now, budgetMs: 2, historyFloor: floor, clock: () => t++ })
+  assertEquals(r.partial, true)
+  assertEquals(r.conversations, 2)
+  assertEquals(r.backfillBefore, '2026-10-20T10:00:00.001Z')
+  // transient in the 2nd conversation: only the 1st counts
+  const client2 = fakeClient({ listMessages: (id) => (id === '2' ? Promise.reject(new TransientError('chatbotx 503')) : Promise.resolve({ data: [m('m')], nextCursor: null })) }, { '1': [c1, c2, c3] })
+  const r2 = await runSync({ client: client2, ingest: okIngest, state, now, budgetMs: 1e6, historyFloor: floor })
+  assertEquals(r2.backfillBefore, '2026-10-30T10:00:00.001Z')
+  // nothing finished: unchanged
+  const client3 = fakeClient({ listMessages: () => Promise.reject(new TransientError('x')) }, { '1': [c1] })
+  const r3 = await runSync({ client: client3, ingest: okIngest, state, now, budgetMs: 1e6, historyFloor: floor })
+  assertEquals(r3.backfillBefore, state.backfill_before)
+})
+
+Deno.test('incremental older than 92 days catches up one slice, last_synced_at = slice end', async () => {
+  const state = { last_synced_at: '2026-06-01T00:00:00Z', backfill_before: null, backfill_done: true }
+  const r = await runSync({ client: fakeClient(), ingest: okIngest, state, now, budgetMs: 1e6, historyFloor: floor })
+  const s = nextState(state, r, now, new Date('2026-12-18T12:05:00Z'))
+  assertEquals(s.last_synced_at, '2026-08-31T23:50:00.000Z')
+  assertEquals(s.last_run_at, '2026-12-18T12:05:00.000Z')
+})
+
+Deno.test('budget hit while paging messages marks the run partial', async () => {
+  const state = { last_synced_at: '2026-12-18T11:00:00Z', backfill_before: null, backfill_done: true }
+  let t = 0
+  const client = fakeClient({ listMessages: () => Promise.resolve({ data: [m('m')], nextCursor: 'more' }) }, { '0': [conv('1')] })
+  const r = await runSync({ client, ingest: okIngest, state, now, budgetMs: 2, historyFloor: floor, clock: () => t++ })
+  assertEquals(r.partial, true)
+  assertEquals(r.inserted, 1) // what we had is still ingested
+  assertEquals(nextState(state, r, now, now).last_synced_at, undefined)
 })
 
 Deno.test('backfill done: incremental only', async () => {
   const state = { last_synced_at: '2026-12-18T11:00:00Z', backfill_before: null, backfill_done: true }
   const client = fakeClient({}, { '0': [conv('1')] })
-  const r = await runSync({ client, ingest: okIngest, state, now, budgetMs: 1e6 })
+  const r = await runSync({ client, ingest: okIngest, state, now, budgetMs: 1e6, historyFloor: floor })
   assertEquals(client.windows.length, 1)
-  assertEquals(nextState(state, r, now).last_synced_at, now.toISOString())
+  assertEquals(nextState(state, r, now, now).last_synced_at, now.toISOString())
 })
 
 Deno.test('transient error stops run and does not advance state', async () => {
   const state = { last_synced_at: '2026-12-18T11:00:00Z', backfill_before: '2026-09-01T00:00:00Z', backfill_done: false }
   const client = fakeClient({ listMessages: () => Promise.reject(new TransientError('chatbotx 503')) }, { '0': [conv('1')] })
-  const r = await runSync({ client, ingest: okIngest, state, now, budgetMs: 1e6 })
+  const r = await runSync({ client, ingest: okIngest, state, now, budgetMs: 1e6, historyFloor: floor })
   assertEquals(r.partial, true)
   assertEquals(client.windows.length, 1) // backfill not started
-  const s = nextState(state, r, now)
-  assertEquals(s.last_synced_at, state.last_synced_at)
+  const s = nextState(state, r, now, now)
+  assertEquals(s.last_synced_at, undefined) // not advanced
   assertEquals(s.backfill_before, state.backfill_before)
   assertEquals(s.last_error, 'chatbotx 503')
 })
@@ -73,7 +117,7 @@ Deno.test('invalid input and permanent errors skip one conversation only', async
   const client = fakeClient({
     listMessages: (id) => (id === '2' ? Promise.reject(new PermanentError('chatbotx 404')) : Promise.resolve({ data: [m('m')], nextCursor: null })),
   }, { '0': [conv('1'), conv('2'), conv('3')] })
-  const r = await runSync({ client, ingest, state, now, budgetMs: 1e6 })
+  const r = await runSync({ client, ingest, state, now, budgetMs: 1e6, historyFloor: floor })
   assertEquals([r.conversations, r.skipped, r.partial], [1, 2, false])
   assertEquals(r.errors, ['conversation 1: invalid', 'conversation 2: chatbotx 404'])
 })
@@ -82,9 +126,9 @@ Deno.test('time budget stops before the next conversation, partial, state not ad
   const state = { last_synced_at: '2026-12-18T11:00:00Z', backfill_before: null, backfill_done: true }
   let t = 0
   const client = fakeClient({}, { '0': [conv('1'), conv('2')] })
-  const r = await runSync({ client, ingest: okIngest, state, now, budgetMs: 5, clock: () => (t += 3) })
+  const r = await runSync({ client, ingest: okIngest, state, now, budgetMs: 5, historyFloor: floor, clock: () => (t += 3) })
   assertEquals(r.partial, true)
-  assertEquals(nextState(state, r, now).last_synced_at, state.last_synced_at)
+  assertEquals(nextState(state, r, now, now).last_synced_at, undefined)
 })
 
 Deno.test('message paging stops at cutoff after backfill, but not during backfill', async () => {
@@ -100,10 +144,10 @@ Deno.test('message paging stops at cutoff after backfill, but not during backfil
   }
   const done = { last_synced_at: '2026-12-18T11:00:00Z', backfill_before: null, backfill_done: true }
   const f1 = mk()
-  await runSync({ client: fakeClient({ listMessages: f1 }, { '0': [conv('1')] }), ingest: okIngest, state: done, now, budgetMs: 1e6 })
+  await runSync({ client: fakeClient({ listMessages: f1 }, { '0': [conv('1')] }), ingest: okIngest, state: done, now, budgetMs: 1e6, historyFloor: floor })
   assertEquals((f1 as unknown as { calls: () => number }).calls(), 1)
   const f2 = mk()
-  await runSync({ client: fakeClient({ listMessages: f2 }, { '0': [conv('1')] }), ingest: okIngest, state: { ...done, backfill_done: false, backfill_before: '2026-12-18T00:00:00Z' }, now, budgetMs: 1e6 })
+  await runSync({ client: fakeClient({ listMessages: f2 }, { '0': [conv('1')] }), ingest: okIngest, state: { ...done, backfill_done: false, backfill_before: '2026-12-18T00:00:00Z' }, now, budgetMs: 1e6, historyFloor: floor })
   assertEquals((f2 as unknown as { calls: () => number }).calls(), 3)
 })
 
@@ -113,7 +157,7 @@ Deno.test('embedded contact missing: fetched once per contact', async () => {
   const same = { ...conv('2'), contactId: 'c1' }
   const client = fakeClient({ getContact: () => (calls++, Promise.resolve(contact)) }, { '0': [conv('1'), same] })
   const payloads: string[] = []
-  await runSync({ client, ingest: (p) => (payloads.push(p.contact.name), okIngest(p)), state, now, budgetMs: 1e6 })
+  await runSync({ client, ingest: (p) => (payloads.push(p.contact.name), okIngest(p)), state, now, budgetMs: 1e6, historyFloor: floor })
   assertEquals(calls, 1)
   assertEquals(payloads, ['A', 'A'])
 })
