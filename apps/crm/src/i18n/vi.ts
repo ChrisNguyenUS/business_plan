@@ -196,15 +196,16 @@ export const vi = {
   },
   chat: {
     openInChatbotx: 'Mở trong ChatbotX',
+    openInChatbotxFor: (name: string) => `Mở trong ChatbotX: ${name} (mở tab mới)`,
+    threadLabel: 'Lịch sử tin nhắn',
     needsReply: 'Cần trả lời khách', silent: 'Khách không phản hồi', lostReturned: 'Khách cũ nhắn lại',
     needsReplyEmpty: 'Không có khách nào đang chờ bạn trả lời.',
     silentEmpty: 'Không có khách nào im lặng sau khi bạn nhắn.',
     waiting: (t: string) => `chờ ${t}`, silentFor: (t: string) => `im lặng ${t}`,
     hours: (n: number) => `${n} giờ`, days: (n: number) => `${n} ngày`, lessThanHour: 'dưới 1 giờ',
     more: (n: number) => `Xem thêm (${n})`, less: 'Thu gọn',
-    noMessageText: '(tin đính kèm)',
     messagesTitle: 'Tin nhắn', empty: 'Chưa có tin nhắn',
-    bot: 'Bot', staff: 'Nhân viên', crm: 'CRM', attachment: 'Tệp đính kèm',
+    bot: 'Bot', staff: 'Nhân viên', crm: 'CRM', attachment: 'Tệp đính kèm', image: 'Ảnh', video: 'Video', audio: 'Âm thanh',
     channel: { messenger: 'Messenger', instagram: 'Instagram', zalo: 'Zalo' } as Record<string, string>,
   },
   detail: {

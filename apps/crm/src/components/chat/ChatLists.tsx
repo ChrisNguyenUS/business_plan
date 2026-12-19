@@ -37,13 +37,13 @@ function Section({ title, empty, Icon, tone, border, rows }: { title: string; em
               <span className={`whitespace-nowrap text-sm font-medium ${tone}`}>{r.time}</span>
               {r.snippet && <p className="min-w-0 flex-1 basis-48 truncate text-sm text-neutral-600">{r.snippet}</p>}
               <div className="hidden w-36 shrink-0 text-sm md:block"><OwnerCell name={r.owner} /></div>
-              <div className="ml-auto"><ChatbotxLink url={r.url} /></div>
+              <div className="ml-auto"><ChatbotxLink url={r.url} name={r.name} /></div>
             </li>
           ))}
         </ul>
       )}
       {rows.length > SHOWN && (
-        <button type="button" onClick={() => setAll(!all)} className="min-h-11 w-full border-t border-neutral-100 text-sm font-medium text-brand-700 hover:bg-brand-50">
+        <button type="button" aria-expanded={all} onClick={() => setAll(!all)} className="min-h-11 w-full border-t border-neutral-100 text-sm font-medium text-brand-700 hover:bg-brand-50">
           {all ? vi.chat.less : vi.chat.more(rows.length - SHOWN)}
         </button>
       )}

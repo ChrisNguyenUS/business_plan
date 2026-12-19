@@ -28,18 +28,21 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
   const chat = chatLists(prospects, now, mineOnly, tasks)
   const latest = await latestChats(client, [...chat.needsReply, ...chat.silent, ...chat.lostReturned].map((r) => r.prospect.id))
   const names = teamNames(team)
-  const workspace = process.env.NEXT_PUBLIC_CHATBOTX_WORKSPACE_ID
-  const view = (rows: ChatRow[], word: (t: string) => string): ChatViewRow[] =>
+  const chatCount = chat.needsReply.length + chat.silent.length + chat.lostReturned.length
+  const workspace = process.env.CHATBOTX_WORKSPACE_ID ?? process.env.NEXT_PUBLIC_CHATBOTX_WORKSPACE_ID
+  const view = (rows: ChatRow[], word: (t: string) => string, fromCustomer: boolean): ChatViewRow[] =>
     rows.map(({ prospect: p, ms }) => {
       const last = latest.get(p.id)
-      const text = last?.body?.replace(/\s+/g, ' ').trim()
+      // Waiting-for-reply rows show what the customer wrote, not a bot's auto-reply after it.
+      const pick = fromCustomer ? last?.inbound : last?.last
+      const text = pick?.body?.replace(/\s+/g, ' ').trim()
       return {
         id: p.id, name: p.full_name, phone: p.phone, owner: nameOf(names, tasks.get(p.id)?.assigned_to ?? p.owner_id), time: word(waitLabel(ms)),
-        snippet: text ? (text.length > 80 ? `${text.slice(0, 80)}…` : text) : last?.hasAttachment ? vi.chat.noMessageText : null,
+        snippet: text ? (text.length > 80 ? `${text.slice(0, 80)}…` : text) : pick?.hasAttachment ? vi.chat.attachment : null,
         url: chatUrl(workspace, last?.conversationId),
       }
     })
-  const chatView = { needsReply: view(chat.needsReply, vi.chat.waiting), silent: view(chat.silent, vi.chat.silentFor), lostReturned: view(chat.lostReturned, vi.chat.waiting) }
+  const chatView = { needsReply: view(chat.needsReply, vi.chat.waiting, true), silent: view(chat.silent, vi.chat.silentFor, false), lostReturned: view(chat.lostReturned, vi.chat.waiting, true) }
 
   const tab = (key: 'mine' | 'all', label: string) => {
     const on = (key === 'all') === (scope === 'all')
@@ -74,7 +77,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
       {truncated && <p className="rounded-[10px] bg-amber-50 p-3 text-sm text-amber-900">{vi.list.truncated}</p>}
       <ChatLists sections={chatView} />
       <TodayKpis kpis={kpis} />
-      {kpis.needsAction === 0 ? (
+      {kpis.needsAction === 0 && chatCount > 0 ? null : kpis.needsAction === 0 ? (
         <div className="rounded-xl border border-neutral-200 bg-white">
           <EmptyState icon={PartyPopper} title={vi.today.empty} action={{ href: '/prospects/new', label: vi.list.add }} />
         </div>

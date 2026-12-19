@@ -226,42 +226,73 @@ const MESSAGE_COLUMNS = 'id, external_conversation_id, channel, direction, sende
 const THREAD_LIMIT = 500
 const ID_CHUNK = 100 // ids per .in() filter, to keep the request URL short
 
-/** A prospect's chat, newest `limit` messages (via crm_channel_links), oldest first. Empty when not linked. */
+/** A prospect's chat, newest `limit` messages (via crm_channel_links), oldest first. Empty when not linked or on error (the page still renders). */
 export async function listProspectMessages(client: SupabaseClient, prospectId: string, limit = THREAD_LIMIT): Promise<ChatMessage[]> {
   const links = await client.from('crm_channel_links').select('id').eq('prospect_id', prospectId)
-  if (links.error) throw links.error
+  if (links.error) return logChatError(links.error)
   const linkIds = ((links.data ?? []) as { id: string }[]).map((l) => l.id)
   if (linkIds.length === 0) return []
   const { data, error } = await client.from('crm_messages').select(MESSAGE_COLUMNS).in('channel_link_id', linkIds).order('sent_at', { ascending: false }).limit(limit)
-  if (error) throw error
+  if (error) return logChatError(error)
   return ((data ?? []) as ChatMessage[]).reverse()
 }
 
-export type LatestChat = { conversationId: string; channel: string; body: string | null; hasAttachment: boolean }
+/** Error code only: message text and bodies never reach the logs. */
+function logChatError(error: unknown): never[] {
+  console.error('crm chat read failed', (error as { code?: string } | null)?.code ?? 'unknown')
+  return []
+}
+
+type Snip = { body: string | null; hasAttachment: boolean }
+export type LatestChat = {
+  conversationId: string
+  channel: string
+  last: Snip // newest message of any sender
+  inbound: Snip | null // newest message from the customer
+}
+
+type EmbeddedMessage = { external_conversation_id: string; channel: string; body: string | null; attachments: unknown[] | null; sent_at: string }
+const snip = (m: EmbeddedMessage): Snip => ({ body: m.body, hasAttachment: (m.attachments?.length ?? 0) > 0 })
 
 /**
- * The newest message of each prospect's chat (its conversation id and text), for
- * the Today rows. One query for the links and one for the messages per chunk of
- * ids; the newest rows are read first, so a quiet chat falls outside the cap
- * and simply shows no snippet or ChatbotX button.
+ * Per prospect: the newest conversation (id, channel, newest message) and the
+ * customer's newest message, for the Today rows. One query per chunk of ids;
+ * each link embeds just its newest message and newest inbound message, so busy
+ * chats cannot crowd out quiet ones. On error: an empty map (rows show no
+ * snippet or button).
  */
 export async function latestChats(client: SupabaseClient, prospectIds: string[]): Promise<Map<string, LatestChat>> {
   const out = new Map<string, LatestChat>()
+  const newest = new Map<string, string>() // prospect -> sent_at of its newest message
+  const newestIn = new Map<string, string>()
+  const cols = 'external_conversation_id, channel, body, attachments, sent_at'
   for (let i = 0; i < prospectIds.length; i += ID_CHUNK) {
-    const links = await client.from('crm_channel_links').select('id, prospect_id').in('prospect_id', prospectIds.slice(i, i + ID_CHUNK))
-    if (links.error) throw links.error
-    const owner = new Map(((links.data ?? []) as { id: string; prospect_id: string }[]).map((l) => [l.id, l.prospect_id]))
-    if (owner.size === 0) continue
     const { data, error } = await client
-      .from('crm_messages')
-      .select('channel_link_id, external_conversation_id, channel, body, attachments, sent_at')
-      .in('channel_link_id', [...owner.keys()])
-      .order('sent_at', { ascending: false })
-      .limit(LIST_CAP)
-    if (error) throw error
-    for (const m of (data ?? []) as { channel_link_id: string; external_conversation_id: string; channel: string; body: string | null; attachments: unknown[] | null }[]) {
-      const pid = owner.get(m.channel_link_id)
-      if (pid && !out.has(pid)) out.set(pid, { conversationId: m.external_conversation_id, channel: m.channel, body: m.body, hasAttachment: (m.attachments?.length ?? 0) > 0 })
+      .from('crm_channel_links')
+      .select(`prospect_id, last:crm_messages(${cols}), inbound:crm_messages(${cols})`)
+      .in('prospect_id', prospectIds.slice(i, i + ID_CHUNK))
+      .eq('inbound.direction', 'in')
+      .order('sent_at', { ascending: false, referencedTable: 'last' })
+      .limit(1, { referencedTable: 'last' })
+      .order('sent_at', { ascending: false, referencedTable: 'inbound' })
+      .limit(1, { referencedTable: 'inbound' })
+    if (error) {
+      logChatError(error)
+      return new Map()
+    }
+    for (const l of (data ?? []) as unknown as { prospect_id: string; last: EmbeddedMessage[]; inbound: EmbeddedMessage[] }[]) {
+      const m = l.last?.[0]
+      const inb = l.inbound?.[0]
+      const cur = out.get(l.prospect_id)
+      if (m && (!cur || m.sent_at > (newest.get(l.prospect_id) ?? ''))) {
+        newest.set(l.prospect_id, m.sent_at)
+        out.set(l.prospect_id, { conversationId: m.external_conversation_id, channel: m.channel, last: snip(m), inbound: cur?.inbound ?? null })
+      }
+      if (inb && inb.sent_at > (newestIn.get(l.prospect_id) ?? '')) {
+        newestIn.set(l.prospect_id, inb.sent_at)
+        const now = out.get(l.prospect_id)
+        if (now) now.inbound = snip(inb)
+      }
     }
   }
   return out

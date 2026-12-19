@@ -7,6 +7,13 @@ import { vi } from '@/i18n/vi'
 
 const safeUrl = (u: string | undefined) => (u && /^https?:\/\//i.test(u) ? u : null)
 
+function attachmentLabel(type: string | undefined): string {
+  if (type === 'image' || type === 'gif') return vi.chat.image
+  if (type === 'video') return vi.chat.video
+  if (type === 'audio') return vi.chat.audio
+  return vi.chat.attachment
+}
+
 function Bubble({ m, who, tz }: { m: ChatMessage; who: string; tz: string }) {
   const mine = m.sender_type !== 'contact'
   const bot = m.sender_type === 'bot' || m.sender_type === 'system'
@@ -22,7 +29,7 @@ function Bubble({ m, who, tz }: { m: ChatMessage; who: string; tz: string }) {
         {m.body}
         {files.map((a, i) => (
           <a key={i} href={safeUrl(a.url)!} target="_blank" rel="noopener noreferrer" className="mt-1 flex items-center gap-1 underline">
-            <Paperclip className="size-3.5" aria-hidden /> {a.type ?? vi.chat.attachment}
+            <Paperclip className="size-3.5" aria-hidden /> {attachmentLabel(a.type)}
           </a>
         ))}
       </div>
@@ -42,10 +49,10 @@ export function MessagesCard({ messages, customerName, names, tz, workspaceId }:
         <div key={c.conversationId} className="flex flex-col gap-2">
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-medium text-neutral-600">{vi.chat.channel[c.channel] ?? c.channel}</span>
-            <ChatbotxLink url={chatUrl(workspaceId, c.conversationId)} />
+            <ChatbotxLink url={chatUrl(workspaceId, c.conversationId)} name={customerName} />
           </div>
           {/* flex-col-reverse: the box opens scrolled to the newest message */}
-          <div className="flex max-h-96 flex-col-reverse overflow-y-auto rounded-lg bg-white">
+          <div tabIndex={0} role="log" aria-label={vi.chat.threadLabel} className="flex max-h-96 flex-col-reverse overflow-y-auto rounded-lg bg-white">
             <div className="flex flex-col gap-3 py-1">
               {c.days.map((d) => (
                 <div key={d.label} className="flex flex-col gap-2">
