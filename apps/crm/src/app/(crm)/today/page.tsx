@@ -76,6 +76,7 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
       </div>
       {truncated && <p className="rounded-[10px] bg-amber-50 p-3 text-sm text-amber-900">{vi.list.truncated}</p>}
       <ChatLists sections={chatView} />
+      <Link href="/chat" className="-mt-2 self-start text-sm font-medium text-brand-700 hover:underline">{vi.chatPage.seeAll}</Link>
       <TodayKpis kpis={kpis} />
       {kpis.needsAction === 0 && chatCount > 0 ? null : kpis.needsAction === 0 ? (
         <div className="rounded-xl border border-neutral-200 bg-white">
