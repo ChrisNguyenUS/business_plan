@@ -2,32 +2,54 @@ import { RowActions } from './RowActions'
 import { StagePill } from './StagePill'
 import { OwnerCell } from './OwnerCell'
 import { CustomerCell } from './CustomerCell'
+import { ArrowDown } from 'lucide-react'
+import { LastContactCell } from './LastContactCell'
 import { FollowUpChip } from '@/components/followup/FollowUpChip'
 import { DataTable, cell } from '@/components/ui/data-table'
 import type { FollowView } from '@/lib/followup/view'
+import type { LastContact } from '@/lib/crm/last-contact'
 import type { ListProspect } from '@/lib/crm/list'
 import { vi } from '@/i18n/vi'
 
-export type ListRow = { p: ListProspect; view: FollowView; owner: string | null }
+export type ListRow = { p: ListProspect; view: FollowView; owner: string | null; last: LastContact }
+export type ListSort = 'urgency' | 'oldest'
 
-export function ProspectTable({ rows, footer }: { rows: ListRow[]; footer: React.ReactNode }) {
+export function ProspectTable({ rows, footer, sort, onSort }: { rows: ListRow[]; footer: React.ReactNode; sort: ListSort; onSort: (s: ListSort) => void }) {
+  const oldest = sort === 'oldest'
   return (
     <DataTable
       footer={footer}
       columns={[
-        { label: vi.list.name, className: 'w-[26%]' },
-        { label: vi.list.stageCol, className: 'w-[15%]' },
-        { label: vi.list.sourceCol, className: 'w-[12%]' },
+        { label: vi.list.name, className: 'w-[22%]' },
+        { label: vi.list.stageCol, className: 'w-[13%]' },
+        { label: vi.list.sourceCol, className: 'w-[11%]' },
+        {
+          label: vi.lastContact.column,
+          className: `w-[15%] ${oldest ? 'bg-brand-50/70' : ''}`,
+          ariaSort: oldest ? 'ascending' : 'none',
+          header: (
+            <button
+              type="button"
+              onClick={() => onSort(oldest ? 'urgency' : 'oldest')}
+              title={vi.lastContact.sortByThis}
+              className={`-mx-1 inline-flex items-center gap-1 rounded px-1 font-medium hover:text-neutral-800 ${oldest ? 'text-brand-800' : ''}`}
+            >
+              {vi.lastContact.column}
+              <ArrowDown className={`size-3.5 ${oldest ? '' : 'opacity-30'}`} aria-hidden />
+            </button>
+          ),
+        },
         { label: vi.list.followCol },
-        { label: vi.list.owner, className: 'w-[16%]' },
+        { label: vi.list.owner, className: 'w-[14%]' },
         { label: vi.rowActions.actions, className: 'w-[152px] text-right' },
       ]}
     >
-      {rows.map(({ p, view, owner }) => (
+      {rows.map(({ p, view, owner, last }) => (
         <tr key={p.id}>
           <td className={cell}><CustomerCell id={p.id} name={p.full_name} phone={p.phone} /></td>
           <td className={cell}><StagePill stage={p.stage} /></td>
           <td className={`${cell} truncate text-neutral-700`}>{p.source ? vi.source[p.source] : <span className="text-neutral-400">—</span>}</td>
+          <td className={cell}><LastContactCell last={last} /></td>
           <td className={cell}><FollowUpChip view={view} /></td>
           <td className={cell}><OwnerCell name={owner} /></td>
           <td className={cell}><RowActions id={p.id} name={p.full_name} phone={p.phone} /></td>

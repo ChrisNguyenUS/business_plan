@@ -1,6 +1,6 @@
 // apps/crm/__tests__/lib/crm/list.test.ts
-import { countByFollow, filterProspects, pageItems, parseListFilters, searchProspects, sortByUrgency, toListProspect } from '@/lib/crm/list'
-import { followUpView } from '@/lib/followup/view'
+import { countByFollow, filterProspects, matchesChip, pageItems, parseListFilters, searchProspects, sortByUrgency, toListProspect } from '@/lib/crm/list'
+import { followUpView, type FollowCategory } from '@/lib/followup/view'
 import { ME, NOW, OTHER, daysAgo, prospect } from './fixtures'
 
 const TZ = 'America/Chicago'
@@ -16,6 +16,9 @@ describe('parseListFilters', () => {
     expect(parseListFilters({ color: 'red' }).follow).toBe('overdue')
     expect(parseListFilters({ color: 'yellow' }).follow).toBe('today')
     expect(parseListFilters({ color: 'ok' }).follow).toBeNull()
+  })
+  it('accepts the "Lead nguội" chip', () => {
+    expect(parseListFilters({ follow: 'cold' }).follow).toBe('cold')
   })
 })
 
@@ -56,8 +59,16 @@ describe('filterProspects', () => {
 
 describe('countByFollow', () => {
   it('counts each chip; closed rows only in "all"', () => {
-    expect(countByFollow(['overdue', 'overdue', 'today', 'scheduled', 'none', 'closed']))
-      .toEqual({ all: 6, overdue: 2, today: 1, scheduled: 1, none: 1 })
+    const r = (category: FollowCategory, cold = false) => ({ category, cold })
+    expect(countByFollow([r('overdue', true), r('overdue'), r('today'), r('scheduled', true), r('none'), r('closed')]))
+      .toEqual({ all: 6, overdue: 2, today: 1, scheduled: 1, none: 1, cold: 2 })
+  })
+  it('keeps a cold lead under its follow-up chip too: a booked call does not warm it up', () => {
+    const row = { category: 'scheduled' as const, cold: true }
+    expect(matchesChip(row, 'cold')).toBe(true)
+    expect(matchesChip(row, 'scheduled')).toBe(true)
+    expect(matchesChip(row, 'overdue')).toBe(false)
+    expect(matchesChip(row, null)).toBe(true)
   })
 })
 

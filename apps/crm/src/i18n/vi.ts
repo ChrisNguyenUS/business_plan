@@ -120,6 +120,16 @@ export const vi = {
     daysSince: (n: number) => (n === 0 ? 'Nói chuyện hôm nay' : `${n} ngày chưa nói chuyện`),
     lastAttempt: (when: string) => `Liên lạc lần cuối ${when} (chưa nói chuyện được)`,
   },
+  lastContact: {
+    column: 'Lần liên hệ cuối', short: 'Liên hệ cuối:',
+    level: { active: 'Mới liên hệ', attention: 'Cần chú ý', cooling: 'Sắp nguội', cold: 'Lead nguội', never: 'Chưa liên hệ' },
+    range: { active: '0–3 ngày', attention: '4–7 ngày', cooling: '8–10 ngày', cold: '> 10 ngày' },
+    legendTitle: 'Mức độ lead (theo lần liên hệ cuối):',
+    coldChip: 'Lead nguội',
+    sortLabel: 'Sắp xếp',
+    sort: { urgency: 'Ưu tiên liên hệ', oldest: 'Liên hệ cũ nhất trước' },
+    sortByThis: 'Sắp xếp theo lần liên hệ cuối, cũ nhất trước',
+  },
   list: {
     title: 'Khách hàng',
     subtitle: 'Quản lý toàn bộ khách hàng tiềm năng và quá trình tư vấn EB-3.',

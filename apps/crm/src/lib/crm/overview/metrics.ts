@@ -7,6 +7,7 @@
 // pending follow-ups come from the open task only (done / canceled never count).
 import { followUpView } from '@/lib/followup/view'
 import { countByFollow, type FollowCounts } from '@/lib/crm/list'
+import { isColdLead } from '@/lib/crm/last-contact'
 import { OPEN_STAGES, SOURCES, type OpenStage, type Source, type Stage } from '@/lib/crm/stages'
 import { zoneDay } from '@/lib/crm/tz'
 import type { Outcome } from '@/lib/crm/stages'
@@ -145,7 +146,7 @@ export function growth(all: StatProspect[], range: DateRange, scope: Scope, tz: 
 
 /** Follow-up health right now, open customers only; same categories and counts as the list chips. */
 export function followHealth(all: StatProspect[], scope: Scope, now: Date, tz: string): FollowCounts {
-  return countByFollow(all.filter((p) => mine(p, scope) && isOpen(p.stage)).map((p) => followUpView(p, now, tz).category))
+  return countByFollow(all.filter((p) => mine(p, scope) && isOpen(p.stage)).map((p) => ({ category: followUpView(p, now, tz).category, cold: isColdLead(p, now, tz) })))
 }
 
 const RANK: Record<Stage, number> = { new: 0, consulting: 1, hot: 2, appointment: 3, deciding: 4, signed: 5, lost: -1 }

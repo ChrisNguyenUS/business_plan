@@ -4,11 +4,13 @@ import { RowActions } from './RowActions'
 import { StagePill } from './StagePill'
 import { OwnerCell } from './OwnerCell'
 import { FollowUpChip } from '@/components/followup/FollowUpChip'
+import { LastContactCell } from './LastContactCell'
+import type { LastContact } from '@/lib/crm/last-contact'
 import type { FollowView } from '@/lib/followup/view'
 import type { ListProspect } from '@/lib/crm/list'
 
 /** Mobile row (under 768px) for Today and the list: the same chips and names as the tables. */
-export function ProspectCard({ prospect: p, view, ownerName, todo }: { prospect: ListProspect; view: FollowView; ownerName: string | null; todo?: React.ReactNode }) {
+export function ProspectCard({ prospect: p, view, ownerName, todo, last }: { prospect: ListProspect; view: FollowView; ownerName: string | null; todo?: React.ReactNode; last?: LastContact }) {
   return (
     <li className="flex flex-col rounded-xl border border-neutral-200 bg-white shadow-[0_1px_2px_rgb(0_0_0/0.03)]">
       <Link href={`/prospects/${p.id}`} className="flex min-w-0 flex-col gap-2 p-3.5 pb-2">
@@ -24,6 +26,7 @@ export function ProspectCard({ prospect: p, view, ownerName, todo }: { prospect:
           <StagePill stage={p.stage} />
         </span>
         {todo}
+        {last && <LastContactCell last={last} compact />}
         <span className="flex flex-wrap items-center justify-between gap-2 text-sm">
           <FollowUpChip view={view} />
           <OwnerCell name={ownerName} />

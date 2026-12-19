@@ -4,7 +4,7 @@
 
 export const cell = 'px-4 py-3 align-middle'
 
-export function DataTable({ columns, children, footer }: { columns: { label: string; className?: string; hidden?: boolean }[]; children: React.ReactNode; footer?: React.ReactNode }) {
+export function DataTable({ columns, children, footer }: { columns: { label: string; className?: string; hidden?: boolean; header?: React.ReactNode; ariaSort?: 'ascending' | 'descending' | 'none' }[]; children: React.ReactNode; footer?: React.ReactNode }) {
   return (
     <div className="hidden rounded-xl border border-neutral-200 bg-white shadow-[0_1px_2px_rgb(0_0_0/0.03)] md:block">
       <table className="w-full table-fixed text-sm">
@@ -14,9 +14,10 @@ export function DataTable({ columns, children, footer }: { columns: { label: str
               <th
                 key={i}
                 scope="col"
+                aria-sort={c.ariaSort}
                 className={`px-4 py-3 font-medium first:rounded-tl-xl last:rounded-tr-xl ${c.className ?? ''}`}
               >
-                {c.hidden ? <span className="sr-only">{c.label}</span> : c.label}
+                {c.header ?? (c.hidden ? <span className="sr-only">{c.label}</span> : c.label)}
               </th>
             ))}
           </tr>

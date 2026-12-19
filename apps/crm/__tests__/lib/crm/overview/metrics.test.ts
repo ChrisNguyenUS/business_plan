@@ -85,7 +85,7 @@ describe('followHealth', () => {
       p({}),
       p({ stage: 'lost' }),
     ]
-    expect(followHealth(rows, null, NOW, TZ)).toEqual({ all: 4, overdue: 1, today: 1, scheduled: 1, none: 1 })
+    expect(followHealth(rows, null, NOW, TZ)).toMatchObject({ all: 4, overdue: 1, today: 1, scheduled: 1, none: 1 })
   })
 })
 
