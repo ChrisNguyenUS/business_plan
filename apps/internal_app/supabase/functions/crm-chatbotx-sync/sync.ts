@@ -174,10 +174,32 @@ export async function runSync(a: {
   return r
 }
 
+const MIN_BUDGET_LEFT_MS = 20_000
+const CONFIRM_PAGES = 3
+
 /**
- * ChatbotX deletes a message the channel finally rejects, so it answers 404 (or returns deletedAt).
- * Only those two outcomes mark a message; any other error leaves it for the next run. Never logs ids or text.
+ * ChatbotX deletes a message the channel finally rejects. A 404 from get-by-id is only a suspicion
+ * (it can also come from a swallowed shard error or a merged conversation), so it is confirmed by
+ * listing the conversation: the id must be absent AND the pages must reach back past sent_at
+ * (oldest entry older than sent_at, or no more pages). Any error, or a still-live message, marks
+ * nothing; the next run tries again. deletedAt is not a channel rejection (comment moderation): ignored.
+ * Never logs ids or text.
  */
+async function confirmedGone(client: ChatbotxClient, s: CheckableSend): Promise<boolean> {
+  const sentAt = new Date(s.sent_at).getTime()
+  let cursor: string | null = null
+  for (let i = 0; i < CONFIRM_PAGES; i++) {
+    const page = await client.listMessages(s.external_conversation_id, cursor)
+    if (page.data.some((m) => String(m.id) === s.external_message_id)) return false
+    cursor = page.nextCursor
+    if (!cursor) return true
+    const oldest = Math.min(...page.data.map((m) => new Date(m.createdAt).getTime()))
+    if (page.data.length > 0 && oldest < sentAt) return true
+    if (page.data.length === 0) return false
+  }
+  return false
+}
+
 async function checkSends(sends: SendChecker, client: ChatbotxClient, r: RunResult, deadline: number, clock: () => number) {
   let rows: CheckableSend[]
   try {
@@ -187,13 +209,13 @@ async function checkSends(sends: SendChecker, client: ChatbotxClient, r: RunResu
     return
   }
   for (const s of rows) {
-    if (clock() > deadline) break
+    if (deadline - clock() < MIN_BUDGET_LEFT_MS) break
     let gone = false
     try {
       const msg = await client.getMessage(s.external_conversation_id, s.external_message_id, new Date(s.sent_at).toISOString())
-      gone = msg === null || !!msg.deletedAt
+      gone = msg === null && (await confirmedGone(client, s))
     } catch {
-      continue // other errors: try again next run
+      continue // any error: try again next run
     }
     if (!gone) continue
     try {

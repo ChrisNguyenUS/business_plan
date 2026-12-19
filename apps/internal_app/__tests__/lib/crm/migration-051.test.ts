@@ -41,7 +41,7 @@ describe('migration 051 column and grants', () => {
     expect(fnBody()).toMatch(/SECURITY DEFINER SET search_path = public/)
     expect(sql).toMatch(/REVOKE EXECUTE ON FUNCTION public\.crm_mark_send_failed\(text\) FROM PUBLIC, anon, authenticated;/)
     expect(sql).toMatch(/GRANT EXECUTE ON FUNCTION public\.crm_mark_send_failed\(text\) TO service_role;/)
-    for (const g of statements.filter((x) => /^GRANT\b/i.test(x))) {
+    for (const g of statements.filter((x) => /^GRANT\b/i.test(x) && /crm_mark_send_failed/.test(x))) {
       expect(g).not.toMatch(/\b(authenticated|anon|PUBLIC)\b/)
     }
   })
@@ -84,5 +84,23 @@ describe('migration 051 stamp recompute', () => {
   it('leaves inbound and attempt stamps alone', () => {
     expect(f()).not.toMatch(/last_inbound_at\s*=/)
     expect(f()).not.toMatch(/last_attempt_at\s*=/)
+  })
+})
+
+describe('migration 051 crm_move_channel_link', () => {
+  const fn = (src: string) => {
+    const m = /CREATE OR REPLACE FUNCTION public\.crm_move_channel_link\(/.exec(src)
+    if (!m) throw new Error('crm_move_channel_link not found')
+    return src.slice(m.index, src.indexOf('$$;', m.index))
+  }
+  it('is the 047 definition plus delivery_failed_at IS NULL on outbound and human stamps only', () => {
+    const stripped = fn(sql).replace(/\n\s+AND m\.delivery_failed_at IS NULL/g, '')
+    expect(stripped).toBe(fn(sql047))
+    expect((fn(sql).match(/delivery_failed_at IS NULL/g) ?? []).length).toBe(2)
+  })
+  it('keeps the admin guard and the authenticated-only grants', () => {
+    expect(fn(sql)).toMatch(/IF NOT public\.is_admin\(\) THEN/)
+    expect(sql).toMatch(/REVOKE EXECUTE ON FUNCTION public\.crm_move_channel_link\(uuid, uuid\) FROM PUBLIC, anon;/)
+    expect(sql).toMatch(/GRANT EXECUTE ON FUNCTION public\.crm_move_channel_link\(uuid, uuid\) TO authenticated;/)
   })
 })

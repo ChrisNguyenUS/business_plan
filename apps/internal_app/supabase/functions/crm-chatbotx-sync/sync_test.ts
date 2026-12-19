@@ -172,21 +172,48 @@ function checker(rows: ReturnType<typeof sendRow>[], marked: string[]) {
 }
 const base = { ingest: okIngest, state: idle, now, budgetMs: 1e6, historyFloor: floor }
 
-Deno.test('send check: 404 and deletedAt mark the message, a live one does not', async () => {
+const listOf = (ids: string[], createdAt = '2026-12-18T11:00:00Z', nextCursor: string | null = null) =>
+  () => Promise.resolve({ data: ids.map((id) => m(id, createdAt)), nextCursor })
+
+Deno.test('send check: 404 confirmed by the list (id absent, pages reach past sent_at) marks; deletedAt alone does not', async () => {
   const marked: string[] = []
   const seen: string[][] = []
   const client = fakeClient({
     getMessage: (c, id, createdAt) => {
       seen.push([c, id, createdAt])
-      if (id === 'gone') return Promise.resolve(null)
       if (id === 'deleted') return Promise.resolve({ ...m(id), deletedAt: '2026-12-18T11:40:00Z' })
-      return Promise.resolve(m(id))
+      if (id === 'live') return Promise.resolve(m(id))
+      return Promise.resolve(null)
     },
+    listMessages: listOf(['other']), // oldest 11:00 < sent_at 11:30
   })
   const r = await runSync({ ...base, client, sends: checker([sendRow('gone'), sendRow('live'), sendRow('deleted')], marked) })
-  assertEquals(marked, ['gone', 'deleted'])
-  assertEquals(r.sendFailed, 2)
+  assertEquals(marked, ['gone'])
+  assertEquals(r.sendFailed, 1)
   assertEquals(seen[0], ['77', 'gone', '2026-12-18T11:30:00.000Z'])
+})
+
+Deno.test('send check: 404 but the list still contains the id -> nothing marked', async () => {
+  const marked: string[] = []
+  const client = fakeClient({ getMessage: () => Promise.resolve(null), listMessages: listOf(['x', 'gone']) })
+  const r = await runSync({ ...base, client, sends: checker([sendRow('gone')], marked) })
+  assertEquals([marked, r.sendFailed], [[], 0])
+})
+
+Deno.test('send check: list that does not reach back past sent_at (more pages) is not proof; list errors skip', async () => {
+  const marked: string[] = []
+  // 3 pages, every entry newer than sent_at, cursor never ends: cap reached, unproven
+  const newer = fakeClient({ getMessage: () => Promise.resolve(null), listMessages: listOf(['a'], '2026-12-18T11:45:00Z', 'next') })
+  await runSync({ ...base, client: newer, sends: checker([sendRow('gone')], marked) })
+  assertEquals(marked, [])
+  // no more pages (nextCursor null) is proof even when all entries are newer
+  const end = fakeClient({ getMessage: () => Promise.resolve(null), listMessages: listOf(['a'], '2026-12-18T11:45:00Z', null) })
+  await runSync({ ...base, client: end, sends: checker([sendRow('gone')], marked) })
+  assertEquals(marked, ['gone'])
+  const m2: string[] = []
+  const bad = fakeClient({ getMessage: () => Promise.resolve(null), listMessages: () => Promise.reject(new PermanentError('chatbotx 404')) })
+  const r = await runSync({ ...base, client: bad, sends: checker([sendRow('gone')], m2) })
+  assertEquals([m2, r.errors], [[], []])
 })
 
 Deno.test('send check: other errors mark nothing and do not fail the run', async () => {
@@ -213,7 +240,7 @@ Deno.test('send check: an already-marked row (mark returns false) is not counted
   assertEquals(r.sendFailed, 0)
   let t = 0
   const marked: string[] = []
-  const r2 = await runSync({ ...base, budgetMs: 2, clock: () => t++, client, sends: checker([sendRow('a'), sendRow('b'), sendRow('c')], marked) })
+  const r2 = await runSync({ ...base, budgetMs: 20_002, clock: () => t++, client, sends: checker([sendRow('a'), sendRow('b'), sendRow('c')], marked) })
   assertEquals(marked.length < 3, true)
   assertEquals(r2.sendFailed, marked.length)
 })

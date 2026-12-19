@@ -116,6 +116,7 @@ CRM (nút Gửi) → Edge Function crm-chatbotx-send (JWT nhân viên; kiểm is
 - Lịch sử hoạt động: tin có `sent_by` hiện "<tên> đã nhắn Messenger" (đọc từ `crm_messages`, không tạo thêm dòng `crm_interactions`).
 - Quá 7 ngày (Messenger/Instagram): nút Gửi khóa, hiện "Khung chat đã đóng — gọi điện thay". Lỗi kênh từ chối sau khi gửi:
   lần đồng bộ sau không thấy tin → CRM đánh dấu "Gửi không thành công" (bước C).
+  Tin gửi từ CRM được kiểm tra 2–60 phút sau khi gửi (404 rồi xác nhận bằng danh sách tin); kênh từ chối muộn hơn thì không phát hiện.
 - Bản đầu: chỉ chữ, không tệp.
 
 ## 6. Giao diện CRM

@@ -91,7 +91,8 @@ export async function postMessage(
         const id = d.id
         if (id === undefined || id === null || String(id) === '') return { ok: true, message: null }
         const t = new Date(String(d.createdAt ?? ''))
-        // Sent for sure; fall back to "now" if the stored time is unreadable.
+        // Sent for sure; fall back to "now" if the stored time is unreadable. A wrong createdAt
+        // cannot cause a false 'failed' mark later: the sync check confirms absence by listing the conversation.
         return { ok: true, message: { id: String(id), createdAt: (Number.isNaN(t.getTime()) ? new Date() : t).toISOString() } }
       } catch {
         return { ok: true, message: null } // 2xx but unreadable body: it was sent, never resend

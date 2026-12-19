@@ -20,6 +20,8 @@
 --                                     last_inbound_at and last_attempt_at are not touched.
 --                                     Takes the same advisory lock as crm_ingest_chat
 --                                     (hashtext('chatbotx:' || contact external_id)).
+--   crm_move_channel_link(uuid, uuid) CREATE OR REPLACE: the 047 definition unchanged (is_admin guard, same
+--                                     grants) except last_outbound_at and last_human_reply_at skip failed sends.
 --
 -- crm_ingest_chat needs no change: its stamp UPDATE uses only the batch it receives, and sync never
 -- gets a deleted message back, so a failed row cannot resurrect a stamp. If a failed row were ever
@@ -94,5 +96,62 @@ END;
 $$;
 REVOKE EXECUTE ON FUNCTION public.crm_mark_send_failed(text) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.crm_mark_send_failed(text) TO service_role;
+
+-- ── move a link (admin): 047 definition, outbound/human stamps skip failed sends ──
+CREATE OR REPLACE FUNCTION public.crm_move_channel_link(p_link_id uuid, p_prospect_id uuid)
+RETURNS void
+LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = public AS $$
+DECLARE
+  v_old_prospect uuid;
+BEGIN
+  IF NOT public.is_admin() THEN
+    RAISE EXCEPTION 'crm_admin_only' USING ERRCODE = 'insufficient_privilege';
+  END IF;
+
+  SELECT l.prospect_id INTO v_old_prospect
+    FROM public.crm_channel_links l
+   WHERE l.id = p_link_id;
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'crm_not_found' USING ERRCODE = 'no_data_found';
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM public.crm_prospects pr WHERE pr.id = p_prospect_id) THEN
+    RAISE EXCEPTION 'crm_not_found' USING ERRCODE = 'no_data_found';
+  END IF;
+
+  UPDATE public.crm_channel_links SET prospect_id = p_prospect_id WHERE id = p_link_id;
+
+  UPDATE public.crm_prospects pr
+     SET last_inbound_at     = s.in_at,
+         last_outbound_at    = s.out_at,
+         last_human_reply_at = s.human_at,
+         last_contacted_at   = GREATEST(s.reached_at, s.human_at)
+    FROM (
+      SELECT t.id,
+             (SELECT max(LEAST(m.sent_at, now()))
+                FROM public.crm_messages m
+                JOIN public.crm_channel_links l ON l.id = m.channel_link_id
+               WHERE l.prospect_id = t.id AND m.direction = 'in') AS in_at,
+             (SELECT max(LEAST(m.sent_at, now()))
+                FROM public.crm_messages m
+                JOIN public.crm_channel_links l ON l.id = m.channel_link_id
+               WHERE l.prospect_id = t.id AND m.direction = 'out'
+                 AND m.delivery_failed_at IS NULL) AS out_at,
+             (SELECT max(LEAST(m.sent_at, now()))
+                FROM public.crm_messages m
+                JOIN public.crm_channel_links l ON l.id = m.channel_link_id
+               WHERE l.prospect_id = t.id AND m.direction = 'out' AND m.sender_type = 'user'
+                 AND m.delivery_failed_at IS NULL) AS human_at,
+             (SELECT max(i.occurred_at)
+                FROM public.crm_interactions i
+               WHERE i.prospect_id = t.id AND i.outcome IN ('reached', 'refused')) AS reached_at
+        FROM (SELECT DISTINCT x AS id FROM unnest(ARRAY[v_old_prospect, p_prospect_id]) AS x) t
+       WHERE t.id IS NOT NULL
+    ) s
+   WHERE pr.id = s.id;
+END;
+$$;
+-- is_admin() inside guards the call; authenticated may execute, anon and PUBLIC may not.
+REVOKE EXECUTE ON FUNCTION public.crm_move_channel_link(uuid, uuid) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.crm_move_channel_link(uuid, uuid) TO authenticated;
 
 COMMIT;
