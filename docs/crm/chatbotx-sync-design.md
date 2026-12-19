@@ -90,7 +90,8 @@ xóa chỉ admin; ghi chỉ service_role. Không ai sửa tin từ app.
 |---|---|
 | Lần cuối khách nhắn | `last_inbound_at` |
 | Lần cuối mình trả lời | `last_outbound_at` (tách "người trả lời" = `last_human_reply_at`) |
-| **Khách đang chờ trả lời** (Hôm nay, đỏ) | `last_inbound_at > coalesce(last_human_reply_at, 'epoch')` và đã quá N giờ |
+| **Cần trả lời khách** (Hôm nay, đỏ; owner 2026-12-18) | khách nhắn mà chưa người nào trả lời: `last_inbound_at > coalesce(last_human_reply_at, 'epoch')` (tin bot không tính) |
+| **Khách không phản hồi** (owner 2026-12-18) | mình (người) đã nhắn, khách chưa trả lời: `last_human_reply_at > coalesce(last_inbound_at, 'epoch')` → danh sách follow-up |
 | Dòng thời gian | mỗi ngày có chat → một dòng "Chat Messenger · N tin" trong ActivityFeed |
 | Khách mới từ chat | prospect `source chatbotx`, chưa ai nhận → mục "Khách mới chưa ai nhận" đã có |
 
@@ -120,7 +121,7 @@ CRM (nút Gửi) → Edge Function crm-chatbotx-send (JWT nhân viên; kiểm is
 ## 6. Giao diện CRM
 
 1. Chi tiết khách: tab **Tin nhắn** (chỉ đọc) + nút **Mở trong ChatbotX** (mỗi kênh một nút, mở tab mới).
-2. Hôm nay: dòng "💬 Khách đang chờ trả lời".
+2. Hôm nay: dòng "💬 Cần trả lời khách" + danh sách "Khách không phản hồi"; mỗi khách có nút **Mở trong ChatbotX** nhảy đúng hội thoại.
 3. Sau: trang Chat có lọc + tìm từ khóa; số liệu trong Báo cáo.
 
 ## 7. Thứ tự làm
@@ -131,7 +132,7 @@ CRM (nút Gửi) → Edge Function crm-chatbotx-send (JWT nhân viên; kiểm is
 | B | Edge Function sync + backfill + pg_cron | Đủ hội thoại Page Manna, chạy lại không trùng |
 | A2 | Migration 047: `sent_by` + công thức `last_contacted_at` mới | Áp lên prod, chạy thử tự hoàn tác đạt |
 | C | Tab Tin nhắn + **ô gửi tin** (Edge Function `crm-chatbotx-send`) + nút Mở trong ChatbotX | Gửi từ CRM tới được khách, ngày liên lạc nhảy |
-| D | "Đang chờ trả lời" ở Hôm nay + dòng chat trong ActivityFeed | |
+| D | "Cần trả lời khách" + "Khách không phản hồi" ở Hôm nay + dòng chat trong ActivityFeed | |
 | E (sau) | Trang Chat, Báo cáo, Zalo OA | |
 
 ## 8. Việc owner phải làm (Claude không chạm bí mật)
