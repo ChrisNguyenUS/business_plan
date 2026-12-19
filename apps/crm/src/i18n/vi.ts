@@ -270,7 +270,7 @@ export const vi = {
     savedSchedule: 'Đã lưu lịch hẹn', savedDone: 'Đã xong — bước của khách giữ nguyên', savedCancel: 'Đã hủy lịch hẹn',
   },
   rowActions: { log: 'Ghi nhận nói chuyện', followUp: 'Đặt lịch liên hệ', open: 'Mở chi tiết khách', actions: 'Thao tác' },
-  stats: { title: 'Thông tin nhanh', talks: 'Số lần trao đổi', last: 'Lần trao đổi cuối', next: 'Liên hệ tiếp theo', none: 'Chưa có' },
+  stats: { title: 'Thông tin nhanh', talks: 'Số lần trao đổi', last: 'Lần trao đổi cuối', next: 'Liên hệ tiếp theo', none: 'Chưa có', chat: 'Nhắn tin' },
   notes: {
     title: 'Ghi chú khách hàng', empty: 'Chưa có ghi chú. Bấm Sửa để thêm.', edit: 'Sửa', save: 'Lưu ghi chú', cancel: 'Hủy',
     placeholder: 'Thông tin chung về khách: hoàn cảnh, mong muốn, điều cần nhớ…',

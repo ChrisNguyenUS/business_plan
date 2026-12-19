@@ -103,7 +103,7 @@ export function PipelineCard({ prospect: p, task, team, openSchedule = false, no
   )
 }
 
-export function QuickInfoCard({ total, last, task }: { total: number; last: Interaction | null; task: FollowUpTask | null }) {
+export function QuickInfoCard({ total, last, task, chatAt = null }: { total: number; last: Interaction | null; task: FollowUpTask | null; chatAt?: string | null }) {
   const tz = useTimeZone()
   const cell = (label: string, value: string, sub?: string) => (
     <div className="rounded-lg bg-neutral-50 p-3">
@@ -117,7 +117,10 @@ export function QuickInfoCard({ total, last, task }: { total: number; last: Inte
       <h2 className="mb-3 font-semibold">{vi.stats.title}</h2>
       <dl className="grid grid-cols-3 gap-2">
         {cell(vi.stats.talks, String(total))}
-        {cell(vi.stats.last, last ? formatDate(last.occurred_at, tz) : vi.stats.none, last ? vi.outcome[last.outcome] : undefined)}
+        {/* A staff chat reply newer than the last logged talk wins (owner 2026-12-18: chat replies count as contact). */}
+        {chatAt && (!last || Date.parse(chatAt) > Date.parse(last.occurred_at))
+          ? cell(vi.stats.last, formatDate(chatAt, tz), vi.stats.chat)
+          : cell(vi.stats.last, last ? formatDate(last.occurred_at, tz) : vi.stats.none, last ? vi.outcome[last.outcome] : undefined)}
         {cell(vi.stats.next, task ? formatShort(task.due_at, tz) : vi.stats.none, task?.next_action ?? undefined)}
       </dl>
     </section>
