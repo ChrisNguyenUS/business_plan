@@ -8,6 +8,7 @@ import { LastContactCell } from './LastContactCell'
 import type { LastContact } from '@/lib/crm/last-contact'
 import type { FollowView } from '@/lib/followup/view'
 import type { ListProspect } from '@/lib/crm/list'
+import { isOpenStage } from '@/lib/crm/stages'
 
 /** Mobile row (under 768px) for Today and the list: the same chips and names as the tables. */
 export function ProspectCard({ prospect: p, view, ownerName, todo, last }: { prospect: ListProspect; view: FollowView; ownerName: string | null; todo?: React.ReactNode; last?: LastContact }) {
@@ -26,7 +27,7 @@ export function ProspectCard({ prospect: p, view, ownerName, todo, last }: { pro
           <StagePill stage={p.stage} />
         </span>
         {todo}
-        {last && <LastContactCell last={last} compact />}
+        {last && <LastContactCell last={last} compact closed={!isOpenStage(p.stage)} />}
         <span className="flex flex-wrap items-center justify-between gap-2 text-sm">
           <FollowUpChip view={view} />
           <OwnerCell name={ownerName} />

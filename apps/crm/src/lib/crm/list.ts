@@ -2,7 +2,7 @@
 import { isFollowFilter, type FollowCategory, type FollowFilter } from '@/lib/followup/view'
 import { normalizePhone } from './phone'
 import { isoToDay, zoneDay } from './tz'
-import { isSource, isStage, type Source, type Stage } from './stages'
+import { isOpenStage, isSource, isStage, type Source, type Stage } from './stages'
 import type { Prospect } from './types'
 import { isUuid } from './validate'
 
@@ -70,12 +70,16 @@ function fold(s: string): string {
   return s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/gi, 'd').toLowerCase().replace(/\s+/g, ' ').trim()
 }
 
-/** Stage, source and owner. The follow-up chip is applied later, in the browser. */
+/**
+ * Stage, source and owner. The follow-up chip is applied later, in the browser.
+ * With no stage picked the list shows only open leads: signed and lost customers appear only when
+ * their stage is picked in the filter.
+ */
 export function filterProspects(rows: Prospect[], f: ListFilters, meId: string | null, tz = 'America/Chicago'): Prospect[] {
   const from = f.created ? isoToDay(f.created.from)! : null
   const to = f.created ? isoToDay(f.created.to)! : null
   return rows.filter((p) => {
-    if (f.stage && p.stage !== f.stage) return false
+    if (f.stage ? p.stage !== f.stage : !isOpenStage(p.stage)) return false
     if (f.source && p.source !== f.source) return false
     if (f.owner === 'me' && p.owner_id !== meId) return false
     if (f.owner === 'none' && p.owner_id !== null) return false

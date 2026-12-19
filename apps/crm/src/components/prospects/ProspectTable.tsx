@@ -9,6 +9,7 @@ import { DataTable, cell } from '@/components/ui/data-table'
 import type { FollowView } from '@/lib/followup/view'
 import type { LastContact } from '@/lib/crm/last-contact'
 import type { ListProspect } from '@/lib/crm/list'
+import { isOpenStage } from '@/lib/crm/stages'
 import { vi } from '@/i18n/vi'
 
 export type ListRow = { p: ListProspect; view: FollowView; owner: string | null; last: LastContact }
@@ -51,7 +52,7 @@ export function ProspectTable({ rows, footer, sort, onSort }: { rows: ListRow[];
           <td className={cell}><CustomerCell id={p.id} name={p.full_name} phone={p.phone} /></td>
           <td className={cell}><StagePill stage={p.stage} /></td>
           <td className={`${cell} truncate text-neutral-700`}>{p.source ? vi.source[p.source] : <span className="text-neutral-400">—</span>}</td>
-          <td className={cell}><LastContactCell last={last} /></td>
+          <td className={cell}><LastContactCell last={last} closed={!isOpenStage(p.stage)} /></td>
           <td className={cell}><FollowUpChip view={view} /></td>
           <td className={cell}><OwnerCell name={owner} /></td>
           <td className={cell}><RowActions id={p.id} name={p.full_name} phone={p.phone} /></td>

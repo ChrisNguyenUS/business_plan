@@ -14,29 +14,37 @@ const TEMP_BADGE: Record<Temperature, string> = {
 }
 const ICON = { active: PhoneCall, attention: Clock, cooling: Clock, cold: PhoneOff, never: UserRoundX } as const
 
-/** "3 ngày trước" over "16/12/2026 14:20", tinted by lead temperature. The tooltip names the level in words. */
-export function LastContactCell({ last, compact = false }: { last: LastContact; compact?: boolean }) {
-  const Icon = ICON[last.temperature]
-  const label = vi.lastContact.level[last.temperature]
+const MUTED_TEXT = 'text-neutral-600'
+const MUTED_DOT = 'bg-neutral-300'
+const MUTED_BADGE = 'bg-neutral-100 text-neutral-400'
+
+/**
+ * "3 ngày trước" over "16/12/2026 14:20", tinted by lead temperature. The tooltip names the level in words.
+ * `closed` (signed / lost): no temperature colour, the customer no longer needs a call.
+ */
+export function LastContactCell({ last, compact = false, closed = false }: { last: LastContact; compact?: boolean; closed?: boolean }) {
+  const Icon = closed ? PhoneCall : ICON[last.temperature]
+  const label = closed ? '' : vi.lastContact.level[last.temperature]
+  const text = closed ? MUTED_TEXT : TEMP_TEXT[last.temperature]
   if (compact) {
     return (
-      <span className="inline-flex items-center gap-1.5 text-xs" title={label}>
-        <span className={`size-2 rounded-full ${TEMP_DOT[last.temperature]}`} aria-hidden />
+      <span className="inline-flex items-center gap-1.5 text-xs" title={label || undefined}>
+        <span className={`size-2 rounded-full ${closed ? MUTED_DOT : TEMP_DOT[last.temperature]}`} aria-hidden />
         <span className="text-neutral-500">{vi.lastContact.short}</span>
-        <span className={`font-medium ${TEMP_TEXT[last.temperature]}`}>{last.relative}</span>
-        <span className="sr-only">({label})</span>
+        <span className={`font-medium ${text}`}>{last.relative}</span>
+        {label && <span className="sr-only">({label})</span>}
       </span>
     )
   }
   return (
-    <span className="flex min-w-0 items-center gap-2.5" title={label}>
-      <span className={`flex size-8 shrink-0 items-center justify-center rounded-full ${TEMP_BADGE[last.temperature]}`}>
+    <span className="flex min-w-0 items-center gap-2.5" title={label || undefined}>
+      <span className={`flex size-8 shrink-0 items-center justify-center rounded-full ${closed ? MUTED_BADGE : TEMP_BADGE[last.temperature]}`}>
         <Icon className="size-4" aria-hidden />
       </span>
       <span className="min-w-0">
-        <span className={`block truncate text-sm font-medium ${TEMP_TEXT[last.temperature]}`}>{last.relative}</span>
+        <span className={`block truncate text-sm font-medium ${text}`}>{last.relative}</span>
         {last.exact && <span className="block truncate text-xs tabular-nums text-neutral-500">{last.exact}</span>}
-        <span className="sr-only">{label}</span>
+        {label && <span className="sr-only">{label}</span>}
       </span>
     </span>
   )

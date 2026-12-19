@@ -56,6 +56,14 @@ describe('filterProspects', () => {
     expect(parseListFilters({ from: '2026-12-15', to: '2026-12-01' }).created).toBeNull()
     expect(filterProspects(rows, { ...none, created: { from: '2026-12-15', to: '2026-12-15' } }, ME)).toEqual([chi])
   })
+  it('hides signed and lost customers unless that stage is picked', () => {
+    const won = prospect({ full_name: 'Đã Ký', stage: 'signed' })
+    const gone = prospect({ full_name: 'Không Tiếp', stage: 'lost' })
+    const mixed = [an, won, binh, gone, chi]
+    expect(filterProspects(mixed, none, ME)).toEqual(rows)
+    expect(filterProspects(mixed, { ...none, stage: 'signed' }, ME)).toEqual([won])
+    expect(filterProspects(mixed, { ...none, stage: 'lost' }, ME)).toEqual([gone])
+  })
 })
 
 describe('countByFollow', () => {

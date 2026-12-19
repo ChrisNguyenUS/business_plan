@@ -172,6 +172,7 @@ export const vi = {
     search: 'Tìm theo tên, số điện thoại, Facebook, email…',
     all: 'Tất cả', me: 'Của tôi', noOwner: 'Chưa phân công', clear: 'Xóa lọc',
     createdBetween: (from: string, to: string) => (from === to ? `Ngày tạo: ${from}` : `Ngày tạo: ${from} – ${to}`), clearCreated: 'Bỏ lọc ngày tạo',
+    openStages: 'Đang theo dõi (ẩn đã ký, không tiếp tục)',
     stageFilter: 'Bước pipeline', sourceFilter: 'Nguồn khách hàng', followFilter: 'Trạng thái liên hệ',
     sourceCol: 'Nguồn', followCol: 'Lần liên hệ tiếp theo', empty: 'Không có khách nào khớp bộ lọc.',
     emptyNone: 'Chưa có khách hàng nào.', perPage: (n: number) => `${n} / trang`, prev: 'Trang trước', next: 'Trang sau', page: (n: number) => `Trang ${n}`,

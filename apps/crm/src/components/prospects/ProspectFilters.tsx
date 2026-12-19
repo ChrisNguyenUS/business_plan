@@ -71,7 +71,7 @@ export function ProspectFilters({ team, q, onQ, onFiltersChange, onClear, anyAct
       </div>
       <div className="grid grid-cols-2 items-end gap-3 lg:grid-cols-[1fr_1fr_1fr_auto]">
         <FilterSelect id="f-stage" label={vi.list.stageFilter} icon={Layers} value={sp.get('stage') ?? ''} onChange={(v) => set('stage', v)}>
-          <option value="">{vi.list.all}</option>
+          <option value="">{vi.list.openStages}</option>
           {STAGES.map((s) => <option key={s} value={s}>{vi.stage[s]}</option>)}
         </FilterSelect>
         <FilterSelect id="f-source" label={vi.list.sourceFilter} icon={Megaphone} value={sp.get('source') ?? ''} onChange={(v) => set('source', v)}>
