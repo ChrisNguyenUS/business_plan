@@ -1,0 +1,4 @@
+# Caller must be a signed-in CRM user: the gateway checks the JWT, the function re-checks is_crm_user().
+# Deploy with: supabase functions deploy crm-chatbotx-send
+[functions.crm-chatbotx-send]
+verify_jwt = true
