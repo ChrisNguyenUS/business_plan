@@ -1,6 +1,6 @@
 # Thiết kế: nối ChatbotX vào CRM (GĐ 5)
 
-Trạng thái: bước A xong (046 trên prod, 2026-12-18); bản này thêm **gửi tin từ CRM** (owner 2026-12-18) → migration **047**.
+Trạng thái (2026-12-18): bước A, A2, B xong — 046–050 trên prod, đồng bộ chạy mỗi 5 phút. Tiếp theo: bước C. Migration kế tiếp **051**.
 Bản gốc 2026-12-18. Bản này **cập nhật GĐ 5** của spec CRM
 (`docs/superpowers/specs/2026-12-14-eb3-sales-crm-design.md` §4.3, Story 5; `crm-L4.md` §A) theo những gì
 đọc được trong spec API thật (`https://chat.mannaos.com/api/spec.json`) và mã nguồn ChatbotX
