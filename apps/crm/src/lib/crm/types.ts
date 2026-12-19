@@ -55,6 +55,8 @@ export type Prospect = ProspectInput & {
   last_contacted_at: string | null // newest outcome = reached
   last_attempt_at: string | null // newest of any outcome
   last_inbound_at: string | null
+  last_outbound_at?: string | null // 046: newest message we or the bot sent
+  last_human_reply_at?: string | null // 046: newest reply by a person (bots do not count)
   stage_changed_at: string
   converted_client_id: string | null
   converted_eb3_case_id: string | null
@@ -125,3 +127,16 @@ export type ConvertInput = { first_name: string; last_name: string; dob: string;
 
 /** crm_convert_prospect (039). eb3_case_id is null when a reused client has no EB-3 case left. */
 export type ConvertResult = { client_id: string; eb3_case_id: string | null; already: boolean }
+
+/** crm_messages (046/047): one chat message, read-only here. */
+export type ChatMessage = {
+  id: string
+  external_conversation_id: string
+  channel: string
+  direction: 'in' | 'out'
+  sender_type: 'contact' | 'bot' | 'user' | 'api' | 'system'
+  sent_by: string | null
+  body: string | null
+  attachments: { type?: string; url?: string }[] | null
+  sent_at: string
+}

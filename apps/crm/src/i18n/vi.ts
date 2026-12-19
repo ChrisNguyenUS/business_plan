@@ -194,6 +194,19 @@ export const vi = {
     childAgeError: 'Nhập tuổi 0–60',
     ageOutShort: 'Cần kiểm tra Age-Out / CSPA',
   },
+  chat: {
+    openInChatbotx: 'Mở trong ChatbotX',
+    needsReply: 'Cần trả lời khách', silent: 'Khách không phản hồi', lostReturned: 'Khách cũ nhắn lại',
+    needsReplyEmpty: 'Không có khách nào đang chờ bạn trả lời.',
+    silentEmpty: 'Không có khách nào im lặng sau khi bạn nhắn.',
+    waiting: (t: string) => `chờ ${t}`, silentFor: (t: string) => `im lặng ${t}`,
+    hours: (n: number) => `${n} giờ`, days: (n: number) => `${n} ngày`, lessThanHour: 'dưới 1 giờ',
+    more: (n: number) => `Xem thêm (${n})`, less: 'Thu gọn',
+    noMessageText: '(tin đính kèm)',
+    messagesTitle: 'Tin nhắn', empty: 'Chưa có tin nhắn',
+    bot: 'Bot', staff: 'Nhân viên', crm: 'CRM', attachment: 'Tệp đính kèm',
+    channel: { messenger: 'Messenger', instagram: 'Instagram', zalo: 'Zalo' } as Record<string, string>,
+  },
   detail: {
     lastContact: (n: number | null) => (n === null ? 'Chưa nói chuyện lần nào' : n === 0 ? 'Nói chuyện hôm nay' : `Nói chuyện lần cuối cách đây ${n} ngày`),
     info: 'Thông tin cơ bản', family: 'Gia đình', notes: 'Ghi chú chung', timeline: 'Lịch sử trao đổi', edit: 'Sửa',
@@ -279,7 +292,7 @@ export const vi = {
     ageOutWarn: (who: string, age: number) => `${who} (${age} tuổi): cần kiểm tra nguy cơ Age-Out / CSPA`,
     ageOutHint: 'Chỉ là nhắc để luật sư kiểm tra, không phải kết luận về điều kiện hồ sơ.',
     dupTitle: 'Thông tin này trùng với khách khác:', dupConfirm: 'Vẫn lưu',
-    tabs: { info: 'Thông tin', pipeline: 'Pipeline', activity: 'Hoạt động' },
+    tabs: { info: 'Thông tin', pipeline: 'Pipeline', activity: 'Hoạt động', messages: 'Tin nhắn' },
   },
   edits: {
     title: 'Cập nhật thông tin khách hàng', blank: '(trống)', more: (n: number) => `+${n} thay đổi khác`,
