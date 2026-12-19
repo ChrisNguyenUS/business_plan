@@ -120,3 +120,55 @@ export function sendWindow(conversation: Pick<ChatMessage, 'channel' | 'directio
   if (age > 7 * DAY) return { open: false, humanTagged: false }
   return { open: true, humanTagged: age > DAY }
 }
+
+/** One line of the activity feed: a conversation's messages on one local day. */
+export type ChatDayItem = {
+  id: string
+  conversationId: string
+  channel: string
+  /** Time of the newest message that day. */
+  at: string
+  total: number
+  customer: number
+  bot: number
+  /** Human replies by name, most first. Failed sends are not in here. */
+  staff: { name: string; count: number }[]
+  /** CRM sends the channel rejected (051). */
+  failed: number
+}
+
+/** One item per (local day in `tz`, conversation), newest first. `names` = teamNames(). */
+export function chatActivity(messages: ChatMessage[], tz: string, names: Record<string, string>): ChatDayItem[] {
+  const groups = new Map<string, { conversationId: string; channel: string; day: number; list: ChatMessage[] }>()
+  for (const m of messages) {
+    const day = zoneDay(new Date(m.sent_at), tz)
+    const key = `${m.external_conversation_id}|${day}`
+    const g = groups.get(key) ?? { conversationId: m.external_conversation_id, channel: m.channel, day, list: [] }
+    g.list.push(m)
+    groups.set(key, g)
+  }
+  const items: ChatDayItem[] = []
+  for (const g of groups.values()) {
+    let customer = 0
+    let bot = 0
+    let failed = 0
+    let at = g.list[0].sent_at
+    const staff = new Map<string, number>()
+    for (const m of g.list) {
+      if (t(m.sent_at) > t(at)) at = m.sent_at
+      if (m.delivery_failed_at) { failed++; continue }
+      if (m.sender_type === 'contact') customer++
+      else if (m.sender_type === 'bot' || m.sender_type === 'system') bot++
+      else {
+        const who = m.sender_type === 'api' ? vi.chat.crm : nameOf(names, m.sent_by) ?? vi.chat.staff
+        staff.set(who, (staff.get(who) ?? 0) + 1)
+      }
+    }
+    items.push({
+      id: `chat-${g.conversationId}-${g.day}`, conversationId: g.conversationId, channel: g.channel, at,
+      total: g.list.length, customer, bot, failed,
+      staff: [...staff.entries()].map(([name, count]) => ({ name, count })).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name)),
+    })
+  }
+  return items.sort((a, b) => t(b.at) - t(a.at))
+}

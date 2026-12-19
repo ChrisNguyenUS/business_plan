@@ -75,3 +75,14 @@ describe('customer info edits', () => {
     expect(filterActivity(items, 'note').map((i) => i.id)).toEqual(['x-x1', 'n-n1'])
   })
 })
+
+describe('chat items in the feed', () => {
+  const chat = { id: 'chat-c1-1', conversationId: 'c1', channel: 'messenger', at: '2026-12-11T12:00:00Z', total: 3, customer: 2, bot: 0, staff: [{ name: 'A', count: 1 }], failed: 0 }
+  it('are merged newest first and found by the chat filter and "all"', () => {
+    const items = buildActivity({ interactions: [talk('t1', '2026-12-10T09:55:00Z')], events: [], followUps: [], noteRevisions: [], chat: [chat] })
+    expect(items.map((i) => i.kind)).toEqual(['chat', 'talk'])
+    expect(filterActivity(items, 'chat').map((i) => i.id)).toEqual(['chat-c1-1'])
+    expect(filterActivity(items, 'all')).toHaveLength(2)
+    expect(filterActivity(items, 'talk').map((i) => i.kind)).toEqual(['talk'])
+  })
+})

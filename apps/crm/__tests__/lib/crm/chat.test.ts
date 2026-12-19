@@ -1,5 +1,5 @@
 // apps/crm/__tests__/lib/crm/chat.test.ts
-import { chatLists, chatUrl, groupThread, isLostReturned, senderLabel, sendWindow, waitLabel } from '@/lib/crm/chat'
+import { chatActivity, chatLists, chatUrl, groupThread, isLostReturned, senderLabel, sendWindow, waitLabel } from '@/lib/crm/chat'
 import type { ChatMessage } from '@/lib/crm/types'
 import { ME, NOW, OTHER, daysAgo, prospect } from './fixtures'
 
@@ -127,5 +127,64 @@ describe('sendWindow', () => {
   it('other channels are always open', () => {
     expect(sendWindow([msg('zalo', 'in', 999)], NOW)).toEqual({ open: true, humanTagged: false })
     expect(sendWindow([], NOW)).toEqual({ open: true, humanTagged: false })
+  })
+})
+
+describe('chatActivity', () => {
+  const names = { u1: 'Quỳnh Trang' }
+  const msg = (id: string, sent_at: string, over: Partial<ChatMessage> = {}): ChatMessage => ({
+    id, external_conversation_id: 'c1', channel: 'messenger', direction: 'in', sender_type: 'contact', sent_by: null,
+    body: 'x', attachments: null, sent_at, ...over,
+  })
+
+  it('groups by local day of the user zone: the same instants fall on different days in Ho Chi Minh and Chicago', () => {
+    // 2026-12-10 18:00Z = 01:00 on 11 Dec in HCM, 12:00 on 10 Dec in Chicago
+    const ms = [msg('a', '2026-12-10T10:00:00Z'), msg('b', '2026-12-10T18:00:00Z')]
+    expect(chatActivity(ms, 'Asia/Ho_Chi_Minh', names).map((i) => i.total)).toEqual([1, 1])
+    const chi = chatActivity(ms, 'America/Chicago', names)
+    expect(chi).toHaveLength(1)
+    expect(chi[0].total).toBe(2)
+    expect(chi[0].at).toBe('2026-12-10T18:00:00Z')
+  })
+
+  it('one item per conversation per day, newest first', () => {
+    const ms = [
+      msg('a', '2026-12-10T10:00:00Z'),
+      msg('b', '2026-12-10T11:00:00Z', { external_conversation_id: 'c2', channel: 'zalo' }),
+      msg('c', '2026-12-09T10:00:00Z'),
+    ]
+    const r = chatActivity(ms, 'UTC', names)
+    expect(r.map((i) => [i.conversationId, i.channel])).toEqual([['c2', 'zalo'], ['c1', 'messenger'], ['c1', 'messenger']])
+    expect(new Set(r.map((i) => i.id)).size).toBe(3)
+  })
+
+  it('counts customer, bot and staff separately; staff by sent_by name, unnamed human = Nhân viên', () => {
+    const ms = [
+      msg('a', '2026-12-10T10:00:00Z'),
+      msg('b', '2026-12-10T10:01:00Z', { direction: 'out', sender_type: 'user', sent_by: 'u1' }),
+      msg('c', '2026-12-10T10:02:00Z', { direction: 'out', sender_type: 'user', sent_by: 'u1' }),
+      msg('d', '2026-12-10T10:03:00Z', { direction: 'out', sender_type: 'user' }),
+      msg('e', '2026-12-10T10:04:00Z', { direction: 'out', sender_type: 'bot' }),
+    ]
+    const [i] = chatActivity(ms, 'UTC', names)
+    expect(i.total).toBe(5)
+    expect(i.customer).toBe(1)
+    expect(i.bot).toBe(1)
+    expect(i.staff).toEqual([{ name: 'Quỳnh Trang', count: 2 }, { name: 'Nhân viên', count: 1 }])
+  })
+
+  it('a failed send is counted as failed and not as a staff message', () => {
+    const ms = [
+      msg('a', '2026-12-10T10:00:00Z', { direction: 'out', sender_type: 'user', sent_by: 'u1' }),
+      msg('b', '2026-12-10T10:05:00Z', { direction: 'out', sender_type: 'user', sent_by: 'u1', delivery_failed_at: '2026-12-10T10:30:00Z' }),
+    ]
+    const [i] = chatActivity(ms, 'UTC', names)
+    expect(i.failed).toBe(1)
+    expect(i.staff).toEqual([{ name: 'Quỳnh Trang', count: 1 }])
+    expect(i.total).toBe(2)
+  })
+
+  it('no messages, no items', () => {
+    expect(chatActivity([], 'UTC', names)).toEqual([])
   })
 })

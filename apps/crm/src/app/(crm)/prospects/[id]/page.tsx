@@ -60,6 +60,7 @@ export default async function ProspectPage({ params, searchParams }: { params: P
               noteRevisions={noteRevisions}
               interactionRevisions={interactionRevisions}
               edits={edits}
+              messages={messages}
               team={team}
               meId={me?.id ?? null}
               isAdmin={isAdmin}

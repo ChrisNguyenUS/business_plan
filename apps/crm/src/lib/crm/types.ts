@@ -139,4 +139,6 @@ export type ChatMessage = {
   body: string | null
   attachments: { type?: string; url?: string }[] | null
   sent_at: string
+  /** 051: the channel rejected a CRM send (null = not failed). */
+  delivery_failed_at?: string | null
 }

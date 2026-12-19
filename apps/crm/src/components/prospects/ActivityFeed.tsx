@@ -11,9 +11,11 @@ import { Dialog, DialogContent } from '@/components/ui/dialog'
 import { Tip } from '@/components/ui/tip'
 import { useTimeZone } from '@/components/time/TimeZoneContext'
 import { ACTIVITY_FILTERS, buildActivity, filterActivity, isClaim, type ActivityFilter, type ActivityItem } from '@/lib/crm/activity'
+import { chatActivity } from '@/lib/crm/chat'
+import { teamNames } from '@/lib/crm/team'
 import { formatShort } from '@/lib/crm/tz'
 import { editLines, editSection } from '@/lib/crm/edits'
-import type { FollowUpTask, Interaction, InteractionRevision, NoteRevision, OwnerEvent, ProspectEdit, StageEvent, TeamMember } from '@/lib/crm/types'
+import type { ChatMessage, FollowUpTask, Interaction, InteractionRevision, NoteRevision, OwnerEvent, ProspectEdit, StageEvent, TeamMember } from '@/lib/crm/types'
 import { EditInteractionDialog } from './EditInteractionDialog'
 import { memberName } from './FollowUpBlock'
 import { StagePill } from './StagePill'
@@ -32,7 +34,7 @@ const OUTCOME_TONE: Record<Interaction['outcome'], string> = {
 const CHANNEL_ICON: Record<Interaction['channel'], LucideIcon> = { call: Phone, messenger: MessageCircle, zalo: MessagesSquare, in_person: Users }
 
 const FILTER_ICON: Record<ActivityFilter, LucideIcon | null> = {
-  all: null, talk: Phone, follow_up: CalendarClock, stage: Layers, note: SquarePen,
+  all: null, talk: Phone, follow_up: CalendarClock, stage: Layers, note: SquarePen, chat: MessageCircle,
 }
 
 function itemIcon(item: ActivityItem): LucideIcon {
@@ -43,6 +45,7 @@ function itemIcon(item: ActivityItem): LucideIcon {
     case 'owner': return UserCheck
     case 'note': return SquarePen
     case 'edit': return PencilLine
+    case 'chat': return MessageCircle
     case 'follow_up': return item.event === 'scheduled' ? CalendarClock : item.event === 'done' ? CalendarCheck : CalendarX
   }
 }
@@ -73,6 +76,7 @@ type Props = {
   edits?: ProspectEdit[]
   followUps: FollowUpTask[]
   noteRevisions: NoteRevision[]
+  messages?: ChatMessage[]
   interactionRevisions: InteractionRevision[]
   team: TeamMember[]
   meId: string | null
@@ -87,7 +91,7 @@ export function ActivityFeed(props: Props) {
   const [editing, setEditing] = useState<Interaction | null>(null)
   const [revisionsOf, setRevisionsOf] = useState<Interaction | null>(null)
   const [detail, setDetail] = useState<ActivityItem | null>(null)
-  const items = useMemo(() => buildActivity(props), [props])
+  const items = useMemo(() => buildActivity({ ...props, chat: chatActivity(props.messages ?? [], tz, teamNames(props.team)) }), [props, tz])
   const filtered = filterActivity(items, filter)
   const shown = filtered.slice(0, limit)
   const revisions = useMemo(() => {
@@ -111,6 +115,7 @@ export function ActivityFeed(props: Props) {
       case 'note': return t.note
       case 'edit': return t.edit
       case 'follow_up': return t[item.event]
+      case 'chat': return vi.activity.chatTitle(vi.chat.channel[item.row.channel] ?? item.row.channel, item.row.total)
     }
   }
 
@@ -165,6 +170,20 @@ export function ActivityFeed(props: Props) {
         const name = (id: string | null) => (id === null ? vi.activity.unassigned : who(id))
         return <p className="mt-1 text-sm text-neutral-700">{vi.activity.ownerChange(name(item.row.from_owner), name(item.row.to_owner))}</p>
       }
+      case 'chat': {
+        const c = item.row
+        const parts = [
+          c.customer > 0 ? vi.activity.chatCustomer(c.customer) : null,
+          ...c.staff.map((s) => vi.activity.chatStaff(s.name, s.count)),
+          c.bot > 0 ? vi.activity.chatBot(c.bot) : null,
+        ].filter((x): x is string => x !== null)
+        return (
+          <p className="mt-1 text-sm text-neutral-700">
+            {parts.join(' · ')}
+            {c.failed > 0 && <span className="font-medium text-red-600">{parts.length > 0 ? ' · ' : ''}{vi.activity.chatFailed(c.failed)}</span>}
+          </p>
+        )
+      }
       default:
         return null
     }
@@ -195,7 +214,7 @@ export function ActivityFeed(props: Props) {
                 {badge(item)}
               </div>
               <p className="mt-0.5 text-xs text-neutral-500">
-                {item.by ? vi.activity.byLine(who(item.by)) : vi.activity.byLine(vi.team.unknown)}
+                {item.kind === 'chat' ? vi.chat.messagesTitle : item.by ? vi.activity.byLine(who(item.by)) : vi.activity.byLine(vi.team.unknown)}
                 {r?.duration_minutes != null && ` · ${vi.detail.minutes(r.duration_minutes)}`}
                 {r?.edited_by && <span className="italic"> · {edited ? vi.activity.editedBy(who(r.edited_by), when(edited)) : vi.activity.edited}</span>}
               </p>
