@@ -24,7 +24,7 @@ export function ProspectTable({ rows, footer, sort, onSort }: { rows: ListRow[];
       footer={footer}
       columns={[
         { label: vi.list.name, className: 'w-[22%]' },
-        { label: vi.list.stageCol, className: 'w-[13%]' },
+        { label: vi.list.stageCol, className: 'w-[160px]' },
         { label: vi.list.sourceCol, className: 'w-[11%]' },
         {
           label: vi.lastContact.column,

@@ -79,7 +79,7 @@ export function TodayBoard({ sections, names, nowIso }: { sections: TodaySection
           <DataTable
             columns={[
               { label: vi.list.name, className: 'w-[24%]' },
-              { label: vi.list.stageCol, className: 'w-[13%]' },
+              { label: vi.list.stageCol, className: 'w-[160px]' },
               { label: vi.today.todoCol },
               { label: vi.today.timeCol, className: 'w-[17%]' },
               { label: vi.list.owner, className: 'w-[15%]' },

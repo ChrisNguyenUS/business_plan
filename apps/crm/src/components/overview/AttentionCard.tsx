@@ -79,11 +79,11 @@ export function AttentionCard({ stale, never, names, scope }: { stale: Attention
         <p className="m-4 rounded-lg bg-neutral-50 px-4 py-8 text-center text-sm text-neutral-500 md:m-5">{tab === 'stale' ? t.emptyStale : t.emptyNever}</p>
       ) : (
         <div className="overflow-x-auto">
-          <table className="mt-2 w-full min-w-[700px] table-fixed text-sm">
+          <table className="mt-2 w-full min-w-[800px] table-fixed text-sm">
             <thead className="whitespace-nowrap border-y border-neutral-200 bg-neutral-50/80 text-left text-xs text-neutral-500">
               <tr>
-                <th scope="col" className="w-[24%] py-2.5 pl-4 pr-3 font-medium md:pl-5">{t.cols.name}</th>
-                <th scope="col" className="w-[13%] px-2.5 py-2.5 font-medium">{t.cols.stage}</th>
+                <th scope="col" className="w-[22%] py-2.5 pl-4 pr-3 font-medium md:pl-5">{t.cols.name}</th>
+                <th scope="col" className="w-[160px] px-2.5 py-2.5 font-medium">{t.cols.stage}</th>
                 <th scope="col" aria-sort="ascending" className="w-[14%] px-2.5 py-2.5 font-medium">{t.cols.last}</th>
                 <th scope="col" className="truncate px-2.5 py-2.5 font-medium" title={t.cols.next}>{t.cols.next}</th>
                 <th scope="col" className="w-[13%] px-2.5 py-2.5 font-medium">{t.cols.owner}</th>
