@@ -157,11 +157,12 @@ export const vi = {
   lastContact: {
     column: 'Lần liên hệ cuối', short: 'Liên hệ cuối:',
     level: { active: 'Mới liên hệ', attention: 'Cần chú ý', cooling: 'Sắp nguội', cold: 'Lead nguội', never: 'Chưa liên hệ' },
-    range: { active: '0–3 ngày', attention: '4–7 ngày', cooling: '8–10 ngày', cold: '> 10 ngày' },
-    legendTitle: 'Mức độ lead (theo lần liên hệ cuối):',
+    range: { active: '0–3 ngày', attention: '4–7 ngày', cooling: '8–10 ngày', cold: '> 10 ngày', never: 'Chưa từng' },
+    legendTitle: 'Mức độ liên hệ', legendHint: 'Tính theo số ngày từ lần liên hệ cuối.', legendToggle: 'Xem giải thích màu mức độ liên hệ',
+    badge: (days: number | null) => (days === null ? 'Chưa liên hệ lần nào' : days === 0 ? 'Liên hệ hôm nay' : `${days} ngày chưa liên hệ`),
     coldChip: 'Lead nguội', neverChip: 'Chưa từng liên hệ',
     sortLabel: 'Sắp xếp',
-    sort: { urgency: 'Ưu tiên liên hệ', oldest: 'Liên hệ cũ nhất trước', newest: 'Liên hệ gần nhất trước' },
+    sort: { urgency: 'Ưu tiên liên hệ', oldest: 'Liên hệ lâu nhất', newest: 'Liên hệ gần nhất', name: 'Tên A–Z', created: 'Mới tạo gần đây' },
     sortByThis: 'Sắp xếp theo lần liên hệ cuối (bấm để đổi: gần nhất → cũ nhất → ưu tiên)',
   },
   list: {
@@ -178,6 +179,10 @@ export const vi = {
     emptyNone: 'Chưa có khách hàng nào.', perPage: (n: number) => `${n} / trang`, prev: 'Trang trước', next: 'Trang sau', page: (n: number) => `Trang ${n}`,
     lastContact: 'Nói chuyện lần cuối', owner: 'Người phụ trách', stageCol: 'Bước pipeline', name: 'Khách hàng',
     truncated: 'Đang hiện 2000 khách đầu tiên. Báo admin để dọn bớt khách cũ.',
+    filterButton: 'Bộ lọc', filterTitle: 'Bộ lọc khách hàng', clearAll: 'Xóa tất cả',
+    apply: (n: number) => (n ? `Áp dụng bộ lọc (${n})` : 'Áp dụng bộ lọc'),
+    activeFilters: (n: number) => (n ? `${n} bộ lọc đang bật` : 'Chưa bật bộ lọc nào'),
+    tempFilter: 'Mức độ liên hệ', quickFilters: 'Lọc nhanh',
   },
   form: {
     newTitle: 'Thêm khách', editTitle: 'Sửa thông tin', save: 'Lưu', cancel: 'Hủy', saving: 'Đang lưu…',

@@ -4,9 +4,10 @@
 
 export const cell = 'px-4 py-3 align-middle'
 
-export function DataTable({ columns, children, footer }: { columns: { label: string; className?: string; hidden?: boolean; header?: React.ReactNode; ariaSort?: 'ascending' | 'descending' | 'none' }[]; children: React.ReactNode; footer?: React.ReactNode }) {
+/** `from`: the width where the table replaces the cards (default md; the customer list and Today wait for xl: with the sidebar their columns need the room). */
+export function DataTable({ columns, children, footer, from = 'md' }: { from?: 'md' | 'lg' | 'xl'; columns: { label: string; className?: string; hidden?: boolean; header?: React.ReactNode; ariaSort?: 'ascending' | 'descending' | 'none' }[]; children: React.ReactNode; footer?: React.ReactNode }) {
   return (
-    <div className="hidden rounded-xl border border-neutral-200 bg-white shadow-[0_1px_2px_rgb(0_0_0/0.03)] md:block">
+    <div className={`hidden rounded-xl border border-neutral-200 bg-white shadow-[0_1px_2px_rgb(0_0_0/0.03)] ${from === 'xl' ? 'xl:block' : from === 'lg' ? 'lg:block' : 'md:block'}`}>
       <table className="w-full table-fixed text-sm">
         <thead className="text-left text-xs font-medium text-neutral-500">
           <tr className="border-b border-neutral-200 bg-neutral-50/80">

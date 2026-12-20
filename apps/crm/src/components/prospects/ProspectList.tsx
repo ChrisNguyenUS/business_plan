@@ -1,8 +1,8 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
-import { ArrowUpDown, ChevronLeft, ChevronRight, Flame, SearchX, UserRoundX, Users } from 'lucide-react'
+import { ArrowUpDown, ChevronDown, ChevronLeft, ChevronRight, Flame, SearchX, UserRoundX, Users } from 'lucide-react'
 import { ProspectCard } from './ProspectCard'
 import { ProspectFilters } from './ProspectFilters'
 import { ProspectTable, type ListRow, type ListSort } from './ProspectTable'
@@ -10,7 +10,8 @@ import { TemperatureLegend } from './LastContactCell'
 import { FOLLOW_DOT } from '@/components/followup/FollowUpChip'
 import { EmptyState } from '@/components/ui/empty-state'
 import { FOLLOW_CATEGORIES, followUpView } from '@/lib/followup/view'
-import { countByFollow, matchesChip, pageItems, searchProspects, sortByUrgency, type ListChip } from '@/lib/crm/list'
+import { countByFollow, matchesChip, matchesTemps, pageItems, parseTemps, searchProspects, sortByUrgency, type ListChip } from '@/lib/crm/list'
+import type { Temperature } from '@/lib/crm/last-contact'
 import { byNewestContact, byOldestContact, isColdLead, lastContactView } from '@/lib/crm/last-contact'
 import { nameOf } from '@/lib/crm/team'
 import type { TeamMember } from '@/lib/crm/types'
@@ -20,25 +21,29 @@ import { vi } from '@/i18n/vi'
 
 const PAGE_SIZES = [10, 20, 50] as const
 
-/** Keep the chip in the address bar (shareable), without a server round trip. */
-function writeFollowToUrl(follow: ListChip | null) {
+/** Keep browser-only filters (chip, temperature) in the address bar (shareable), without a server round trip. */
+function writeToUrl(key: 'follow' | 'temp', value: string | null) {
   const url = new URL(window.location.href)
-  url.searchParams.delete('color')
-  if (follow) url.searchParams.set('follow', follow)
-  else url.searchParams.delete('follow')
+  if (key === 'follow') url.searchParams.delete('color')
+  if (value) url.searchParams.set(key, value)
+  else url.searchParams.delete(key)
   window.history.replaceState(null, '', url)
 }
+
+const SORTS: ListSort[] = ['urgency', 'oldest', 'newest', 'name', 'created']
 
 /**
  * Rows arrive filtered by stage / source / owner (server). Here: search (never leaves the browser),
  * the follow-up chip with its counts, urgency order and pages.
  */
-export function ProspectList({ rows, names, team, nowIso, initialFollow }: { rows: ListProspect[]; names: Record<string, string>; team: TeamMember[]; nowIso: string; initialFollow: ListChip | null }) {
+export function ProspectList({ rows, names, team, nowIso, initialFollow, defaultOwner }: { rows: ListProspect[]; names: Record<string, string>; team: TeamMember[]; nowIso: string; initialFollow: ListChip | null; defaultOwner: 'me' | null }) {
   const tz = useTimeZone()
   const sp = useSearchParams()
   const urlFiltered = ['stage', 'source', 'owner', 'from'].some((k) => sp.get(k))
   const [q, setQ] = useState('')
   const [follow, setFollow] = useState<ListChip | null>(initialFollow)
+  const [temps, setTemps] = useState<Temperature[]>(() => parseTemps(sp.get('temp')))
+  const chipRow = useRef<HTMLDivElement>(null)
   const [sort, setSort] = useState<ListSort>('urgency')
   const [page, setPage] = useState(1)
   const [size, setSize] = useState<number>(20)
@@ -55,10 +60,13 @@ export function ProspectList({ rows, names, team, nowIso, initialFollow }: { row
     })
     if (sort === 'oldest') return built.sort((a, b) => byOldestContact(a.p, b.p))
     if (sort === 'newest') return built.sort((a, b) => byNewestContact(a.p, b.p))
+    if (sort === 'name') return built.sort((a, b) => a.p.full_name.localeCompare(b.p.full_name, 'vi'))
+    if (sort === 'created') return built.sort((a, b) => b.p.created_at.localeCompare(a.p.created_at))
     return sortByUrgency(built)
   }, [rows, q, nowIso, tz, names, sort])
-  const counts = useMemo(() => countByFollow(items), [items])
-  const shown = items.filter((i) => matchesChip(i, follow))
+  const tempItems = useMemo(() => items.filter((i) => matchesTemps(i.last.temperature, temps)), [items, temps])
+  const counts = useMemo(() => countByFollow(tempItems), [tempItems])
+  const shown = tempItems.filter((i) => matchesChip(i, follow))
   const pages = Math.max(1, Math.ceil(shown.length / size))
   const current = Math.min(page, pages)
   const from = (current - 1) * size
@@ -67,8 +75,23 @@ export function ProspectList({ rows, names, team, nowIso, initialFollow }: { row
   function pickFollow(next: ListChip | null) {
     setFollow(next)
     setPage(1)
-    writeFollowToUrl(next)
+    writeToUrl('follow', next)
   }
+
+  function pickTemps(next: Temperature[]) {
+    setTemps(next)
+    setPage(1)
+    writeToUrl('temp', next.length ? next.join(',') : null)
+  }
+
+  // Keep the selected chip in view inside its scrolling row (never scrolls the page).
+  useEffect(() => {
+    const row = chipRow.current
+    const on = row?.querySelector<HTMLElement>('[aria-pressed="true"]')
+    if (!row || !on || row.scrollWidth <= row.clientWidth) return
+    const left = on.offsetLeft - row.offsetLeft
+    if (left < row.scrollLeft || left + on.offsetWidth > row.scrollLeft + row.clientWidth) row.scrollTo({ left: Math.max(0, left - 16), behavior: 'smooth' })
+  }, [follow])
 
   const chip = (key: ListChip | null, label: string, count: number) => {
     const on = follow === key
@@ -78,7 +101,7 @@ export function ProspectList({ rows, names, team, nowIso, initialFollow }: { row
         type="button"
         aria-pressed={on}
         onClick={() => pickFollow(key)}
-        className={`flex min-h-10 shrink-0 items-center gap-2 rounded-[10px] border px-3.5 text-sm font-medium transition-colors ${
+        className={`flex min-h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-[10px] border px-3.5 text-sm font-medium transition-colors ${
           key === 'cold'
             ? on ? 'border-red-300 bg-red-100 text-red-800' : 'border-red-200 bg-red-50 text-red-700 hover:border-red-300'
             : on ? 'border-brand-300 bg-brand-50 text-brand-800' : 'border-neutral-200 bg-white text-neutral-700 hover:border-neutral-300'
@@ -133,8 +156,23 @@ export function ProspectList({ rows, names, team, nowIso, initialFollow }: { row
     </div>
   )
 
+  const sortSelect = (
+    <label className="relative inline-flex w-fit shrink-0 items-center">
+      <span className="sr-only">{vi.lastContact.sortLabel}</span>
+      <ArrowUpDown className="pointer-events-none absolute left-3 size-4 text-neutral-500" aria-hidden />
+      <select
+        value={sort}
+        onChange={(e) => { setSort(e.target.value as ListSort); setPage(1) }}
+        className="h-10 appearance-none rounded-[10px] border border-neutral-200 bg-white pl-9 pr-8 text-sm font-medium text-neutral-700 hover:border-neutral-300"
+      >
+        {SORTS.map((k) => <option key={k} value={k}>{vi.lastContact.sort[k]}</option>)}
+      </select>
+      <ChevronDown className="pointer-events-none absolute right-2.5 size-4 text-neutral-400" aria-hidden />
+    </label>
+  )
+
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex min-w-0 flex-col gap-3 lg:gap-4">
       <ProspectFilters
         team={team}
         q={q}
@@ -142,25 +180,20 @@ export function ProspectList({ rows, names, team, nowIso, initialFollow }: { row
         onFiltersChange={() => setPage(1)}
         onClear={() => { setQ(''); pickFollow(null) }}
         anyActive={q !== '' || follow !== null || urlFiltered}
+        defaultOwner={defaultOwner}
+        temps={temps}
+        onTemps={pickTemps}
       />
-      <div role="group" aria-label={vi.list.followFilter} className="-mx-4 flex gap-2 overflow-x-auto [scrollbar-width:none] px-4 pb-1 md:mx-0 md:flex-wrap md:px-0">
-        {chip(null, vi.list.all, counts.all)}
-        {FOLLOW_CATEGORIES.map((k) => chip(k, vi.followCategory[k], counts[k]))}
-        {chip('cold', vi.lastContact.coldChip, counts.cold)}
-        {chip('never', vi.lastContact.neverChip, counts.never)}
-        <label className="relative ml-auto flex shrink-0 items-center">
-          <span className="sr-only">{vi.lastContact.sortLabel}</span>
-          <ArrowUpDown className="pointer-events-none absolute left-3 size-4 text-neutral-500" aria-hidden />
-          <select
-            value={sort}
-            onChange={(e) => { setSort(e.target.value as ListSort); setPage(1) }}
-            className="h-10 appearance-none rounded-[10px] border border-neutral-200 bg-white pl-9 pr-3 text-sm font-medium text-neutral-700 hover:border-neutral-300"
-          >
-            <option value="urgency">{vi.lastContact.sort.urgency}</option>
-            <option value="newest">{vi.lastContact.sort.newest}</option>
-            <option value="oldest">{vi.lastContact.sort.oldest}</option>
-          </select>
-        </label>
+      <div className="lg:hidden">{sortSelect}</div>
+      <div className="flex min-w-0 items-center gap-3">
+        <div ref={chipRow} role="group" aria-label={vi.list.followFilter} className="-mx-4 flex min-w-0 flex-1 gap-2 overflow-x-auto overscroll-x-contain px-4 pb-1 [scrollbar-width:none] lg:mx-0 lg:flex-wrap lg:px-0">
+          {chip(null, vi.list.all, counts.all)}
+          {FOLLOW_CATEGORIES.map((k) => chip(k, vi.followCategory[k], counts[k]))}
+          <span className="mx-0.5 w-px shrink-0 self-stretch bg-neutral-200" aria-hidden />
+          {chip('cold', vi.lastContact.coldChip, counts.cold)}
+          {chip('never', vi.lastContact.neverChip, counts.never)}
+        </div>
+        <div className="hidden self-start lg:block">{sortSelect}</div>
       </div>
       <TemperatureLegend />
       {pageRows.length === 0 ? (
@@ -171,10 +204,10 @@ export function ProspectList({ rows, names, team, nowIso, initialFollow }: { row
         </div>
       ) : (
         <>
-          <ul className="flex flex-col gap-2 md:hidden">
+          <ul className="flex flex-col gap-2.5 md:grid md:grid-cols-2 md:gap-3 xl:hidden">
             {pageRows.map(({ p, view, owner, last }) => <ProspectCard key={p.id} prospect={p} view={view} ownerName={owner} last={last} />)}
           </ul>
-          <div className="md:hidden">{pager}</div>
+          <div className="xl:hidden">{pager}</div>
           <ProspectTable rows={pageRows} footer={pager} sort={sort} onSort={(s) => { setSort(s); setPage(1) }} />
         </>
       )}

@@ -1,4 +1,4 @@
-import { Clock, PhoneCall, PhoneOff, UserRoundX } from 'lucide-react'
+import { ChevronDown, Clock, Info, PhoneCall, PhoneOff, UserRoundX } from 'lucide-react'
 import type { LastContact, Temperature } from '@/lib/crm/last-contact'
 import { vi } from '@/i18n/vi'
 
@@ -11,6 +11,9 @@ export const TEMP_DOT: Record<Temperature, string> = {
 }
 const TEMP_BADGE: Record<Temperature, string> = {
   active: 'bg-emerald-50 text-emerald-600', attention: 'bg-amber-50 text-amber-600', cooling: 'bg-orange-50 text-orange-600', cold: 'bg-red-50 text-red-600', never: 'bg-neutral-100 text-neutral-400',
+}
+const TEMP_PILL: Record<Temperature, string> = {
+  active: 'bg-emerald-50 text-emerald-700', attention: 'bg-amber-50 text-amber-800', cooling: 'bg-orange-50 text-orange-700', cold: 'bg-red-50 text-red-700', never: 'bg-neutral-100 text-neutral-600',
 }
 const ICON = { active: PhoneCall, attention: Clock, cooling: Clock, cold: PhoneOff, never: UserRoundX } as const
 
@@ -50,18 +53,38 @@ export function LastContactCell({ last, compact = false, closed = false }: { las
   )
 }
 
-/** The colour key under the chips. */
+/** The colour key: collapsed by default, one line until opened. */
 export function TemperatureLegend() {
-  const levels = ['active', 'attention', 'cooling', 'cold'] as const
+  const levels = ['active', 'attention', 'cooling', 'cold', 'never'] as const
   return (
-    <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 rounded-xl border border-neutral-200 bg-white px-4 py-2.5 text-xs text-neutral-600">
-      <span className="font-medium text-neutral-800">{vi.lastContact.legendTitle}</span>
-      {levels.map((t) => (
-        <span key={t} className="inline-flex items-center gap-1.5">
-          <span className={`size-2 rounded-full ${TEMP_DOT[t]}`} aria-hidden />
-          {vi.lastContact.range[t]}: {vi.lastContact.level[t]}
-        </span>
-      ))}
-    </div>
+    <details className="group rounded-xl border border-neutral-200 bg-white text-sm">
+      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 px-4 font-medium text-neutral-800 [&::-webkit-details-marker]:hidden" aria-label={vi.lastContact.legendToggle}>
+        {vi.lastContact.legendTitle}
+        <Info className="size-4 text-neutral-400" aria-hidden />
+        <ChevronDown className="ml-auto size-4 text-neutral-400 transition-transform group-open:rotate-180" aria-hidden />
+      </summary>
+      <div className="border-t border-neutral-100 px-4 pb-3 pt-2.5">
+        <ul className="grid grid-cols-1 gap-x-5 gap-y-1.5 text-xs text-neutral-600 min-[380px]:grid-cols-2 md:flex md:flex-wrap">
+          {levels.map((t) => (
+            <li key={t} className="inline-flex items-center gap-1.5">
+              <span className={`size-2 shrink-0 rounded-full ${TEMP_DOT[t]}`} aria-hidden />
+              {vi.lastContact.range[t]}: {vi.lastContact.level[t]}
+            </li>
+          ))}
+        </ul>
+        <p className="mt-2 text-xs text-neutral-500">{vi.lastContact.legendHint}</p>
+      </div>
+    </details>
+  )
+}
+
+/** One coloured badge on a mobile card: "72 ngày chưa liên hệ". Closed customers: gray, no temperature. */
+export function TemperatureBadge({ last, closed = false }: { last: LastContact; closed?: boolean }) {
+  const Icon = closed ? PhoneCall : ICON[last.temperature]
+  return (
+    <span className={`inline-flex max-w-full items-center gap-1.5 rounded-md px-2 py-1 text-xs font-medium whitespace-nowrap ${closed ? 'bg-neutral-100 text-neutral-600' : TEMP_PILL[last.temperature]}`} title={closed ? undefined : vi.lastContact.level[last.temperature]}>
+      <Icon className="size-3.5 shrink-0" aria-hidden />
+      <span className="truncate">{vi.lastContact.badge(last.days)}</span>
+    </span>
   )
 }

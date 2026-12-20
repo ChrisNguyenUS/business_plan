@@ -3,6 +3,7 @@ import { isFollowFilter, type FollowCategory, type FollowFilter } from '@/lib/fo
 import { normalizePhone } from './phone'
 import { isoToDay, zoneDay } from './tz'
 import { isOpenStage, isSource, isStage, type Source, type Stage } from './stages'
+import type { Temperature } from './last-contact'
 import type { Prospect } from './types'
 import { isUuid } from './validate'
 
@@ -47,8 +48,13 @@ export function toListProspect(p: Prospect): ListProspect {
   return out as ListProspect
 }
 
-export function parseListFilters(sp: Record<string, string | string[] | undefined>): ListFilters {
-  const owner = one(sp.owner)
+/**
+ * `defaultOwner`: what an absent `owner` means. Sales staff land on their own customers ('me');
+ * `owner=all` is the explicit "everyone" that overrides the default.
+ */
+export function parseListFilters(sp: Record<string, string | string[] | undefined>, defaultOwner: 'me' | null = null): ListFilters {
+  const raw = one(sp.owner)
+  const owner = raw === undefined ? defaultOwner ?? undefined : raw === 'all' ? undefined : raw
   const follow = one(sp.follow) ?? LEGACY_COLOR[one(sp.color) ?? '']
   return {
     stage: isStage(one(sp.stage)) ? (one(sp.stage) as Stage) : null,
@@ -144,4 +150,17 @@ export function pageItems(current: number, total: number): (number | '…')[] {
     prev = n
   }
   return out
+}
+
+/** Lead temperature levels, in the order the filter shows them. Travels in the URL as `temp=cold,never`. */
+export const TEMPERATURES: readonly Temperature[] = ['active', 'attention', 'cooling', 'cold', 'never']
+
+export function parseTemps(v: string | null | undefined): Temperature[] {
+  const picked = new Set((v ?? '').split(','))
+  return TEMPERATURES.filter((t) => picked.has(t))
+}
+
+/** No level picked keeps every row. */
+export function matchesTemps(t: Temperature, picked: readonly Temperature[]): boolean {
+  return picked.length === 0 || picked.includes(t)
 }

@@ -1,5 +1,5 @@
 // apps/crm/__tests__/lib/crm/list.test.ts
-import { countByFollow, filterProspects, matchesChip, pageItems, parseListFilters, searchProspects, sortByUrgency, toListProspect } from '@/lib/crm/list'
+import { countByFollow, filterProspects, matchesChip, matchesTemps, pageItems, parseListFilters, parseTemps, searchProspects, sortByUrgency, toListProspect } from '@/lib/crm/list'
 import { followUpView, type FollowCategory } from '@/lib/followup/view'
 import { ME, NOW, OTHER, daysAgo, prospect } from './fixtures'
 
@@ -124,5 +124,29 @@ describe('toListProspect', () => {
   it('still works with search', () => {
     const rows = [prospect({ full_name: 'Nguyễn Văn An' }), prospect({ full_name: 'Trần Bình' })].map(toListProspect)
     expect(searchProspects(rows, 'nguyen').map((r) => r.full_name)).toEqual(['Nguyễn Văn An'])
+  })
+})
+
+describe('owner default for sales', () => {
+  it('uses the default owner only when the URL has no owner, and "all" opts out', () => {
+    expect(parseListFilters({}, 'me').owner).toBe('me')
+    expect(parseListFilters({ owner: 'all' }, 'me').owner).toBeNull()
+    expect(parseListFilters({ owner: 'none' }, 'me').owner).toBe('none')
+    expect(parseListFilters({}).owner).toBeNull()
+    expect(parseListFilters({ owner: 'all' }).owner).toBeNull()
+  })
+})
+
+describe('lead temperature filter', () => {
+  it('parses a comma list of known levels, in a fixed order, without repeats', () => {
+    expect(parseTemps('cold,never,cold,hot')).toEqual(['cold', 'never'])
+    expect(parseTemps('never,active')).toEqual(['active', 'never'])
+    expect(parseTemps(null)).toEqual([])
+    expect(parseTemps('')).toEqual([])
+  })
+  it('keeps every row when nothing is picked, otherwise only the picked levels', () => {
+    expect(matchesTemps('cold', [])).toBe(true)
+    expect(matchesTemps('cold', ['cold', 'never'])).toBe(true)
+    expect(matchesTemps('active', ['cold'])).toBe(false)
   })
 })

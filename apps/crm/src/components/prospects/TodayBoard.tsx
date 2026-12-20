@@ -71,18 +71,19 @@ export function TodayBoard({ sections, names, nowIso }: { sections: TodaySection
         </div>
       ) : (
         <>
-          <ul className="flex flex-col gap-2 md:hidden">
+          <ul className="flex flex-col gap-2 md:grid md:grid-cols-2 md:gap-3 xl:hidden">
             {rows.map((r) => (
               <ProspectCard key={r.prospect.id} prospect={r.prospect} view={r.view} ownerName={r.owner} todo={<NextAction prospect={r.prospect} follow={r.follow} lastQuestion={r.lastQuestion} task={r.task} />} />
             ))}
           </ul>
           <DataTable
+            from="xl"
             columns={[
-              { label: vi.list.name, className: 'w-[24%]' },
+              { label: vi.list.name, className: 'w-[20%]' },
               { label: vi.list.stageCol, className: 'w-[160px]' },
               { label: vi.today.todoCol },
-              { label: vi.today.timeCol, className: 'w-[17%]' },
-              { label: vi.list.owner, className: 'w-[15%]' },
+              { label: vi.today.timeCol, className: 'w-[15%]' },
+              { label: vi.list.owner, className: 'w-[13%]' },
               { label: vi.rowActions.actions, className: 'w-[192px] text-right' },
             ]}
           >

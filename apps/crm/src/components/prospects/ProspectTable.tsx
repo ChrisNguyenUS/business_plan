@@ -13,7 +13,7 @@ import { isOpenStage } from '@/lib/crm/stages'
 import { vi } from '@/i18n/vi'
 
 export type ListRow = { p: ListProspect; view: FollowView; owner: string | null; last: LastContact }
-export type ListSort = 'urgency' | 'oldest' | 'newest'
+export type ListSort = 'urgency' | 'oldest' | 'newest' | 'name' | 'created'
 
 export function ProspectTable({ rows, footer, sort, onSort }: { rows: ListRow[]; footer: React.ReactNode; sort: ListSort; onSort: (s: ListSort) => void }) {
   const oldest = sort === 'oldest'
@@ -21,14 +21,15 @@ export function ProspectTable({ rows, footer, sort, onSort }: { rows: ListRow[];
   const byContact = oldest || newest
   return (
     <DataTable
+      from="xl"
       footer={footer}
       columns={[
-        { label: vi.list.name, className: 'w-[22%]' },
+        { label: vi.list.name, className: 'w-[19%]' },
         { label: vi.list.stageCol, className: 'w-[160px]' },
-        { label: vi.list.sourceCol, className: 'w-[11%]' },
+        { label: vi.list.sourceCol, className: 'w-[9%]' },
         {
           label: vi.lastContact.column,
-          className: `w-[15%] ${byContact ? 'bg-brand-50/70' : ''}`,
+          className: `w-[14%] ${byContact ? 'bg-brand-50/70' : ''}`,
           ariaSort: oldest ? 'ascending' : newest ? 'descending' : 'none',
           header: (
             <button
@@ -43,7 +44,7 @@ export function ProspectTable({ rows, footer, sort, onSort }: { rows: ListRow[];
           ),
         },
         { label: vi.list.followCol },
-        { label: vi.list.owner, className: 'w-[14%]' },
+        { label: vi.list.owner, className: 'w-[11%]' },
         { label: vi.rowActions.actions, className: 'w-[152px] text-right' },
       ]}
     >
