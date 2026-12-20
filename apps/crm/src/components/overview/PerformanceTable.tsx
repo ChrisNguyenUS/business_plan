@@ -68,7 +68,7 @@ export function PerformanceTable({ rows, names, range }: { rows: PerfRow[]; name
               {sorted.map((r) => (
                 <tr key={r.id} className="h-14 border-b border-neutral-100 last:border-0">
                   <td className="py-2 pl-4 pr-3 md:pl-5">
-                    <span className="flex items-center gap-2.5"><Avatar name={names[r.id] ?? '?'} size="md" /><span className="font-medium text-neutral-900">{names[r.id]}</span></span>
+                    <Link href={listHref({ owner: r.id })} className="flex min-w-0 items-center gap-2.5 font-medium text-neutral-900 hover:text-brand-700 hover:underline"><Avatar name={names[r.id] ?? '?'} size="md" /><span>{names[r.id]}</span></Link>
                   </td>
                   {COLS.map((c) => {
                     if (c === 'coldRate') return <td key={c} className="px-3 py-2 text-right"><RateBadge rate={coldRate(r)} /></td>
