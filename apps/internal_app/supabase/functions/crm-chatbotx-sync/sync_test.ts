@@ -1,6 +1,6 @@
 import { assertEquals } from '@std/assert'
-import { PermanentError, TransientError, type CbxConversation, type CbxMessage, type ChatbotxClient } from './chatbotx.ts'
-import { InvalidInputError, nextState, runSync, type Ingest } from './sync.ts'
+import { NotFoundError, PermanentError, TransientError, type CbxConversation, type CbxMessage, type ChatbotxClient } from './chatbotx.ts'
+import { InvalidInputError, nextState, runSync, type ContactFields, type Ingest } from './sync.ts'
 
 const now = new Date('2026-12-18T12:00:00Z')
 const floor = new Date('2025-01-01')
@@ -243,4 +243,55 @@ Deno.test('send check: an already-marked row (mark returns false) is not counted
   const r2 = await runSync({ ...base, budgetMs: 20_002, clock: () => t++, client, sends: checker([sendRow('a'), sendRow('b'), sendRow('c')], marked) })
   assertEquals(marked.length < 3, true)
   assertEquals(r2.sendFailed, marked.length)
+})
+
+Deno.test('contact refresh: re-reads due contacts and passes the ChatbotX name, phone, email', async () => {
+  const state = { last_synced_at: '2026-12-18T11:00:00Z', backfill_before: null, backfill_done: true }
+  const applied: ContactFields[] = []
+  const client = fakeClient({
+    getContact: (id) => {
+      if (id === 'gone') return Promise.reject(new NotFoundError('chatbotx 404'))
+      if (id === 'flaky') return Promise.reject(new TransientError('chatbotx 503'))
+      return Promise.resolve({ id, fullName: null, firstName: 'Thien Minh', lastName: 'Nguyen', phoneNumber: '+84986647312', email: null })
+    },
+  })
+  const r = await runSync({
+    client, ingest: okIngest, state, now, budgetMs: 1e6, historyFloor: floor,
+    contacts: {
+      due: () => Promise.resolve(['11831731546926365', 'gone', 'flaky']),
+      apply: (c) => (applied.push(c), Promise.resolve(c.name !== '')),
+    },
+  })
+  assertEquals(applied, [
+    { external_id: '11831731546926365', name: 'Thien Minh Nguyen', phone: '+84986647312', email: '' },
+    { external_id: 'gone', name: '', phone: '', email: '' }, // 404: stamped, nothing to take
+  ]) // 'flaky' skipped, tried again next run
+  assertEquals(r.namesUpdated, 1)
+  assertEquals(r.errors, [])
+})
+
+Deno.test('contact refresh: list or apply failure is recorded, never throws', async () => {
+  const state = { last_synced_at: '2026-12-18T11:00:00Z', backfill_before: null, backfill_done: true }
+  const r1 = await runSync({
+    client: fakeClient(), ingest: okIngest, state, now, budgetMs: 1e6, historyFloor: floor,
+    contacts: { due: () => Promise.reject(new Error('x')), apply: () => Promise.resolve(true) },
+  })
+  assertEquals(r1.errors, ['contact refresh: list failed'])
+  const r2 = await runSync({
+    client: fakeClient(), ingest: okIngest, state, now, budgetMs: 1e6, historyFloor: floor,
+    contacts: { due: () => Promise.resolve(['a']), apply: () => Promise.reject(new Error('x')) },
+  })
+  assertEquals(r2.errors, ['contact refresh: apply failed'])
+  assertEquals(r2.namesUpdated, 0)
+})
+
+Deno.test('contact refresh stops when the time budget is nearly used', async () => {
+  const state = { last_synced_at: '2026-12-18T11:00:00Z', backfill_before: null, backfill_done: true }
+  let calls = 0
+  const r = await runSync({
+    client: fakeClient(), ingest: okIngest, state, now, budgetMs: 10_000, historyFloor: floor,
+    contacts: { due: () => Promise.resolve(['a', 'b']), apply: () => (calls++, Promise.resolve(true)) },
+  })
+  assertEquals(calls, 0)
+  assertEquals(r.namesUpdated, 0)
 })

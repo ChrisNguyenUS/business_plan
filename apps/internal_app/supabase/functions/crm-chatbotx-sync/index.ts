@@ -7,6 +7,8 @@ import { InvalidInputError, nextState, runSync, type CheckableSend } from './syn
 import type { SyncState } from './map.ts'
 
 const BUDGET_MS = 110_000
+// ~5 min between runs: every linked contact is re-read about every (links / this) runs.
+const CONTACT_REFRESH_PER_RUN = 40
 
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } })
@@ -72,6 +74,23 @@ Deno.serve(async (req) => {
             return data === true
           },
         },
+        contacts: {
+          due: async () => {
+            const { data, error } = await db
+              .from('crm_channel_links')
+              .select('external_id')
+              .eq('provider', 'chatbotx')
+              .order('name_checked_at', { ascending: true, nullsFirst: true })
+              .limit(CONTACT_REFRESH_PER_RUN)
+            if (error) throw new TransientError(`links ${error.code ?? 'error'}`)
+            return (data ?? []).map((x) => String(x.external_id))
+          },
+          apply: async (c) => {
+            const { data, error } = await db.rpc('crm_refresh_chat_contact', { p: c })
+            if (error) throw new TransientError(`refresh ${error.code ?? 'error'}`)
+            return (data as { changed?: boolean } | null)?.changed === true
+          },
+        },
         historyFloor: Number.isNaN(floor.getTime()) ? new Date('2025-01-01') : floor,
         ingest: async (p) => {
           const { data, error } = await db.rpc('crm_ingest_chat', { p })
@@ -109,6 +128,7 @@ Deno.serve(async (req) => {
       backfill_done: result.backfillDone,
       partial: result.partial,
       send_failed: result.sendFailed,
+      names_updated: result.namesUpdated,
     })
   } finally {
     await db.rpc('crm_chat_sync_release')

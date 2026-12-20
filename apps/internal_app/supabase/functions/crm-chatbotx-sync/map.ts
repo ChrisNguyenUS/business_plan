@@ -78,13 +78,20 @@ export function mapMessage(m: CbxMessage): IngestMessage | null {
 }
 
 export function mapContact(c: CbxContact | null, conv: CbxConversation) {
+  return {
+    ...mapContactFields(String(conv.contactId), c),
+    page_name: clean(conv.contactInboxes?.[0]?.inbox?.name ?? ''),
+  }
+}
+
+/** Name/phone/email of a ChatbotX contact (null = not found: everything empty). */
+export function mapContactFields(externalId: string, c: CbxContact | null) {
   const name = c?.fullName || [c?.firstName, c?.lastName].filter(Boolean).join(' ')
   return {
-    external_id: String(conv.contactId),
+    external_id: externalId,
     name: clean(name ?? ''),
     phone: clean(c?.phoneNumber ?? ''),
     email: clean(c?.email ?? ''),
-    page_name: clean(conv.contactInboxes?.[0]?.inbox?.name ?? ''),
   }
 }
 

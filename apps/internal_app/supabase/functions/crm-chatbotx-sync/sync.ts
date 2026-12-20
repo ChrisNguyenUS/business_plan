@@ -1,10 +1,11 @@
 // Orchestration of one sync run. All I/O is injected so it can be tested.
-import { type ChatbotxClient, type CbxContact, PermanentError, TransientError } from './chatbotx.ts'
+import { type ChatbotxClient, type CbxContact, NotFoundError, PermanentError, TransientError } from './chatbotx.ts'
 import {
   buildPayloads,
   incrementalWindow,
   mapChannel,
   mapContact,
+  mapContactFields,
   mapMessage,
   messageCutoff,
   nextBackfillWindow,
@@ -30,6 +31,7 @@ export interface RunResult {
   backfillBefore: string | null // new value
   partial: boolean
   sendFailed: number // CRM sends marked failed this run
+  namesUpdated: number // CRM prospects whose name/phone/email changed from the contact refresh
 }
 
 /** A CRM send that is old enough that the channel has had its say. */
@@ -44,6 +46,14 @@ export interface SendChecker {
   mark(externalMessageId: string): Promise<boolean>
 }
 
+/** Injected I/O for the contact refresh (select due links + crm_refresh_chat_contact). */
+export interface ContactRefresher {
+  /** ChatbotX contact ids, least recently checked first. */
+  due(): Promise<string[]>
+  apply(c: ContactFields): Promise<boolean> // true = the CRM prospect changed
+}
+export type ContactFields = ReturnType<typeof mapContactFields>
+
 type Conv = Awaited<ReturnType<ChatbotxClient['listConversations']>>['data'][number]
 
 export async function runSync(a: {
@@ -55,6 +65,7 @@ export async function runSync(a: {
   historyFloor: Date
   clock?: () => number
   sends?: SendChecker
+  contacts?: ContactRefresher
 }): Promise<RunResult> {
   const { client, ingest, state, now } = a
   const clock = a.clock ?? Date.now
@@ -62,7 +73,7 @@ export async function runSync(a: {
   const r: RunResult = {
     conversations: 0, inserted: 0, created_prospects: 0, skipped: 0, errors: [],
     incrementalDone: true, incrementalTo: null, backfillDone: state.backfill_done,
-    backfillBefore: state.backfill_before, partial: false, sendFailed: 0,
+    backfillBefore: state.backfill_before, partial: false, sendFailed: 0, namesUpdated: 0,
   }
   const contacts = new Map<string, CbxContact | null>()
   const seen = new Set<string>()
@@ -171,6 +182,7 @@ export async function runSync(a: {
     }
   }
   if (a.sends) await checkSends(a.sends, client, r, deadline, clock)
+  if (a.contacts) await refreshContacts(a.contacts, client, r, deadline, clock)
   return r
 }
 
@@ -222,6 +234,37 @@ async function checkSends(sends: SendChecker, client: ChatbotxClient, r: RunResu
       if (await sends.mark(s.external_message_id)) r.sendFailed++
     } catch {
       r.errors.push('send check: mark failed')
+    }
+  }
+}
+
+/**
+ * A rename in ChatbotX adds no message, so the conversation pass never sees it. Each run re-reads a
+ * few linked contacts (least recently checked first) and hands the name to crm_refresh_chat_contact,
+ * which decides what the CRM may take. A contact ChatbotX no longer has (404) is sent with empty
+ * fields so its check time still moves. Any other error: skip it, the next run tries again.
+ */
+async function refreshContacts(contacts: ContactRefresher, client: ChatbotxClient, r: RunResult, deadline: number, clock: () => number) {
+  let ids: string[]
+  try {
+    ids = await contacts.due()
+  } catch {
+    r.errors.push('contact refresh: list failed')
+    return
+  }
+  for (const id of ids) {
+    if (deadline - clock() < MIN_BUDGET_LEFT_MS) break
+    let c: CbxContact | null
+    try {
+      c = await client.getContact(id)
+    } catch (e) {
+      if (!(e instanceof NotFoundError)) continue
+      c = null
+    }
+    try {
+      if (await contacts.apply(mapContactFields(id, c))) r.namesUpdated++
+    } catch {
+      r.errors.push('contact refresh: apply failed')
     }
   }
 }
