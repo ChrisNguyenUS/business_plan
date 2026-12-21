@@ -6,7 +6,7 @@ import type { LucideIcon } from 'lucide-react'
 import { BriefcaseBusiness as Briefcase, CalendarRange, Check, ChevronDown, Info, Layers, Megaphone, RotateCcw, Search, SlidersHorizontal, UserRound, X } from 'lucide-react'
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet'
 import { TEMP_DOT } from './LastContactCell'
-import { SERVICES, SOURCES, STAGES } from '@/lib/crm/stages'
+import { SERVICES, PICKABLE_SOURCES, STAGES } from '@/lib/crm/stages'
 import { TEMPERATURES } from '@/lib/crm/list'
 import type { Temperature } from '@/lib/crm/last-contact'
 import { memberLabel } from '@/lib/crm/team'
@@ -144,7 +144,7 @@ export function ProspectFilters({ team, q, onQ, onFiltersChange, onClear, anyAct
   const sourceOptions = (
     <>
       <option value="">{vi.list.all}</option>
-      {SOURCES.map((s) => <option key={s} value={s}>{vi.source[s]}</option>)}
+      {PICKABLE_SOURCES.map((s) => <option key={s} value={s}>{vi.source[s]}</option>)}
     </>
   )
   const serviceOptions = (

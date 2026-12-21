@@ -2,7 +2,7 @@
 'use client'
 
 import { BriefcaseBusiness as Briefcase, Megaphone } from 'lucide-react'
-import { SERVICES, SOURCES } from '@/lib/crm/stages'
+import { SERVICES, PICKABLE_SOURCES } from '@/lib/crm/stages'
 import type { Prospect, TeamMember } from '@/lib/crm/types'
 import { Select, TextInput } from '../FormControls'
 import { OwnerControl } from '../OwnerControl'
@@ -31,7 +31,7 @@ export function LeadSourceCard({ prospect: p, team, isAdmin, readOnly }: { prosp
           <EditRow label={vi.form.sourceLong} htmlFor="lead-source" error={s.fieldErrors.source}>
             <Select name="lead-source" error={s.fieldErrors.source} icon={Megaphone} value={s.draft.source} onChange={(e) => s.set('source', e.target.value)} autoFocus>
               <option value="">{vi.form.none}</option>
-              {SOURCES.map((x) => <option key={x} value={x}>{vi.source[x]}</option>)}
+              {PICKABLE_SOURCES.map((x) => <option key={x} value={x}>{vi.source[x]}</option>)}
             </Select>
           </EditRow>
           <EditRow label={vi.form.sourceDetailShort} htmlFor="lead-source_detail" error={s.fieldErrors.source_detail}>

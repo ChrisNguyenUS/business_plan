@@ -18,6 +18,8 @@ export type Channel = (typeof CHANNELS)[number]
 export type Topic = (typeof TOPICS)[number]
 export type LostReason = (typeof LOST_REASONS)[number]
 export type Source = (typeof SOURCES)[number]
+/** Sources staff can pick. 'chatbotx' stays a valid stored value but is no longer offered (owner 2026-12-21: ChatbotX leads = Quảng cáo FB, 056). */
+export const PICKABLE_SOURCES = SOURCES.filter((s) => s !== 'chatbotx')
 export type Service = (typeof SERVICES)[number]
 export type Residence = (typeof RESIDENCES)[number]
 export type Outcome = (typeof OUTCOMES)[number]

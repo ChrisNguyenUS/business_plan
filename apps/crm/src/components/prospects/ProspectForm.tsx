@@ -10,7 +10,7 @@ import { checkDuplicates, createProspect, saveProspect } from '@/actions/prospec
 import { Button } from '@/components/ui/button'
 import { toast } from '@/components/ui/toaster'
 import { AGE_OUT_CHECK_FROM, totalApplicants } from '@/lib/crm/family'
-import { RESIDENCES, SERVICES, SOURCES } from '@/lib/crm/stages'
+import { RESIDENCES, SERVICES, PICKABLE_SOURCES } from '@/lib/crm/stages'
 import type { Prospect, TeamMember } from '@/lib/crm/types'
 import { parseProspectInput } from '@/lib/crm/validate'
 import { vi } from '@/i18n/vi'
@@ -247,7 +247,7 @@ export function ProspectForm({ mode, team, meId, isAdmin, initial, onDone }: { m
           <Field label={vi.form.sourceLong} name="source" error={fe.source}>
             <Select name="source" error={fe.source} icon={Megaphone} defaultValue={v?.source ?? ''}>
               <option value="">{vi.form.none}</option>
-              {SOURCES.map((s) => <option key={s} value={s}>{vi.source[s]}</option>)}
+              {PICKABLE_SOURCES.map((s) => <option key={s} value={s}>{vi.source[s]}</option>)}
             </Select>
           </Field>
           {isAdmin && (
