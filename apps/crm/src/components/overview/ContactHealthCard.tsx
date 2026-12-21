@@ -48,10 +48,13 @@ export function ContactHealthCard({ data, scope }: { data: ContactHealth; scope:
                 </>
               )
               const cls = 'grid min-h-11 grid-cols-[1fr_2.5rem_2.75rem] items-center gap-2 rounded-lg border-b border-neutral-100 px-2 text-sm last:border-0'
-              const chip = b === 'cold' ? 'cold' : b === 'never' ? 'never' : null
+              // Same bands as the list's temperature filter: active = 0–7 days (active + attention), atRisk = 8–10 (cooling).
+              const href = b === 'active' ? listHref({ owner: scope, temp: 'active,attention' })
+                : b === 'atRisk' ? listHref({ owner: scope, temp: 'cooling' })
+                : listHref({ owner: scope, follow: b })
               return (
                 <li key={b}>
-                  {chip ? <Link href={listHref({ owner: scope, follow: chip })} className={`${cls} hover:bg-neutral-50`}>{row}</Link> : <div className={cls}>{row}</div>}
+                  <Link href={href} className={`${cls} hover:bg-neutral-50`}>{row}</Link>
                 </li>
               )
             })}
