@@ -19,7 +19,7 @@ export type { TeamMember }
 export const LIST_CAP = 2000
 
 const PROSPECT_COLUMNS =
-  'id, full_name, phone, email, facebook_name, facebook_url, birth_year, city, state_region, residence, has_spouse, children_ages, children, source, source_detail, stage, appointment_at, lost_reason, lost_note, owner_id, notes, next_follow_up_on, next_follow_up_at, notes_updated_at, notes_updated_by, last_contacted_at, last_attempt_at, last_inbound_at, last_outbound_at, last_human_reply_at, stage_changed_at, converted_client_id, converted_eb3_case_id, created_at'
+  'id, full_name, phone, email, facebook_name, facebook_url, birth_year, city, state_region, residence, has_spouse, children_ages, children, source, source_detail, service, stage, appointment_at, lost_reason, lost_note, owner_id, notes, next_follow_up_on, next_follow_up_at, notes_updated_at, notes_updated_by, last_contacted_at, last_attempt_at, last_inbound_at, last_outbound_at, last_human_reply_at, stage_changed_at, converted_client_id, converted_eb3_case_id, created_at'
 
 export async function getTeam(client: SupabaseClient): Promise<TeamMember[]> {
   const { data, error } = await client.rpc('crm_team')
