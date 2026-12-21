@@ -5,12 +5,12 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect, useRef, useState, useTransition } from 'react'
 import type { LucideIcon } from 'lucide-react'
-import { CircleAlert, Globe, Link2, LoaderCircle, Mail, MapPin, Megaphone, NotebookPen, Phone, Plus, Trash2, UserRound, Users } from 'lucide-react'
+import { BriefcaseBusiness as Briefcase, CircleAlert, Globe, Link2, LoaderCircle, Mail, MapPin, Megaphone, NotebookPen, Phone, Plus, Trash2, UserRound, Users } from 'lucide-react'
 import { checkDuplicates, createProspect, saveProspect } from '@/actions/prospects'
 import { Button } from '@/components/ui/button'
 import { toast } from '@/components/ui/toaster'
 import { AGE_OUT_CHECK_FROM, totalApplicants } from '@/lib/crm/family'
-import { RESIDENCES, SOURCES } from '@/lib/crm/stages'
+import { RESIDENCES, SERVICES, SOURCES } from '@/lib/crm/stages'
 import type { Prospect, TeamMember } from '@/lib/crm/types'
 import { parseProspectInput } from '@/lib/crm/validate'
 import { vi } from '@/i18n/vi'
@@ -250,6 +250,13 @@ export function ProspectForm({ mode, team, meId, isAdmin, initial, onDone }: { m
               {SOURCES.map((s) => <option key={s} value={s}>{vi.source[s]}</option>)}
             </Select>
           </Field>
+          {isAdmin && (
+            <Field label={vi.form.serviceLong} name="service" error={fe.service}>
+              <Select name="service" error={fe.service} icon={Briefcase} defaultValue={v?.service ?? 'eb3'}>
+                {SERVICES.map((s) => <option key={s} value={s}>{vi.service[s]}</option>)}
+              </Select>
+            </Field>
+          )}
           <Field label={vi.form.sourceDetailShort} name="source_detail" error={fe.source_detail}>
             <TextInput name="source_detail" error={fe.source_detail} maxLength={200} placeholder={vi.form.phSourceDetail} defaultValue={v?.source_detail ?? ''} />
           </Field>

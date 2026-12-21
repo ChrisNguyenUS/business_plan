@@ -3,7 +3,7 @@
 // field, in Vietnamese, before the database has to refuse anything.
 import { vi } from '@/i18n/vi'
 import { chicagoDay, dayOfDate } from '@/lib/followup/status'
-import { isChannel, isLostReason, isOutcome, isResidence, isSource, isTopic, type Topic } from './stages'
+import { isChannel, isLostReason, isOutcome, isResidence, isService, isSource, isTopic, type Topic } from './stages'
 import type { ChildEntry, ConvertInput, DependentInput, InteractionInput, ProspectInput, ProspectSection, ProspectSectionPatch, Result, StageChange } from './types'
 
 export type FormLike = Record<string, unknown>
@@ -91,6 +91,9 @@ export function parseProspectInput(raw: FormLike): Result<ProspectInput> {
   if (residence !== null && !isResidence(residence)) e.residence = vi.errors.invalid
   const source = text(raw.source)
   if (source !== null && !isSource(source)) e.source = vi.errors.invalid
+  // 055: only sent by the admin form; absent = undefined, so the column is never written as null.
+  const serviceText = text(raw.service)
+  if (serviceText !== null && !isService(serviceText)) e.service = vi.errors.invalid
   const owner_id = text(raw.owner_id)
   if (owner_id !== null && !isUuid(owner_id)) e.owner_id = vi.errors.invalid
 
@@ -117,6 +120,8 @@ export function parseProspectInput(raw: FormLike): Result<ProspectInput> {
     children_ages: children_ages ?? [],
     source: source as ProspectInput['source'],
     source_detail: limited(e, 'source_detail', text(raw.source_detail), 200),
+    // 055: absent = undefined (dropped by the client), never written as null.
+    ...(serviceText !== null && isService(serviceText) ? { service: serviceText } : {}),
     owner_id,
     notes: limited(e, 'notes', text(raw.notes), 10000),
   }
@@ -163,7 +168,7 @@ export function parseChildren(v: unknown, today: string): Result<ChildEntry[]> {
 
 const SECTION_FIELDS = {
   contact: ['full_name', 'phone', 'email', 'facebook_name', 'facebook_url'],
-  source: ['source', 'source_detail'],
+  source: ['source', 'source_detail', 'service'],
   family: ['birth_year', 'residence', 'city', 'state_region', 'has_spouse'],
 } as const satisfies Record<ProspectSection, readonly (keyof ProspectInput)[]>
 

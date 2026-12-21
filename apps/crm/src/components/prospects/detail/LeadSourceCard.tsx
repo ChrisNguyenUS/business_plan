@@ -1,18 +1,19 @@
 // apps/crm/src/components/prospects/detail/LeadSourceCard.tsx
 'use client'
 
-import { Megaphone } from 'lucide-react'
-import { SOURCES } from '@/lib/crm/stages'
+import { BriefcaseBusiness as Briefcase, Megaphone } from 'lucide-react'
+import { SERVICES, SOURCES } from '@/lib/crm/stages'
 import type { Prospect, TeamMember } from '@/lib/crm/types'
 import { Select, TextInput } from '../FormControls'
 import { OwnerControl } from '../OwnerControl'
 import { EditRow, FormError, InfoRow, InlineEditActions, SectionCard, useSectionEdit } from './InlineEdit'
 import { vi } from '@/i18n/vi'
 
-type Draft = { source: string; source_detail: string }
+type Draft = { source: string; source_detail: string; service: string }
 
-const fromProspect = (p: Prospect): Draft => ({ source: p.source ?? '', source_detail: p.source_detail ?? '' })
-const toForm = (d: Draft) => ({ source: d.source, source_detail: d.source_detail.trim() })
+const fromProspect = (p: Prospect): Draft => ({ source: p.source ?? '', source_detail: p.source_detail ?? '', service: p.service })
+// service: staff never edit it, so it goes back unchanged (the DB trigger only refuses a change).
+const toForm = (d: Draft) => ({ source: d.source, source_detail: d.source_detail.trim(), service: d.service })
 
 /**
  * Section B — inline edit of Nguồn + Chi tiết nguồn. Sale phụ trách is not part
@@ -36,6 +37,13 @@ export function LeadSourceCard({ prospect: p, team, isAdmin, readOnly }: { prosp
           <EditRow label={vi.form.sourceDetailShort} htmlFor="lead-source_detail" error={s.fieldErrors.source_detail}>
             <TextInput name="lead-source_detail" error={s.fieldErrors.source_detail} maxLength={200} placeholder={vi.form.phSourceDetail} value={s.draft.source_detail} onChange={(e) => s.set('source_detail', e.target.value)} />
           </EditRow>
+          {isAdmin && (
+            <EditRow label={vi.form.serviceLong} htmlFor="lead-service" error={s.fieldErrors.service}>
+              <Select name="lead-service" error={s.fieldErrors.service} icon={Briefcase} value={s.draft.service} onChange={(e) => s.set('service', e.target.value)}>
+                {SERVICES.map((x) => <option key={x} value={x}>{vi.service[x]}</option>)}
+              </Select>
+            </EditRow>
+          )}
           <div className="grid gap-1.5 py-1.5 text-sm @md:grid-cols-[8.5rem_minmax(0,1fr)] @md:items-center @md:gap-3">
             <span className="text-neutral-600">{vi.inline.owner}</span>
             {owner}
@@ -55,6 +63,7 @@ export function LeadSourceCard({ prospect: p, team, isAdmin, readOnly }: { prosp
           value={p.source && <span className="inline-flex rounded-md bg-brand-50 px-2 py-0.5 text-[13px] font-medium text-brand-700">{vi.source[p.source]}</span>}
         />
         <InfoRow label={vi.form.sourceDetailShort} value={p.source_detail} />
+        {isAdmin && <InfoRow label={vi.form.serviceLong} value={vi.service[p.service]} />}
         <div className="grid min-h-11 grid-cols-[8.5rem_minmax(0,1fr)] items-center gap-3 py-1 text-sm">
           <dt className="text-neutral-500">{vi.inline.owner}</dt>
           <dd className="min-w-0">{owner}</dd>

@@ -3,17 +3,17 @@
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useState, useTransition } from 'react'
 import type { LucideIcon } from 'lucide-react'
-import { CalendarRange, Check, ChevronDown, Info, Layers, Megaphone, RotateCcw, Search, SlidersHorizontal, UserRound, X } from 'lucide-react'
+import { BriefcaseBusiness as Briefcase, CalendarRange, Check, ChevronDown, Info, Layers, Megaphone, RotateCcw, Search, SlidersHorizontal, UserRound, X } from 'lucide-react'
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet'
 import { TEMP_DOT } from './LastContactCell'
-import { SOURCES, STAGES } from '@/lib/crm/stages'
+import { SERVICES, SOURCES, STAGES } from '@/lib/crm/stages'
 import { TEMPERATURES } from '@/lib/crm/list'
 import type { Temperature } from '@/lib/crm/last-contact'
 import { memberLabel } from '@/lib/crm/team'
 import type { TeamMember } from '@/lib/crm/types'
 import { vi } from '@/i18n/vi'
 
-const URL_KEYS = ['stage', 'source', 'owner', 'from'] as const
+const URL_KEYS = ['stage', 'source', 'service', 'owner', 'from'] as const
 
 function FilterSelect({ id, label, icon: Icon, value, onChange, children, big = false }: { id: string; label: string; icon: LucideIcon; value: string; onChange: (v: string) => void; children: React.ReactNode; big?: boolean }) {
   return (
@@ -61,7 +61,7 @@ function TempChips({ value, onChange, big = false }: { value: readonly Temperatu
   )
 }
 
-type Draft = { stage: string; source: string; owner: string; temps: Temperature[] }
+type Draft = { stage: string; source: string; service: string; owner: string; temps: Temperature[] }
 
 /**
  * Search (browser only, never in the URL) + stage / source / owner (keys and uuids in the URL) + lead temperature.
@@ -69,22 +69,23 @@ type Draft = { stage: string; source: string; owner: string; temps: Temperature[
  * Wider screens: the filter card as before. Both read and write the same URL / state, so switching keeps them.
  * `defaultOwner` = what no `owner` in the URL means (sales: 'me'); "Tất cả" is then written as owner=all.
  */
-export function ProspectFilters({ team, q, onQ, onFiltersChange, onClear, anyActive, defaultOwner, temps, onTemps }: {
+export function ProspectFilters({ team, q, onQ, onFiltersChange, onClear, anyActive, defaultOwner, temps, onTemps, isAdmin }: {
   team: TeamMember[]; q: string; onQ: (q: string) => void; onFiltersChange: () => void; onClear: () => void; anyActive: boolean
-  defaultOwner: 'me' | null; temps: Temperature[]; onTemps: (t: Temperature[]) => void
+  defaultOwner: 'me' | null; temps: Temperature[]; onTemps: (t: Temperature[]) => void; isAdmin: boolean
 }) {
   const router = useRouter()
   const sp = useSearchParams()
   const [, startTransition] = useTransition()
   const [open, setOpen] = useState(false)
-  const [draft, setDraft] = useState<Draft>({ stage: '', source: '', owner: '', temps: [] })
+  const [draft, setDraft] = useState<Draft>({ stage: '', source: '', service: '', owner: '', temps: [] })
 
   const from = sp.get('from')
   const to = sp.get('to')
   const dmy = (iso: string) => iso.split('-').reverse().join('/')
   const allOwners = defaultOwner ? 'all' : ''
-  const current: Draft = { stage: sp.get('stage') ?? '', source: sp.get('source') ?? '', owner: sp.get('owner') ?? defaultOwner ?? '', temps }
-  const countOf = (d: Draft) => [d.stage, d.source, d.owner && d.owner !== 'all' ? d.owner : '', d.temps.length ? 'temp' : ''].filter(Boolean).length + (from ? 1 : 0)
+  // Staff never get a service filter: the page pins them to EB-3 whatever the URL says.
+  const current: Draft = { stage: sp.get('stage') ?? '', source: sp.get('source') ?? '', service: isAdmin ? sp.get('service') ?? '' : '', owner: sp.get('owner') ?? defaultOwner ?? '', temps }
+  const countOf = (d: Draft) => [d.stage, d.source, d.service, d.owner && d.owner !== 'all' ? d.owner : '', d.temps.length ? 'temp' : ''].filter(Boolean).length + (from ? 1 : 0)
   const active = countOf(current)
 
   /** The temperature list lives in the browser too; written here so a router.replace never drops it. */
@@ -116,7 +117,7 @@ export function ProspectFilters({ team, q, onQ, onFiltersChange, onClear, anyAct
 
   function apply() {
     const next = new URLSearchParams(sp.toString())
-    for (const k of ['stage', 'source', 'owner'] as const) {
+    for (const k of ['stage', 'source', 'service', 'owner'] as const) {
       const v = draft[k]
       if (v && !(k === 'owner' && v === (defaultOwner ?? ''))) next.set(k, v)
       else next.delete(k)
@@ -144,6 +145,12 @@ export function ProspectFilters({ team, q, onQ, onFiltersChange, onClear, anyAct
     <>
       <option value="">{vi.list.all}</option>
       {SOURCES.map((s) => <option key={s} value={s}>{vi.source[s]}</option>)}
+    </>
+  )
+  const serviceOptions = (
+    <>
+      <option value="">{vi.list.all}</option>
+      {SERVICES.map((s) => <option key={s} value={s}>{vi.service[s]}</option>)}
     </>
   )
 
@@ -188,6 +195,7 @@ export function ProspectFilters({ team, q, onQ, onFiltersChange, onClear, anyAct
           <div className="flex flex-col gap-4 overflow-y-auto px-5 pb-4">
             <FilterSelect big id="s-stage" label={vi.list.stageFilter} icon={Layers} value={draft.stage} onChange={(v) => setDraft({ ...draft, stage: v })}>{stageOptions}</FilterSelect>
             <FilterSelect big id="s-source" label={vi.list.sourceFilter} icon={Megaphone} value={draft.source} onChange={(v) => setDraft({ ...draft, source: v })}>{sourceOptions}</FilterSelect>
+            {isAdmin && <FilterSelect big id="s-service" label={vi.list.serviceFilter} icon={Briefcase} value={draft.service} onChange={(v) => setDraft({ ...draft, service: v })}>{serviceOptions}</FilterSelect>}
             <FilterSelect big id="s-owner" label={vi.list.owner} icon={UserRound} value={draft.owner} onChange={(v) => setDraft({ ...draft, owner: v })}>{ownerOptions}</FilterSelect>
             <div className="flex flex-col gap-2">
               <span className="flex items-center gap-1.5 text-sm font-medium text-neutral-800">
@@ -201,7 +209,7 @@ export function ProspectFilters({ team, q, onQ, onFiltersChange, onClear, anyAct
           <div className="grid grid-cols-[2fr_3fr] gap-3 border-t border-neutral-100 bg-white px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3">
             <button
               type="button"
-              onClick={() => setDraft({ stage: '', source: '', owner: defaultOwner ?? '', temps: [] })}
+              onClick={() => setDraft({ stage: '', source: '', service: '', owner: defaultOwner ?? '', temps: [] })}
               className="flex min-h-12 items-center justify-center rounded-[10px] border border-neutral-200 bg-white text-sm font-medium text-neutral-800 active:bg-neutral-50"
             >
               {vi.list.clearAll}
@@ -216,9 +224,10 @@ export function ProspectFilters({ team, q, onQ, onFiltersChange, onClear, anyAct
       {/* Desktop */}
       <div className="hidden flex-col gap-3 rounded-xl border border-neutral-200 bg-white p-4 shadow-[0_1px_2px_rgb(0_0_0/0.03)] lg:flex">
         {search}
-        <div className="grid grid-cols-[1fr_1fr_1fr_auto] items-end gap-3">
+        <div className={`grid items-end gap-3 ${isAdmin ? 'grid-cols-[1fr_1fr_1fr_1fr_auto]' : 'grid-cols-[1fr_1fr_1fr_auto]'}`}>
           <FilterSelect id="f-stage" label={vi.list.stageFilter} icon={Layers} value={current.stage} onChange={(v) => set('stage', v)}>{stageOptions}</FilterSelect>
           <FilterSelect id="f-source" label={vi.list.sourceFilter} icon={Megaphone} value={current.source} onChange={(v) => set('source', v)}>{sourceOptions}</FilterSelect>
+          {isAdmin && <FilterSelect id="f-service" label={vi.list.serviceFilter} icon={Briefcase} value={current.service} onChange={(v) => set('service', v)}>{serviceOptions}</FilterSelect>}
           <FilterSelect id="f-owner" label={vi.list.owner} icon={UserRound} value={current.owner} onChange={(v) => set('owner', v === (defaultOwner ?? '') ? '' : v)}>{ownerOptions}</FilterSelect>
           <button
             type="button"

@@ -2,7 +2,7 @@
 import { isFollowFilter, type FollowCategory, type FollowFilter } from '@/lib/followup/view'
 import { normalizePhone } from './phone'
 import { isoToDay, zoneDay } from './tz'
-import { isOpenStage, isSource, isStage, type Source, type Stage } from './stages'
+import { isOpenStage, isService, isSource, isStage, type Service, type Source, type Stage } from './stages'
 import type { Temperature } from './last-contact'
 import type { Prospect } from './types'
 import { isUuid } from './validate'
@@ -14,6 +14,8 @@ export type ListFilters = {
   /** Status chip (follow-up status, or 'cold' = Lead nguội). Applied in the browser, next to the counts. */
   follow: ListChip | null
   source: Source | null
+  /** 055. Admin picks it; staff always get 'eb3' from the page (see app/(crm)/prospects/page.tsx). */
+  service?: Service | null
   /** Created between these calendar days (inclusive, viewer zone): links from "Tổng quan". */
   created: { from: string; to: string } | null
 }
@@ -36,7 +38,7 @@ const one = (v: string | string[] | undefined) => (typeof v === 'string' ? v : u
  * there, and up to LIST_CAP customers travel in one page.
  */
 export const LIST_PROSPECT_KEYS = [
-  'id', 'full_name', 'phone', 'email', 'facebook_name', 'facebook_url', 'source', 'stage', 'appointment_at', 'lost_reason',
+  'id', 'full_name', 'phone', 'email', 'facebook_name', 'facebook_url', 'source', 'service', 'stage', 'appointment_at', 'lost_reason',
   'owner_id', 'next_follow_up_on', 'next_follow_up_at', 'last_contacted_at', 'last_attempt_at', 'last_inbound_at', 'stage_changed_at', 'created_at',
 ] as const satisfies readonly (keyof Prospect)[]
 
@@ -61,6 +63,7 @@ export function parseListFilters(sp: Record<string, string | string[] | undefine
     owner: owner === 'me' || owner === 'none' || (owner && isUuid(owner)) ? owner : null,
     follow: isListChip(follow) ? follow : null,
     source: isSource(one(sp.source)) ? (one(sp.source) as Source) : null,
+    service: isService(one(sp.service)) ? (one(sp.service) as Service) : null,
     created: createdRange(one(sp.from), one(sp.to)),
   }
 }
@@ -87,6 +90,7 @@ export function filterProspects(rows: Prospect[], f: ListFilters, meId: string |
   return rows.filter((p) => {
     if (f.stage ? p.stage !== f.stage : !isOpenStage(p.stage)) return false
     if (f.source && p.source !== f.source) return false
+    if (f.service && p.service !== f.service) return false
     if (f.owner === 'me' && p.owner_id !== meId) return false
     if (f.owner === 'none' && p.owner_id !== null) return false
     if (f.owner && f.owner !== 'me' && f.owner !== 'none' && p.owner_id !== f.owner) return false

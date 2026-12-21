@@ -14,7 +14,10 @@ export default async function ProspectsPage({ searchParams }: { searchParams: Pr
   const [{ rows: all, truncated }, team, me] = await Promise.all([listProspects(client), currentTeam(), currentMe()])
   // Sales staff land on their own customers; "Tất cả" in the owner filter (owner=all) shows everyone.
   const defaultOwner = me?.role === 'sales' ? 'me' : null
-  const filters = parseListFilters(await searchParams, defaultOwner)
+  const isAdmin = me?.role === 'admin'
+  const parsed = parseListFilters(await searchParams, defaultOwner)
+  // Service (055): staff always see EB-3 customers; only admin sees the service filter and every service.
+  const filters = { ...parsed, service: isAdmin ? parsed.service : 'eb3' as const }
   const rows = filterProspects(all, filters, me?.id ?? null, me?.timezone).map(toListProspect)
 
   return (
@@ -30,7 +33,7 @@ export default async function ProspectsPage({ searchParams }: { searchParams: Pr
       </div>
       {truncated && <p className="rounded-[10px] bg-amber-50 p-3 text-sm text-amber-900">{vi.list.truncated}</p>}
       <Suspense>
-        <ProspectList rows={rows} names={teamNames(team)} team={team} nowIso={new Date().toISOString()} initialFollow={filters.follow} defaultOwner={defaultOwner} />
+        <ProspectList rows={rows} names={teamNames(team)} team={team} nowIso={new Date().toISOString()} initialFollow={filters.follow} defaultOwner={defaultOwner} isAdmin={isAdmin} />
       </Suspense>
     </div>
   )

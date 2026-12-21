@@ -8,9 +8,13 @@ const TZ = 'America/Chicago'
 describe('parseListFilters', () => {
   it('keeps only known keys and uuids, and never reads search text from the URL', () => {
     expect(parseListFilters({ stage: 'hot', owner: 'me', follow: 'overdue', source: 'tiktok', q: '7135550100' }))
-      .toEqual({ stage: 'hot', owner: 'me', follow: 'overdue', source: 'tiktok', created: null })
-    expect(parseListFilters({ stage: 'x', owner: 'not-a-uuid', follow: 'blue', source: ['a', 'b'] }))
-      .toEqual({ stage: null, owner: null, follow: null, source: null, created: null })
+      .toEqual({ stage: 'hot', owner: 'me', follow: 'overdue', source: 'tiktok', service: null, created: null })
+    expect(parseListFilters({ stage: 'x', owner: 'not-a-uuid', follow: 'blue', source: ['a', 'b'], service: 'nope' }))
+      .toEqual({ stage: null, owner: null, follow: null, source: null, service: null, created: null })
+  })
+  it('reads the service filter (055) only when it is a known service', () => {
+    expect(parseListFilters({ service: 'bao_lanh' }).service).toBe('bao_lanh')
+    expect(parseListFilters({ service: 'eb4' }).service).toBeNull()
   })
   it('maps old ?color= links onto the status chips', () => {
     expect(parseListFilters({ color: 'red' }).follow).toBe('overdue')

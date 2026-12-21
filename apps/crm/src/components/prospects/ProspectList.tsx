@@ -36,10 +36,10 @@ const SORTS: ListSort[] = ['urgency', 'oldest', 'newest', 'name', 'created']
  * Rows arrive filtered by stage / source / owner (server). Here: search (never leaves the browser),
  * the follow-up chip with its counts, urgency order and pages.
  */
-export function ProspectList({ rows, names, team, nowIso, initialFollow, defaultOwner }: { rows: ListProspect[]; names: Record<string, string>; team: TeamMember[]; nowIso: string; initialFollow: ListChip | null; defaultOwner: 'me' | null }) {
+export function ProspectList({ rows, names, team, nowIso, initialFollow, defaultOwner, isAdmin }: { rows: ListProspect[]; names: Record<string, string>; team: TeamMember[]; nowIso: string; initialFollow: ListChip | null; defaultOwner: 'me' | null; isAdmin: boolean }) {
   const tz = useTimeZone()
   const sp = useSearchParams()
-  const urlFiltered = ['stage', 'source', 'owner', 'from'].some((k) => sp.get(k))
+  const urlFiltered = ['stage', 'source', 'service', 'owner', 'from'].some((k) => sp.get(k))
   const [q, setQ] = useState('')
   const [follow, setFollow] = useState<ListChip | null>(initialFollow)
   const [temps, setTemps] = useState<Temperature[]>(() => parseTemps(sp.get('temp')))
@@ -181,6 +181,7 @@ export function ProspectList({ rows, names, team, nowIso, initialFollow, default
         onClear={() => { setQ(''); pickFollow(null) }}
         anyActive={q !== '' || follow !== null || urlFiltered}
         defaultOwner={defaultOwner}
+        isAdmin={isAdmin}
         temps={temps}
         onTemps={pickTemps}
       />

@@ -1,5 +1,5 @@
 // apps/crm/src/lib/crm/types.ts
-import type { Channel, FollowUpStatus, LostReason, Outcome, Residence, Source, Stage, TimeZone, Topic } from './stages'
+import type { Channel, FollowUpStatus, LostReason, Outcome, Residence, Service, Source, Stage, TimeZone, Topic } from './stages'
 
 export type Result<T> =
   | { ok: true; value: T }
@@ -25,6 +25,8 @@ export type ProspectInput = {
   children_ages: number[]
   source: Source | null
   source_detail: string | null
+  /** 055. Admin only: undefined = leave the column alone (the DB default is 'eb3'). */
+  service?: Service
   owner_id: string | null
   notes: string | null
 }
@@ -42,6 +44,7 @@ export type ProspectSectionPatch = Partial<Omit<ProspectInput, 'owner_id' | 'not
 export type ProspectEdit = { id: string; prospect_id: string; changes: { field: string; from: unknown; to: unknown }[]; author_id: string | null; created_at: string }
 
 export type Prospect = ProspectInput & {
+  service: Service
   children: ChildEntry[]
   id: string
   stage: Stage
