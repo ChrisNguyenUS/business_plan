@@ -29,7 +29,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
   const events = data.events.filter((e) => ids.has(e.prospect_id))
   const talks = scope === null ? data.interactions : data.interactions.filter((i) => i.author_id === scope)
   const chat = chatReport(msgs.rows, range.start, range.end, scope)
-  const newFromChat = cohort.filter((p) => p.source === 'chatbotx').length
+  const newFromChat = cohort.filter((p) => p.source === 'fb_ads').length
   const staffOptions = [
     { value: '', label: vi.overview.allStaff },
     ...(isAdmin ? team.map((m) => ({ value: m.id, label: memberLabel(m) })) : me ? [{ value: me.id, label: vi.overview.meOnly }] : []),
