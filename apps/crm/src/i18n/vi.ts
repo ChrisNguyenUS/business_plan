@@ -159,7 +159,7 @@ export const vi = {
     column: 'Lần liên hệ cuối', short: 'Liên hệ cuối:',
     level: { active: 'Mới liên hệ', attention: 'Cần chú ý', cooling: 'Sắp nguội', cold: 'Lead nguội', never: 'Chưa liên hệ' },
     range: { active: '0–3 ngày', attention: '4–7 ngày', cooling: '8–10 ngày', cold: '> 10 ngày', never: 'Chưa từng' },
-    legendTitle: 'Mức độ liên hệ', legendHint: 'Tính theo số ngày từ lần liên hệ cuối.', legendToggle: 'Xem giải thích màu mức độ liên hệ',
+    legendTitle: 'Mức độ liên hệ', legendHint: 'Tính theo số ngày từ lần gọi điện cuối, kể cả khi khách không nghe máy. Tin nhắn không tính.', legendToggle: 'Xem giải thích màu mức độ liên hệ',
     badge: (days: number | null) => (days === null ? 'Chưa liên hệ lần nào' : days === 0 ? 'Liên hệ hôm nay' : `${days} ngày chưa liên hệ`),
     coldChip: 'Lead nguội', neverChip: 'Chưa từng liên hệ',
     sortLabel: 'Sắp xếp',

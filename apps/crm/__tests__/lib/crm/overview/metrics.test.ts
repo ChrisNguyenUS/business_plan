@@ -10,7 +10,7 @@ const month = parseRange({}, NOW, TZ) // Dec 1–16, previous = Nov 15–30
 let n = 0
 const p = (over: Partial<StatProspect>): StatProspect => ({
   id: `p${++n}`, full_name: `Khách ${n}`, phone: null, stage: 'consulting', source: null, owner_id: A, created_at: '2026-12-05T15:00:00Z',
-  created_by: A, converted_eb3_case_id: null, appointment_at: null, next_follow_up_on: null, next_follow_up_at: null, last_contacted_at: '2026-12-15T15:00:00Z',
+  created_by: A, converted_eb3_case_id: null, appointment_at: null, next_follow_up_on: null, next_follow_up_at: null, last_contacted_at: null, last_called_at: '2026-12-15T15:00:00Z',
   ...over,
 })
 
@@ -39,7 +39,7 @@ describe('overviewKpis', () => {
     expect(k.cold).toBe(0)
   })
   it('cold leads: open customers with a contact over 10 days ago, never-contacted not included', () => {
-    const cold = [p({ last_contacted_at: '2026-12-01T15:00:00Z' }), p({ last_contacted_at: null }), p({ stage: 'lost', last_contacted_at: '2026-11-01T15:00:00Z' })]
+    const cold = [p({ last_called_at: '2026-12-01T15:00:00Z' }), p({ last_called_at: null }), p({ stage: 'lost', last_called_at: '2026-11-01T15:00:00Z' })]
     expect(overviewKpis(cold, month, null, [], NOW, TZ).cold).toBe(1)
   })
   it('has no comparison when the CRM has no data that far back', () => {
@@ -140,13 +140,13 @@ describe('contact health and the attention list', () => {
     expect([null, 0, 7, 8, 10, 11].map(contactBand)).toEqual(['never', 'active', 'active', 'atRisk', 'atRisk', 'cold'])
   })
   const rows = [
-    p({ last_contacted_at: '2026-12-15T15:00:00Z' }), // 1 day
-    p({ last_contacted_at: '2026-12-07T15:00:00Z' }), // 9 days
-    p({ last_contacted_at: '2026-11-20T15:00:00Z', next_follow_up_at: '2026-12-20T15:00:00Z' }), // cold, call booked
-    p({ last_contacted_at: '2026-12-01T15:00:00Z', owner_id: B }), // cold, other owner
-    p({ last_contacted_at: null, created_at: '2026-12-10T15:00:00Z' }),
-    p({ last_contacted_at: null, created_at: '2026-12-02T15:00:00Z' }),
-    p({ stage: 'signed', last_contacted_at: '2026-10-01T15:00:00Z' }), // closed: never counted
+    p({ last_called_at: '2026-12-15T15:00:00Z' }), // 1 day
+    p({ last_called_at: '2026-12-07T15:00:00Z' }), // 9 days
+    p({ last_called_at: '2026-11-20T15:00:00Z', next_follow_up_at: '2026-12-20T15:00:00Z' }), // cold, call booked
+    p({ last_called_at: '2026-12-01T15:00:00Z', owner_id: B }), // cold, other owner
+    p({ last_called_at: null, created_at: '2026-12-10T15:00:00Z' }),
+    p({ last_called_at: null, created_at: '2026-12-02T15:00:00Z' }),
+    p({ stage: 'signed', last_called_at: '2026-10-01T15:00:00Z' }), // closed: never counted
   ]
   it('puts each open customer in one group; percentages add up', () => {
     expect(contactHealth(rows, null, NOW, TZ)).toEqual({ active: 1, atRisk: 1, cold: 2, never: 2, total: 6 })

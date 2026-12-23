@@ -10,7 +10,8 @@ export type FollowReason =
 export type FollowUp = { level: FollowLevel; days: number | null; reason: FollowReason }
 export type FollowUpInput = {
   stage: Stage
-  last_contacted_at: string | null
+  last_contacted_at: string | null // really talked: closes a past appointment
+  last_called_at: string | null // 057: last call, answered or not: what the stale days count from
   created_at: string
   appointment_at: string | null
   next_follow_up_on: string | null
@@ -39,7 +40,7 @@ export function followUpStatus(p: FollowUpInput, now: Date, tz = 'America/Chicag
   if (p.stage === 'signed' || p.stage === 'lost') return { level: 'none', days: null, reason: 'closed' }
 
   const today = zoneDay(now, tz)
-  const since = p.last_contacted_at ?? p.created_at
+  const since = p.last_called_at ?? p.created_at
   const days = Math.max(0, today - zoneDay(new Date(since), tz))
 
   if (p.stage === 'appointment' && p.appointment_at) {

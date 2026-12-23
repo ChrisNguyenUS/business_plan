@@ -54,8 +54,8 @@ export function ProspectList({ rows, names, team, nowIso, initialFollow, default
       const view = followUpView(p, now, tz)
       return {
         p, view, owner: nameOf(names, p.owner_id), category: view.category, days: view.follow.days,
-        last: lastContactView(p.last_contacted_at, now, tz), cold: isColdLead(p, now, tz),
-        never: p.last_contacted_at === null && view.category !== 'closed',
+        last: lastContactView(p.last_called_at, now, tz), cold: isColdLead(p, now, tz),
+        never: p.last_called_at === null && view.category !== 'closed',
       }
     })
     if (sort === 'oldest') return built.sort((a, b) => byOldestContact(a.p, b.p))

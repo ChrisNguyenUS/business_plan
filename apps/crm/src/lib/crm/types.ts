@@ -56,6 +56,7 @@ export type Prospect = ProspectInput & {
   notes_updated_at?: string | null
   notes_updated_by?: string | null
   last_contacted_at: string | null // newest outcome = reached
+  last_called_at: string | null // 057: newest call, answered or not
   last_attempt_at: string | null // newest of any outcome
   last_inbound_at: string | null
   last_outbound_at?: string | null // 046: newest message we or the bot sent

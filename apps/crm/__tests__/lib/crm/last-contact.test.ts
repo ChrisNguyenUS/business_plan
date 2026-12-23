@@ -37,22 +37,22 @@ describe('isColdLead', () => {
   const now = new Date('2026-12-15T18:00:00Z')
   const tz = 'America/Chicago'
   it('is true only for open leads with a contact over 10 days ago', () => {
-    expect(isColdLead({ stage: 'consulting', last_contacted_at: '2026-12-04T16:00:00Z' }, now, tz)).toBe(true)
-    expect(isColdLead({ stage: 'consulting', last_contacted_at: '2026-12-05T16:00:00Z' }, now, tz)).toBe(false)
+    expect(isColdLead({ stage: 'consulting', last_called_at: '2026-12-04T16:00:00Z' }, now, tz)).toBe(true)
+    expect(isColdLead({ stage: 'consulting', last_called_at: '2026-12-05T16:00:00Z' }, now, tz)).toBe(false)
   })
   it('leaves out never-contacted and closed customers', () => {
-    expect(isColdLead({ stage: 'new', last_contacted_at: null }, now, tz)).toBe(false)
-    expect(isColdLead({ stage: 'lost', last_contacted_at: '2026-10-01T16:00:00Z' }, now, tz)).toBe(false)
-    expect(isColdLead({ stage: 'signed', last_contacted_at: '2026-10-01T16:00:00Z' }, now, tz)).toBe(false)
+    expect(isColdLead({ stage: 'new', last_called_at: null }, now, tz)).toBe(false)
+    expect(isColdLead({ stage: 'lost', last_called_at: '2026-10-01T16:00:00Z' }, now, tz)).toBe(false)
+    expect(isColdLead({ stage: 'signed', last_called_at: '2026-10-01T16:00:00Z' }, now, tz)).toBe(false)
   })
 })
 
 describe('byOldestContact', () => {
   it('puts never-contacted first, then oldest contact', () => {
     const rows = [
-      { id: 'b', last_contacted_at: '2026-12-10T00:00:00Z' },
-      { id: 'n', last_contacted_at: null },
-      { id: 'a', last_contacted_at: '2026-11-01T00:00:00Z' },
+      { id: 'b', last_called_at: '2026-12-10T00:00:00Z' },
+      { id: 'n', last_called_at: null },
+      { id: 'a', last_called_at: '2026-11-01T00:00:00Z' },
     ]
     expect([...rows].sort(byOldestContact).map((r) => r.id)).toEqual(['n', 'a', 'b'])
   })
@@ -61,10 +61,10 @@ describe('byOldestContact', () => {
 describe('byNewestContact', () => {
   it('puts the most recent contact first, never-contacted last', () => {
     const rows = [
-      { id: 'a', last_contacted_at: '2026-11-01T00:00:00Z' },
-      { id: 'n', last_contacted_at: null },
-      { id: 't', last_contacted_at: '2026-12-18T15:00:00Z' },
-      { id: 'b', last_contacted_at: '2026-12-10T00:00:00Z' },
+      { id: 'a', last_called_at: '2026-11-01T00:00:00Z' },
+      { id: 'n', last_called_at: null },
+      { id: 't', last_called_at: '2026-12-18T15:00:00Z' },
+      { id: 'b', last_called_at: '2026-12-10T00:00:00Z' },
     ]
     expect([...rows].sort(byNewestContact).map((r) => r.id)).toEqual(['t', 'b', 'a', 'n'])
   })

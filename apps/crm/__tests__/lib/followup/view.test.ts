@@ -27,13 +27,13 @@ describe('followUpView', () => {
   })
   it('marks meetings: today, missed, and upcoming', () => {
     expect(view({ stage: 'appointment', appointment_at: '2026-12-15T21:00:00Z' })).toMatchObject({ category: 'today', text: 'Hẹn gặp · Hôm nay 15:00', appointment: true })
-    expect(view({ stage: 'appointment', appointment_at: '2026-12-14T21:00:00Z', last_contacted_at: daysAgo(3) })).toMatchObject({ category: 'overdue', text: 'Hẹn gặp · Quá hạn 1 ngày' })
-    expect(view({ stage: 'appointment', appointment_at: '2026-12-17T21:00:00Z', last_contacted_at: daysAgo(1) })).toMatchObject({ category: 'scheduled', appointment: true })
+    expect(view({ stage: 'appointment', appointment_at: '2026-12-14T21:00:00Z', last_called_at: daysAgo(3) })).toMatchObject({ category: 'overdue', text: 'Hẹn gặp · Quá hạn 1 ngày' })
+    expect(view({ stage: 'appointment', appointment_at: '2026-12-17T21:00:00Z', last_called_at: daysAgo(1) })).toMatchObject({ category: 'scheduled', appointment: true })
   })
   it('with nothing planned: gray when recent, amber / red by days without a talk', () => {
-    expect(view({ stage: 'consulting', last_contacted_at: daysAgo(1) })).toMatchObject({ category: 'none', text: 'Chưa có lịch' })
-    expect(view({ stage: 'consulting', last_contacted_at: daysAgo(6) })).toMatchObject({ category: 'today', text: 'Nên liên hệ hôm nay' })
-    expect(view({ stage: 'consulting', last_contacted_at: daysAgo(12) })).toMatchObject({ category: 'overdue', text: '12 ngày chưa liên hệ' })
+    expect(view({ stage: 'consulting', last_called_at: daysAgo(1) })).toMatchObject({ category: 'none', text: 'Chưa có lịch' })
+    expect(view({ stage: 'consulting', last_called_at: daysAgo(6) })).toMatchObject({ category: 'today', text: 'Nên liên hệ hôm nay' })
+    expect(view({ stage: 'consulting', last_called_at: daysAgo(12) })).toMatchObject({ category: 'overdue', text: '12 ngày chưa liên hệ' })
   })
   it('signed and lost are closed', () => {
     expect(view({ stage: 'lost' }).category).toBe('closed')

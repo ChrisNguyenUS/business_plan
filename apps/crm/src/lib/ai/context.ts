@@ -61,6 +61,7 @@ export function prospectText(detail: Detail, team: TeamMember[], now: Date, tz: 
   add('Ghi chú lý do', p.lost_note)
   add('Hẹn liên hệ lại', open ? task(open, tz) : null)
   add('Nói chuyện được lần cuối', p.last_contacted_at ? when(p.last_contacted_at, tz) : null)
+  add('Gọi lần cuối (kể cả không nghe máy)', p.last_called_at ? when(p.last_called_at, tz) : null)
   add('Liên lạc lần cuối', p.last_attempt_at ? when(p.last_attempt_at, tz) : null)
   add('Khách nhắn lần cuối', p.last_inbound_at ? when(p.last_inbound_at, tz) : null)
   add('Đổi bước lần cuối', when(p.stage_changed_at, tz))
