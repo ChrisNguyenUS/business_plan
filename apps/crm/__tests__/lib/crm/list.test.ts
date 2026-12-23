@@ -28,9 +28,9 @@ describe('parseListFilters', () => {
 })
 
 describe('filterProspects', () => {
-  const an = prospect({ full_name: 'Nguyễn Văn An', phone: '(713) 555-0100', facebook_name: 'An Nguyen', email: 'an@example.com', stage: 'hot', last_called_at: daysAgo(5), source: 'tiktok' })
-  const binh = prospect({ full_name: 'Trần Bình', owner_id: OTHER, stage: 'consulting', last_called_at: daysAgo(1) })
-  const chi = prospect({ full_name: 'Lê Chi', owner_id: null, stage: 'new', created_at: daysAgo(0), last_called_at: null })
+  const an = prospect({ full_name: 'Nguyễn Văn An', phone: '(713) 555-0100', facebook_name: 'An Nguyen', email: 'an@example.com', stage: 'hot', last_contacted_at: daysAgo(5), source: 'tiktok' })
+  const binh = prospect({ full_name: 'Trần Bình', owner_id: OTHER, stage: 'consulting', last_contacted_at: daysAgo(1) })
+  const chi = prospect({ full_name: 'Lê Chi', owner_id: null, stage: 'new', created_at: daysAgo(0), last_contacted_at: null })
   const rows = [an, binh, chi]
   const none = { stage: null, owner: null, follow: null, source: null, created: null }
 
@@ -91,11 +91,11 @@ describe('sortByUrgency', () => {
   it('puts overdue first (oldest first), then today, scheduled, none, and closed last', () => {
     const rows = [
       prospect({ stage: 'signed', converted_client_id: 'c' }),
-      prospect({ stage: 'consulting', last_called_at: daysAgo(1) }),
-      prospect({ stage: 'consulting', last_called_at: daysAgo(6) }),
-      prospect({ stage: 'hot', last_called_at: daysAgo(4) }),
-      prospect({ stage: 'consulting', last_called_at: daysAgo(20) }),
-      prospect({ stage: 'consulting', last_called_at: daysAgo(1), next_follow_up_at: '2026-12-20T15:00:00Z' }),
+      prospect({ stage: 'consulting', last_contacted_at: daysAgo(1) }),
+      prospect({ stage: 'consulting', last_contacted_at: daysAgo(6) }),
+      prospect({ stage: 'hot', last_contacted_at: daysAgo(4) }),
+      prospect({ stage: 'consulting', last_contacted_at: daysAgo(20) }),
+      prospect({ stage: 'consulting', last_contacted_at: daysAgo(1), next_follow_up_at: '2026-12-20T15:00:00Z' }),
     ].map((p) => {
       const v = followUpView(p, NOW, TZ)
       return { p, category: v.category, days: v.follow.days }

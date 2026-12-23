@@ -6,15 +6,15 @@ import type { FollowUpTask } from '@/lib/crm/types'
 describe('buildToday', () => {
   const apptToday = prospect({ stage: 'appointment', appointment_at: '2026-12-15T21:00:00Z', full_name: 'Hẹn' })
   const unclaimed = prospect({ stage: 'new', owner_id: null, created_at: daysAgo(2), full_name: 'Chưa nhận' })
-  const red = prospect({ stage: 'hot', last_called_at: daysAgo(6), full_name: 'Đỏ 6' })
-  const redOlder = prospect({ stage: 'consulting', last_called_at: daysAgo(12), full_name: 'Đỏ 12' })
-  const yellow = prospect({ stage: 'consulting', last_called_at: daysAgo(5), full_name: 'Vàng' })
-  const fine = prospect({ stage: 'consulting', last_called_at: daysAgo(1), full_name: 'Ổn' })
-  const lost = prospect({ stage: 'lost', lost_reason: 'price', last_called_at: daysAgo(40) })
-  const othersRed = prospect({ stage: 'hot', owner_id: OTHER, last_called_at: daysAgo(9), full_name: 'Đỏ của người khác' })
-  const callToday = prospect({ stage: 'consulting', last_called_at: daysAgo(1), next_follow_up_on: '2026-12-15', full_name: 'Hẹn gọi hôm nay' })
-  const callLate = prospect({ stage: 'consulting', last_called_at: daysAgo(1), next_follow_up_on: '2026-12-13', full_name: 'Quá hẹn gọi' })
-  const callLater = prospect({ stage: 'consulting', last_called_at: daysAgo(20), next_follow_up_on: '2026-12-20', full_name: 'Hẹn tuần sau' })
+  const red = prospect({ stage: 'hot', last_contacted_at: daysAgo(6), full_name: 'Đỏ 6' })
+  const redOlder = prospect({ stage: 'consulting', last_contacted_at: daysAgo(12), full_name: 'Đỏ 12' })
+  const yellow = prospect({ stage: 'consulting', last_contacted_at: daysAgo(5), full_name: 'Vàng' })
+  const fine = prospect({ stage: 'consulting', last_contacted_at: daysAgo(1), full_name: 'Ổn' })
+  const lost = prospect({ stage: 'lost', lost_reason: 'price', last_contacted_at: daysAgo(40) })
+  const othersRed = prospect({ stage: 'hot', owner_id: OTHER, last_contacted_at: daysAgo(9), full_name: 'Đỏ của người khác' })
+  const callToday = prospect({ stage: 'consulting', last_contacted_at: daysAgo(1), next_follow_up_on: '2026-12-15', full_name: 'Hẹn gọi hôm nay' })
+  const callLate = prospect({ stage: 'consulting', last_contacted_at: daysAgo(1), next_follow_up_on: '2026-12-13', full_name: 'Quá hẹn gọi' })
+  const callLater = prospect({ stage: 'consulting', last_contacted_at: daysAgo(20), next_follow_up_on: '2026-12-20', full_name: 'Hẹn tuần sau' })
   const all = [fine, yellow, red, lost, unclaimed, apptToday, redOlder, othersRed, callToday, callLate, callLater]
 
   it('is a work queue: appointments, unclaimed, overdue, due — nobody twice', () => {
@@ -45,11 +45,11 @@ describe('buildToday', () => {
 })
 
 describe('todayKpis', () => {
-  const hot = prospect({ stage: 'hot', last_called_at: daysAgo(6) })
-  const othersHot = prospect({ stage: 'hot', owner_id: OTHER, last_called_at: daysAgo(1) })
+  const hot = prospect({ stage: 'hot', last_contacted_at: daysAgo(6) })
+  const othersHot = prospect({ stage: 'hot', owner_id: OTHER, last_contacted_at: daysAgo(1) })
   const unclaimed = prospect({ stage: 'new', owner_id: null, created_at: daysAgo(2) })
-  const callToday = prospect({ stage: 'consulting', last_called_at: daysAgo(1), next_follow_up_on: '2026-12-15' })
-  const callLate = prospect({ stage: 'consulting', last_called_at: daysAgo(1), next_follow_up_on: '2026-12-13' })
+  const callToday = prospect({ stage: 'consulting', last_contacted_at: daysAgo(1), next_follow_up_on: '2026-12-15' })
+  const callLate = prospect({ stage: 'consulting', last_contacted_at: daysAgo(1), next_follow_up_on: '2026-12-13' })
   const appt = prospect({ stage: 'appointment', appointment_at: '2026-12-15T21:00:00Z' })
   const all = [hot, othersHot, unclaimed, callToday, callLate, appt]
 
@@ -74,9 +74,9 @@ describe('buildToday with follow-up tasks (041)', () => {
     id: `t-${prospectId}`, prospect_id: prospectId, due_at: dueAt, next_action: 'Gọi lại', assigned_to: assignedTo, status: 'open',
     source_interaction_id: null, created_by: null, created_at: daysAgo(1), closed_by: null, closed_at: null,
   })
-  const later = prospect({ full_name: 'Chiều nay', last_called_at: daysAgo(1), next_follow_up_at: '2026-12-15T22:00:00Z' })
-  const sooner = prospect({ full_name: 'Trưa nay', last_called_at: daysAgo(1), next_follow_up_at: '2026-12-15T18:00:00Z' })
-  const handedToMe = prospect({ full_name: 'Giao cho tôi', owner_id: OTHER, last_called_at: daysAgo(1), next_follow_up_at: '2026-12-15T15:00:00Z' })
+  const later = prospect({ full_name: 'Chiều nay', last_contacted_at: daysAgo(1), next_follow_up_at: '2026-12-15T22:00:00Z' })
+  const sooner = prospect({ full_name: 'Trưa nay', last_contacted_at: daysAgo(1), next_follow_up_at: '2026-12-15T18:00:00Z' })
+  const handedToMe = prospect({ full_name: 'Giao cho tôi', owner_id: OTHER, last_contacted_at: daysAgo(1), next_follow_up_at: '2026-12-15T15:00:00Z' })
   const tasks = new Map([
     [later.id, task(later.id, '2026-12-15T22:00:00Z', ME)],
     [sooner.id, task(sooner.id, '2026-12-15T18:00:00Z', ME)],
@@ -93,8 +93,8 @@ describe('buildToday with follow-up tasks (041)', () => {
     expect(s.overdue.map((r) => r.prospect.full_name)).toEqual(['Giao cho tôi'])
   })
   it('overdue follow-ups are ordered by how late they are, not by last contact', () => {
-    const late5d = prospect({ full_name: '5 ngày trễ', last_called_at: daysAgo(1), next_follow_up_at: daysAgo(5) })
-    const late10m = prospect({ full_name: '10 phút trễ', last_called_at: daysAgo(20), next_follow_up_at: new Date(NOW.getTime() - 600_000).toISOString() })
+    const late5d = prospect({ full_name: '5 ngày trễ', last_contacted_at: daysAgo(1), next_follow_up_at: daysAgo(5) })
+    const late10m = prospect({ full_name: '10 phút trễ', last_contacted_at: daysAgo(20), next_follow_up_at: new Date(NOW.getTime() - 600_000).toISOString() })
     const m = new Map([
       [late5d.id, task(late5d.id, late5d.next_follow_up_at!, ME)],
       [late10m.id, task(late10m.id, late10m.next_follow_up_at!, ME)],

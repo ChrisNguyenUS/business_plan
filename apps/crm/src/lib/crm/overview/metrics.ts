@@ -7,7 +7,7 @@
 // pending follow-ups come from the open task only (done / canceled never count).
 import { followUpView } from '@/lib/followup/view'
 import { countByFollow, type FollowCounts } from '@/lib/crm/list'
-import { daysSinceContact, isColdLead } from '@/lib/crm/last-contact'
+import { daysSinceContact, lastContactAt, isColdLead } from '@/lib/crm/last-contact'
 import type { FollowView } from '@/lib/followup/view'
 import { OPEN_STAGES, SOURCES, type OpenStage, type Source, type Stage } from '@/lib/crm/stages'
 import { zoneDay } from '@/lib/crm/tz'
@@ -18,7 +18,7 @@ import type { DateRange } from './range'
 export type StatProspect = Pick<
   Prospect,
   'id' | 'full_name' | 'phone' | 'stage' | 'source' | 'owner_id' | 'created_at' | 'converted_eb3_case_id'
-  | 'appointment_at' | 'next_follow_up_on' | 'next_follow_up_at' | 'last_contacted_at' | 'last_called_at'
+  | 'appointment_at' | 'next_follow_up_on' | 'next_follow_up_at' | 'last_contacted_at' | 'last_attempt_at' | 'last_inbound_at'
 > & { created_by: string | null }
 export type StatInteraction = { id: string; prospect_id: string; author_id: string | null; occurred_at: string; outcome: Outcome }
 export type StatStageEvent = { id: string; prospect_id: string; from_stage: Stage | null; to_stage: Stage; author_id: string | null; created_at: string }
@@ -45,7 +45,7 @@ export type Kpis = {
   hot: number
   /** Customers moved to Đã ký during the period (each customer once). */
   signed: Compared
-  /** Open customers whose last call is more than 10 days old (snapshot, see last-contact.ts). */
+  /** Open customers whose last contact is more than 10 days old (snapshot, see last-contact.ts). */
   cold: number
 }
 
@@ -80,7 +80,7 @@ export function overviewKpis(all: StatProspect[], range: DateRange, scope: Scope
   }
 }
 
-/** Open customers by how long since the last call. Each customer is in exactly one group. */
+/** Open customers by how long since the last contact. Each customer is in exactly one group. */
 export type ContactHealth = { active: number; atRisk: number; cold: number; never: number; total: number }
 
 /** 0–7 days active · 8–10 at risk · over 10 cold · no contact ever = never (no made-up day count). */
@@ -95,7 +95,7 @@ export function contactHealth(all: StatProspect[], scope: Scope, now: Date, tz: 
   const h: ContactHealth = { active: 0, atRisk: 0, cold: 0, never: 0, total: 0 }
   for (const p of all) {
     if (!mine(p, scope) || !isOpen(p.stage)) continue
-    h[contactBand(daysSinceContact(p.last_called_at, now, tz))]++
+    h[contactBand(daysSinceContact(lastContactAt(p), now, tz))]++
     h.total++
   }
   return h
@@ -103,13 +103,13 @@ export function contactHealth(all: StatProspect[], scope: Scope, now: Date, tz: 
 
 export type AttentionRow = {
   id: string; full_name: string; phone: string | null; stage: OpenStage; owner_id: string | null
-  last_called_at: string | null; days: number | null; follow: FollowView
+  last_contact_at: string | null; days: number | null; follow: FollowView
   /** A call-back or meeting is booked (the follow chip shows it); false = nothing scheduled. */
   scheduled: boolean
 }
 
 /**
- * Open customers who need a call: 8+ days since the last call (oldest first), and,
+ * Open customers who need a call: 8+ days since the last contact (oldest first), and,
  * as their own group, customers never contacted (oldest record first). The next follow-up is shown
  * beside them and never changes which group they are in.
  */
@@ -119,15 +119,16 @@ export function attention(all: StatProspect[], scope: Scope, now: Date, tz: stri
   const never: Keyed[] = []
   for (const p of all) {
     if (!mine(p, scope) || !isOpen(p.stage)) continue
-    const days = daysSinceContact(p.last_called_at, now, tz)
+    const contactAt = lastContactAt(p)
+    const days = daysSinceContact(contactAt, now, tz)
     if (days !== null && days < 8) continue
     const row = {
       id: p.id, full_name: p.full_name, phone: p.phone, stage: p.stage, owner_id: p.owner_id,
-      last_called_at: p.last_called_at, days, follow: followUpView(p, now, tz),
+      last_contact_at: contactAt, days, follow: followUpView(p, now, tz),
       scheduled: Boolean(p.next_follow_up_at || p.next_follow_up_on || (p.stage === 'appointment' && p.appointment_at)),
     }
-    if (days === null) never.push({ row, key: t(p.created_at) })
-    else stale.push({ row, key: t(p.last_called_at!) })
+    if (contactAt === null) never.push({ row, key: t(p.created_at) })
+    else stale.push({ row, key: t(contactAt) })
   }
   const done = (rows: Keyed[]) => rows.sort((a, b) => a.key - b.key).slice(0, cap).map((k) => k.row)
   return { stale: done(stale), never: done(never) }
@@ -207,7 +208,7 @@ export function growth(all: StatProspect[], range: DateRange, scope: Scope, tz: 
 
 /** Follow-up health right now, open customers only; same categories and counts as the list chips. */
 export function followHealth(all: StatProspect[], scope: Scope, now: Date, tz: string): FollowCounts {
-  return countByFollow(all.filter((p) => mine(p, scope) && isOpen(p.stage)).map((p) => ({ category: followUpView(p, now, tz).category, cold: isColdLead(p, now, tz), never: p.last_called_at === null })))
+  return countByFollow(all.filter((p) => mine(p, scope) && isOpen(p.stage)).map((p) => ({ category: followUpView(p, now, tz).category, cold: isColdLead(p, now, tz), never: lastContactAt(p) === null })))
 }
 
 const RANK: Record<Stage, number> = { new: 0, consulting: 1, hot: 2, appointment: 3, deciding: 4, signed: 5, lost: -1 }
@@ -226,7 +227,7 @@ export type PerfRow = {
   advanced: number
   /** Owned now and at "Quan tâm cao". */
   hot: number
-  /** Owned now, open, last call over 10 days ago. */
+  /** Owned now, open, last contact over 10 days ago. */
   cold: number
   /** Owned now and open: the base of the cold-lead rate. */
   open: number

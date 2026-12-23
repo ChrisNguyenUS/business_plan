@@ -23,11 +23,11 @@ export type ListFilters = {
 // Links from before the status chips (?color=red) still land on the matching chip.
 const LEGACY_COLOR: Record<string, FollowFilter> = { red: 'overdue', yellow: 'today' }
 
-/** The chips above the list: the four follow-up statuses, "Lead nguội" (last call over 10 days ago), and open leads never called. */
+/** The chips above the list: the four follow-up statuses, "Lead nguội" (last contact over 10 days ago), and open leads never contacted. */
 export type ListChip = FollowFilter | 'cold' | 'never'
 export const isListChip = (x: unknown): x is ListChip => x === 'cold' || x === 'never' || isFollowFilter(x)
 
-/** What a row needs for the chips. `never` = open and never called. */
+/** What a row needs for the chips. `never` = open and never contacted. */
 export type ChipRow = { category: FollowCategory; cold: boolean; never: boolean }
 
 const one = (v: string | string[] | undefined) => (typeof v === 'string' ? v : undefined)
@@ -39,7 +39,7 @@ const one = (v: string | string[] | undefined) => (typeof v === 'string' ? v : u
  */
 export const LIST_PROSPECT_KEYS = [
   'id', 'full_name', 'phone', 'email', 'facebook_name', 'facebook_url', 'source', 'service', 'stage', 'appointment_at', 'lost_reason',
-  'owner_id', 'next_follow_up_on', 'next_follow_up_at', 'last_contacted_at', 'last_called_at', 'last_attempt_at', 'last_inbound_at', 'stage_changed_at', 'created_at',
+  'owner_id', 'next_follow_up_on', 'next_follow_up_at', 'last_contacted_at', 'last_attempt_at', 'last_inbound_at', 'stage_changed_at', 'created_at',
 ] as const satisfies readonly (keyof Prospect)[]
 
 export type ListProspect = Pick<Prospect, (typeof LIST_PROSPECT_KEYS)[number]>

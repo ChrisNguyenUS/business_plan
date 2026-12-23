@@ -11,7 +11,7 @@ const mk = (o: Partial<Prospect> = {}): Prospect => ({
   id: '11111111-1111-4111-8111-111111111111', full_name: 'Chị Lan', phone: '0912345678', email: null, facebook_name: null, facebook_url: null,
   birth_year: null, city: null, state_region: null, residence: null, has_spouse: false, children_ages: [], children: [], source: null, source_detail: null, service: 'eb3',
   owner_id: 'u1', notes: null, stage: 'consulting', appointment_at: null, lost_reason: null, lost_note: null, next_follow_up_on: null,
-  last_contacted_at: '2026-12-01T18:00:00Z', last_called_at: null, last_attempt_at: null, last_inbound_at: null, stage_changed_at: '2026-12-01T18:00:00Z',
+  last_contacted_at: '2026-12-01T18:00:00Z', last_attempt_at: null, last_inbound_at: null, stage_changed_at: '2026-12-01T18:00:00Z',
   converted_client_id: null, converted_eb3_case_id: null, created_at: '2026-11-20T18:00:00Z', ...o,
 })
 const talk = (i: number): Interaction => ({

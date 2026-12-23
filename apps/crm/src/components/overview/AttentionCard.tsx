@@ -25,7 +25,7 @@ function DaysBadge({ days }: { days: number | null }) {
 }
 
 /**
- * Customers to call first: 8+ days since the last call (oldest first, red over 10 days),
+ * Customers to call first: 8+ days since the last contact (oldest first, red over 10 days),
  * and the never-contacted ones as their own tab. The next follow-up is only shown, it never moves anyone.
  */
 export function AttentionCard({ stale, never, names, scope }: { stale: AttentionRow[]; never: AttentionRow[]; names: Record<string, string>; scope: string | null }) {
@@ -104,7 +104,7 @@ export function AttentionCard({ stale, never, names, scope }: { stale: Attention
                     <td className="px-2.5 py-2">
                       <span className="flex flex-col items-start gap-0.5">
                         <DaysBadge days={r.days} />
-                        {r.last_called_at && <span className="text-[11px] tabular-nums text-neutral-500">{formatDate(r.last_called_at, tz)}</span>}
+                        {r.last_contact_at && <span className="text-[11px] tabular-nums text-neutral-500">{formatDate(r.last_contact_at, tz)}</span>}
                       </span>
                     </td>
                     <td className="px-2.5 py-2">{r.scheduled ? <FollowUpChip view={r.follow} /> : <span className="whitespace-nowrap text-xs text-neutral-400">{t.noNext}</span>}</td>

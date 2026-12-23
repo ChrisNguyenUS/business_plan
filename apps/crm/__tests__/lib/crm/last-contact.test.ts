@@ -1,4 +1,19 @@
-import { byNewestContact, byOldestContact, daysSinceContact, isColdLead, lastContactView, temperatureOf } from '@/lib/crm/last-contact'
+import { byNewestContact, byOldestContact, daysSinceContact, isColdLead, lastContactAt, lastContactView, temperatureOf } from '@/lib/crm/last-contact'
+
+const none = { last_contacted_at: null, last_attempt_at: null, last_inbound_at: null }
+
+describe('lastContactAt', () => {
+  const old = '2026-12-01T10:00:00Z'
+  const recent = '2026-12-10T10:00:00+00:00'
+  it('is null with no message and no logged contact', () => expect(lastContactAt(none)).toBeNull())
+  it('counts a customer inbox message on its own', () => expect(lastContactAt({ ...none, last_inbound_at: recent })).toBe(recent))
+  it('counts a staff inbox reply on its own', () => expect(lastContactAt({ ...none, last_contacted_at: recent })).toBe(recent))
+  it('counts a call nobody answered', () => expect(lastContactAt({ ...none, last_attempt_at: recent })).toBe(recent))
+  it('takes the newest, whichever source it is', () => {
+    expect(lastContactAt({ last_contacted_at: old, last_attempt_at: recent, last_inbound_at: old })).toBe(recent)
+    expect(lastContactAt({ last_contacted_at: old, last_attempt_at: old, last_inbound_at: recent })).toBe(recent)
+  })
+})
 
 describe('daysSinceContact', () => {
   const now = new Date('2026-12-15T18:00:00Z')
@@ -37,22 +52,22 @@ describe('isColdLead', () => {
   const now = new Date('2026-12-15T18:00:00Z')
   const tz = 'America/Chicago'
   it('is true only for open leads with a contact over 10 days ago', () => {
-    expect(isColdLead({ stage: 'consulting', last_called_at: '2026-12-04T16:00:00Z' }, now, tz)).toBe(true)
-    expect(isColdLead({ stage: 'consulting', last_called_at: '2026-12-05T16:00:00Z' }, now, tz)).toBe(false)
+    expect(isColdLead({ ...none, stage: 'consulting', last_contacted_at: '2026-12-04T16:00:00Z' }, now, tz)).toBe(true)
+    expect(isColdLead({ ...none, stage: 'consulting', last_contacted_at: '2026-12-05T16:00:00Z' }, now, tz)).toBe(false)
   })
   it('leaves out never-contacted and closed customers', () => {
-    expect(isColdLead({ stage: 'new', last_called_at: null }, now, tz)).toBe(false)
-    expect(isColdLead({ stage: 'lost', last_called_at: '2026-10-01T16:00:00Z' }, now, tz)).toBe(false)
-    expect(isColdLead({ stage: 'signed', last_called_at: '2026-10-01T16:00:00Z' }, now, tz)).toBe(false)
+    expect(isColdLead({ ...none, stage: 'new', last_contacted_at: null }, now, tz)).toBe(false)
+    expect(isColdLead({ ...none, stage: 'lost', last_contacted_at: '2026-10-01T16:00:00Z' }, now, tz)).toBe(false)
+    expect(isColdLead({ ...none, stage: 'signed', last_contacted_at: '2026-10-01T16:00:00Z' }, now, tz)).toBe(false)
   })
 })
 
 describe('byOldestContact', () => {
   it('puts never-contacted first, then oldest contact', () => {
     const rows = [
-      { id: 'b', last_called_at: '2026-12-10T00:00:00Z' },
-      { id: 'n', last_called_at: null },
-      { id: 'a', last_called_at: '2026-11-01T00:00:00Z' },
+      { ...none, id: 'b', last_contacted_at: '2026-12-10T00:00:00Z' },
+      { ...none, id: 'n', last_contacted_at: null },
+      { ...none, id: 'a', last_contacted_at: '2026-11-01T00:00:00Z' },
     ]
     expect([...rows].sort(byOldestContact).map((r) => r.id)).toEqual(['n', 'a', 'b'])
   })
@@ -61,10 +76,10 @@ describe('byOldestContact', () => {
 describe('byNewestContact', () => {
   it('puts the most recent contact first, never-contacted last', () => {
     const rows = [
-      { id: 'a', last_called_at: '2026-11-01T00:00:00Z' },
-      { id: 'n', last_called_at: null },
-      { id: 't', last_called_at: '2026-12-18T15:00:00Z' },
-      { id: 'b', last_called_at: '2026-12-10T00:00:00Z' },
+      { ...none, id: 'a', last_contacted_at: '2026-11-01T00:00:00Z' },
+      { ...none, id: 'n', last_contacted_at: null },
+      { ...none, id: 't', last_contacted_at: '2026-12-18T15:00:00Z' },
+      { ...none, id: 'b', last_contacted_at: '2026-12-10T00:00:00Z' },
     ]
     expect([...rows].sort(byNewestContact).map((r) => r.id)).toEqual(['t', 'b', 'a', 'n'])
   })

@@ -12,7 +12,7 @@ import { EmptyState } from '@/components/ui/empty-state'
 import { FOLLOW_CATEGORIES, followUpView } from '@/lib/followup/view'
 import { countByFollow, matchesChip, matchesTemps, pageItems, parseTemps, searchProspects, sortByUrgency, type ListChip } from '@/lib/crm/list'
 import type { Temperature } from '@/lib/crm/last-contact'
-import { byNewestContact, byOldestContact, isColdLead, lastContactView } from '@/lib/crm/last-contact'
+import { byNewestContact, byOldestContact, isColdLead, lastContactAt, lastContactView } from '@/lib/crm/last-contact'
 import { nameOf } from '@/lib/crm/team'
 import type { TeamMember } from '@/lib/crm/types'
 import type { ListProspect } from '@/lib/crm/list'
@@ -54,8 +54,8 @@ export function ProspectList({ rows, names, team, nowIso, initialFollow, default
       const view = followUpView(p, now, tz)
       return {
         p, view, owner: nameOf(names, p.owner_id), category: view.category, days: view.follow.days,
-        last: lastContactView(p.last_called_at, now, tz), cold: isColdLead(p, now, tz),
-        never: p.last_called_at === null && view.category !== 'closed',
+        last: lastContactView(lastContactAt(p), now, tz), cold: isColdLead(p, now, tz),
+        never: lastContactAt(p) === null && view.category !== 'closed',
       }
     })
     if (sort === 'oldest') return built.sort((a, b) => byOldestContact(a.p, b.p))
