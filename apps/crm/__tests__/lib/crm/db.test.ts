@@ -1,5 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { LIST_CAP, applyStageChange, claimRpc, completeFollowUpRpc, convertRpc, findDuplicates, getMe, lastQuestions, listOpenFollowUps, listProspects, logInteractionRpc, scheduleFollowUpRpc, setMyTimezoneRpc, updateInteraction } from '@/lib/crm/db'
+import { LIST_CAP, applyStageChange, claimRpc, completeFollowUpRpc, convertRpc, findDuplicates, getMe, lastQuestions, listOpenFollowUps, listProspects, logInteractionRpc, scheduleFollowUpRpc, setMyTimezoneRpc, updateInteraction, updateProspects } from '@/lib/crm/db'
 
 type Call = { op: string; args: unknown[] }
 
@@ -27,6 +27,24 @@ function fake(result: { data?: unknown; error?: { code?: string; message?: strin
 }
 
 const PID = '11111111-1111-4111-8111-111111111111'
+
+describe('updateProspects', () => {
+  it('writes one patch to all ids', async () => {
+    const { client, calls } = fake({ data: [{ id: 'a' }, { id: 'b' }] })
+    expect(await updateProspects(client, ['a', 'b'], { owner_id: PID })).toEqual({ ok: true, value: { changed: 2 } })
+    expect(calls).toContainEqual({ op: 'update', args: [{ owner_id: PID }] })
+    expect(calls).toContainEqual({ op: 'in', args: ['id', ['a', 'b']] })
+  })
+  it('says how many changed when some rows were gone', async () => {
+    const r = await updateProspects(fake({ data: [{ id: 'a' }] }).client, ['a', 'b'], { owner_id: null })
+    expect(r).toMatchObject({ ok: false, error: expect.stringContaining('1/2') })
+  })
+  it('sends more than 100 ids in parts', async () => {
+    const { client, calls } = fake({ data: [] })
+    await updateProspects(client, Array.from({ length: 150 }, (_, i) => `${i}`), { owner_id: null })
+    expect(calls.filter((c) => c.op === 'in').map((c) => (c.args[1] as string[]).length)).toEqual([100, 50])
+  })
+})
 
 describe('logInteractionRpc', () => {
   it('sends the interaction and the stage change to crm_log_interaction', async () => {

@@ -166,6 +166,18 @@ export const vi = {
     sort: { urgency: 'Ưu tiên liên hệ', oldest: 'Liên hệ lâu nhất', newest: 'Liên hệ gần nhất', name: 'Tên A–Z', created: 'Mới tạo gần đây' },
     sortByThis: 'Sắp xếp theo lần liên hệ cuối (bấm để đổi: gần nhất → cũ nhất → ưu tiên)',
   },
+  bulk: {
+    start: 'Chọn khách', exit: 'Thoát chọn khách', title: 'Đổi thông tin nhiều khách',
+    selected: (n: number) => `Đã chọn ${n} khách`, selectAll: (n: number) => `Chọn tất cả (${n})`, clear: 'Bỏ chọn',
+    selectPage: 'Chọn tất cả khách trong trang này', selectOne: (name: string) => `Chọn ${name}`,
+    field: { owner_id: 'Người phụ trách', source: 'Nguồn khách hàng', service: 'Dịch vụ' },
+    fieldLabel: 'Thông tin cần đổi', change: (field: string) => `Đổi ${field.toLowerCase()}`, pickValue: 'Đổi thành…', apply: 'Áp dụng',
+    ask: (n: number, field: string, value: string) => `Đổi ${field.toLowerCase()} của ${n} khách thành "${value}"?`,
+    confirm: 'Đổi', saving: 'Đang đổi…', done: (n: number) => `Đã đổi ${n} khách.`,
+    adminOnly: 'Chỉ admin được đổi thông tin nhiều khách cùng lúc.', pickSome: 'Hãy chọn ít nhất một khách.',
+    tooMany: (n: number) => `Mỗi lần chỉ đổi được tối đa ${n} khách.`,
+    partial: (done: number, total: number, why: string) => `Mới đổi được ${done}/${total} khách. ${why}`,
+  },
   list: {
     title: 'Khách hàng',
     subtitle: 'Quản lý toàn bộ khách hàng tiềm năng và quá trình tư vấn EB-3.',

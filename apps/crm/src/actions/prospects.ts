@@ -2,8 +2,9 @@
 
 import { refreshProspect as refresh } from './refresh'
 import { createClient } from '@/lib/supabase/server'
-import { applyStageChange, deleteProspectRow, claimRpc, findDuplicates, getMe, insertProspect, updateProspect, scheduleFollowUpRpc } from '@/lib/crm/db'
+import { applyStageChange, deleteProspectRow, claimRpc, findDuplicates, getMe, insertProspect, updateProspect, updateProspects, scheduleFollowUpRpc } from '@/lib/crm/db'
 import { parseProspectInput, parseProspectSection, parseStageChange, isUuid } from '@/lib/crm/validate'
+import { parseBulkChange, parseBulkIds } from '@/lib/crm/bulk'
 import { chicagoDay } from '@/lib/followup/status'
 import { dayToIso } from '@/lib/crm/tz'
 import type { ProspectInput, ProspectSection, Result } from '@/lib/crm/types'
@@ -67,6 +68,20 @@ export async function setOwner(id: string, ownerId: string | null): Promise<Resu
   if (me?.role !== 'admin') return { ok: false, error: vi.errors.ownerAdminOnly }
   const result = await updateProspect(client, id, { owner_id: ownerId })
   if (result.ok) refresh(id)
+  return result
+}
+
+/** Admin only: one change (owner, source or service) on many customers. */
+export async function bulkUpdateProspects(ids: unknown, field: unknown, value: unknown): Promise<Result<{ changed: number }>> {
+  const parsedIds = parseBulkIds(ids)
+  if (!parsedIds.ok) return parsedIds
+  const change = parseBulkChange(field, value)
+  if (!change.ok) return change
+  const client = await createClient()
+  const me = await getMe(client)
+  if (me?.role !== 'admin') return { ok: false, error: vi.bulk.adminOnly }
+  const result = await updateProspects(client, parsedIds.value, change.value)
+  refresh() // also after a partial save: some rows did change
   return result
 }
 

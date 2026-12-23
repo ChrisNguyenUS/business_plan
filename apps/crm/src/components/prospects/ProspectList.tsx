@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
-import { ArrowUpDown, ChevronDown, ChevronLeft, ChevronRight, Flame, SearchX, UserRoundX, Users } from 'lucide-react'
+import { ArrowUpDown, ListChecks, ChevronDown, ChevronLeft, ChevronRight, Flame, SearchX, UserRoundX, Users } from 'lucide-react'
+import { BulkBar } from './BulkBar'
 import { ProspectCard } from './ProspectCard'
 import { ProspectFilters } from './ProspectFilters'
 import { ProspectTable, type ListRow, type ListSort } from './ProspectTable'
@@ -47,6 +48,8 @@ export function ProspectList({ rows, names, team, nowIso, initialFollow, default
   const [sort, setSort] = useState<ListSort>('urgency')
   const [page, setPage] = useState(1)
   const [size, setSize] = useState<number>(20)
+  /** null = not picking customers. */
+  const [picked, setPicked] = useState<ReadonlySet<string> | null>(null)
 
   const items: (ListRow & { category: ListRow['view']['category']; days: number | null; cold: boolean; never: boolean })[] = useMemo(() => {
     const now = new Date(nowIso)
@@ -71,6 +74,23 @@ export function ProspectList({ rows, names, team, nowIso, initialFollow, default
   const current = Math.min(page, pages)
   const from = (current - 1) * size
   const pageRows = shown.slice(from, from + size)
+
+  // Only customers the current filters show can be changed: one hidden by a filter is never touched.
+  const selectedIds = picked ? shown.filter((i) => picked.has(i.p.id)).map((i) => i.p.id) : []
+  const selection = picked && {
+    ids: picked,
+    toggle: (id: string) => {
+      const next = new Set(picked)
+      if (!next.delete(id)) next.add(id)
+      setPicked(next)
+    },
+    togglePage: () => {
+      const next = new Set(picked)
+      const all = pageRows.every((r) => next.has(r.p.id))
+      for (const r of pageRows) if (all) next.delete(r.p.id); else next.add(r.p.id)
+      setPicked(next)
+    },
+  }
 
   function pickFollow(next: ListChip | null) {
     setFollow(next)
@@ -171,6 +191,18 @@ export function ProspectList({ rows, names, team, nowIso, initialFollow, default
     </label>
   )
 
+  // Admin only, like the server action behind it.
+  const selectButton = isAdmin && (
+    <button
+      type="button"
+      aria-pressed={picked !== null}
+      onClick={() => setPicked(picked ? null : new Set())}
+      className={`inline-flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-[10px] border px-3.5 text-sm font-medium ${picked ? 'border-brand-300 bg-brand-50 text-brand-800' : 'border-neutral-200 bg-white text-neutral-700 hover:border-neutral-300'}`}
+    >
+      <ListChecks className="size-4" aria-hidden /> {vi.bulk.start}
+    </button>
+  )
+
   return (
     <div className="flex min-w-0 flex-col gap-3 lg:gap-4">
       <ProspectFilters
@@ -185,7 +217,7 @@ export function ProspectList({ rows, names, team, nowIso, initialFollow, default
         temps={temps}
         onTemps={pickTemps}
       />
-      <div className="lg:hidden">{sortSelect}</div>
+      <div className="flex flex-wrap gap-2 lg:hidden">{sortSelect}{selectButton}</div>
       <div className="flex min-w-0 items-center gap-3">
         <div ref={chipRow} role="group" aria-label={vi.list.followFilter} className="-mx-4 flex min-w-0 flex-1 gap-2 overflow-x-auto overscroll-x-contain px-4 pb-1 [scrollbar-width:none] lg:mx-0 lg:flex-wrap lg:px-0">
           {chip(null, vi.list.all, counts.all)}
@@ -194,7 +226,7 @@ export function ProspectList({ rows, names, team, nowIso, initialFollow, default
           {chip('cold', vi.lastContact.coldChip, counts.cold)}
           {chip('never', vi.lastContact.neverChip, counts.never)}
         </div>
-        <div className="hidden self-start lg:block">{sortSelect}</div>
+        <div className="hidden gap-2 self-start lg:flex">{selectButton}{sortSelect}</div>
       </div>
       <TemperatureLegend />
       {pageRows.length === 0 ? (
@@ -206,11 +238,21 @@ export function ProspectList({ rows, names, team, nowIso, initialFollow, default
       ) : (
         <>
           <ul className="flex flex-col gap-2.5 md:grid md:grid-cols-2 md:gap-3 xl:hidden">
-            {pageRows.map(({ p, view, owner, last }) => <ProspectCard key={p.id} prospect={p} view={view} ownerName={owner} last={last} />)}
+            {pageRows.map(({ p, view, owner, last }) => <ProspectCard key={p.id} prospect={p} view={view} ownerName={owner} last={last} selection={selection ? { checked: selection.ids.has(p.id), toggle: () => selection.toggle(p.id) } : undefined} />)}
           </ul>
           <div className="xl:hidden">{pager}</div>
-          <ProspectTable rows={pageRows} footer={pager} sort={sort} onSort={(s) => { setSort(s); setPage(1) }} />
+          <ProspectTable rows={pageRows} footer={pager} sort={sort} onSort={(s) => { setSort(s); setPage(1) }} selection={selection ?? undefined} />
         </>
+      )}
+      {picked && (
+        <BulkBar
+          ids={selectedIds}
+          total={shown.length}
+          team={team}
+          onSelectAll={() => setPicked(new Set(shown.map((i) => i.p.id)))}
+          onClear={() => setPicked(new Set())}
+          onExit={() => setPicked(null)}
+        />
       )}
     </div>
   )

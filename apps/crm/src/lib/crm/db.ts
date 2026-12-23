@@ -1,6 +1,7 @@
 // apps/crm/src/lib/crm/db.ts
 // The only file that talks to Supabase. Every function takes the client, so
 // pages and actions decide which one (server, per request) is used.
+import type { BulkPatch } from '@/lib/crm/bulk'
 import type { StatFollowUp, StatInteraction, StatProspect, StatStageEvent } from './overview/metrics'
 import type { ReportMessage } from './reports/chat-metrics'
 import type { ReportEvent, ReportInteraction, ReportProspect } from './reports/metrics'
@@ -177,6 +178,21 @@ export async function updateProspect(client: SupabaseClient, id: string, patch: 
   if (error) return { ok: false, error: dbErrorMessage(error) }
   if (!data || (data as unknown[]).length === 0) return { ok: false, error: vi.errors.notFound }
   return { ok: true, value: null }
+}
+
+const BULK_CHUNK = 100 // ids travel in the URL
+
+/** The same change on many prospects. Triggers log each row (owner, edits) and move its open follow-up. */
+export async function updateProspects(client: SupabaseClient, ids: string[], patch: BulkPatch): Promise<Result<{ changed: number }>> {
+  let changed = 0
+  const stop = (why: string) => ({ ok: false as const, error: changed ? vi.bulk.partial(changed, ids.length, why) : why })
+  for (let i = 0; i < ids.length; i += BULK_CHUNK) {
+    const { data, error } = await client.from('crm_prospects').update(patch).in('id', ids.slice(i, i + BULK_CHUNK)).select('id')
+    if (error) return stop(dbErrorMessage(error))
+    changed += ((data ?? []) as unknown[]).length
+  }
+  // Deleted meanwhile, or refused by RLS (which filters rows instead of raising).
+  return changed === ids.length ? { ok: true, value: { changed } } : stop(vi.errors.notFound)
 }
 
 export async function deleteProspectRow(client: SupabaseClient, id: string): Promise<Result<null>> {

@@ -15,7 +15,11 @@ import { vi } from '@/i18n/vi'
 export type ListRow = { p: ListProspect; view: FollowView; owner: string | null; last: LastContact }
 export type ListSort = 'urgency' | 'oldest' | 'newest' | 'name' | 'created'
 
-export function ProspectTable({ rows, footer, sort, onSort }: { rows: ListRow[]; footer: React.ReactNode; sort: ListSort; onSort: (s: ListSort) => void }) {
+/** Present only while picking customers for a bulk change. */
+export type RowSelection = { ids: ReadonlySet<string>; toggle: (id: string) => void; togglePage: () => void }
+
+export function ProspectTable({ rows, footer, sort, onSort, selection }: { rows: ListRow[]; footer: React.ReactNode; sort: ListSort; onSort: (s: ListSort) => void; selection?: RowSelection }) {
+  const picked = selection ? rows.filter((r) => selection.ids.has(r.p.id)).length : 0
   const oldest = sort === 'oldest'
   const newest = sort === 'newest'
   const byContact = oldest || newest
@@ -24,6 +28,19 @@ export function ProspectTable({ rows, footer, sort, onSort }: { rows: ListRow[];
       from="xl"
       footer={footer}
       columns={[
+        ...(selection ? [{
+          label: vi.bulk.selectPage, className: 'w-12',
+          header: (
+            <input
+              type="checkbox"
+              aria-label={vi.bulk.selectPage}
+              checked={picked === rows.length}
+              ref={(el) => { if (el) el.indeterminate = picked > 0 && picked < rows.length }}
+              onChange={selection.togglePage}
+              className="block size-[18px] cursor-pointer accent-brand-600"
+            />
+          ),
+        }] : []),
         { label: vi.list.name, className: 'w-[19%]' },
         { label: vi.list.stageCol, className: 'w-[160px]' },
         { label: vi.list.sourceCol, className: 'w-[9%]' },
@@ -49,7 +66,12 @@ export function ProspectTable({ rows, footer, sort, onSort }: { rows: ListRow[];
       ]}
     >
       {rows.map(({ p, view, owner, last }) => (
-        <tr key={p.id}>
+        <tr key={p.id} className={selection?.ids.has(p.id) ? 'bg-brand-50/60' : undefined}>
+          {selection && (
+            <td className={cell}>
+              <input type="checkbox" aria-label={vi.bulk.selectOne(p.full_name)} checked={selection.ids.has(p.id)} onChange={() => selection.toggle(p.id)} className="block size-[18px] cursor-pointer accent-brand-600" />
+            </td>
+          )}
           <td className={cell}><CustomerCell id={p.id} name={p.full_name} phone={p.phone} /></td>
           <td className={cell}><StagePill stage={p.stage} /></td>
           <td className={`${cell} truncate text-neutral-700`}>{p.source ? vi.source[p.source] : <span className="text-neutral-400">—</span>}</td>
