@@ -63,6 +63,7 @@ export async function GET(request: Request): Promise<Response> {
   }
   if (plan.setCharts.some((s) => rows.find((r) => r.month === s.month)?.status === 'published')) {
     revalidatePath('/[locale]/visa-bulletin', 'layout');
+    revalidatePath('/[locale]/services/immigration/eb3', 'page'); // its timeline uses these numbers
   }
 
   let emailed = false;

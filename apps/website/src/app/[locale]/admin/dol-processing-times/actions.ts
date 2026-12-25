@@ -81,6 +81,7 @@ export async function publishDolTimes(text: string): Promise<{ ok: true; permAsO
     return { ok: false, error: e instanceof Error ? e.message : 'Lưu không thành công.' };
   }
   revalidatePath('/[locale]/dol-processing-times', 'layout');
+  revalidatePath('/[locale]/services/immigration/eb3', 'page'); // its timeline uses these numbers
   revalidatePath('/sitemap.xml');
   return { ok: true, permAsOf: parsed.snapshot.permAsOf };
 }

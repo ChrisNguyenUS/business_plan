@@ -111,6 +111,7 @@ export async function publishBulletin(input: PublishInput): Promise<{ ok: true; 
     return { ok: false, error: e instanceof Error ? e.message : 'Lưu không thành công.' };
   }
   revalidatePath('/[locale]/visa-bulletin', 'layout');
+  revalidatePath('/[locale]/services/immigration/eb3', 'page'); // its timeline uses these numbers
   return { ok: true, month: parsed.bulletin.month };
 }
 
@@ -119,4 +120,5 @@ export async function updateUscisCharts(month: string, formData: FormData): Prom
   if (!db) throw new Error('Forbidden');
   await setUscisCharts(db, month, asChart(String(formData.get('family') ?? '')), asChart(String(formData.get('employment') ?? '')));
   revalidatePath('/[locale]/visa-bulletin', 'layout');
+  revalidatePath('/[locale]/services/immigration/eb3', 'page'); // its timeline uses these numbers
 }
