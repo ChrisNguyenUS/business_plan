@@ -2,7 +2,7 @@
 slug_vi: tuyen-the-nhap-quoc-tich-my
 slug_en: naturalization-oath-ceremony-what-next
 title_en: "Naturalization Oath Ceremony: What to Bring and What to Do After"
-excerpt_en: After your N-400 is approved - Form N-445, returning your green card, checking the certificate, then passport, Social Security and voter registration as a new U.S. citizen.
+excerpt_en: After your N-400 is approved: Form N-445, returning your green card, checking the certificate, then passport, Social Security and voter registration as a new U.S. citizen.
 category: immigration
 checked_on: 2026-12-25
 ---

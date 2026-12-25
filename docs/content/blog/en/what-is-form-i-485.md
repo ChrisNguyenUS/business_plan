@@ -2,7 +2,7 @@
 slug_vi: form-i-485-la-gi
 slug_en: what-is-form-i-485
 title_en: "What Is Form I-485? Applying for a Green Card Inside the U.S. (2026)"
-excerpt_en: Form I-485 explained for family cases - who can file, when a visa must be available, 2026 fees, the documents in the package, and what happens after you file.
+excerpt_en: Form I-485 explained for family cases: who can file, when a visa must be available, 2026 fees, the documents in the package, and what happens after you file.
 category: immigration
 checked_on: 2026-12-25
 ---

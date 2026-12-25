@@ -45,7 +45,7 @@ Plan your timing. The visa is usually valid for up to six months, and it can exp
 
 - Find a **civil surgeon** with the USCIS "Find a Doctor" tool. Regular doctors cannot fill out I-693.
 - File the I-693 **with your I-485**. Since Dec. 2, 2024, an I-485 filed without it may be rejected.
-- The civil surgeon seals the form in an envelope. USCIS says not to accept it unopened if it is not sealed. **You**, not the doctor, send it to USCIS.
+- The civil surgeon seals the form in an envelope. USCIS says not to accept it if the envelope is not sealed. **You**, not the doctor, send it to USCIS.
 - Filing online? USCIS says to open the envelope, upload the I-693, and keep the original and envelope until your case is decided.
 
 **How long is it good for?** A Form I-693 signed by a civil surgeon on or after Nov. 1, 2023 counts for the application it was filed with while that application is pending. If that I-485 is denied or withdrawn, you need a new I-693 for any new application.

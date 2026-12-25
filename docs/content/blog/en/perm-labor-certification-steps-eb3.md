@@ -60,7 +60,7 @@ DOL says a certification is valid for **180 days** and "expires if not submitted
 
 ## Who pays for PERM?
 
-The employer. Under **20 CFR 656.12(b)**, the employer may not seek or receive payment from the worker for any PERM activity, including the employer's attorney fees. Wage deductions count as payment too. Our [EB-3 cost breakdown](/en/blog/eb3-costs-who-pays) explains which costs fall on the worker (for example the I-140 stage, the immigrant visa and the medical exam). If someone asks you to "pay for PERM," read [EB-3 scam warning signs](/en/blog/eb3-scam-warning-signs).
+The employer. Under **20 CFR 656.12(b)**, the employer may not seek or receive payment from the worker for any PERM activity, including the employer's attorney fees. Wage deductions count as payment too. Our [EB-3 cost breakdown](/en/blog/eb3-costs-who-pays) explains which costs fall on the worker (for example the immigrant visa and the medical exam). If someone asks you to "pay for PERM," read [EB-3 scam warning signs](/en/blog/eb3-scam-warning-signs).
 
 ## Changes ahead
 

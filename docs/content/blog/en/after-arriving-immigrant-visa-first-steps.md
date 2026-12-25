@@ -2,7 +2,7 @@
 slug_vi: moi-sang-my-visa-dinh-cu-can-lam-gi
 slug_en: after-arriving-immigrant-visa-first-steps
 title_en: "Just Arrived on an Immigrant Visa? First Steps and the $235 USCIS Fee"
-excerpt_en: For EB-3 and family immigrants arriving in the U.S. - pay the $235 USCIS Immigrant Fee, keep your stamped passport, report your address, and get your SSN, ID and bank account.
+excerpt_en: For EB-3 and family immigrants arriving in the U.S.: pay the $235 USCIS Immigrant Fee, keep your stamped passport, report your address, and get your SSN, ID and bank account.
 category: immigration
 checked_on: 2026-12-25
 ---
