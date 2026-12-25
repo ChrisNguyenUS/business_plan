@@ -47,6 +47,11 @@ label[for] {
   --color-charcoal: hsl(var(--charcoal));
   --color-silver: hsl(var(--silver));
   --color-surface: hsl(var(--surface));
+  /* EB-3 page: deep teal fields and the yellow accent */
+  --color-eb3-deep: #0f3f3a;
+  --color-eb3-mid: #1a5750;
+  --color-eb3-pale: #e9f3f1;
+  --color-eb3-sun: #ffd166;
 
   /* --- Semantic Colors --- */
   --color-background: hsl(var(--background));
@@ -206,3 +211,25 @@ label[for] {
     font-family: var(--font-inter);
   }
 }
+
+/* EB-3 page: blocks rise as they scroll in, bars grow. CSS only, so nothing
+   stays hidden when a browser lacks scroll timelines or scripts fail. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .eb3-rise {
+      animation: eb3-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 60%;
+    }
+    .eb3-grow {
+      transform-origin: left;
+      animation: eb3-grow linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 35%;
+    }
+  }
+  .eb3-pop { animation: eb3-pop 0.5s cubic-bezier(0.23, 1, 0.32, 1) backwards; }
+}
+@keyframes eb3-rise { from { opacity: 0.2; transform: translateY(24px); } }
+@keyframes eb3-grow { from { transform: scaleX(0); } }
+@keyframes eb3-pop { from { transform: scale(0.6); } }

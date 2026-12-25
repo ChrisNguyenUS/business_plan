@@ -82,10 +82,11 @@
 - [ ] **Máy tính:** dọn ổ đĩa (2026-10-15: ổ dữ liệu 93% đầy, còn khoảng 15 GB trống — đã đỡ hơn mức 370 MB trước đó; build và worktree vẫn dễ lỗi nếu để đầy lại).
 - [x] **Internal App — URL chạy thật — ĐÃ RÕ 2026-11-05:** `https://app.mannaos.com` (DNS trỏ về Vercel, `/` chuyển sang `/login`, header bảo mật đợt 4 đã có trên prod); PRD đã sửa theo. Ghi chú cũ: PRD ghi `app.mannaonesolution.com` nhưng tên miền này không phân giải DNS (kiểm 2026-10-15); thư mục `.vercel` của `apps/internal_app` trống, còn project Vercel link ở gốc repo là `website`. Bạn đã deploy internal app ở URL khác chưa? Cho mình biết để ghi vào ROADMAP/PRD.
 - [ ] **Internal App — mục PRD §10 chưa chốt:** UPL sign-off với luật sư Texas, TDPSA (DPA với Supabase, privacy policy, Data Protection Assessment), VPS cho scraper USCIS. Cần xong trước khi nhập hồ sơ khách thật.
+- [ ] **Trang EB-3 mới (nhánh `claude/eb3-landing-redesign`, 2026-12-25):** code xong (spec `specs/2026-12-25-website-eb3-landing-redesign-design.md`): bản đồ + danh sách việc có tên chủ lao động, quy trình theo cơ quan, thời gian PWD/PERM/hàng chờ lấy từ số liệu DOL và Visa Bulletin của site, form rút gọn. Còn: (1) áp `website_06_eb3_jobs.sql` lên prod + kiểm quyền 4 vai trò; (2) merge + push; (3) nhập việc thật ở `/vi/admin/eb3-jobs` (chỉ công ty đã cho dùng tên/logo), thử tải ảnh; (4) kiểm lại thời gian I-140 trên trang USCIS (`I140_MONTHS` trong `eb3-timing.ts`, đang để 9 tháng theo nguồn thứ ba).
 - [ ] **EB-3, trước khi chạy quảng cáo:**
   - duyệt câu chữ Privacy Policy về việc chia sẻ dữ liệu với đối tác/luật sư (không nêu tên đối tác; đã có bản nháp);
   - chạy thử trên prod 1 lead VN + 1 lead US: kiểm tra row Supabase, email cho staff, Meta Test Events `Lead`, rồi xóa row thử;
-  - luật sư đối tác duyệt 3 câu chữ trong `messages/{vi,en}.json`: `eb3.faq[3]`, `eb3.where_us_desc`, `eb3.steps[1].desc`;
+  - luật sư đối tác duyệt 3 câu chữ trong `messages/{vi,en}.json`: `eb3.faq[4]`, `eb3.process` (các bước + câu về thời gian), `eb3.cost`, `eb3.employers.verify_text` (đường dẫn mới từ 2026-12-25);
   - phía kinh doanh: Messenger auto-reply cho `ref=eb3`; có người phụ trách cam kết "phản hồi trong 48h"; link quảng cáo gắn UTM `utm_campaign=eb3`.
 
 **Dev (mình làm khi bạn chọn) — thứ tự ưu tiên sau khi đồng bộ 2026-10-15:**

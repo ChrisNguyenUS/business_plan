@@ -60,6 +60,8 @@ export interface Eb3JobView {
   openings: number | null;
   status: Eb3JobStatus;
   photo: string | null;
+  /** true when the photo is the industry default, not this workplace */
+  stockPhoto: boolean;
   logo: string | null;
 }
 
@@ -84,6 +86,7 @@ export function toJobView(r: Eb3JobRow, locale: "vi" | "en"): Eb3JobView {
     openings: r.openings,
     status: r.status,
     photo: r.image_url ?? INDUSTRY_PHOTO[r.industry] ?? null,
+    stockPhoto: !r.image_url,
     logo: r.logo_url,
   };
 }
