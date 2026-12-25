@@ -7,7 +7,7 @@ export default function TermsOfServicePage() {
     <div className="py-16 lg:py-24">
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
         <h1 className="text-4xl font-bold text-charcoal mb-4">Terms of Service</h1>
-        <p className="text-muted-foreground mb-8">Last updated: April 2026</p>
+        <p className="text-muted-foreground mb-8">Last updated: December 2026</p>
 
         <div className="prose prose-slate max-w-none space-y-6 text-muted-foreground">
           <section>
@@ -26,7 +26,8 @@ export default function TermsOfServicePage() {
 
           <section>
             <h2 className="text-xl font-bold text-charcoal mb-3">2. Geographic Scope</h2>
-            <p>Immigration document preparation services are available to <strong>Texas residents only</strong>. Tax, insurance, and AI services may have different scope — see individual service pages for details.</p>
+            <p>Immigration document preparation services are offered online to clients across the United States. Some states require non-attorney immigration document preparers to register with the state, so we confirm your state before taking your case and may decline a case where state rules do not allow us to help.</p>
+            <p className="mt-2">Insurance services are available to <strong>Texas residents only</strong> (Texas-licensed agent). Tax and AI services are offered online nationwide. See individual service pages for details.</p>
           </section>
 
           <section>
