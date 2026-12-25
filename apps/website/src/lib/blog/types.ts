@@ -29,6 +29,15 @@ export interface BlogPostRow {
   updated_at: string;
 }
 
+/**
+ * One post in the shared, cached list: everything pages need to link to it, without
+ * the bodies. `minutes_*` is the body's reading time, null when that body is blank.
+ */
+export type BlogListRow = Omit<BlogPostRow, "content_en" | "content_vi" | "faq_en" | "faq_vi" | "previous_slugs"> & {
+  minutes_en: number | null;
+  minutes_vi: number | null;
+};
+
 /** A post as one locale's page sees it. `slugs` lists every locale the post exists in. */
 export interface LocalizedPost {
   id: string;
@@ -46,3 +55,6 @@ export interface LocalizedPost {
   updatedAt: string;
   slugs: Partial<Record<Locale, string>>;
 }
+
+/** A listed post as one locale's page sees it: no body, reading time worked out already. */
+export type LocalizedListPost = Omit<LocalizedPost, "content" | "faq"> & { readingMinutes: number };

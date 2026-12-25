@@ -1,13 +1,13 @@
 import type { Locale } from "@/lib/i18n/config";
-import { blogPostPath, localizePost } from "./post-locale";
-import type { BlogPostRow, LocalizedPost } from "./types";
+import { blogPostPath, localizeListPost } from "./post-locale";
+import type { BlogListRow, LocalizedListPost, LocalizedPost } from "./types";
 
 /**
  * Posts to suggest under `current`: 2 points per shared hashtag, 1 for the same
  * category, newest first on ties. Posts the body already links to are skipped so
  * the section adds new internal links instead of repeating them.
  */
-export function relatedPosts(current: LocalizedPost, candidates: LocalizedPost[], limit = 3): LocalizedPost[] {
+export function relatedPosts(current: LocalizedPost, candidates: LocalizedListPost[], limit = 3): LocalizedListPost[] {
   const tags = new Set(current.tags);
   return candidates
     .filter((p) => p.id !== current.id && !current.content.includes(`](${blogPostPath(p.locale, p.slug)})`))
@@ -32,9 +32,9 @@ export const FEATURED_SLUGS_VI = [
 ];
 
 /** `slugsVi` in order, in `locale`; posts missing or not written in that language are skipped. */
-export function featuredPosts(rows: BlogPostRow[], locale: Locale, slugsVi: string[] = FEATURED_SLUGS_VI): LocalizedPost[] {
+export function featuredPosts(rows: BlogListRow[], locale: Locale, slugsVi: string[] = FEATURED_SLUGS_VI): LocalizedListPost[] {
   return slugsVi.flatMap((slug) => {
     const row = rows.find((r) => r.slug_vi === slug);
-    return (row && localizePost(row, locale)) ?? [];
+    return (row && localizeListPost(row, locale)) ?? [];
   });
 }

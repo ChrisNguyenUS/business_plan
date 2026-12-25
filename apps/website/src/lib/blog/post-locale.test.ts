@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { blogIndexPosts, localesWithTag, localizePost, postSlugAlternates, postSlugs, postsForTag, resolvePostRoute, viewPostPath } from "./post-locale";
+import { blogIndexPosts, localesWithTag, localizePost, postSlugAlternates, postSlugs, postsForTag, resolvePostRoute, toListRow, viewPostPath } from "./post-locale";
 import type { BlogPostRow } from "./types";
 
 function row(over: Partial<BlogPostRow>): BlogPostRow {
@@ -43,6 +43,20 @@ describe("postSlugs", () => {
 
   it("drops a language without an excerpt, which is its meta description", () => {
     expect(postSlugs({ ...both, excerpt_en: " " })).toEqual({ vi: "don-n-400" });
+  });
+});
+
+describe("toListRow", () => {
+  it("drops the bodies and keeps their reading time", () => {
+    const list = toListRow({ ...both, content_vi: Array(620).fill("chữ").join(" ") });
+    expect(list).toMatchObject({ id: "p2", minutes_vi: 3, minutes_en: 1 });
+    expect(Object.keys(list).filter((k) => /content|faq/.test(k))).toEqual([]);
+  });
+
+  it("lists the same locales as the full row, including half-written translations", () => {
+    for (const post of [viOnly, both, { ...both, content_en: "  " }, { ...both, excerpt_en: " " }]) {
+      expect(postSlugs(toListRow(post))).toEqual(postSlugs(post));
+    }
   });
 });
 
@@ -102,13 +116,13 @@ describe("resolvePostRoute", () => {
 
 describe("blogIndexPosts", () => {
   it("lists the page's own-language posts when it has any", () => {
-    const r = blogIndexPosts([viOnly, both], "en");
+    const r = blogIndexPosts([viOnly, both].map(toListRow), "en");
     expect(r.fallback).toBe(false);
     expect(r.posts.map((p) => [p.id, p.locale])).toEqual([["p2", "en"]]);
   });
 
   it("falls back to the other language's posts instead of an empty page", () => {
-    const r = blogIndexPosts([viOnly], "en");
+    const r = blogIndexPosts([toListRow(viOnly)], "en");
     expect(r.fallback).toBe(true);
     expect(r.posts.map((p) => [p.id, p.locale, p.slug])).toEqual([["p1", "vi", "don-n-400-la-gi"]]);
   });
@@ -133,13 +147,13 @@ describe("hashtags on posts", () => {
   });
 
   it("lists a hashtag's posts in one locale", () => {
-    expect(postsForTag([tagged, viOnly], "green-card", "vi").map((p) => p.id)).toEqual(["p3"]);
-    expect(postsForTag([tagged, viOnly], "green-card", "en")).toEqual([]);
+    expect(postsForTag([tagged, viOnly].map(toListRow), "green-card", "vi").map((p) => p.id)).toEqual(["p3"]);
+    expect(postsForTag([tagged, viOnly].map(toListRow), "green-card", "en")).toEqual([]);
   });
 
   it("lists the locales where a hashtag has posts", () => {
-    expect(localesWithTag([tagged], "green-card")).toEqual(["vi"]);
-    expect(localesWithTag([tagged], "sponsor-parents")).toEqual([]);
+    expect(localesWithTag([toListRow(tagged)], "green-card")).toEqual(["vi"]);
+    expect(localesWithTag([toListRow(tagged)], "sponsor-parents")).toEqual([]);
   });
 });
 

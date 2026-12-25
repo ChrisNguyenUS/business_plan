@@ -4,7 +4,7 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { isValidLocale, type Locale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { findPublishedPostsBySlug, listPublishedPosts } from "@/lib/blog/queries";
-import { localizePost, resolvePostRoute } from "@/lib/blog/post-locale";
+import { localizeListPost, resolvePostRoute } from "@/lib/blog/post-locale";
 import { relatedPosts } from "@/lib/blog/related";
 import { BlogCardGrid, toBlogCard } from "@/components/blog/BlogCardGrid";
 import { postJsonLd, postMetadata } from "@/lib/blog/post-seo";
@@ -39,7 +39,7 @@ export default async function BlogPostPage({ params }: Props) {
   const postTags = tagsForPost(post.tags);
   const d = await getDictionary(locale);
   const cta = postCta(post);
-  const related = relatedPosts(post, (await listPublishedPosts()).flatMap((r) => localizePost(r, locale) ?? []));
+  const related = relatedPosts(post, (await listPublishedPosts()).flatMap((r) => localizeListPost(r, locale) ?? []));
 
   return (
     <div className="py-16 lg:py-24">

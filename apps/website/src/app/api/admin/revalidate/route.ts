@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { createServerClient } from "@supabase/ssr";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
+import { BLOG_LIST_TAG } from "@/lib/blog/queries";
 
 // Admin pages that write straight to Supabase from the browser (Blog) call this
 // after a save, so public pages refresh now instead of waiting for the layout's
@@ -45,6 +46,8 @@ export async function POST() {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
+  // expire: 0 = never serve the old list again; the pages below rebuild from fresh rows.
+  revalidateTag(BLOG_LIST_TAG, { expire: 0 });
   revalidatePath("/", "layout");
   return NextResponse.json({ ok: true });
 }

@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { BlogPostRow } from "./types";
+import { toListRow } from "./post-locale";
+import type { BlogListRow, BlogPostRow } from "./types";
 
-const listPublishedPosts = vi.fn<() => Promise<BlogPostRow[]>>();
+const listPublishedPosts = vi.fn<() => Promise<BlogListRow[]>>();
 vi.mock("./queries", () => ({ listPublishedPosts: () => listPublishedPosts() }));
 
 import { loadTagPage, wrongLocaleTagPath } from "./tag-route";
@@ -15,7 +16,7 @@ const row: BlogPostRow = {
 };
 
 beforeEach(() => {
-  listPublishedPosts.mockResolvedValue([row]);
+  listPublishedPosts.mockResolvedValue([toListRow(row)]);
 });
 
 describe("wrongLocaleTagPath", () => {

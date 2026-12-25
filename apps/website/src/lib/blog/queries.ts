@@ -1,6 +1,8 @@
+import { unstable_cache } from "next/cache";
 import { createClient } from "@supabase/supabase-js";
+import { toListRow } from "./post-locale";
 import { isValidSlug } from "./slugify";
-import type { BlogPostRow } from "./types";
+import type { BlogListRow, BlogPostRow } from "./types";
 
 const COLUMNS =
   "id,slug_en,slug_vi,title_en,title_vi,excerpt_en,excerpt_vi,content_en,content_vi,faq_en,faq_vi," +
@@ -13,15 +15,34 @@ function publicClient() {
   });
 }
 
-export async function listPublishedPosts(): Promise<BlogPostRow[]> {
+/** Expire this tag after saving a post (api/admin/revalidate). */
+export const BLOG_LIST_TAG = "blog-posts";
+
+async function fetchPostList(): Promise<BlogListRow[]> {
   const { data, error } = await publicClient()
     .from("blog_posts")
     .select(COLUMNS)
     .eq("published", true)
     .order("published_at", { ascending: false });
   if (error) throw new Error(`blog_posts list failed: ${error.message}`);
-  return (data ?? []) as unknown as BlogPostRow[];
+  return ((data ?? []) as unknown as BlogPostRow[]).map(toListRow);
 }
+
+/**
+ * Every published post without its body, newest first. One cached copy serves all
+ * pages: the query downloads every body (0.5 MB gzipped at 70 posts), and running it
+ * on each page view used up Supabase's monthly egress. Only the body-less rows are
+ * cached, well under Next's 2 MB limit per entry.
+ *
+ * `revalidate` matches the [locale] layout's day; a shorter one would shorten every
+ * page's ISR window. The cache outlives deploys, so the deployment id is in the key:
+ * a deploy also refreshes the list and never reads rows shaped by older code.
+ */
+export const listPublishedPosts = unstable_cache(
+  fetchPostList,
+  ["blog-post-list", process.env.VERCEL_DEPLOYMENT_ID ?? "local"],
+  { tags: [BLOG_LIST_TAG], revalidate: 86400 },
+);
 
 type SlugPair = Pick<BlogPostRow, "slug_vi" | "slug_en" | "title_vi" | "title_en" | "excerpt_vi" | "excerpt_en">;
 

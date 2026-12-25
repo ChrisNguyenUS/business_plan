@@ -25,7 +25,7 @@ export function tagMetadata(tag: BlogTag, locale: Locale, localesWithPosts: read
   };
 }
 
-export function tagJsonLd(tag: BlogTag, locale: Locale, posts: LocalizedPost[]) {
+export function tagJsonLd(tag: BlogTag, locale: Locale, posts: Pick<LocalizedPost, "locale" | "slug" | "title">[]) {
   const url = `${SITE_URL}${tagPath(locale, tag.key)}`;
   const t = BLOG_LABELS[locale];
   const name = `#${tag.label[locale]}`;

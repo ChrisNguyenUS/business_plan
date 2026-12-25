@@ -5,7 +5,7 @@ import { blogPostPath, localesWithTag, postSlugs } from "@/lib/blog/post-locale"
 import { languageAlternates } from "@/lib/blog/post-seo";
 import { tagPagePaths } from "@/lib/blog/tag-seo";
 import { BLOG_TAGS } from "@/lib/blog/tags";
-import type { BlogPostRow } from "@/lib/blog/types";
+import type { BlogListRow } from "@/lib/blog/types";
 import { SITE_URL } from "@/lib/seo/site";
 import { ALL_STATE_SLUGS } from "@/lib/n400/public/state-slugs";
 import { listPublishedMonths } from "@/lib/visa-bulletin/public";
@@ -41,7 +41,7 @@ function absoluteAlternates(paths: Partial<Record<Locale, string>>) {
 }
 
 // A DB outage must not take the sitemap down: fall back to the static pages.
-async function publishedPosts(): Promise<BlogPostRow[]> {
+async function publishedPosts(): Promise<BlogListRow[]> {
   try {
     return await listPublishedPosts();
   } catch (error) {

@@ -2,14 +2,14 @@ import { isValidLocale, type Locale } from "@/lib/i18n/config";
 import { localesWithTag, postsForTag } from "./post-locale";
 import { listPublishedPosts } from "./queries";
 import { tagBySlug, tagPath, type BlogTag } from "./tags";
-import type { BlogPostRow, LocalizedPost } from "./types";
+import type { BlogListRow, LocalizedListPost } from "./types";
 
 export interface TagPageData {
   locale: Locale;
   tag: BlogTag;
-  posts: LocalizedPost[];
+  posts: LocalizedListPost[];
   localesWithPosts: Locale[];
-  rows: BlogPostRow[];
+  rows: BlogListRow[];
 }
 
 /**
@@ -27,7 +27,7 @@ export async function loadTagPage(localeParam: string, slug: string, expected: L
   if (!isValidLocale(localeParam) || localeParam !== expected) return null;
   const tag = tagBySlug(expected, slug);
   if (!tag) return null;
-  let rows: BlogPostRow[];
+  let rows: BlogListRow[];
   try {
     rows = await listPublishedPosts();
   } catch (error) {

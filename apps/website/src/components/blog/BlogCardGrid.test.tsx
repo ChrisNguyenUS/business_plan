@@ -1,11 +1,11 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { BlogCardGrid, toBlogCard } from "./BlogCardGrid";
-import type { LocalizedPost } from "@/lib/blog/types";
+import type { LocalizedListPost } from "@/lib/blog/types";
 
-const post: LocalizedPost = {
+const post: LocalizedListPost = {
   id: "p1", locale: "vi", slug: "gia-han-the-xanh", title: "Gia hạn thẻ xanh", excerpt: "Tóm tắt",
-  content: Array(620).fill("chữ").join(" "), faq: [], authorName: "Manna One Solution", coverImageUrl: null, category: "immigration",
+  readingMinutes: 3, authorName: "Manna One Solution", coverImageUrl: null, category: "immigration",
   tags: ["green-card"], publishedAt: "2026-10-19T19:43:00Z", updatedAt: "2026-10-19T20:00:00Z", slugs: { vi: "gia-han-the-xanh" },
 };
 

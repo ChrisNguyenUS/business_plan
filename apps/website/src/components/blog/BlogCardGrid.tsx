@@ -5,8 +5,7 @@ import { Calendar, ChevronRight, Clock } from "lucide-react";
 import type { Locale } from "@/lib/i18n/config";
 import { blogPostPath } from "@/lib/blog/post-locale";
 import { formatPostDate } from "@/lib/blog/labels";
-import { readingMinutes } from "@/lib/blog/reading-time";
-import type { LocalizedPost } from "@/lib/blog/types";
+import type { LocalizedListPost } from "@/lib/blog/types";
 
 export type BlogCard = {
   id: string;
@@ -22,7 +21,7 @@ export type BlogCard = {
 };
 
 /** `pageLocale` formats the date; the link stays in the post's own language. */
-export function toBlogCard(post: LocalizedPost, pageLocale: Locale): BlogCard {
+export function toBlogCard(post: LocalizedListPost, pageLocale: Locale): BlogCard {
   return {
     id: post.id,
     href: blogPostPath(post.locale, post.slug),
@@ -32,7 +31,7 @@ export function toBlogCard(post: LocalizedPost, pageLocale: Locale): BlogCard {
     tags: post.tags,
     publishedAt: post.publishedAt,
     dateLabel: formatPostDate(post.publishedAt, pageLocale),
-    readingMinutes: readingMinutes(post.content),
+    readingMinutes: post.readingMinutes,
     coverImageUrl: post.coverImageUrl,
   };
 }

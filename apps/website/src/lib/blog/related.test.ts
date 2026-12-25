@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { featuredPosts, relatedPosts } from "./related";
-import type { LocalizedPost } from "./types";
+import { toListRow } from "./post-locale";
+import type { LocalizedListPost, LocalizedPost } from "./types";
 
-function post(id: string, over: Partial<LocalizedPost> = {}): LocalizedPost {
+function post(id: string, over: Partial<LocalizedPost> = {}): LocalizedPost & LocalizedListPost {
   return {
-    id, locale: "vi", slug: id, title: id, excerpt: "", content: "", faq: [],
+    id, locale: "vi", slug: id, title: id, excerpt: "", content: "", faq: [], readingMinutes: 1,
     authorName: "Manna One Solution", coverImageUrl: null, category: "immigration", tags: [],
     publishedAt: "2026-10-01T00:00:00Z", updatedAt: "2026-10-01T00:00:00Z", slugs: { vi: id },
     ...over,
@@ -45,7 +46,7 @@ describe("featuredPosts", () => {
       category: "immigration", tags: [], post_type: "article", published: true,
       published_at: "2026-10-01T00:00:00Z", created_at: "2026-10-01T00:00:00Z", updated_at: "2026-10-01T00:00:00Z",
     });
-    const rows = [row("b", "b-en"), row("a", "a-en"), row("vi-only", null)];
+    const rows = [row("b", "b-en"), row("a", "a-en"), row("vi-only", null)].map(toListRow);
     expect(featuredPosts(rows, "en", ["a", "missing", "b", "vi-only"]).map((p) => p.slug)).toEqual(["a-en", "b-en"]);
     expect(featuredPosts(rows, "vi", ["vi-only", "a"]).map((p) => p.slug)).toEqual(["vi-only", "a"]);
   });

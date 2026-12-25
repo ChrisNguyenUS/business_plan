@@ -3,7 +3,9 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const from = vi.fn();
 vi.mock("@supabase/supabase-js", () => ({ createClient: () => ({ from }) }));
 
-import { findPublishedPostsBySlug } from "./queries";
+vi.mock("next/cache", () => ({ unstable_cache: (fn: unknown) => fn }));
+
+import { findPublishedPostsBySlug, listPublishedPosts } from "./queries";
 
 beforeEach(() => from.mockReset());
 
@@ -47,5 +49,17 @@ describe("findPublishedPostsBySlug and old slugs", () => {
   it("answers not found rather than failing when the old-slug lookup errors", async () => {
     queries({ data: [], error: null }, { data: null, error: { message: "column blog_posts.previous_slugs does not exist" } });
     expect(await findPublishedPostsBySlug("bai-cu")).toEqual([]);
+  });
+});
+
+describe("listPublishedPosts", () => {
+  it("returns rows without bodies, so the shared cache stays small", async () => {
+    const q: Record<string, unknown> = {};
+    for (const m of ["select", "eq"]) q[m] = vi.fn(() => q);
+    q.order = vi.fn(async () => ({ data: [{ id: "p1", content_vi: "Nội dung dài", content_en: null, faq_vi: [], faq_en: [] }], error: null }));
+    from.mockReturnValueOnce(q);
+    const [post] = await listPublishedPosts();
+    expect(post).toMatchObject({ id: "p1", minutes_vi: 1, minutes_en: null });
+    expect(JSON.stringify(post)).not.toContain("Nội dung dài");
   });
 });
