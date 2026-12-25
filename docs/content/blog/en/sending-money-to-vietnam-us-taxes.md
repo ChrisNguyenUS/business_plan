@@ -1,8 +1,8 @@
 ---
 slug_vi: gui-tien-ve-viet-nam-thue-my
 slug_en: sending-money-to-vietnam-us-taxes
-title_en: Sending Money to or from Vietnam: U.S. Tax Rules
-excerpt_en: Sending money to family in Vietnam: the giver owes gift tax, with a $19,000 exclusion per person in 2026. Over $100,000 received from abroad means Form 3520.
+title_en: Sending Money to Vietnam: Do You Owe U.S. Taxes? (2026)
+excerpt_en: Most families owe no tax but may have to report: gifts over $19,000 per person in 2026 need Form 709, and over $100,000 received from abroad needs Form 3520.
 category: tax
 checked_on: 2026-10-22
 ---
