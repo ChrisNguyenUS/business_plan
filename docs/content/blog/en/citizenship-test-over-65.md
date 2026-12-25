@@ -1,8 +1,8 @@
 ---
 slug_vi: thi-quoc-tich-my-cho-nguoi-tren-65-tuoi
 slug_en: citizenship-test-over-65
-title_en: Citizenship Test Over 65: The 65/20 Exemption and Questions
-excerpt_en: Citizenship test at 65+: the 65/20 rule waives English, lets you test in your language, and you study 20 questions, 6 of 10 to pass. Plus 50/20, 55/15, N-648.
+title_en: Citizenship Test Over 65: Exemptions, Waivers, 20 Questions
+excerpt_en: Citizenship test exemptions for seniors: 65/20 waives English, you test in your language on 20 questions (6 of 10 to pass). Plus 50/20, 55/15 and N-648.
 category: immigration
 checked_on: 2026-10-15
 ---

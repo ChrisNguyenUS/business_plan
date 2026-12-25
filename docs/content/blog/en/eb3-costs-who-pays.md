@@ -1,8 +1,8 @@
 ---
 slug_vi: chi-phi-eb3
 slug_en: eb3-costs-who-pays
-title_en: EB-3 Costs: Who Pays What, and the Government Fees
-excerpt_en: Federal rules make the employer pay PERM costs. Form I-140 is $715 on paper or $665 online; the visa fee is $345 per person. Costs and who pays.
+title_en: EB-3 Visa Cost (2026): Fees, Attorney Costs and Who Pays
+excerpt_en: EB-3 visa cost: the employer must pay PERM, including its attorney. Form I-140 is $715 on paper or $665 online; the visa fee is $345 per person. Full breakdown.
 category: immigration
 checked_on: 2026-10-19
 ---
