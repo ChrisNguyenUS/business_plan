@@ -7,6 +7,8 @@ export type Eb3English = "none" | "basic" | "conversational";
 export type Eb3Timeline = "now" | "3_6_months" | "researching";
 
 export interface Eb3Answers {
+  /** Label of the job the visitor picked ("Phụ bếp, ABC Foods, Texas"), or "" */
+  job: string;
   full_name: string;
   location: Eb3Location | "";
   facebook: string;
@@ -70,11 +72,12 @@ const yesNo = (b: boolean) => (b ? "Có" : "Không");
 // Top-to-bottom order of the fields on the form, so the UI can jump to the
 // first error the visitor would see.
 const EB3_FIELD_ORDER: Eb3Field[] = [
+  "job",
   "full_name",
   "location",
-  "facebook",
   "zalo",
   "phone",
+  "facebook",
   "us_status",
   "birth_year",
   "english",
@@ -92,6 +95,7 @@ export function firstEb3ErrorField(errors: Eb3Errors): Eb3Field | null {
 
 export function emptyEb3Answers(): Eb3Answers {
   return {
+    job: "",
     full_name: "",
     location: "",
     facebook: "",
@@ -115,21 +119,21 @@ export function validateEb3(a: Eb3Answers, currentYear = new Date().getFullYear(
   if (isBlank(a.full_name)) errors.full_name = "required";
   if (a.location === "") errors.location = "required";
 
-  if (a.location === "vn" && isBlank(a.facebook)) errors.facebook = "required";
+  // Leads in Vietnam rarely have a US phone: Zalo or Facebook, either one.
+  if (a.location === "vn" && isBlank(a.zalo) && isBlank(a.facebook)) errors.zalo = "required";
 
   if (a.location === "us") {
     if (isBlank(a.phone)) errors.phone = "required";
     else if (a.phone.replace(/\D/g, "").length < MIN_US_PHONE_DIGITS) errors.phone = "invalid";
-    if (a.us_status === "") errors.us_status = "required";
   }
+
+  // Everything below is optional: staff ask for it later. It only has to be
+  // valid when the visitor did answer.
 
   const year = a.birth_year.trim();
-  if (year === "") errors.birth_year = "required";
-  else if (!/^\d{4}$/.test(year) || Number(year) < MIN_BIRTH_YEAR || Number(year) > currentYear - MIN_AGE) {
+  if (year !== "" && (!/^\d{4}$/.test(year) || Number(year) < MIN_BIRTH_YEAR || Number(year) > currentYear - MIN_AGE)) {
     errors.birth_year = "invalid";
   }
-
-  if (a.english === "") errors.english = "required";
 
   if (
     !Number.isInteger(a.children_under_21) ||
@@ -139,8 +143,6 @@ export function validateEb3(a: Eb3Answers, currentYear = new Date().getFullYear(
     errors.children_under_21 = "invalid";
   }
 
-  if (a.prior_us_visa_denial === null) errors.prior_us_visa_denial = "required";
-  if (a.timeline === "") errors.timeline = "required";
   if (a.notes.length > EB3_NOTES_MAX) errors.notes = "invalid";
   if (!a.ack_not_law_firm) errors.ack_not_law_firm = "required";
 
@@ -151,15 +153,17 @@ export function validateEb3(a: Eb3Answers, currentYear = new Date().getFullYear(
 // included — the API prepends Facebook/Zalo and phone has its own column.
 export function formatEb3Message(a: Eb3Answers): string {
   const lines = ["[EB-3 Screening]"];
+  if (a.job) lines.push(`Việc quan tâm: ${a.job}`);
   if (a.location) lines.push(`Nơi ở: ${LOCATION_LABEL[a.location]}`);
   if (a.location === "us" && a.us_status) {
     lines.push(`Tình trạng visa: ${US_STATUS_LABEL[a.us_status]}`);
     if (a.us_status === "expired") lines.push("⚠️ Visa đã hết hạn — cần xem kỹ");
   }
-  lines.push(`Năm sinh: ${a.birth_year.trim()}`);
+  if (!isBlank(a.birth_year)) lines.push(`Năm sinh: ${a.birth_year.trim()}`);
   if (a.english) lines.push(`Tiếng Anh: ${ENGLISH_LABEL[a.english]}`);
-  lines.push(`Vợ/chồng đi cùng: ${yesNo(a.spouse)}`);
-  lines.push(`Con dưới 21: ${a.children_under_21}`);
+  // Unanswered looks the same as "no" here, so only a stated family is written.
+  if (a.spouse) lines.push("Vợ/chồng đi cùng: Có");
+  if (a.children_under_21 > 0) lines.push(`Con dưới 21: ${a.children_under_21}`);
   if (a.prior_us_visa_denial !== null) lines.push(`Từng bị từ chối visa Mỹ: ${yesNo(a.prior_us_visa_denial)}`);
   if (a.timeline) lines.push(`Thời điểm bắt đầu: ${TIMELINE_LABEL[a.timeline]}`);
   const notes = a.notes.trim();

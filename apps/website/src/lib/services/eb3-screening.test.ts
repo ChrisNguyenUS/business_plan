@@ -63,21 +63,24 @@ describe("validateEb3", () => {
     expect(errorsOf(emptyEb3Answers())).toEqual({
       full_name: "required",
       location: "required",
-      birth_year: "required",
-      english: "required",
-      prior_us_visa_denial: "required",
-      timeline: "required",
       ack_not_law_firm: "required",
     });
   });
 
-  it("requires Facebook when in VN", () => {
-    expect(errorsOf(vn({ facebook: "" }))).toEqual({ facebook: "required" });
+  it("needs Zalo or Facebook in VN, either one", () => {
+    expect(errorsOf(vn({ facebook: "", zalo: "" }))).toEqual({ zalo: "required" });
+    expect(errorsOf(vn({ facebook: "", zalo: "0901234567" }))).toEqual({});
+  });
+
+  it("accepts the short form: name, place, contact, acknowledgement", () => {
+    const short = { ...emptyEb3Answers(), full_name: "An", ack_not_law_firm: true };
+    expect(errorsOf({ ...short, location: "vn", zalo: "0901234567" })).toEqual({});
+    expect(errorsOf({ ...short, location: "us", phone: "3465550123" })).toEqual({});
   });
 
   it("treats whitespace-only values as missing", () => {
     expect(errorsOf(vn({ facebook: "   ", full_name: "  " }))).toEqual({
-      facebook: "required",
+      zalo: "required",
       full_name: "required",
     });
   });
@@ -86,10 +89,9 @@ describe("validateEb3", () => {
     expect(errorsOf(vn({ phone: "", us_status: "" }))).toEqual({});
   });
 
-  it("requires phone and visa status in US, not Facebook", () => {
+  it("requires a phone in US, not visa status or Facebook", () => {
     expect(errorsOf(us({ phone: "", us_status: "", facebook: "" }))).toEqual({
       phone: "required",
-      us_status: "required",
     });
   });
 
@@ -149,12 +151,15 @@ describe("formatEb3Message", () => {
         "⚠️ Visa đã hết hạn — cần xem kỹ",
         "Năm sinh: 1985",
         "Tiếng Anh: Không biết",
-        "Vợ/chồng đi cùng: Không",
-        "Con dưới 21: 0",
         "Từng bị từ chối visa Mỹ: Có",
         "Thời điểm bắt đầu: 3–6 tháng",
       ].join("\n"),
     );
+  });
+
+  it("puts the chosen job first and leaves unanswered questions out", () => {
+    const a = { ...emptyEb3Answers(), location: "vn" as const, job: "Phụ bếp, ABC Foods, Texas" };
+    expect(formatEb3Message(a)).toBe("[EB-3 Screening]\nViệc quan tâm: Phụ bếp, ABC Foods, Texas\nNơi ở: Việt Nam");
   });
 
   it("omits a stale US visa status when location is VN", () => {
