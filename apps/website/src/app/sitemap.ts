@@ -9,6 +9,7 @@ import type { BlogListRow } from "@/lib/blog/types";
 import { SITE_URL } from "@/lib/seo/site";
 import { ALL_STATE_SLUGS } from "@/lib/n400/public/state-slugs";
 import { listPublishedMonths } from "@/lib/visa-bulletin/public";
+import { sitemapArchiveMonths } from "@/lib/visa-bulletin/seo";
 import { getDolView } from "@/lib/dol-times/public";
 
 // sitemap.ts sits outside [locale] and would otherwise be built once per deploy;
@@ -121,7 +122,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...urls("/n400ready", 0.9, "monthly"),
     ...ALL_STATE_SLUGS.flatMap((slug) => urls(`/n400ready/states/${slug}`, 0.6, "monthly")),
     ...urls("/visa-bulletin", 0.9, "weekly"),
-    ...months.slice(0, -1).flatMap((m) => urls(`/visa-bulletin/${m.slice(0, 7)}`, 0.4, "yearly")),
+    ...sitemapArchiveMonths(months).flatMap((m) => urls(`/visa-bulletin/${m.slice(0, 7)}`, 0.4, "yearly")),
     ...(dolTimes ? urls("/dol-processing-times", 0.8, "monthly") : []),
     ...urls("/about", 0.8, "monthly"),
     ...urls("/contact", 0.8, "weekly"),

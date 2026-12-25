@@ -11,7 +11,22 @@ export function pagePath(month: string | null): string {
   return month ? `/visa-bulletin/${monthKey(month)}` : '/visa-bulletin';
 }
 
-export function bulletinMetadata(locale: Locale, month: string, archive: boolean): Metadata {
+// Only the newest two years of bulletins are worth Google's crawl: older months are
+// near-identical tables that ate 44% of the sitemap and left new posts "Discovered -
+// currently not indexed". Older pages stay reachable (noindex, follow).
+export const INDEXED_MONTHS = 24;
+
+/** `months` ascending, as listPublishedMonths returns them. */
+export function isIndexedMonth(month: string, months: string[]): boolean {
+  return months.slice(-INDEXED_MONTHS).includes(month);
+}
+
+/** Archive months for the sitemap: the indexed ones minus the newest (it lives at /visa-bulletin). */
+export function sitemapArchiveMonths(months: string[]): string[] {
+  return months.slice(-INDEXED_MONTHS, -1);
+}
+
+export function bulletinMetadata(locale: Locale, month: string, archive: boolean, indexed = true): Metadata {
   const c = VB_COPY[locale];
   const title = c.metaTitle(monthTitle(month, locale));
   const description = c.metaDescription(monthTitle(month, locale));
@@ -21,6 +36,7 @@ export function bulletinMetadata(locale: Locale, month: string, archive: boolean
     description,
     alternates: localeAlternates(locale, path),
     openGraph: { title, description, url: `/${locale}${path}`, images: ['/images/tools/visa-bulletin.webp'] },
+    ...(indexed ? {} : { robots: { index: false, follow: true } }),
   };
 }
 
