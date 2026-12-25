@@ -1,10 +1,10 @@
 ---
 slug_vi: giay-khai-sinh-my-xin-ban-sao
 slug_en: us-birth-certificate-certified-copy
-title_en: U.S. Birth Certificates: How to Get a Certified Copy
-excerpt_en: A U.S. birth certificate comes from the state where the birth happened, not the federal government. How to order a certified copy and what to provide.
+title_en: How to Get a Certified Copy of a U.S. Birth Certificate
+excerpt_en: Order a certified copy of a U.S. birth certificate from the vital records office of the state where you were born, wherever you live now. What to provide.
 category: documents
-checked_on: 2026-10-22
+checked_on: 2026-12-25
 ---
 
 A birth certificate is the core document proving that you or your child was **born in the U.S.** and is a U.S. citizen. You need a certified copy to apply for a passport, for some government paperwork and for many other procedures. One thing few people know: **the federal government doesn't issue birth certificates**. You order one from the vital records office of the **state or territory where the birth took place**.
@@ -22,6 +22,16 @@ According to the CDC's National Center for Health Statistics, to get a copy of a
 
 The CDC page is clear: **the federal government does not distribute birth certificates** or vital records files. If you were born in a U.S. territory, you order from that territory's vital records office.
 
+## Born in another state: how to get your birth certificate
+
+Moving doesn't change where you order. If you were born in California and now live in Texas, you order from **California's** vital records office, not Texas. USA.gov says to contact your birth state or territory's office and ask:
+
+- how to order a certified copy **online, by mail or in person**;
+- how to **get a copy fast**, if you're in a hurry;
+- **the cost** of each certified copy.
+
+You'll need to know the **city and county** where you were born. If you're not sure, look at an old copy of the certificate or ask your parents before you start the order.
+
 Watch out for websites that add "service" fees far above what the government office charges. Start from your state's website or the CDC list.
 
 ## What information to provide
@@ -33,7 +43,7 @@ The CDC advises having ready:
 - Date of birth and place of birth (city and county).
 - The hospital name, if known.
 
-You'll also need to prove you're eligible to request the copy, usually with a photo ID. Each state sets who may order (the person, a parent, a child, a spouse and so on). If you have no ID at all, USA.gov says many states have another way to verify your identity, such as a sworn statement.
+You'll also need to prove you're eligible to request the copy, usually with a photo ID. Each state sets who may order (the person, a parent, a child, a spouse and so on). If you have no ID at all, USA.gov says most states accept **your sworn statement of identity**, or **a notarized letter plus a copy of the photo ID of a parent** named on your birth certificate.
 
 ## Certified copy or photocopy?
 
@@ -45,7 +55,7 @@ The hospital typically collects information to **register the birth with the sta
 
 ## Born abroad
 
-If you are a U.S. citizen **born abroad**, you may have a **Consular Report of Birth Abroad (CRBA)** issued by a U.S. embassy or consulate. USA.gov says it serves the same purpose as a U.S. birth certificate. A Vietnamese birth certificate cannot replace a U.S. birth certificate when you are proving citizenship.
+If you are a U.S. citizen **born abroad**, you may have a **Consular Report of Birth Abroad (CRBA)** issued by a U.S. embassy or consulate. USA.gov says it serves the same purpose as a U.S. birth certificate. You can't get a CRBA from a state vital records office: to replace a lost one, follow the U.S. Department of State's [Replace or amend a CRBA](https://travel.state.gov/content/travel/en/records-and-authentications/requesting-a-vital-record-as-a-u-s--citizen/replace-amend-CRBA.html) page. A Vietnamese birth certificate cannot replace a U.S. birth certificate when you are proving citizenship.
 
 ## What is a birth certificate used for?
 
@@ -61,7 +71,8 @@ If you are a U.S. citizen **born abroad**, you may have a **Consular Report of B
 
 - [CDC: Where to Write for Vital Records](https://www.cdc.gov/nchs/w2w/index.htm) (checked Oct. 22, 2026)
 - [CDC: Application Guidelines](https://www.cdc.gov/nchs/w2w/guidelines.htm) (checked Oct. 22, 2026)
-- [USA.gov: How to get a certified copy of a U.S. birth certificate](https://www.usa.gov/birth-certificate) (checked Oct. 22, 2026)
+- [USA.gov: How to get a certified copy of a U.S. birth certificate](https://www.usa.gov/birth-certificate) (checked Dec. 25, 2026)
+- [USA.gov: How to replace lost or stolen ID cards](https://www.usa.gov/replace-vital-documents) (checked Dec. 25, 2026)
 - [U.S. Department of State: Replacing and Certifying Documents](https://travel.state.gov/content/travel/en/replace-certify-docs.html) (checked Oct. 22, 2026)
 
 ## Frequently asked questions
@@ -88,4 +99,4 @@ You may have a Consular Report of Birth Abroad issued by a U.S. embassy or consu
 
 ### I lost all my ID. How do I order a birth certificate?
 
-Ask your birth state's vital records office. Many states have another way to verify identity, for example a sworn statement.
+Ask your birth state's vital records office. USA.gov says most states accept a sworn statement of identity, or a notarized letter with a copy of a parent's photo ID.

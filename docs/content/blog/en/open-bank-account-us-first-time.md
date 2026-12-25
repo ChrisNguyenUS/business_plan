@@ -4,7 +4,7 @@ slug_en: open-bank-account-us-first-time
 title_en: Open a U.S. Bank Account Without an SSN: Passport or ITIN
 excerpt_en: Opening a personal U.S. bank account: ID, SSN or ITIN, passports and consular IDs, why every bank has its own policy, and how to pick an account.
 category: documents
-checked_on: 2026-10-22
+checked_on: 2026-12-25
 ---
 
 A bank account is the first step to getting paid, paying rent and starting to build financial standing in the U.S. Federal rules set a minimum of information a **bank must collect**, but **each bank or credit union has its own policy** on which documents it accepts. This article is about personal accounts. Business accounts have different requirements; see [Opening a Business Bank Account](/en/blog/business-bank-account-llc).
@@ -16,7 +16,7 @@ A bank account is the first step to getting paid, paying rent and starting to bu
 > - A bank must form a reasonable belief that it **knows who you are**, so it often looks at more than one document.
 > - Choose an account with **low fees** and check for **FDIC deposit insurance** (or NCUA for credit unions).
 
-## Documents you usually need
+## What you need to open a bank account
 
 The CFPB, the federal consumer finance agency, has a [checklist for opening a bank account for newcomers](https://files.consumerfinance.gov/f/documents/cfpb_checklist_opening_bank_account_web.pdf). In general, prepare:
 
@@ -43,6 +43,16 @@ The CFPB says that to open an account that **pays interest**, you need an **SSN 
 - **Deposit insurance:** the FDIC insures deposits at banks, and NCUA at credit unions. Check before you open.
 - **Language and branches:** if you need support in Vietnamese, ask in advance.
 
+## What if a bank turns you down?
+
+A bank can refuse an account because of your **past banking history**, not just missing documents. According to the CFPB, banks and credit unions share data with **checking account reporting companies, such as Chex Systems and Early Warning Services**. An unpaid overdraft on an account the bank closed, suspected fraud or bad checks can show up there. Most negative information can't stay on the report for more than **seven years**.
+
+If you're denied:
+
+1. **Get your report.** You can ask each nationwide company for **one free report a year**. After a denial the bank must tell you which company it used, and you can get a free report from that company.
+2. **Dispute errors in writing.** The company must investigate and correct wrong information.
+3. **Ask about a lower-risk account.** Some banks offer checking accounts or prepaid cards built to **prevent overdrafts**, and may rely less on your history for them. Or try another bank or credit union.
+
 ## Opening an account from abroad
 
 Many banks **won't open an account for someone who hasn't arrived in the U.S.** Ask the specific bank, because policies vary. If you have an account in Vietnam and have become a U.S. resident, remember to **report foreign accounts** when required. See [FBAR and Form 8938](/en/blog/fbar-form-8938-vietnam-bank-accounts).
@@ -60,6 +70,7 @@ Gather your documents, then **call or check the bank's website** to learn exactl
 - [FDIC: Collecting Identifying Information Required Under the CIP Rule](https://www.fdic.gov/news/financial-institution-letters/2024/fil24015a.pdf) (checked Oct. 22, 2026)
 - [FDIC: CIP Rule Exemption from Collecting Taxpayer Identification Number Information](https://www.fdic.gov/news/financial-institution-letters/2025/customer-identification-program-rule-exemption-collecting) (checked Oct. 22, 2026)
 - [CFPB: A Newcomer's Guide to Managing Money, checklist for opening a bank account](https://files.consumerfinance.gov/f/documents/cfpb_checklist_opening_bank_account_web.pdf) (checked Oct. 22, 2026)
+- [CFPB: Why was I denied a checking account?](https://www.consumerfinance.gov/ask-cfpb/when-can-i-be-denied-a-checking-account-based-on-my-past-banking-history-en-1113/) (checked Dec. 25, 2026)
 - [CFPB: Checklist for opening a bank or credit union account](https://files.consumerfinance.gov/f/documents/cfpb_adult-fin-ed_checklist-for-opening-an-account.pdf) (checked Oct. 22, 2026)
 
 ## Frequently asked questions
@@ -87,3 +98,7 @@ Deposits at banks are insured by the FDIC and at credit unions by the NCUA, with
 ### Will I pay a monthly fee?
 
 It depends on the account. Many banks waive the fee if you have direct deposit or keep a minimum balance. Ask before you open.
+
+### What if the bank says no because of my banking history?
+
+Ask which checking account reporting company it used (such as Chex Systems), get your free report from that company, and dispute any errors in writing. You can also ask about a lower-risk account or try another bank.
