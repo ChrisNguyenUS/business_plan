@@ -1,72 +1,51 @@
-"use client";
+import { ArrowRight, ChevronDown, FileCheck2, FileText, FolderOpen, UsersRound, type LucideIcon } from "lucide-react";
+import type { Eb3Copy } from "./ui";
 
-import { useState } from "react";
-import { H2, H3, LEAD, type Eb3Copy } from "./ui";
-
-export interface ProcessLane {
-  key: string;
-  name: string;
-  who: string;
+export interface ProcessStage {
+  title: string;
+  desc: string;
+  time: string;
   steps: { title: string; desc: string; time: string }[];
 }
 
-const LANE_COLOR: Record<string, string> = {
-  prep: "bg-eb3-sun text-charcoal",
-  dol: "bg-primary text-white",
-  uscis: "bg-eb3-mid text-white",
-  dos: "bg-eb3-deep text-white",
-  nvc: "bg-primary text-white",
-  final: "bg-eb3-sun text-charcoal",
-};
+const ICONS: LucideIcon[] = [FolderOpen, FileText, FileCheck2, UsersRound];
 
-type Place = "vn" | "us";
-
-/** Lanes arrive with their times already filled in by the server. */
-export default function Process({ copy, lanes }: { copy: Pick<Eb3Copy["process"], "title" | "sub" | "where" | "vn" | "us">; lanes: Record<Place, ProcessLane[]> }) {
-  const [place, setPlace] = useState<Place>("vn");
+/** Four stages: a column on phones, a row on desktop. Times arrive filled in by the server. */
+export default function Process({ stages, copy }: { stages: ProcessStage[]; copy: Pick<Eb3Copy["process"], "steps_label"> }) {
   return (
-    <>
-      <div className="flex flex-wrap items-end justify-between gap-6">
-        <h2 className={H2}>{copy.title}</h2>
-        <div role="group" aria-label={copy.where} className="flex w-full rounded-full bg-eb3-pale p-1 sm:w-auto">
-          {(["vn", "us"] as const).map((p) => (
-            <button
-              key={p}
-              type="button"
-              aria-pressed={place === p}
-              onClick={() => setPlace(p)}
-              className={`min-h-11 flex-1 rounded-full px-5 text-[15px] font-semibold transition-colors focus-visible:outline-3 focus-visible:outline-eb3-sun sm:flex-none ${place === p ? "bg-eb3-deep text-white" : ""}`}
-            >
-              {copy[p]}
-            </button>
-          ))}
-        </div>
-      </div>
-      <p className={LEAD}>{copy.sub}</p>
-      <ol className="mt-10 grid gap-3">
-        {lanes[place].map((lane) => (
-          <li key={lane.key} className="eb3-rise grid gap-1 sm:grid-cols-[200px_minmax(0,1fr)] sm:gap-3 lg:grid-cols-[270px_minmax(0,1fr)]">
-            <div className={`rounded-2xl px-5 py-4 sm:p-6 ${LANE_COLOR[lane.key]}`}>
-              <h3 className={H3}>{lane.name}</h3>
-              <p className="mt-1 text-[15px]">{lane.who}</p>
+    <ol className="mt-8 grid gap-3 lg:grid-cols-4 lg:items-start lg:gap-6">
+      {stages.map((stage, i) => {
+        const Icon = ICONS[i];
+        return (
+          <li key={stage.title} className="relative rounded-2xl border border-[#d5e3e0] bg-white p-5">
+            <div className="flex items-center gap-3 lg:min-h-12">
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary font-bold text-white">{i + 1}</span>
+              <Icon aria-hidden="true" className="size-6 shrink-0 text-primary" />
+              <h3 className="text-lg font-bold leading-tight tracking-[-0.01em]">{stage.title}</h3>
             </div>
-            <ol className="grid gap-1">
-              {lane.steps.map((s) => (
-                <li
-                  key={s.title}
-                  className="grid gap-x-5 gap-y-1 rounded-[10px] bg-eb3-pale px-5 py-4 first:rounded-t-2xl last:rounded-b-2xl sm:grid-cols-[minmax(0,1fr)_170px] sm:items-center"
-                >
-                  <div>
-                    <p className="text-lg font-bold leading-snug tracking-[-0.01em]">{s.title}</p>
-                    <p className="mt-0.5 text-[15px]">{s.desc}</p>
-                  </div>
-                  <p className="font-semibold text-eb3-deep sm:text-right">{s.time}</p>
-                </li>
-              ))}
-            </ol>
+            <p className="mt-3 text-[15px] lg:min-h-[4.5rem]">{stage.desc}</p>
+            <p className="mt-3 inline-block rounded-full bg-eb3-sun px-3.5 py-1 text-[15px] font-semibold">{stage.time}</p>
+            <details className="group mt-3 border-t border-[#d5e3e0]">
+              <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between pt-2 text-[15px] font-semibold text-primary [&::-webkit-details-marker]:hidden">
+                {copy.steps_label}
+                <ChevronDown aria-hidden="true" className="size-5 transition-transform duration-200 group-open:rotate-180" />
+              </summary>
+              <ul className="grid gap-3 pt-1 text-[15px]">
+                {stage.steps.map((s) => (
+                  <li key={s.title}>
+                    <p className="font-semibold">{s.title}</p>
+                    <p>{s.desc}</p>
+                    <p className="font-medium text-primary">{s.time}</p>
+                  </li>
+                ))}
+              </ul>
+            </details>
+            {i < stages.length - 1 && (
+              <ArrowRight aria-hidden="true" className="absolute -bottom-[18px] left-7 z-10 size-6 rotate-90 rounded-full bg-white p-0.5 text-primary lg:-right-6 lg:bottom-auto lg:left-auto lg:top-6.5 lg:rotate-0" />
+            )}
           </li>
-        ))}
-      </ol>
-    </>
+        );
+      })}
+    </ol>
   );
 }

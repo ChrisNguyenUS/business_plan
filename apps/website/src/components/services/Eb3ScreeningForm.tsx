@@ -1,55 +1,45 @@
 "use client";
 
-import { useState } from "react";
-import { CheckCircle, Send } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import Link from "next/link";
+import { CheckCircle } from "lucide-react";
 import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
 import { generateEventId, trackFbq, trackGa } from "@/lib/analytics/events";
 import type { Dictionary } from "@/lib/i18n/get-dictionary";
 import type { Locale } from "@/lib/i18n/config";
 import {
   buildEb3Payload,
-  EB3_CHILDREN_MAX,
-  EB3_NOTES_MAX,
+  EB3_AGES_MAX,
+  EB3_COMPANIONS_MAX,
+  EB3_STEPS,
+  eb3StepErrors,
   emptyEb3Answers,
-  firstEb3ErrorField,
-  validateEb3,
   type Eb3Answers,
-  type Eb3ErrorCode,
   type Eb3Errors,
   type Eb3Field,
-  type Eb3Location,
+  type Eb3UsStatus,
 } from "@/lib/services/eb3-screening";
 import Eb3MessengerButton from "./Eb3MessengerButton";
 import { useJobPick } from "./eb3/JobPick";
+import { BTN_LINE, BTN_TEAL, fill } from "./eb3/ui";
 
 type FormCopy = Dictionary["eb3"]["form"];
 
 const SELECT_CLASS =
-  "flex h-12 w-full rounded-[10px] border border-[#8fa3a0] bg-white px-3.5 text-base transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring";
+  "flex h-12 w-full rounded-[10px] border border-[#8fa3a0] bg-white px-3.5 text-base transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 const LABEL_CLASS = "block text-[15px] font-semibold text-charcoal mb-1.5";
 const INPUT_CLASS = "h-12 rounded-[10px] border-[#8fa3a0] bg-white px-3.5 text-base md:text-base shadow-none";
 
-// Element to focus when a field has the first error (only fields that can error).
+// Element to focus when a field has the first error.
 const FIELD_ELEMENT_ID: Partial<Record<Eb3Field, string>> = {
   full_name: "eb3-name",
-  location: "eb3-location-vn",
-  zalo: "eb3-zalo",
-  facebook: "eb3-fb",
   phone: "eb3-phone",
-  us_status: "eb3-status",
-  birth_year: "eb3-year",
-  english: "eb3-english",
-  children_under_21: "eb3-children",
-  prior_us_visa_denial: "eb3-denial-yes",
-  timeline: "eb3-timeline",
-  notes: "eb3-notes",
-  ack_not_law_firm: "eb3-ack",
+  contact: "eb3-contact",
+  location: "eb3-location-vn",
+  children_ages: "eb3-ages",
+  consent: "eb3-consent",
 };
-
-// Fields inside the collapsed "answer a few more" block.
-const OPTIONAL_FIELDS: Eb3Field[] = ["us_status", "birth_year", "english", "children_under_21", "prior_us_visa_denial", "timeline", "notes"];
+const US_STATUSES: Eb3UsStatus[] = ["b1b2", "f1", "other_valid", "expired", "unknown"];
 
 function readCookie(name: string): string | null {
   if (typeof document === "undefined") return null;
@@ -58,67 +48,63 @@ function readCookie(name: string): string | null {
 }
 
 export default function Eb3ScreeningForm({ copy, locale }: { copy: FormCopy; locale: Locale }) {
-  const { jobs, jobId, setJobId } = useJobPick();
-  const [answers, setAnswers] = useState<Eb3Answers>(emptyEb3Answers);
+  const { jobs, jobId, setJobId, companions, setCompanions } = useJobPick();
+  const [step, setStep] = useState(1);
+  const [own, setOwn] = useState<Eb3Answers>(emptyEb3Answers);
   const [errors, setErrors] = useState<Eb3Errors>({});
   const [honeypot, setHoneypot] = useState("");
   const [loading, setLoading] = useState(false);
   const [submitError, setSubmitError] = useState(false);
   const [submitted, setSubmitted] = useState(false);
-  const [moreOpen, setMoreOpen] = useState(false);
+  const headingRef = useRef<HTMLParagraphElement>(null);
+  const moved = useRef(false);
 
   const openJobs = jobs.filter((j) => j.status !== "closed");
-  const jobLabel = (j: (typeof jobs)[number]) => `${j.title}, ${j.employer}, ${j.place}`;
+  const job = openJobs.find((j) => j.id === jobId);
+  const jobLabel = (j: (typeof jobs)[number]) => `${j.employer}, ${j.title}, ${j.place}`;
+  // The job and the family size can also be set higher up the page.
+  const answers: Eb3Answers = { ...own, job: job ? jobLabel(job) : "", companions };
+
+  // A new step starts at its heading, for the eye and for screen readers.
+  useEffect(() => {
+    if (moved.current) headingRef.current?.focus();
+  }, [step]);
+
+  const go = (to: number) => {
+    moved.current = true;
+    setErrors({});
+    setStep(to);
+  };
 
   const set = <K extends Eb3Field>(field: K, value: Eb3Answers[K]) => {
-    setAnswers((prev) => ({ ...prev, [field]: value }));
-    setErrors((prev) => ({
-      ...prev,
-      [field]: undefined,
-      // Zalo or Facebook satisfies the contact rule, so either one clears it.
-      ...(field === "facebook" ? { zalo: undefined } : {}),
-    }));
+    setOwn((prev) => ({ ...prev, [field]: value }));
+    setErrors((prev) => ({ ...prev, [field]: undefined }));
   };
 
-  // Clear the other location's fields so stale values are never submitted.
-  const setLocation = (location: Eb3Location) => {
-    setAnswers((prev) =>
-      location === "vn"
-        ? { ...prev, location, phone: "", us_status: "" }
-        : { ...prev, location, zalo: "" },
-    );
-    setErrors((prev) => ({ ...prev, location: undefined, phone: undefined, us_status: undefined, facebook: undefined, zalo: undefined }));
-  };
-
-  const errorText = (code: Eb3ErrorCode | undefined) =>
-    code === "required" ? copy.error_required : code === "invalid" ? copy.error_invalid : null;
-
+  const errorProps = (field: Eb3Field) =>
+    errors[field] ? { "aria-invalid": true, "aria-describedby": `eb3-error-${field}` } : {};
   const fieldError = (field: Eb3Field) => {
-    const text = errorText(errors[field]);
-    return text ? <p className="text-sm text-red-600 mt-1.5">{text}</p> : null;
+    const code = errors[field];
+    if (!code) return null;
+    const text = code === "required"
+      ? copy.error_required
+      : field === "phone" ? copy.error_phone : field === "contact" ? copy.error_contact : copy.error_invalid;
+    return <p id={`eb3-error-${field}`} role="alert" className="mt-1.5 text-sm text-red-700">{text}</p>;
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitError(false);
-
-    const result = validateEb3(answers);
-    if (!result.ok) {
-      setErrors(result.errors);
-      // On mobile the first error is usually above the viewport — bring it into view.
-      const first = firstEb3ErrorField(result.errors);
-      if (first && OPTIONAL_FIELDS.includes(first)) setMoreOpen(true);
-      // Next frame: the optional block has to be open before a field in it can take focus.
-      requestAnimationFrame(() => {
-        const el = first ? document.getElementById(FIELD_ELEMENT_ID[first] ?? "") : null;
-        el?.scrollIntoView({ behavior: "smooth", block: "center" });
-        el?.focus({ preventScroll: true });
-      });
+    const found = eb3StepErrors(answers, step);
+    const first = (Object.keys(found) as Eb3Field[])[0];
+    if (first) {
+      setErrors(found);
+      document.getElementById(FIELD_ELEMENT_ID[first] ?? "")?.focus();
       return;
     }
+    if (step < EB3_STEPS) return go(step + 1);
 
     setLoading(true);
-    const job = openJobs.find((j) => j.id === jobId);
     try {
       const params = new URLSearchParams(window.location.search);
       const eventId = generateEventId();
@@ -126,8 +112,7 @@ export default function Eb3ScreeningForm({ copy, locale }: { copy: FormCopy; loc
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          ...buildEb3Payload({ ...answers, job: job ? jobLabel(job) : "" }),
-          email: "",
+          ...buildEb3Payload(answers),
           locale,
           utm_source: params.get("utm_source") || "",
           utm_medium: params.get("utm_medium") || "",
@@ -160,17 +145,27 @@ export default function Eb3ScreeningForm({ copy, locale }: { copy: FormCopy; loc
 
   if (submitted) {
     return (
-      <div className="text-center py-12">
-        <CheckCircle className="h-16 w-16 text-primary mx-auto mb-4" />
-        <p className="text-charcoal font-semibold text-lg mb-1">{copy.success_title}</p>
-        <p className="text-muted-foreground text-sm mb-6">{copy.success_desc}</p>
+      <div role="status" className="py-12 text-center">
+        <CheckCircle aria-hidden="true" className="mx-auto mb-4 h-16 w-16 text-primary" />
+        <p className="mb-1 text-lg font-semibold text-charcoal">{copy.success_title}</p>
+        <p className="mb-6">{copy.success_desc}</p>
         <Eb3MessengerButton label={copy.success_cta} />
       </div>
     );
   }
 
-  const inVn = answers.location === "vn";
   const inUs = answers.location === "us";
+  const usStatus = answers.us_status && copy[`us_status_${answers.us_status}`];
+  const review: { label: string; value: ReactNode; step: number }[] = [
+    { label: copy.full_name, value: answers.full_name, step: 1 },
+    { label: copy.phone, value: answers.phone, step: 1 },
+    { label: copy.contact, value: answers.contact, step: 1 },
+    { label: copy.job, value: answers.job, step: 2 },
+    { label: copy.location, value: answers.location && copy[`location_${answers.location}`], step: 2 },
+    { label: copy.us_status, value: inUs && usStatus, step: 2 },
+    { label: copy.companions, value: answers.companions === "" ? "" : String(answers.companions), step: 2 },
+    { label: copy.children_ages, value: answers.companions !== 0 && answers.children_ages, step: 2 },
+  ].filter((r) => r.value);
 
   return (
     <form onSubmit={handleSubmit} noValidate className="space-y-5">
@@ -185,232 +180,127 @@ export default function Eb3ScreeningForm({ copy, locale }: { copy: FormCopy; loc
         autoComplete="off"
       />
 
-      {openJobs.length > 0 && (
-        <div>
-          <label className={LABEL_CLASS} htmlFor="eb3-job">{copy.job}</label>
-          <select id="eb3-job" value={jobId} onChange={(e) => setJobId(e.target.value)} className={SELECT_CLASS}>
-            <option value="">{copy.job_none}</option>
-            {openJobs.map((j) => <option key={j.id} value={j.id}>{jobLabel(j)}</option>)}
-          </select>
-        </div>
-      )}
-
       <div>
-        <label className={LABEL_CLASS} htmlFor="eb3-name">{copy.full_name}</label>
-        <Input id="eb3-name" value={answers.full_name} onChange={(e) => set("full_name", e.target.value)} className={INPUT_CLASS} />
-        {fieldError("full_name")}
-      </div>
-
-      <fieldset>
-        <legend className={LABEL_CLASS}>{copy.location}</legend>
-        <div className="grid grid-cols-2 gap-3">
-          {(["vn", "us"] as const).map((loc) => (
-            <button
-              key={loc}
-              id={`eb3-location-${loc}`}
-              type="button"
-              onClick={() => setLocation(loc)}
-              aria-pressed={answers.location === loc}
-              className={`h-12 rounded-[10px] border text-base font-medium transition-colors ${
-                answers.location === loc ? "border-primary bg-teal-light text-charcoal" : "border-[#8fa3a0] hover:border-primary/50"
-              }`}
-            >
-              {loc === "vn" ? copy.location_vn : copy.location_us}
-            </button>
+        <p ref={headingRef} tabIndex={-1} className="text-xl font-bold tracking-[-0.01em] outline-none">{copy.steps[step - 1]}</p>
+        <p className="mt-0.5 text-[15px] text-[#4b5a58]">{fill(copy.progress, { n: step, total: EB3_STEPS })}</p>
+        <div aria-hidden="true" className="mt-3 grid grid-cols-3 gap-1.5">
+          {copy.steps.map((s, i) => (
+            <span key={s} className={`h-1.5 rounded-full transition-colors duration-200 ${i < step ? "bg-primary" : "bg-[#d5e3e0]"}`} />
           ))}
         </div>
-        {fieldError("location")}
-      </fieldset>
+      </div>
 
-      {inVn && (
-        <div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label className={LABEL_CLASS} htmlFor="eb3-zalo">{copy.zalo}</label>
-              <Input id="eb3-zalo" type="tel" inputMode="tel" value={answers.zalo} onChange={(e) => set("zalo", e.target.value)} className={INPUT_CLASS} />
-            </div>
-            <div>
-              <label className={LABEL_CLASS} htmlFor="eb3-fb">{copy.facebook}</label>
-              <Input id="eb3-fb" value={answers.facebook} onChange={(e) => set("facebook", e.target.value)} className={INPUT_CLASS} />
-            </div>
-          </div>
-          {errors.zalo ? (
-            <p className="text-sm text-red-600 mt-1.5">{copy.error_contact}</p>
-          ) : (
-            <p className="text-sm text-[#4b5a58] mt-1.5">{copy.contact_hint}</p>
-          )}
-        </div>
-      )}
-
-      {inUs && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label className={LABEL_CLASS} htmlFor="eb3-phone">{copy.phone}</label>
-              <Input id="eb3-phone" type="tel" inputMode="tel" value={answers.phone} onChange={(e) => set("phone", e.target.value)} className={INPUT_CLASS} />
-              {fieldError("phone")}
-            </div>
-            <div>
-              <label className={LABEL_CLASS} htmlFor="eb3-fb-us">{copy.facebook}</label>
-              <Input id="eb3-fb-us" value={answers.facebook} onChange={(e) => set("facebook", e.target.value)} className={INPUT_CLASS} />
-            </div>
-          </div>
-      )}
-
-      <details open={moreOpen} onToggle={(e) => setMoreOpen(e.currentTarget.open)} className="group rounded-[10px] bg-eb3-pale px-4">
-        <summary className="flex cursor-pointer list-none justify-between gap-4 py-3.5 text-[15px] font-semibold [&::-webkit-details-marker]:hidden">
-          {copy.more}
-          <span aria-hidden="true" className="text-2xl leading-none text-primary transition-transform duration-200 group-open:rotate-45">+</span>
-        </summary>
-        <div className="space-y-5 pb-5">
-      {inUs && (
+      {step === 1 && (
+        <>
           <div>
-            <label className={LABEL_CLASS} htmlFor="eb3-status">{copy.us_status}</label>
-            <select
-              id="eb3-status"
-              value={answers.us_status}
-              onChange={(e) => set("us_status", e.target.value as Eb3Answers["us_status"])}
-              className={SELECT_CLASS}
-            >
-              <option value="">{copy.select_placeholder}</option>
-              <option value="b1b2">{copy.us_status_b1b2}</option>
-              <option value="f1">{copy.us_status_f1}</option>
-              <option value="other_valid">{copy.us_status_other_valid}</option>
-              <option value="expired">{copy.us_status_expired}</option>
-              <option value="unknown">{copy.us_status_unknown}</option>
-            </select>
-            {fieldError("us_status")}
+            <label className={LABEL_CLASS} htmlFor="eb3-name">{copy.full_name}</label>
+            <Input id="eb3-name" autoComplete="name" value={answers.full_name} onChange={(e) => set("full_name", e.target.value)} className={INPUT_CLASS} {...errorProps("full_name")} />
+            {fieldError("full_name")}
           </div>
+          <div>
+            <label className={LABEL_CLASS} htmlFor="eb3-phone">{copy.phone}</label>
+            <Input id="eb3-phone" type="tel" inputMode="tel" autoComplete="tel" value={answers.phone} onChange={(e) => set("phone", e.target.value)} className={INPUT_CLASS} {...errorProps("phone")} />
+            {fieldError("phone") ?? <p className="mt-1.5 text-sm text-[#4b5a58]">{copy.phone_hint}</p>}
+          </div>
+          <div>
+            <label className={LABEL_CLASS} htmlFor="eb3-contact">{copy.contact} <span className="font-normal">({copy.optional})</span></label>
+            <Input id="eb3-contact" value={answers.contact} onChange={(e) => set("contact", e.target.value)} className={INPUT_CLASS} {...errorProps("contact")} />
+            {fieldError("contact")}
+          </div>
+        </>
       )}
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div>
-          <label className={LABEL_CLASS} htmlFor="eb3-year">{copy.birth_year}</label>
-          <Input
-            id="eb3-year"
-            inputMode="numeric"
-            maxLength={4}
-            placeholder="1990"
-            value={answers.birth_year}
-            onChange={(e) => set("birth_year", e.target.value)}
-            className={INPUT_CLASS}
-          />
-          {fieldError("birth_year")}
-        </div>
-        <div>
-          <label className={LABEL_CLASS} htmlFor="eb3-english">{copy.english}</label>
-          <select
-            id="eb3-english"
-            value={answers.english}
-            onChange={(e) => set("english", e.target.value as Eb3Answers["english"])}
-            className={SELECT_CLASS}
-          >
-            <option value="">{copy.select_placeholder}</option>
-            <option value="none">{copy.english_none}</option>
-            <option value="basic">{copy.english_basic}</option>
-            <option value="conversational">{copy.english_conversational}</option>
-          </select>
-          {fieldError("english")}
-        </div>
-      </div>
+      {step === 2 && (
+        <>
+          {openJobs.length > 0 && (
+            <div>
+              <label className={LABEL_CLASS} htmlFor="eb3-job">{copy.job}</label>
+              <select id="eb3-job" value={jobId} onChange={(e) => setJobId(e.target.value)} className={SELECT_CLASS}>
+                <option value="">{copy.job_none}</option>
+                {openJobs.map((j) => <option key={j.id} value={j.id}>{jobLabel(j)}</option>)}
+              </select>
+            </div>
+          )}
+          <fieldset {...errorProps("location")}>
+            <legend className={LABEL_CLASS}>{copy.location}</legend>
+            <div className="grid grid-cols-2 gap-3">
+              {(["vn", "us"] as const).map((loc) => (
+                <button
+                  key={loc}
+                  id={`eb3-location-${loc}`}
+                  type="button"
+                  onClick={() => set("location", loc)}
+                  aria-pressed={answers.location === loc}
+                  className={`h-12 rounded-[10px] border text-base font-medium transition-colors focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+                    answers.location === loc ? "border-primary bg-primary text-white" : "border-[#8fa3a0] hover:border-primary"
+                  }`}
+                >
+                  {copy[`location_${loc}`]}
+                </button>
+              ))}
+            </div>
+            {fieldError("location")}
+          </fieldset>
+          {inUs && (
+            <div>
+              <label className={LABEL_CLASS} htmlFor="eb3-status">{copy.us_status} <span className="font-normal">({copy.optional})</span></label>
+              <select id="eb3-status" value={answers.us_status} onChange={(e) => set("us_status", e.target.value as Eb3Answers["us_status"])} className={SELECT_CLASS}>
+                <option value="">{copy.select_placeholder}</option>
+                {US_STATUSES.map((s) => <option key={s} value={s}>{copy[`us_status_${s}`]}</option>)}
+              </select>
+            </div>
+          )}
+          <div className="grid gap-5 sm:grid-cols-2 sm:items-end sm:gap-4">
+            <div>
+              <label className={LABEL_CLASS} htmlFor="eb3-companions">{copy.companions} <span className="font-normal">({copy.optional})</span></label>
+              <select id="eb3-companions" value={companions} onChange={(e) => setCompanions(e.target.value === "" ? "" : Number(e.target.value))} className={SELECT_CLASS}>
+                <option value="">{copy.select_placeholder}</option>
+                {Array.from({ length: EB3_COMPANIONS_MAX + 1 }, (_, n) => <option key={n} value={n}>{n}</option>)}
+              </select>
+            </div>
+            {answers.companions !== 0 && (
+              <div>
+                <label className={LABEL_CLASS} htmlFor="eb3-ages">{copy.children_ages} <span className="font-normal">({copy.optional})</span></label>
+                <Input id="eb3-ages" maxLength={EB3_AGES_MAX} placeholder={copy.ages_example} value={answers.children_ages} onChange={(e) => set("children_ages", e.target.value)} className={INPUT_CLASS} {...errorProps("children_ages")} />
+                {fieldError("children_ages")}
+              </div>
+            )}
+          </div>
+        </>
+      )}
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
-        <label className="flex items-center gap-2 text-sm text-charcoal h-12">
-          <input type="checkbox" checked={answers.spouse} onChange={(e) => set("spouse", e.target.checked)} className="h-4 w-4 accent-primary" />
-          {copy.spouse}
-        </label>
-        <div>
-          <label className={LABEL_CLASS} htmlFor="eb3-children">{copy.children}</label>
-          <select
-            id="eb3-children"
-            value={answers.children_under_21}
-            onChange={(e) => set("children_under_21", Number(e.target.value))}
-            className={SELECT_CLASS}
-          >
-            {Array.from({ length: EB3_CHILDREN_MAX + 1 }, (_, n) => (
-              <option key={n} value={n}>{n}</option>
+      {step === 3 && (
+        <>
+          <dl className="grid gap-2.5 rounded-xl bg-eb3-pale p-4">
+            {review.map((r) => (
+              <div key={r.label} className="grid gap-x-4 sm:grid-cols-[180px_minmax(0,1fr)]">
+                <dt className="text-[15px] text-[#4b5a58]">{r.label}</dt>
+                <dd className="font-medium [overflow-wrap:anywhere]">{r.value}</dd>
+              </div>
             ))}
-          </select>
-        </div>
-      </div>
-
-      <fieldset>
-        <legend className={LABEL_CLASS}>{copy.denial}</legend>
-        <div className="flex gap-6">
-          {([true, false] as const).map((v) => (
-            <label key={String(v)} className="flex items-center gap-2 text-sm text-charcoal">
-              <input
-                type="radio"
-                id={`eb3-denial-${v ? "yes" : "no"}`}
-                name="eb3-denial"
-                checked={answers.prior_us_visa_denial === v}
-                onChange={() => set("prior_us_visa_denial", v)}
-                className="h-4 w-4 accent-primary"
-              />
-              {v ? copy.denial_yes : copy.denial_no}
+          </dl>
+          <div>
+            <label className="flex items-start gap-3 text-[15px]">
+              <input id="eb3-consent" type="checkbox" checked={answers.consent} onChange={(e) => set("consent", e.target.checked)} className="mt-0.5 size-5 shrink-0 accent-primary" {...errorProps("consent")} />
+              <span>
+                {copy.consent_before}{" "}
+                <Link href={`/${locale}/privacy-policy`} target="_blank" className="font-semibold text-primary underline underline-offset-4">{copy.consent_link}</Link>
+                {copy.consent_after}
+              </span>
             </label>
-          ))}
-        </div>
-        {fieldError("prior_us_visa_denial")}
-      </fieldset>
+            {fieldError("consent")}
+          </div>
+        </>
+      )}
 
-      <div>
-        <label className={LABEL_CLASS} htmlFor="eb3-timeline">{copy.timeline}</label>
-        <select
-          id="eb3-timeline"
-          value={answers.timeline}
-          onChange={(e) => set("timeline", e.target.value as Eb3Answers["timeline"])}
-          className={SELECT_CLASS}
-        >
-          <option value="">{copy.select_placeholder}</option>
-          <option value="now">{copy.timeline_now}</option>
-          <option value="3_6_months">{copy.timeline_3_6_months}</option>
-          <option value="researching">{copy.timeline_researching}</option>
-        </select>
-        {fieldError("timeline")}
+      {submitError && <p role="alert" className="text-sm text-red-700">{copy.error_submit}</p>}
+
+      <div className="flex gap-3">
+        {step > 1 && <button type="button" disabled={loading} onClick={() => go(step - 1)} className={BTN_LINE}>{copy.back}</button>}
+        <button type="submit" disabled={loading} className={`${BTN_TEAL} flex-1 disabled:opacity-60`}>
+          {step < EB3_STEPS ? copy.next : loading ? copy.submitting : copy.submit}
+        </button>
       </div>
-
-      <div>
-        <label className={LABEL_CLASS} htmlFor="eb3-notes">{copy.notes}</label>
-        <Textarea
-          id="eb3-notes"
-          rows={3}
-          maxLength={EB3_NOTES_MAX}
-          value={answers.notes}
-          onChange={(e) => set("notes", e.target.value)}
-          className="rounded-lg"
-        />
-        {fieldError("notes")}
-      </div>
-
-        </div>
-      </details>
-
-      <div>
-        <label className="flex items-start gap-2 text-sm text-charcoal">
-          <input
-            id="eb3-ack"
-            type="checkbox"
-            checked={answers.ack_not_law_firm}
-            onChange={(e) => set("ack_not_law_firm", e.target.checked)}
-            className="h-4 w-4 mt-0.5 accent-primary shrink-0"
-          />
-          {copy.ack}
-        </label>
-        {fieldError("ack_not_law_firm")}
-      </div>
-
-      {Object.values(errors).some(Boolean) && <p className="text-sm text-red-600">{copy.error_summary}</p>}
-      {submitError && <p className="text-sm text-red-600">{copy.error_submit}</p>}
-
-      <Button
-        type="submit"
-        disabled={loading}
-        className="w-full bg-primary hover:bg-teal-dark text-white rounded-full gap-2"
-        size="lg"
-      >
-        <Send className="h-4 w-4" />
-        {loading ? copy.submitting : copy.submit}
-      </Button>
     </form>
   );
 }

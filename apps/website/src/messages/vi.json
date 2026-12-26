@@ -157,42 +157,41 @@
   "portal_empty": "Chưa có dữ liệu",
   "portal_empty_desc": "Liên hệ chúng tôi để bắt đầu.",
   "eb3": {
-    "meta_title": "Định cư Mỹ diện EB-3 lao động phổ thông",
-    "meta_desc": "Việc làm diện EB-3 lao động phổ thông tại Mỹ, chủ lao động bảo lãnh, từng bước hồ sơ và thời gian theo số liệu mới nhất. Kiểm tra điều kiện miễn phí.",
+    "meta_title": "Định cư Mỹ diện EB-3: việc làm, chi phí, quy trình",
+    "meta_desc": "Cơ hội việc làm EB-3 lao động phổ thông tại Mỹ, lương và chi phí chương trình tham khảo, 4 giai đoạn hồ sơ và thời gian theo số liệu mới nhất. Kiểm tra điều kiện miễn phí.",
+    "nav": {
+      "jobs": "Cơ hội việc làm",
+      "process": "Quy trình",
+      "cost": "Chi phí",
+      "cta": "Kiểm tra điều kiện"
+    },
     "hero": {
-      "title_1": "Làm việc ở Mỹ,",
-      "title_2": "định cư cả gia đình",
-      "sub": "Diện EB-3 lao động phổ thông: chủ lao động Mỹ bảo lãnh, không cần bằng cấp, không cần tiếng Anh giỏi.",
-      "cta_jobs": "Xem công việc",
-      "cta_check": "Kiểm tra điều kiện",
+      "title_1": "Làm việc tại Mỹ – Mở ra cơ hội",
+      "title_2": "định cư cho cả gia đình",
+      "sub": "Khám phá chương trình EB-3 diện lao động phổ thông, tìm hiểu cơ hội công việc và lộ trình định cư Mỹ cùng Manna One Solution.",
+      "cta_jobs": "Khám phá công việc",
+      "cta_check": "Kiểm tra điều kiện miễn phí",
       "facts": [
-        {
-          "value": "Dưới 2 năm",
-          "text": "kinh nghiệm là đủ cho diện này"
-        },
-        {
-          "value": "Dưới 21 tuổi",
-          "text": "con chưa kết hôn được đi cùng"
-        },
-        {
-          "value": "48 giờ",
-          "text": "có phản hồi sau khi gửi thông tin"
-        }
+        "Lộ trình EB-3 rõ ràng từng bước",
+        "Cơ hội cho gia đình đủ điều kiện",
+        "Theo dõi hồ sơ theo từng giai đoạn"
       ],
-      "map_label": "Bản đồ Mỹ, các bang có việc được tô sáng",
-      "map_more": "và {n} việc khác tại đây",
-      "map_view": "Xem việc",
-      "photo_alt": "Công nhân đóng thùng hàng trong nhà máy"
+      "photo_alt": "Công nhân lái xe nâng trong một kho hàng ở Mỹ"
     },
     "jobs": {
-      "title": "Công việc diện EB-3",
-      "sub": "Thấy việc hợp thì bấm hỏi, tên công việc sẽ được điền sẵn vào form.",
-      "all": "Tất cả",
+      "title": "Cơ hội việc làm EB-3",
+      "sub": "Các công việc được kết nối qua đối tác chương trình. Lương và chi phí là mức tham khảo, xác nhận lại trước khi ký hợp đồng.",
+      "all": "Tất cả công việc",
+      "all_states": "Tất cả bang",
+      "state_label": "Bang làm việc",
+      "count": "{n} công việc",
+      "no_match": "Chưa có việc nào khớp cả ngành và bang bạn chọn.",
+      "reset": "Xem tất cả công việc",
       "industries": {
         "food": "Chế biến thực phẩm",
         "restaurant": "Nhà hàng",
         "hotel": "Khách sạn",
-        "manufacturing": "Nhà máy, sản xuất",
+        "manufacturing": "Nhà máy",
         "warehouse": "Kho hàng",
         "farm": "Nông trại",
         "care": "Chăm sóc người cao tuổi",
@@ -204,12 +203,27 @@
         "closed": "Đã đóng"
       },
       "action": {
-        "open": "Hỏi về việc này",
+        "listed": "Tư vấn công việc này",
+        "open": "Tư vấn công việc này",
         "soon": "Báo tôi khi mở",
-        "closed": "Xem việc tương tự"
+        "closed": "Tư vấn việc tương tự"
       },
+      "detail": "Xem chi tiết",
+      "detail_note": "Đây là thông tin tham khảo, không phải lời mời làm việc. Vị trí, lương và chi phí được xác nhận trong hợp đồng.",
+      "updated": "Cập nhật ngày {date}",
+      "industry_label": "Ngành",
+      "place_label": "Nơi làm việc",
+      "wage_label": "Lương tham khảo",
       "wage": "{wage}/giờ",
-      "employer": "Chủ lao động",
+      "fee_label": "Chi phí chương trình",
+      "fee_covers": {
+        "principal": "đương đơn chính",
+        "family": "cho cả gia đình"
+      },
+      "fee_ask": "Chi phí chương trình: liên hệ để nhận báo giá.",
+      "dependent_label": "Hỗ trợ đương đơn phụ",
+      "dependent_fee": "{fee}/người",
+      "dependent_none": "Không phụ phí",
       "english_label": "Tiếng Anh",
       "english": {
         "none": "Không yêu cầu",
@@ -224,50 +238,87 @@
       },
       "openings_label": "Cần tuyển",
       "openings": "{n} người",
-      "filled": "Đã đủ người",
       "stock": "Ảnh minh họa",
       "empty_title": "Danh sách việc đang được cập nhật",
       "empty_text": "Nhắn Messenger để hỏi việc đang mở, hoặc gửi form và Manna One Solution sẽ liên hệ khi có việc hợp với bạn.",
       "empty_cta": "Nhắn Messenger"
     },
-    "employers": {
-      "title": "Chủ lao động bảo lãnh",
-      "title_empty": "Kiểm tra trước khi ký",
-      "verify_title": "Bạn tự kiểm tra được",
-      "verify_text": "Bộ Lao động Mỹ công bố dữ liệu hồ sơ PERM, có tên chủ lao động, công việc và mức lương. Ai cũng tải về xem được.",
-      "verify_link": "Mở dữ liệu của Bộ Lao động Mỹ",
-      "fraud_title": "Dấu hiệu lừa đảo",
-      "fraud_text": "Không ai vượt được hàng chờ Visa Bulletin. Người hứa đi nhanh nhờ quan hệ là người bạn nên tránh."
+    "roles": {
+      "title": "Đồng hành cùng bạn trên hành trình EB-3",
+      "sub": "Manna One Solution hỗ trợ và kết nối. Chúng tôi không phải nhà tuyển dụng, không phải chủ lao động bảo lãnh và không phải hãng luật.",
+      "items": [
+        {
+          "title": "Kết nối chương trình",
+          "text": "Giúp bạn tìm hiểu và kết nối với đơn vị cung cấp chương trình phù hợp."
+        },
+        {
+          "title": "Hỗ trợ hồ sơ",
+          "text": "Hướng dẫn chuẩn bị, tổng hợp và theo dõi giấy tờ theo phạm vi dịch vụ đã thỏa thuận."
+        },
+        {
+          "title": "Theo dõi tiến trình",
+          "text": "Cập nhật các mốc quan trọng để bạn biết hồ sơ đang ở giai đoạn nào."
+        }
+      ],
+      "verify_text": "Bạn tự kiểm tra được chủ lao động: Bộ Lao động Mỹ công bố dữ liệu PERM, có tên công ty, công việc và mức lương.",
+      "verify_link": "Mở dữ liệu của Bộ Lao động Mỹ"
+    },
+    "fit": {
+      "title": "Bạn có phù hợp với chương trình EB-3?",
+      "items": [
+        "Từ 18 tuổi trở lên.",
+        "Sẵn sàng làm việc toàn thời gian cho chủ lao động bảo lãnh tại Mỹ.",
+        "Chuẩn bị được giấy tờ cơ bản như hộ chiếu, khai sinh, lý lịch tư pháp.",
+        "Có hoặc chưa có kinh nghiệm, tùy vị trí công việc.",
+        "Đang ở Việt Nam, hoặc ở Mỹ và biết rõ tình trạng visa hiện tại.",
+        "Vợ, chồng và con đi cùng cần đáp ứng điều kiện riêng."
+      ],
+      "note": "Đây là kiểm tra ban đầu, không phải kết luận pháp lý về điều kiện của bạn.",
+      "cta": "Kiểm tra điều kiện miễn phí"
+    },
+    "family": {
+      "title": "Một hồ sơ, cả nhà cùng đi",
+      "worker": "Người lao động chính",
+      "spouse": "Vợ/chồng",
+      "children": "Số con đi cùng",
+      "add": "Thêm: {what}",
+      "remove": "Bớt: {what}",
+      "total": "Tổng số thành viên",
+      "people": "{n} người",
+      "note": "Vợ/chồng và con đi cùng phải đủ điều kiện theo quy định di trú hiện hành, ví dụ con chưa kết hôn và dưới 21 tuổi. Hồ sơ kéo dài nhiều năm, nên con gần 21 tuổi cần luật sư xem riêng."
     },
     "process": {
-      "title": "Từ hồ sơ đến thẻ xanh",
-      "sub": "Mỗi màu là một nơi đang giữ hồ sơ của bạn. Mỗi bước có ghi thời gian hiện nay.",
-      "where": "Bạn đang ở đâu",
-      "vn": "Tôi ở Việt Nam",
-      "us": "Tôi ở Mỹ",
+      "title": "Quy trình EB-3 từ hồ sơ đến thẻ xanh",
+      "sub": "Bốn giai đoạn chính. Thời gian là ước tính, thay đổi theo từng hồ sơ và chưa gồm thời gian chờ Visa Bulletin.",
+      "steps_label": "Xem các bước",
       "unknown": "Tùy thời điểm",
-      "lanes": [
+      "stages": [
         {
-          "key": "prep",
-          "name": "Bạn và Manna",
-          "who": "Chuẩn bị",
+          "title": "Mở hồ sơ",
+          "desc": "Đánh giá thông tin, tìm hiểu công việc và chuẩn bị hồ sơ.",
+          "time": "Khoảng {prep} tháng",
           "steps": [
             {
-              "title": "Đánh giá hồ sơ",
-              "desc": "Gửi thông tin, Manna One Solution xem điều kiện của bạn.",
-              "time": "48 giờ"
+              "title": "Đánh giá ban đầu",
+              "desc": "Gửi thông tin để Manna One Solution xem trước.",
+              "time": "Phản hồi trong 48 giờ"
             },
             {
-              "title": "Chọn công việc, ký hợp đồng",
-              "desc": "Ghép với chủ lao động hợp ngành và tiểu bang.",
-              "time": "Tùy việc đang mở"
+              "title": "Tìm hiểu công việc",
+              "desc": "Xem ngành, bang, lương và chi phí.",
+              "time": "Tùy bạn"
+            },
+            {
+              "title": "Chuẩn bị hồ sơ",
+              "desc": "Ký hợp đồng, gom giấy tờ cá nhân.",
+              "time": "Tùy giấy tờ của bạn"
             }
           ]
         },
         {
-          "key": "dol",
-          "name": "Bộ Lao động Mỹ",
-          "who": "DOL, chủ lao động nộp",
+          "title": "Chứng nhận PERM",
+          "desc": "Xin mức lương chuẩn, tuyển dụng, nộp ETA-9089, Bộ Lao động Mỹ xét duyệt.",
+          "time": "Khoảng {labor} tháng",
           "steps": [
             {
               "title": "Xin mức lương chuẩn (PWD)",
@@ -275,112 +326,83 @@
               "time": "Khoảng {pwd} tháng"
             },
             {
-              "title": "Đăng tuyển tại Mỹ",
+              "title": "Tuyển dụng tại Mỹ",
               "desc": "Chủ lao động phải tìm người lao động Mỹ trước.",
               "time": "Ít nhất 2 tháng"
             },
             {
-              "title": "Nộp PERM, bạn có ngày ưu tiên",
-              "desc": "Từ ngày này bạn bắt đầu được xếp hàng chờ visa.",
+              "title": "Nộp ETA-9089",
+              "desc": "Ngày nộp là ngày ưu tiên của bạn.",
               "time": "Có ngay khi nộp"
             },
             {
-              "title": "Nhận kết quả PERM",
+              "title": "PERM được xét duyệt",
               "desc": "Được duyệt thì phải nộp I-140 trong 180 ngày.",
               "time": "Khoảng {perm} tháng"
             }
           ]
         },
         {
-          "key": "uscis",
-          "name": "Sở Di trú Mỹ",
-          "who": "USCIS",
+          "title": "Đơn I-140",
+          "desc": "Chủ lao động nộp đơn bảo lãnh bạn lên Sở Di trú Mỹ (USCIS).",
+          "time": "Khoảng {i140} tháng",
           "steps": [
             {
-              "title": "Nộp I-140",
-              "desc": "Chủ lao động nộp đơn bảo lãnh bạn, USCIS gửi biên nhận.",
+              "title": "Chuẩn bị I-140",
+              "desc": "Gom giấy tờ của bạn và chủ lao động.",
               "time": "Sau khi có PERM"
             },
             {
-              "title": "Nhận kết quả I-140",
+              "title": "Nộp hồ sơ",
+              "desc": "USCIS gửi biên nhận.",
+              "time": "Trong hạn 180 ngày"
+            },
+            {
+              "title": "Theo dõi kết quả",
               "desc": "Có dịch vụ xét nhanh, trả thêm phí.",
               "time": "Khoảng {i140} tháng"
             }
           ]
         },
         {
-          "key": "dos",
-          "name": "Bộ Ngoại giao Mỹ",
-          "who": "Visa Bulletin",
+          "title": "NVC và phỏng vấn",
+          "desc": "Khi đến lượt visa: nộp DS-260, hoàn thiện hồ sơ, khám sức khỏe, phỏng vấn.",
+          "time": "Khoảng {nvc} tháng",
           "steps": [
             {
-              "title": "Chờ đến lượt visa",
-              "desc": "Tối đa 10.000 suất mỗi năm cho diện lao động phổ thông.",
-              "time": "Lâu nhất"
-            }
-          ]
-        }
-      ],
-      "lanes_vn": [
-        {
-          "key": "nvc",
-          "name": "Trung tâm Thị thực",
-          "who": "NVC",
-          "steps": [
-            {
-              "title": "Điền DS-260, đóng phí visa",
-              "desc": "Nộp giấy tờ của bạn và người đi cùng.",
+              "title": "DS-260 và giấy tờ dân sự",
+              "desc": "Nộp cho bạn và người đi cùng qua Trung tâm Thị thực (NVC).",
               "time": "Khi gần đến lượt"
-            }
-          ]
-        },
-        {
-          "key": "final",
-          "name": "Lãnh sự quán Mỹ",
-          "who": "TP. Hồ Chí Minh",
-          "steps": [
+            },
             {
               "title": "Khám sức khỏe, phỏng vấn",
-              "desc": "Đậu phỏng vấn thì nhận visa định cư.",
+              "desc": "Tại lãnh sự quán Mỹ.",
               "time": "Theo lịch lãnh sự"
             },
             {
-              "title": "Sang Mỹ, nhận thẻ xanh",
-              "desc": "Cả gia đình thành thường trú nhân.",
-              "time": "Sau khi nhập cảnh"
+              "title": "Nếu bạn đang ở Mỹ",
+              "desc": "Có thể nộp I-485 thay cho phỏng vấn ở lãnh sự, nếu đủ điều kiện. Luật sư cần xem trước.",
+              "time": "Khi đến lượt"
             }
           ]
         }
       ],
-      "lanes_us": [
+      "asof": "Số liệu:",
+      "asof_dol": "Bộ Lao động Mỹ ngày {date}",
+      "asof_visa": "Visa Bulletin {month}",
+      "asof_stages": "mở hồ sơ, I-140 và NVC là ước tính, kiểm tra ngày {date}",
+      "terms": [
         {
-          "key": "nvc",
-          "name": "Sở Di trú Mỹ",
-          "who": "USCIS, nộp tại Mỹ",
-          "steps": [
-            {
-              "title": "Nộp I-485 chuyển diện",
-              "desc": "Chỉ khi đã đến lượt và bạn đang giữ tình trạng hợp pháp.",
-              "time": "Khi đến lượt"
-            }
-          ]
+          "term": "Ngày ưu tiên (Priority Date)",
+          "text": "Ngày nộp PERM. Đây là số thứ tự của bạn trong hàng chờ."
         },
         {
-          "key": "final",
-          "name": "Hoàn tất tại Mỹ",
-          "who": "USCIS",
-          "steps": [
-            {
-              "title": "Lấy dấu vân tay, có thể phỏng vấn",
-              "desc": "USCIS gửi thư hẹn cho từng người.",
-              "time": "Theo lịch USCIS"
-            },
-            {
-              "title": "Nhận thẻ xanh",
-              "desc": "Cả gia đình thành thường trú nhân.",
-              "time": "Sau khi được duyệt"
-            }
-          ]
+          "term": "Visa Bulletin",
+          "text": "Lịch Bộ Ngoại giao Mỹ công bố hằng tháng, cho biết đang đến lượt ngày ưu tiên nào."
+        },
+        {
+          "term": "Thời gian chờ",
+          "text": "Khoảng cách từ ngày ưu tiên của bạn đến khi lịch chạy tới ngày đó."
         }
       ],
       "time_title": "Tính cả hàng chờ, khoảng {years} năm trở lên",
@@ -397,52 +419,103 @@
       "link_dol": "Thời gian Bộ Lao động xử lý",
       "link_visa": "Lịch Visa Bulletin"
     },
-    "family": {
-      "title": "Một hồ sơ, cả nhà cùng đi",
-      "sub": "Vợ hoặc chồng và con chưa kết hôn dưới 21 tuổi đi theo diện phụ thuộc. Nhà bạn có mấy người?",
-      "spouse": "Vợ hoặc chồng",
-      "children": "Con dưới 21 tuổi",
-      "add": "Thêm: {what}",
-      "remove": "Bớt: {what}",
-      "alone": "Bạn đi một mình với một hồ sơ bảo lãnh.",
-      "together": "{n} người, một hồ sơ bảo lãnh. Mỗi người có lệ phí chính phủ riêng."
-    },
     "cost": {
-      "title": "Ai trả khoản nào",
-      "employer_title": "Chủ lao động trả",
-      "employer_text": "Chi phí xin chứng nhận lao động (PERM) và tuyển dụng, theo quy định của Mỹ.",
-      "you_title": "Bạn trả, chia theo từng mốc",
-      "you_items": [
+      "title": "Chi phí tham gia chương trình EB-3",
+      "sub": "Mức chi phí chương trình ghi trên từng công việc ở trên. Bảng này cho biết mỗi khoản dùng vào việc gì và trả cho ai.",
+      "columns": {
+        "fee": "Khoản phí",
+        "included": "Đã gồm",
+        "excluded": "Chưa gồm",
+        "payee": "Trả cho",
+        "when": "Khi nào trả"
+      },
+      "items": [
         {
-          "title": "Phí luật sư",
-          "desc": "Luật sư di trú được cấp phép tại Mỹ làm hồ sơ pháp lý."
+          "title": "Khởi động hồ sơ",
+          "desc": "Bắt đầu hồ sơ và chuẩn bị giấy tờ ban đầu.",
+          "included": "Các việc mở hồ sơ ghi trong hợp đồng",
+          "excluded": "Các khoản thuộc giai đoạn sau",
+          "payee": "Đơn vị ghi trong hợp đồng",
+          "when": "Khi bắt đầu, theo hợp đồng"
         },
         {
-          "title": "Phí chính phủ",
-          "desc": "Lệ phí I-140, DS-260 hoặc I-485, khám sức khỏe."
+          "title": "Phí luật sư",
+          "desc": "Phần pháp lý của hồ sơ di trú.",
+          "included": "Phần việc pháp lý ghi trong hợp đồng",
+          "excluded": "Phí luật sư cho PERM, do chủ lao động trả; lệ phí chính phủ",
+          "payee": "Luật sư di trú được cấp phép tại Mỹ",
+          "when": "Theo mốc ghi trong hợp đồng"
         },
         {
           "title": "Phí dịch vụ Manna One Solution",
-          "desc": "Điều phối hồ sơ, hỗ trợ tiếng Việt, dịch thuật, theo dõi tiến độ."
+          "desc": "Phần hỗ trợ và điều phối hồ sơ.",
+          "included": "Điều phối hồ sơ, hỗ trợ tiếng Việt, dịch thuật, theo dõi tiến độ",
+          "excluded": "Tư vấn pháp lý, lệ phí chính phủ",
+          "payee": "Manna One Solution",
+          "when": "Theo mốc ghi trong hợp đồng"
+        },
+        {
+          "title": "Phí chính phủ và phát sinh",
+          "desc": "Lệ phí nộp đơn, visa và khám sức khỏe, tính theo từng người.",
+          "included": "Lệ phí I-140, DS-260 hoặc I-485, khám sức khỏe",
+          "excluded": "Phí xét nhanh nếu chọn, vé máy bay, chi phí ổn định chỗ ở",
+          "payee": "Cơ quan chính phủ Mỹ, phòng khám",
+          "when": "Khi nộp đơn hoặc đi khám"
         }
       ],
-      "cta": "Nhắn Messenger để nhận báo giá"
+      "employer": "Chủ lao động phải trả chi phí xin chứng nhận lao động (PERM), gồm phí luật sư cho PERM và chi phí tuyển dụng, theo quy định của Mỹ.",
+      "note": "Chi phí và lịch thanh toán được xác định theo từng chương trình và hợp đồng cụ thể. Vui lòng xem hợp đồng trước khi thanh toán.",
+      "cta": "Nhắn Messenger để hỏi chi phí"
     },
-    "fit": [
-      "Sức khỏe tốt",
-      "Lý lịch tư pháp rõ ràng",
-      "Cam kết làm việc cho chủ lao động bảo lãnh",
-      "Chuẩn bị tài chính cho các mốc hồ sơ"
-    ],
     "sticky_cta": "Kiểm tra điều kiện",
-    "faq_cta": "Hỏi về hồ sơ của bạn",
-    "credits": "Ảnh minh họa, không phải nơi làm việc của chủ lao động. Nguồn: Bộ Nông nghiệp Mỹ và rawpixel (phạm vi công cộng); khách sạn: Usien,",
-    "featured_badge": "Mới",
-    "featured_title": "Định cư Mỹ diện EB-3 lao động phổ thông",
-    "featured_desc": "Không cần bằng cấp. Dành cho người ở Việt Nam và người đang ở Mỹ muốn chuyển diện.",
-    "featured_cta": "Tìm hiểu EB-3",
-    "faq_title": "Câu hỏi thường gặp",
-    "disclaimer": "Manna One Solution là đơn vị hỗ trợ và điều phối hồ sơ, không phải hãng luật và không cung cấp tư vấn pháp lý. Hồ sơ pháp lý do luật sư di trú được cấp phép tại Mỹ đảm nhận. Thời gian xử lý phụ thuộc USCIS và Bộ Ngoại giao Mỹ, không được bảo đảm.",
+    "credits": "Ảnh trên trang là ảnh minh họa, không phải nơi làm việc của chủ lao động. Nguồn: Bộ Nông nghiệp Mỹ và rawpixel (phạm vi công cộng); khách sạn: Usien,",
+    "trademark": "Tên và nhãn hiệu của các công ty thuộc về chủ sở hữu tương ứng.",
+    "disclaimer": "Manna One Solution hỗ trợ khách hàng tìm hiểu chương trình và kết nối với đơn vị cung cấp dịch vụ phù hợp. Kết quả việc làm và hồ sơ định cư phụ thuộc vào điều kiện của khách hàng, nhà tuyển dụng, cơ quan xét duyệt và quy định pháp luật hiện hành. Không có cam kết chắc chắn về việc cấp visa hoặc thẻ xanh. Manna One Solution không phải hãng luật và không cung cấp tư vấn pháp lý.",
+    "form": {
+      "title": "Đăng ký tư vấn miễn phí",
+      "sub": "Ba bước ngắn. Manna One Solution sẽ liên hệ bạn trong 48 giờ.",
+      "steps": [
+        "Thông tin liên hệ",
+        "Thông tin cơ bản",
+        "Xem lại và gửi"
+      ],
+      "progress": "Bước {n} trên {total}",
+      "next": "Tiếp tục",
+      "back": "Quay lại",
+      "optional": "không bắt buộc",
+      "full_name": "Họ và tên",
+      "phone": "Số điện thoại",
+      "phone_hint": "Ở Việt Nam thì dùng số có Zalo để tiện liên lạc.",
+      "contact": "Email hoặc WhatsApp",
+      "job": "Công việc bạn quan tâm",
+      "job_none": "Chưa chọn, nhờ Manna One Solution tư vấn",
+      "location": "Bạn đang sinh sống ở đâu?",
+      "location_vn": "Việt Nam",
+      "location_us": "Mỹ",
+      "us_status": "Tình trạng visa hiện tại",
+      "us_status_b1b2": "Du lịch B1/B2",
+      "us_status_f1": "Du học F-1",
+      "us_status_other_valid": "Diện khác, còn hạn",
+      "us_status_expired": "Đã hết hạn",
+      "us_status_unknown": "Không rõ",
+      "companions": "Số người đi cùng",
+      "children_ages": "Tuổi các con",
+      "ages_example": "Ví dụ: 5, 12",
+      "select_placeholder": "Chọn...",
+      "consent_before": "Tôi đồng ý với",
+      "consent_link": "Chính sách quyền riêng tư",
+      "consent_after": " và hiểu rằng Manna One Solution không phải hãng luật, không cung cấp tư vấn pháp lý.",
+      "submit": "Đăng ký tư vấn miễn phí",
+      "submitting": "Đang gửi...",
+      "error_required": "Vui lòng điền mục này",
+      "error_invalid": "Thông tin chưa hợp lệ",
+      "error_phone": "Số điện thoại cần ít nhất 9 chữ số",
+      "error_contact": "Nhập email đúng dạng ten@email.com hoặc số WhatsApp",
+      "error_submit": "Gửi chưa thành công. Vui lòng thử lại hoặc nhắn Messenger cho Manna One Solution.",
+      "success_title": "Đã gửi, cảm ơn bạn!",
+      "success_desc": "Manna One Solution sẽ gọi hoặc nhắn cho bạn trong 48 giờ.",
+      "success_cta": "Nhắn Messenger ngay"
+    },
     "faq": [
       {
         "q": "EB-3 là gì?",
@@ -454,7 +527,7 @@
       },
       {
         "q": "Gia đình có được đi cùng không?",
-        "a": "Có. Vợ/chồng và con chưa kết hôn dưới 21 tuổi được đi cùng theo diện phụ thuộc."
+        "a": "Có, nếu đủ điều kiện. Vợ/chồng và con chưa kết hôn dưới 21 tuổi có thể đi theo diện phụ thuộc. Con gần 21 tuổi cần luật sư tính tuổi theo quy định vì hồ sơ kéo dài nhiều năm."
       },
       {
         "q": "Visa Bulletin là gì?",
@@ -462,69 +535,27 @@
       },
       {
         "q": "Tôi đang ở Mỹ bằng visa du lịch, có chuyển diện được không?",
-        "a": "Tùy trường hợp. Điều kiện quan trọng là bạn đang giữ tình trạng hợp pháp khi nộp I-485. Hãy gửi thông tin để được xem xét cụ thể."
+        "a": "Tùy trường hợp. Tình trạng của bạn khi nộp I-485, cách bạn vào Mỹ và ngày ưu tiên đều ảnh hưởng. Đây là câu hỏi pháp lý, nên bạn cần luật sư di trú xem hồ sơ trước khi quyết định."
       },
       {
         "q": "Tôi từng bị từ chối visa Mỹ, có nộp được không?",
-        "a": "Vẫn có thể. Lý do bị từ chối trước đây sẽ được xem xét trong quá trình đánh giá hồ sơ."
+        "a": "Có thể, tùy lý do bị từ chối. Bạn cần khai đúng lần từ chối đó và nhờ luật sư di trú xem lại nếu lý do liên quan đến khai sai thông tin hoặc vi phạm visa."
       },
       {
         "q": "Tôi có phải làm việc cho chủ lao động bảo lãnh không?",
         "a": "Có. EB-3 dựa trên lời mời làm việc thật, bạn cần có ý định làm việc cho chủ lao động bảo lãnh sau khi nhận thẻ xanh."
       },
       {
-        "q": "Manna One Solution có phải là văn phòng luật không?",
-        "a": "Không. Manna One Solution là đơn vị hỗ trợ và điều phối hồ sơ. Hồ sơ pháp lý do luật sư di trú được cấp phép tại Mỹ đảm nhận."
+        "q": "Manna One Solution có phải là đơn vị tuyển dụng không?",
+        "a": "Không. Manna One Solution không tuyển dụng, không phải chủ lao động bảo lãnh và không phải hãng luật. Chúng tôi giúp bạn tìm hiểu chương trình, kết nối với đơn vị cung cấp và theo dõi hồ sơ."
       }
     ],
-    "form": {
-      "title": "Kiểm tra điều kiện miễn phí",
-      "sub": "Để lại tên và cách liên hệ, Manna One Solution sẽ liên hệ bạn trong 48 giờ.",
-      "full_name": "Họ và tên",
-      "location": "Bạn đang ở đâu?",
-      "location_vn": "Việt Nam",
-      "location_us": "Mỹ",
-      "facebook": "Tên hoặc link Facebook",
-      "zalo": "Số Zalo",
-      "phone": "Số điện thoại",
-      "us_status": "Tình trạng visa hiện tại",
-      "us_status_b1b2": "Du lịch B1/B2",
-      "us_status_f1": "Du học F-1",
-      "us_status_other_valid": "Diện khác, còn hạn",
-      "us_status_expired": "Đã hết hạn",
-      "us_status_unknown": "Không rõ",
-      "birth_year": "Năm sinh",
-      "english": "Mức tiếng Anh",
-      "english_none": "Không biết",
-      "english_basic": "Cơ bản",
-      "english_conversational": "Giao tiếp được",
-      "spouse": "Có vợ/chồng đi cùng",
-      "children": "Số con dưới 21 tuổi",
-      "denial": "Bạn đã từng bị từ chối visa Mỹ chưa?",
-      "denial_yes": "Đã từng",
-      "denial_no": "Chưa",
-      "timeline": "Bạn định bắt đầu khi nào?",
-      "timeline_now": "Ngay",
-      "timeline_3_6_months": "Trong 3–6 tháng",
-      "timeline_researching": "Đang tìm hiểu",
-      "notes": "Ghi chú thêm",
-      "ack": "Tôi hiểu Manna One Solution là đơn vị hỗ trợ hồ sơ, không phải hãng luật và không cung cấp tư vấn pháp lý.",
-      "select_placeholder": "Chọn...",
-      "submit": "Gửi thông tin",
-      "submitting": "Đang gửi...",
-      "error_required": "Vui lòng điền mục này",
-      "error_invalid": "Thông tin chưa hợp lệ",
-      "error_summary": "Vui lòng kiểm tra các mục được đánh dấu đỏ ở trên.",
-      "error_submit": "Gửi chưa thành công. Vui lòng thử lại hoặc nhắn Messenger cho Manna One Solution.",
-      "success_title": "Cảm ơn bạn!",
-      "success_desc": "Manna One Solution sẽ liên hệ qua Messenger hoặc điện thoại trong 48 giờ.",
-      "success_cta": "Nhắn Messenger ngay",
-      "job": "Công việc bạn quan tâm",
-      "job_none": "Chưa chọn, nhờ Manna One Solution tư vấn",
-      "contact_hint": "Điền Zalo hoặc Facebook, một trong hai là đủ.",
-      "error_contact": "Vui lòng điền Zalo hoặc Facebook",
-      "more": "Trả lời thêm để được tư vấn sát hơn (không bắt buộc)"
-    }
+    "faq_title": "Câu hỏi thường gặp",
+    "faq_cta": "Hỏi về hồ sơ của bạn",
+    "featured_badge": "Mới",
+    "featured_title": "Định cư Mỹ diện EB-3 lao động phổ thông",
+    "featured_desc": "Không cần bằng cấp. Dành cho người ở Việt Nam và người đang ở Mỹ muốn chuyển diện.",
+    "featured_cta": "Tìm hiểu EB-3"
   },
   "hero_n400_prefix": "Luyện thi quốc tịch miễn phí:",
   "contact_call": "Gọi cho chúng tôi",

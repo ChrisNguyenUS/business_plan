@@ -112,7 +112,7 @@ export default async function BlogPostPage({ params }: Props) {
                     href={`/${locale}/services/immigration/eb3#eb3-check`}
                     className="inline-flex items-center justify-center rounded-full border border-primary/30 bg-white px-6 h-11 text-sm font-semibold text-primary hover:bg-primary/5"
                   >
-                    {d.eb3.hero.cta_check}
+                    {d.eb3.sticky_cta}
                   </Link>
                 </div>
               </div>

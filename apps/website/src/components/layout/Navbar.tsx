@@ -47,7 +47,19 @@ export default function Navbar({ dictionary, locale, postSlugs }: NavbarProps) {
   const altLabel = locale === "en" ? "VI" : "EN";
   const isAdmin = profile?.role === "admin";
 
-  const navLinks: { label: string; href: string; hasDropdown?: boolean; tools?: boolean }[] = [
+  // The EB-3 landing page has its own menu: its sections, and one action.
+  const eb3Path = `/${locale}/services/immigration/eb3`;
+  const eb3 = pathname === eb3Path ? dictionary.eb3.nav : null;
+  const cta = eb3 ? { label: eb3.cta, href: `${eb3Path}#eb3-check` } : { label: dictionary.nav_book, href: `/${locale}/contact` };
+
+  const navLinks: { label: string; href: string; hasDropdown?: boolean; tools?: boolean }[] = eb3 ? [
+    { label: dictionary.nav_home, href: `/${locale}` },
+    { label: eb3.jobs, href: `${eb3Path}#eb3-jobs` },
+    { label: eb3.process, href: `${eb3Path}#eb3-process` },
+    { label: eb3.cost, href: `${eb3Path}#eb3-cost` },
+    { label: dictionary.nav_about, href: `/${locale}/about` },
+    { label: dictionary.nav_contact, href: `/${locale}/contact` },
+  ] : [
     { label: dictionary.nav_home, href: `/${locale}` },
     { label: dictionary.nav_services, href: `/${locale}/services`, hasDropdown: true },
     { label: dictionary.nav_about, href: `/${locale}/about` },
@@ -515,8 +527,8 @@ export default function Navbar({ dictionary, locale, postSlugs }: NavbarProps) {
               )}
 
               {/* Book Now */}
-              <Link href={`/${locale}/contact`} className="btn-book-now">
-                {dictionary.nav_book}
+              <Link href={cta.href} className="btn-book-now">
+                {cta.label}
               </Link>
             </div>
 
@@ -626,8 +638,8 @@ export default function Navbar({ dictionary, locale, postSlugs }: NavbarProps) {
                       Admin Panel
                     </Link>
                   )}
-                  <Link href={`/${locale}/contact`} className="btn-book-now" onClick={() => setMobileOpen(false)} style={{ justifyContent: 'center' }}>
-                    {dictionary.nav_book}
+                  <Link href={cta.href} className="btn-book-now" onClick={() => setMobileOpen(false)} style={{ justifyContent: 'center' }}>
+                    {cta.label}
                   </Link>
                 </div>
               </div>

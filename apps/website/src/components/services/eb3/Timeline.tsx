@@ -7,18 +7,26 @@ import { fill, type Eb3Copy } from "./ui";
 /** Months on one axis. Hidden when a number is missing: no guessed chart. */
 export default function Timeline({ timing, copy, locale }: { timing: Eb3Timing; copy: Eb3Copy["process"]; locale: Locale }) {
   const chart = timelineBars(timing);
+  const data = [
+    timing.dolAsOf && fill(copy.asof_dol, { date: dateLabel(timing.dolAsOf, locale) }),
+    timing.queue && fill(copy.asof_visa, { month: monthLabel(timing.queue.month.slice(0, 7), locale) }),
+    timing.stages && fill(copy.asof_stages, { date: dateLabel(timing.stages.as_of, locale) }),
+  ].filter(Boolean);
   const links = (
-    <p className="mt-5 flex flex-wrap gap-x-6 gap-y-2 font-semibold">
+    <>
+    {data.length > 0 && <p className="mt-5 text-[15px]">{copy.asof} {data.join("; ")}.</p>}
+    <p className="mt-3 flex flex-wrap gap-x-6 gap-y-2 font-semibold">
       <Link href={`/${locale}/dol-processing-times`} className="underline underline-offset-4">{copy.link_dol}</Link>
       <Link href={`/${locale}/visa-bulletin`} className="underline underline-offset-4">{copy.link_visa}</Link>
     </p>
+    </>
   );
   if (!chart || !timing.queue) return links;
 
   const years = Math.ceil(chart.totalMonths / 12);
   const pct = (months: number) => `${(months / (years * 12)) * 100}%`;
   return (
-    <div className="mt-11 rounded-2xl bg-eb3-deep p-6 text-white sm:p-9">
+    <div className="mt-8 rounded-2xl bg-eb3-deep p-6 text-white sm:p-9">
       <h3 className="text-2xl font-bold tracking-[-0.02em] sm:text-[28px]">
         {fill(copy.time_title, { years: Math.round(chart.totalMonths / 12) })}
       </h3>
@@ -41,6 +49,14 @@ export default function Timeline({ timing, copy, locale }: { timing: Eb3Timing; 
           ))}
         </div>
       </div>
+      <dl className="mt-7 grid gap-5 sm:grid-cols-3">
+        {copy.terms.map((t) => (
+          <div key={t.term}>
+            <dt className="font-bold text-eb3-sun">{t.term}</dt>
+            <dd className="mt-1 text-[15px]">{t.text}</dd>
+          </div>
+        ))}
+      </dl>
       <p className="mt-6 max-w-[72ch]">
         {fill(copy.queue_text, {
           month: monthLabel(timing.queue.month.slice(0, 7), locale),

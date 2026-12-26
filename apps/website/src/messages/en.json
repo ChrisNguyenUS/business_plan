@@ -157,59 +157,73 @@
   "portal_empty": "Nothing here yet",
   "portal_empty_desc": "Contact us to get started with your case.",
   "eb3": {
-    "meta_title": "EB-3 Other Workers Green Card",
-    "meta_desc": "EB-3 Other Workers jobs with U.S. employers who sponsor, every step of the case, and timing from current government data. Free eligibility check.",
+    "meta_title": "EB-3 Green Card: Jobs, Costs and Process",
+    "meta_desc": "EB-3 Other Workers jobs in the U.S., reference wages and program costs, the 4 stages of a case and timing from current government data. Free eligibility check.",
+    "nav": {
+      "jobs": "Jobs",
+      "process": "Process",
+      "cost": "Costs",
+      "cta": "Check eligibility"
+    },
     "hero": {
-      "title_1": "Work in the U.S.,",
-      "title_2": "settle as a family",
-      "sub": "The EB-3 Other Workers green card: a U.S. employer sponsors you. No degree and no fluent English required.",
-      "cta_jobs": "See the jobs",
-      "cta_check": "Check eligibility",
+      "title_1": "Work in the U.S. – and open the door",
+      "title_2": "to settling as a family",
+      "sub": "Explore the EB-3 Other Workers program, the jobs and the path to a green card with Manna One Solution.",
+      "cta_jobs": "Explore the jobs",
+      "cta_check": "Free eligibility check",
       "facts": [
-        {
-          "value": "Under 2 years",
-          "text": "of experience is enough for this category"
-        },
-        {
-          "value": "Under 21",
-          "text": "unmarried children can come with you"
-        },
-        {
-          "value": "48 hours",
-          "text": "to hear back after you send your details"
-        }
+        "A clear EB-3 path, step by step",
+        "Open to eligible family members",
+        "Case tracking at every stage"
       ],
-      "map_label": "Map of the United States with the states that have jobs highlighted",
-      "map_more": "and {n} more here",
-      "map_view": "View job",
-      "photo_alt": "A worker sealing boxes in a packing plant"
+      "photo_alt": "A worker driving a forklift in a U.S. warehouse"
     },
     "jobs": {
-      "title": "EB-3 jobs",
-      "sub": "See one that fits? Ask about it and the job is filled in on the form for you.",
-      "all": "All",
+      "title": "EB-3 job opportunities",
+      "sub": "Jobs connected through the program partner. Wages and costs are for reference and are confirmed before you sign.",
+      "all": "All jobs",
+      "all_states": "All states",
+      "state_label": "State",
+      "count": "{n} jobs",
+      "no_match": "No job matches both the industry and the state you chose.",
+      "reset": "See all jobs",
       "industries": {
         "food": "Food processing",
-        "restaurant": "Restaurants",
-        "hotel": "Hotels",
-        "manufacturing": "Manufacturing",
-        "warehouse": "Warehouses",
-        "farm": "Farms",
+        "restaurant": "Restaurant",
+        "hotel": "Hotel",
+        "manufacturing": "Factory",
+        "warehouse": "Warehouse",
+        "farm": "Farm",
         "care": "Elder care",
         "other": "Other"
       },
       "status": {
-        "open": "Open",
+        "open": "Hiring",
         "soon": "Coming soon",
         "closed": "Closed"
       },
       "action": {
+        "listed": "Ask about this job",
         "open": "Ask about this job",
         "soon": "Tell me when it opens",
-        "closed": "See similar jobs"
+        "closed": "Ask about similar jobs"
       },
+      "detail": "Details",
+      "detail_note": "This is reference information, not a job offer. The position, wage and cost are confirmed in the contract.",
+      "updated": "Updated {date}",
+      "industry_label": "Industry",
+      "place_label": "Location",
+      "wage_label": "Reference wage",
       "wage": "{wage}/hour",
-      "employer": "Employer",
+      "fee_label": "Program cost",
+      "fee_covers": {
+        "principal": "main applicant",
+        "family": "whole family"
+      },
+      "fee_ask": "Program cost: contact us for a quote.",
+      "dependent_label": "Each family member",
+      "dependent_fee": "{fee}/person",
+      "dependent_none": "No extra fee",
       "english_label": "English",
       "english": {
         "none": "Not required",
@@ -224,163 +238,171 @@
       },
       "openings_label": "Openings",
       "openings": "{n}",
-      "filled": "Filled",
       "stock": "Illustrative photo",
       "empty_title": "The job list is being updated",
       "empty_text": "Message us on Messenger to ask what is open, or send the form and Manna One Solution will contact you when a job fits.",
       "empty_cta": "Message us"
     },
-    "employers": {
-      "title": "Sponsoring employers",
-      "title_empty": "Check before you sign",
-      "verify_title": "You can check for yourself",
-      "verify_text": "The U.S. Department of Labor publishes PERM case data with the employer's name, the job and the wage. Anyone can download it.",
-      "verify_link": "Open the Department of Labor data",
-      "fraud_title": "Warning signs of a scam",
-      "fraud_text": "Nobody can skip the Visa Bulletin line. Stay away from anyone who promises a faster case through connections."
+    "roles": {
+      "title": "With you through the EB-3 journey",
+      "sub": "Manna One Solution supports and connects. We are not a recruiter, not the sponsoring employer and not a law firm.",
+      "items": [
+        {
+          "title": "Program connection",
+          "text": "We help you understand the options and connect with a suitable program provider."
+        },
+        {
+          "title": "Paperwork support",
+          "text": "We help you prepare, gather and track documents within the agreed scope of service."
+        },
+        {
+          "title": "Progress updates",
+          "text": "We update you at the key milestones so you know which stage your case is in."
+        }
+      ],
+      "verify_text": "You can check an employer yourself: the U.S. Department of Labor publishes PERM data with the company, job and wage.",
+      "verify_link": "Open the Department of Labor data"
+    },
+    "fit": {
+      "title": "Is the EB-3 program right for you?",
+      "items": [
+        "You are 18 or older.",
+        "You are ready to work full time for the sponsoring employer in the U.S.",
+        "You can provide basic documents such as a passport, birth certificate and police record.",
+        "With or without experience, depending on the job.",
+        "You live in Vietnam, or in the U.S. and know your current visa status.",
+        "A spouse and children coming along must meet their own requirements."
+      ],
+      "note": "This is a first check, not a legal conclusion about your eligibility.",
+      "cta": "Free eligibility check"
+    },
+    "family": {
+      "title": "One case, the whole family",
+      "worker": "Main worker",
+      "spouse": "Spouse",
+      "children": "Children coming along",
+      "add": "Add: {what}",
+      "remove": "Remove: {what}",
+      "total": "Family members",
+      "people": "{n}",
+      "note": "A spouse and children must qualify under current immigration rules; children, for example, must be unmarried and under 21. Cases take years, so a child close to 21 needs an attorney's review."
     },
     "process": {
-      "title": "From first form to green card",
-      "sub": "Each color is the office holding your case. Each step shows its current timing.",
-      "where": "Where you are now",
-      "vn": "I'm in Vietnam",
-      "us": "I'm in the U.S.",
+      "title": "The EB-3 process, from file to green card",
+      "sub": "Four main stages. Times are estimates, vary by case and do not include the Visa Bulletin wait.",
+      "steps_label": "See the steps",
       "unknown": "Varies",
-      "lanes": [
+      "stages": [
         {
-          "key": "prep",
-          "name": "You and Manna",
-          "who": "Preparation",
+          "title": "Open the file",
+          "desc": "Review your details, look at the jobs and prepare the file.",
+          "time": "About {prep} months",
           "steps": [
             {
-              "title": "Case review",
-              "desc": "Send your details and Manna One Solution reviews your eligibility.",
-              "time": "48 hours"
+              "title": "First review",
+              "desc": "Send your details for a first look.",
+              "time": "Reply within 48 hours"
             },
             {
-              "title": "Choose a job, sign the contract",
-              "desc": "We match you with an employer in the right industry and state.",
-              "time": "Depends on open jobs"
+              "title": "Look at the jobs",
+              "desc": "Compare industry, state, wage and cost.",
+              "time": "Up to you"
+            },
+            {
+              "title": "Prepare the file",
+              "desc": "Sign the contract and gather personal documents.",
+              "time": "Depends on your documents"
             }
           ]
         },
         {
-          "key": "dol",
-          "name": "Department of Labor",
-          "who": "DOL, filed by the employer",
+          "title": "Labor certification (PERM)",
+          "desc": "Wage determination, recruiting, Form ETA-9089 and the Department of Labor's review.",
+          "time": "About {labor} months",
           "steps": [
             {
               "title": "Prevailing wage (PWD)",
-              "desc": "DOL sets the minimum wage for the job.",
+              "desc": "The Department of Labor sets the minimum wage for the job.",
               "time": "About {pwd} months"
             },
             {
-              "title": "Recruit in the U.S.",
-              "desc": "The employer must look for U.S. workers first.",
+              "title": "Recruiting in the U.S.",
+              "desc": "The employer must first look for U.S. workers.",
               "time": "At least 2 months"
             },
             {
-              "title": "PERM filed, you get a priority date",
-              "desc": "From this day you hold a place in the visa line.",
-              "time": "The day it is filed"
+              "title": "File ETA-9089",
+              "desc": "The filing day is your priority date.",
+              "time": "Set when filed"
             },
             {
-              "title": "PERM decision",
-              "desc": "Once approved, the I-140 must be filed within 180 days.",
+              "title": "PERM review",
+              "desc": "Once approved, I-140 must be filed within 180 days.",
               "time": "About {perm} months"
             }
           ]
         },
         {
-          "key": "uscis",
-          "name": "U.S. immigration",
-          "who": "USCIS",
+          "title": "Form I-140",
+          "desc": "The employer files the petition for you with USCIS.",
+          "time": "About {i140} months",
           "steps": [
             {
-              "title": "I-140 filed",
-              "desc": "The employer petitions for you and USCIS sends a receipt.",
-              "time": "After PERM approval"
+              "title": "Prepare I-140",
+              "desc": "Gather your documents and the employer's.",
+              "time": "After PERM"
             },
             {
-              "title": "I-140 decision",
-              "desc": "Faster premium processing is available for an extra fee.",
+              "title": "File it",
+              "desc": "USCIS sends a receipt.",
+              "time": "Within the 180 days"
+            },
+            {
+              "title": "Wait for the decision",
+              "desc": "Faster processing is available for an extra fee.",
               "time": "About {i140} months"
             }
           ]
         },
         {
-          "key": "dos",
-          "name": "Department of State",
-          "who": "Visa Bulletin",
+          "title": "NVC and interview",
+          "desc": "Once your date is current: DS-260, documents, medical exam and interview.",
+          "time": "About {nvc} months",
           "steps": [
             {
-              "title": "Wait for a visa number",
-              "desc": "No more than 10,000 a year for Other Workers, worldwide.",
-              "time": "The longest wait"
-            }
-          ]
-        }
-      ],
-      "lanes_vn": [
-        {
-          "key": "nvc",
-          "name": "National Visa Center",
-          "who": "NVC",
-          "steps": [
-            {
-              "title": "DS-260 and visa fees",
-              "desc": "Send documents for you and your family.",
-              "time": "As your turn gets close"
-            }
-          ]
-        },
-        {
-          "key": "final",
-          "name": "U.S. Consulate",
-          "who": "Ho Chi Minh City",
-          "steps": [
+              "title": "DS-260 and civil documents",
+              "desc": "Submitted for you and your family through the National Visa Center (NVC).",
+              "time": "When your date is close"
+            },
             {
               "title": "Medical exam and interview",
-              "desc": "Pass the interview and you receive an immigrant visa.",
-              "time": "Set by the consulate"
+              "desc": "At the U.S. consulate.",
+              "time": "On the consulate's schedule"
             },
             {
-              "title": "Enter the U.S., get the green card",
-              "desc": "The whole family become permanent residents.",
-              "time": "After you arrive"
+              "title": "If you are in the U.S.",
+              "desc": "You may be able to file I-485 instead of a consular interview, if eligible. An attorney should review first.",
+              "time": "When your date is current"
             }
           ]
         }
       ],
-      "lanes_us": [
+      "asof": "Data:",
+      "asof_dol": "Department of Labor, {date}",
+      "asof_visa": "Visa Bulletin, {month}",
+      "asof_stages": "file opening, I-140 and NVC are estimates checked {date}",
+      "terms": [
         {
-          "key": "nvc",
-          "name": "U.S. immigration",
-          "who": "USCIS, filed in the U.S.",
-          "steps": [
-            {
-              "title": "File I-485 to adjust status",
-              "desc": "Only once your date is current and while you hold lawful status.",
-              "time": "When your turn comes"
-            }
-          ]
+          "term": "Priority date",
+          "text": "The day PERM is filed. It is your place in line."
         },
         {
-          "key": "final",
-          "name": "Finish in the U.S.",
-          "who": "USCIS",
-          "steps": [
-            {
-              "title": "Fingerprints, possibly an interview",
-              "desc": "USCIS mails each person an appointment.",
-              "time": "Set by USCIS"
-            },
-            {
-              "title": "Get the green card",
-              "desc": "The whole family become permanent residents.",
-              "time": "After approval"
-            }
-          ]
+          "term": "Visa Bulletin",
+          "text": "The State Department's monthly chart of which priority dates are being served."
+        },
+        {
+          "term": "The wait",
+          "text": "The time until the chart reaches your priority date."
         }
       ],
       "time_title": "With the visa line, about {years} years or more",
@@ -397,52 +419,103 @@
       "link_dol": "DOL processing times",
       "link_visa": "Visa Bulletin dates"
     },
-    "family": {
-      "title": "One case, the whole family",
-      "sub": "Your spouse and unmarried children under 21 come as dependents. How many are you?",
-      "spouse": "Spouse",
-      "children": "Children under 21",
-      "add": "Add: {what}",
-      "remove": "Remove: {what}",
-      "alone": "Just you, on one sponsored case.",
-      "together": "{n} people, one sponsored case. Each person pays their own government fees."
-    },
     "cost": {
-      "title": "Who pays for what",
-      "employer_title": "The employer pays",
-      "employer_text": "Labor certification (PERM) and recruiting costs, as U.S. rules require.",
-      "you_title": "You pay, milestone by milestone",
-      "you_items": [
+      "title": "What the EB-3 program costs",
+      "sub": "Each job above shows its program cost. This table explains what each fee is for and who receives it.",
+      "columns": {
+        "fee": "Fee",
+        "included": "Included",
+        "excluded": "Not included",
+        "payee": "Paid to",
+        "when": "When"
+      },
+      "items": [
         {
-          "title": "Attorney fees",
-          "desc": "A licensed U.S. immigration attorney handles the legal filings."
+          "title": "Opening the file",
+          "desc": "Starting the case and the first documents.",
+          "included": "The opening work listed in your contract",
+          "excluded": "Fees of later stages",
+          "payee": "The party named in your contract",
+          "when": "At the start, per your contract"
         },
         {
-          "title": "Government fees",
-          "desc": "I-140, DS-260 or I-485 filing fees and the medical exam."
+          "title": "Attorney fees",
+          "desc": "The legal part of the immigration case.",
+          "included": "The legal work listed in your contract",
+          "excluded": "Attorney fees for PERM, which the employer pays; government fees",
+          "payee": "A licensed U.S. immigration attorney",
+          "when": "At the milestones in your contract"
         },
         {
           "title": "Manna One Solution service fee",
-          "desc": "Case coordination, Vietnamese-language support, translation and progress tracking."
+          "desc": "Case support and coordination.",
+          "included": "Coordination, Vietnamese-language support, translation, progress tracking",
+          "excluded": "Legal advice, government fees",
+          "payee": "Manna One Solution",
+          "when": "At the milestones in your contract"
+        },
+        {
+          "title": "Government fees and extras",
+          "desc": "Filing, visa and medical fees, charged per person.",
+          "included": "I-140, DS-260 or I-485 fees, medical exam",
+          "excluded": "Optional faster processing, flights, settling-in costs",
+          "payee": "U.S. government agencies, the clinic",
+          "when": "When filing or at the exam"
         }
       ],
-      "cta": "Message us for a quote"
+      "employer": "Under U.S. rules, the employer must pay for labor certification (PERM), including PERM attorney fees and recruiting.",
+      "note": "Costs and payment schedules depend on the program and the contract. Please read the contract before paying.",
+      "cta": "Message us about costs"
     },
-    "fit": [
-      "Good health",
-      "Clean criminal record",
-      "Commitment to work for the sponsoring employer",
-      "Funds ready for each case milestone"
-    ],
     "sticky_cta": "Check eligibility",
-    "faq_cta": "Ask about your case",
-    "credits": "Illustrative photos, not the employers' workplaces. Sources: U.S. Department of Agriculture and rawpixel (public domain); hotel: Usien,",
-    "featured_badge": "New",
-    "featured_title": "EB-3 Other Workers Green Card",
-    "featured_desc": "No degree required. For people in Vietnam and people already in the U.S. seeking adjustment of status.",
-    "featured_cta": "Learn about EB-3",
-    "faq_title": "Frequently asked questions",
-    "disclaimer": "Manna One Solution provides case support and coordination. Manna One Solution is not a law firm and does not provide legal advice. Legal filings are handled by licensed U.S. immigration attorneys. Processing times depend on USCIS and the U.S. Department of State and are not guaranteed.",
+    "credits": "Photos on this page are illustrative, not the employers' workplaces. Sources: U.S. Department of Agriculture and rawpixel (public domain); hotel: Usien,",
+    "trademark": "Company names and trademarks belong to their owners.",
+    "disclaimer": "Manna One Solution helps clients learn about the program and connects them with a suitable service provider. Employment and immigration results depend on the client's eligibility, the employer, the reviewing agencies and current law. No visa or green card is guaranteed. Manna One Solution is not a law firm and does not provide legal advice.",
+    "form": {
+      "title": "Request a free consultation",
+      "sub": "Three short steps. Manna One Solution will contact you within 48 hours.",
+      "steps": [
+        "Contact details",
+        "Basic information",
+        "Review and send"
+      ],
+      "progress": "Step {n} of {total}",
+      "next": "Continue",
+      "back": "Back",
+      "optional": "optional",
+      "full_name": "Full name",
+      "phone": "Phone number",
+      "phone_hint": "In Vietnam, a number with Zalo is easiest.",
+      "contact": "Email or WhatsApp",
+      "job": "Job you're interested in",
+      "job_none": "Not sure yet, please advise me",
+      "location": "Where do you live now?",
+      "location_vn": "Vietnam",
+      "location_us": "United States",
+      "us_status": "Current visa status",
+      "us_status_b1b2": "Tourist B1/B2",
+      "us_status_f1": "Student F-1",
+      "us_status_other_valid": "Other, still valid",
+      "us_status_expired": "Expired",
+      "us_status_unknown": "Not sure",
+      "companions": "People coming with you",
+      "children_ages": "Children's ages",
+      "ages_example": "For example: 5, 12",
+      "select_placeholder": "Select...",
+      "consent_before": "I agree to the",
+      "consent_link": "Privacy Policy",
+      "consent_after": " and understand that Manna One Solution is not a law firm and does not provide legal advice.",
+      "submit": "Request a free consultation",
+      "submitting": "Sending...",
+      "error_required": "This field is required",
+      "error_invalid": "Please check this value",
+      "error_phone": "A phone number needs at least 9 digits",
+      "error_contact": "Enter an email like name@email.com or a WhatsApp number",
+      "error_submit": "Something went wrong. Please try again or message Manna One Solution on Messenger.",
+      "success_title": "Sent. Thank you!",
+      "success_desc": "Manna One Solution will call or message you within 48 hours.",
+      "success_cta": "Message us now"
+    },
     "faq": [
       {
         "q": "What is EB-3?",
@@ -454,7 +527,7 @@
       },
       {
         "q": "Can my family come with me?",
-        "a": "Yes. Your spouse and unmarried children under 21 can come as derivative beneficiaries."
+        "a": "Yes, if they qualify. Your spouse and unmarried children under 21 can come as dependents. For a child close to 21, an attorney needs to calculate the age under the rules because cases take years."
       },
       {
         "q": "What is the Visa Bulletin?",
@@ -462,69 +535,27 @@
       },
       {
         "q": "I'm in the U.S. on a tourist visa. Can I adjust status?",
-        "a": "It depends. The key requirement is holding lawful status when you file I-485. Send us your details for a specific review."
+        "a": "It depends. Your status when you file I-485, how you entered the U.S. and your priority date all matter. This is a legal question, so have an immigration attorney review your case before you decide."
       },
       {
         "q": "I was refused a U.S. visa before. Can I still apply?",
-        "a": "Possibly. The reason for the prior refusal will be reviewed during case evaluation."
+        "a": "Possibly, depending on the reason. You must disclose the refusal, and an attorney should review it if it involved misrepresentation or a visa violation."
       },
       {
         "q": "Do I have to work for the sponsoring employer?",
         "a": "Yes. EB-3 is based on a real job offer, and you must intend to work for the sponsoring employer after receiving your green card."
       },
       {
-        "q": "Is Manna One Solution a law firm?",
-        "a": "No. Manna One Solution provides case support and coordination. Legal filings are handled by licensed U.S. immigration attorneys."
+        "q": "Is Manna One Solution a recruiter?",
+        "a": "No. Manna One Solution does not recruit, is not the sponsoring employer and is not a law firm. We help you understand the program, connect you with the provider and track your case."
       }
     ],
-    "form": {
-      "title": "Free eligibility check",
-      "sub": "Leave your name and a way to reach you. Manna One Solution will contact you within 48 hours.",
-      "full_name": "Full name",
-      "location": "Where are you now?",
-      "location_vn": "Vietnam",
-      "location_us": "United States",
-      "facebook": "Facebook name or profile link",
-      "zalo": "Zalo number",
-      "phone": "Phone number",
-      "us_status": "Current visa status",
-      "us_status_b1b2": "Tourist B1/B2",
-      "us_status_f1": "Student F-1",
-      "us_status_other_valid": "Other, still valid",
-      "us_status_expired": "Expired",
-      "us_status_unknown": "Not sure",
-      "birth_year": "Year of birth",
-      "english": "English level",
-      "english_none": "None",
-      "english_basic": "Basic",
-      "english_conversational": "Conversational",
-      "spouse": "Spouse coming with me",
-      "children": "Children under 21",
-      "denial": "Have you ever been refused a U.S. visa?",
-      "denial_yes": "Yes",
-      "denial_no": "No",
-      "timeline": "When do you want to start?",
-      "timeline_now": "Now",
-      "timeline_3_6_months": "Within 3–6 months",
-      "timeline_researching": "Just researching",
-      "notes": "Anything else",
-      "ack": "I understand Manna One Solution provides case support, is not a law firm, and does not provide legal advice.",
-      "select_placeholder": "Select...",
-      "submit": "Submit",
-      "submitting": "Submitting...",
-      "error_required": "This field is required",
-      "error_invalid": "Please check this value",
-      "error_summary": "Please check the fields marked in red above.",
-      "error_submit": "Something went wrong. Please try again or message Manna One Solution on Messenger.",
-      "success_title": "Thank you!",
-      "success_desc": "Manna One Solution will contact you on Messenger or by phone within 48 hours.",
-      "success_cta": "Message us now",
-      "job": "Job you're interested in",
-      "job_none": "Not sure yet, please advise me",
-      "contact_hint": "Zalo or Facebook, either one is enough.",
-      "error_contact": "Please enter your Zalo or Facebook",
-      "more": "Answer a few more for better advice (optional)"
-    }
+    "faq_title": "Frequently asked questions",
+    "faq_cta": "Ask about your case",
+    "featured_badge": "New",
+    "featured_title": "EB-3 Other Workers Green Card",
+    "featured_desc": "No degree required. For people in Vietnam and people already in the U.S. seeking adjustment of status.",
+    "featured_cta": "Learn about EB-3"
   },
   "hero_n400_prefix": "Free citizenship test practice:",
   "contact_call": "Call Us",
