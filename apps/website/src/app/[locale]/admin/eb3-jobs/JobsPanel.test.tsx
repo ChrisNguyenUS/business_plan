@@ -17,6 +17,7 @@ const row: Eb3JobRow = {
   id: 'id-1', title_vi: 'Phụ bếp', title_en: 'Kitchen helper', employer_name: 'Example Foods', city: null, state: 'TX',
   industry: 'restaurant', wage_hourly: 14.5, english: 'none', housing: 'none', openings: null, status: 'open',
   image_url: null, logo_url: null, sort_order: 0, published: false,
+  more_states: [], wage_max: null, program_fee: null, fee_covers: 'principal', dependent_fee: null, summary_vi: null, summary_en: null, updated_at: '2026-12-25T10:00:00Z',
 };
 
 beforeEach(() => {

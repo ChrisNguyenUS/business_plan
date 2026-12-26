@@ -7,6 +7,7 @@ import { createServerClient } from '@supabase/ssr';
 import { cookies } from 'next/headers';
 import { revalidatePath } from 'next/cache';
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { parseStageTimes } from '@/lib/services/eb3-timing';
 import { EB3_JOB_STATUSES, parseJobInput, type Eb3JobStatus } from '@/lib/services/eb3-jobs';
 
 export type ActionResult = { ok: true } | { ok: false; errors: string[] };
@@ -34,7 +35,7 @@ async function getAdminSupabase(): Promise<SupabaseClient | null> {
 
 function finish(error: { message: string } | null, changed: number): ActionResult {
   if (error) return { ok: false, errors: [error.message] };
-  if (changed === 0) return { ok: false, errors: ['Không tìm thấy công việc này. Hãy tải lại trang.'] };
+  if (changed === 0) return { ok: false, errors: ['Không tìm thấy dữ liệu cần sửa. Hãy tải lại trang.'] };
   revalidatePath('/[locale]/services/immigration/eb3', 'page');
   revalidatePath('/[locale]/admin/eb3-jobs', 'page');
   return { ok: true };
@@ -58,6 +59,15 @@ export async function setEb3JobStatus(id: string, status: Eb3JobStatus): Promise
   if (!db) return NOT_ADMIN;
   if (!UUID.test(id) || !EB3_JOB_STATUSES.includes(status)) return { ok: false, errors: ['Trạng thái không hợp lệ.'] };
   const { data, error } = await db.from('eb3_jobs').update({ status }).eq('id', id).select('id');
+  return finish(error, data?.length ?? 0);
+}
+
+export async function saveStageTimes(raw: Record<string, unknown>): Promise<ActionResult> {
+  const db = await getAdminSupabase();
+  if (!db) return NOT_ADMIN;
+  const parsed = parseStageTimes(raw);
+  if (!parsed.ok) return parsed;
+  const { data, error } = await db.from('eb3_stage_times').update(parsed.value).eq('id', true).select('id');
   return finish(error, data?.length ?? 0);
 }
 
