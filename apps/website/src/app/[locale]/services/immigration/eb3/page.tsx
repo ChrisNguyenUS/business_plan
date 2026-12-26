@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { ArrowRight, ClipboardList, FileText, Info, Link2, ListChecks, Route, UsersRound } from "lucide-react";
+import { ArrowRight, ClipboardList, FileText, Link2, ListChecks, Route, UsersRound } from "lucide-react";
 import type { Locale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { localeAlternates } from "@/lib/seo/alternates";
@@ -9,7 +9,6 @@ import { getEb3Jobs, getEb3Timing } from "@/lib/services/eb3-jobs-public";
 import { stageMonths } from "@/lib/services/eb3-timing";
 import Eb3MessengerButton from "@/components/services/Eb3MessengerButton";
 import Eb3ScreeningForm from "@/components/services/Eb3ScreeningForm";
-import Costs from "@/components/services/eb3/Costs";
 import Family from "@/components/services/eb3/Family";
 import JobList from "@/components/services/eb3/JobList";
 import { JobPickProvider } from "@/components/services/eb3/JobPick";
@@ -178,24 +177,6 @@ export default async function Eb3Page({ params }: { params: Promise<{ locale: st
             <p className={LEAD}>{process.sub}</p>
             <Process stages={stages} copy={process} />
             <Timeline timing={timing} copy={process} locale={locale} />
-          </div>
-        </section>
-
-        <section id="eb3-cost" className={`scroll-mt-16 ${SECTION}`}>
-          <div className={WRAP}>
-            <h2 className={H2}>{eb3.cost.title}</h2>
-            <p className={LEAD}>{eb3.cost.sub}</p>
-            <Costs copy={eb3.cost} />
-            <div className="mt-6 grid items-center gap-5 rounded-2xl bg-eb3-pale p-5 sm:p-6 lg:grid-cols-[minmax(0,1fr)_auto]">
-              <div className="flex gap-3">
-                <Info aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-primary" />
-                <div>
-                  <p>{eb3.cost.employer}</p>
-                  <p className="mt-2 font-semibold">{eb3.cost.note}</p>
-                </div>
-              </div>
-              <Eb3MessengerButton label={eb3.cost.cta} />
-            </div>
           </div>
         </section>
 

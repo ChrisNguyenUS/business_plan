@@ -6,12 +6,10 @@ export const EB3_INDUSTRIES = ["food", "restaurant", "hotel", "manufacturing", "
 export const EB3_JOB_STATUSES = ["listed", "open", "soon", "closed"] as const;
 export const EB3_JOB_ENGLISH = ["unknown", "none", "basic", "conversational"] as const;
 export const EB3_JOB_HOUSING = ["unknown", "none", "help", "provided"] as const;
-export const EB3_FEE_COVERS = ["principal", "family"] as const;
 
 export type Eb3Industry = (typeof EB3_INDUSTRIES)[number];
 /** "listed" = shown without any hiring claim: nobody has confirmed openings. */
 export type Eb3JobStatus = (typeof EB3_JOB_STATUSES)[number];
-export type Eb3FeeCovers = (typeof EB3_FEE_COVERS)[number];
 
 /** A row of eb3_jobs. */
 export interface Eb3JobRow {
@@ -27,11 +25,6 @@ export interface Eb3JobRow {
   wage_hourly: number | null;
   /** Top of the range; null when there is one wage */
   wage_max: number | null;
-  /** USD, whole dollars */
-  program_fee: number | null;
-  fee_covers: Eb3FeeCovers;
-  /** Per dependent: null = not stated, 0 = no extra fee */
-  dependent_fee: number | null;
   /** One line per point */
   summary_vi: string | null;
   summary_en: string | null;
@@ -49,7 +42,7 @@ export interface Eb3JobRow {
 export type Eb3JobInput = Omit<Eb3JobRow, "id" | "updated_at">;
 
 export const EB3_JOB_COLUMNS =
-  "id,title_vi,title_en,employer_name,city,state,more_states,industry,wage_hourly,wage_max,program_fee,fee_covers,dependent_fee,summary_vi,summary_en,english,housing,openings,status,image_url,logo_url,sort_order,published,updated_at";
+  "id,title_vi,title_en,employer_name,city,state,more_states,industry,wage_hourly,wage_max,summary_vi,summary_en,english,housing,openings,status,image_url,logo_url,sort_order,published,updated_at";
 
 /** Default photo per industry, used when a job has no photo of its own. */
 const INDUSTRY_PHOTO: Partial<Record<Eb3Industry, string>> = {
@@ -72,24 +65,20 @@ export interface Eb3JobView {
   industry: Eb3Industry;
   /** "$18" or "$16–$19" */
   wage: string | null;
-  fee: string | null;
-  feeCovers: Eb3FeeCovers;
-  /** "$1,500", "none" for no extra fee, null when not stated */
-  dependentFee: string | null;
   points: string[];
   english: Eb3JobRow["english"];
   housing: Eb3JobRow["housing"];
   openings: number | null;
   status: Eb3JobStatus;
   photo: string | null;
-  /** true when the photo is the industry default, not this workplace */
+  /** true for our own illustrations in /images/eb3/, false for a photo uploaded in admin */
   stockPhoto: boolean;
   logo: string | null;
   /** ISO day the job was last edited */
   updated: string;
 }
 
-/** US style in both languages: "$11,20" next to "$19,500" would be misread. */
+/** US style in both languages: "$11.20". */
 export function formatUsd(amount: number): string {
   return `$${amount.toLocaleString("en-US", { minimumFractionDigits: Number.isInteger(amount) ? 0 : 2, maximumFractionDigits: 2 })}`;
 }
@@ -108,16 +97,13 @@ export function toJobView(r: Eb3JobRow, locale: "vi" | "en"): Eb3JobView {
     states,
     industry: r.industry,
     wage: wages.length ? [...new Set(wages)].join("–") : null,
-    fee: r.program_fee === null ? null : formatUsd(r.program_fee),
-    feeCovers: r.fee_covers,
-    dependentFee: r.dependent_fee === null ? null : r.dependent_fee === 0 ? "none" : formatUsd(r.dependent_fee),
     points: (summary ?? "").split("\n").map((l) => l.trim()).filter(Boolean),
     english: r.english,
     housing: r.housing,
     openings: r.openings,
     status: r.status,
     photo: r.image_url ?? INDUSTRY_PHOTO[r.industry] ?? null,
-    stockPhoto: !r.image_url,
+    stockPhoto: !r.image_url?.startsWith("http"),
     logo: r.logo_url,
     updated: r.updated_at.slice(0, 10),
   };
@@ -158,7 +144,7 @@ export function parseJobInput(raw: Record<string, unknown>, storagePrefix: strin
   const image = (field: string, label: string) => {
     const v = text(raw[field]);
     if (!v) return null;
-    if (!v.startsWith(storagePrefix) || v.length > 500) {
+    if (!(v.startsWith(storagePrefix) || v.startsWith("/images/eb3/")) || v.length > 500) {
       errors.push(`${label}: phải tải lên từ trang này.`);
       return null;
     }
@@ -177,8 +163,6 @@ export function parseJobInput(raw: Record<string, unknown>, storagePrefix: strin
   const wage = optionalNumber("wage_hourly", "Lương mỗi giờ", (n) => n > 0 && n < 200);
   const wageMax = optionalNumber("wage_max", "Lương cao nhất", (n) => n > 0 && n < 200);
   if (wageMax !== null && (wage === null || wageMax < wage)) errors.push("Lương cao nhất: phải bằng hoặc lớn hơn lương mỗi giờ.");
-  const program_fee = optionalNumber("program_fee", "Chi phí chương trình", (n) => Number.isInteger(n) && n >= 1 && n <= 200000);
-  const dependent_fee = optionalNumber("dependent_fee", "Phí người đi cùng", (n) => Number.isInteger(n) && n >= 0 && n <= 100000);
   const summary = (field: string, label: string) => {
     const v = typeof raw[field] === "string" ? raw[field].split("\n").map(text).filter(Boolean).join("\n") : "";
     if (v.length > 600) errors.push(`${label}: tối đa 600 ký tự.`);
@@ -190,13 +174,12 @@ export function parseJobInput(raw: Record<string, unknown>, storagePrefix: strin
   const sort = optionalNumber("sort_order", "Thứ tự", (n) => Number.isInteger(n) && Math.abs(n) <= 9999);
   const image_url = image("image_url", "Ảnh");
   const logo_url = image("logo_url", "Logo");
-  const { industry, english, housing, status, fee_covers } = raw;
+  const { industry, english, housing, status } = raw;
   if (
     !isOneOf(EB3_INDUSTRIES, industry) ||
     !isOneOf(EB3_JOB_ENGLISH, english) ||
     !isOneOf(EB3_JOB_HOUSING, housing) ||
-    !isOneOf(EB3_JOB_STATUSES, status) ||
-    !isOneOf(EB3_FEE_COVERS, fee_covers)
+    !isOneOf(EB3_JOB_STATUSES, status)
   ) {
     return { ok: false, errors: [...errors, "Ngành, tiếng Anh, chỗ ở, trạng thái hoặc loại phí không hợp lệ."] };
   }
@@ -206,7 +189,7 @@ export function parseJobInput(raw: Record<string, unknown>, storagePrefix: strin
     value: {
       title_vi, title_en, employer_name, city: city || null, state, more_states: more, industry,
       wage_hourly: cents(wage), wage_max: cents(wageMax),
-      program_fee, fee_covers, dependent_fee, summary_vi, summary_en,
+      summary_vi, summary_en,
       english, housing, openings, status, image_url, logo_url,
       sort_order: sort ?? 0,
       published: raw.published === true,

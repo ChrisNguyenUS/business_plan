@@ -157,12 +157,11 @@
   "portal_empty": "Chưa có dữ liệu",
   "portal_empty_desc": "Liên hệ chúng tôi để bắt đầu.",
   "eb3": {
-    "meta_title": "Định cư Mỹ diện EB-3: việc làm, chi phí, quy trình",
-    "meta_desc": "Cơ hội việc làm EB-3 lao động phổ thông tại Mỹ, lương và chi phí chương trình tham khảo, 4 giai đoạn hồ sơ và thời gian theo số liệu mới nhất. Kiểm tra điều kiện miễn phí.",
+    "meta_title": "Định cư Mỹ diện EB-3: việc làm, lương, quy trình",
+    "meta_desc": "Cơ hội việc làm EB-3 lao động phổ thông tại Mỹ, mức lương tham khảo, 4 giai đoạn hồ sơ và thời gian theo số liệu mới nhất. Kiểm tra điều kiện miễn phí.",
     "nav": {
       "jobs": "Cơ hội việc làm",
       "process": "Quy trình",
-      "cost": "Chi phí",
       "cta": "Kiểm tra điều kiện"
     },
     "hero": {
@@ -180,7 +179,7 @@
     },
     "jobs": {
       "title": "Cơ hội việc làm EB-3",
-      "sub": "Các công việc được kết nối qua đối tác chương trình. Lương và chi phí là mức tham khảo, xác nhận lại trước khi ký hợp đồng.",
+      "sub": "Các công việc được kết nối qua đối tác chương trình. Lương là mức tham khảo, xác nhận lại trước khi ký hợp đồng.",
       "all": "Tất cả công việc",
       "all_states": "Tất cả bang",
       "state_label": "Bang làm việc",
@@ -209,21 +208,12 @@
         "closed": "Tư vấn việc tương tự"
       },
       "detail": "Xem chi tiết",
-      "detail_note": "Đây là thông tin tham khảo, không phải lời mời làm việc. Vị trí, lương và chi phí được xác nhận trong hợp đồng.",
+      "detail_note": "Đây là thông tin tham khảo, không phải lời mời làm việc. Vị trí và lương được xác nhận trong hợp đồng.",
       "updated": "Cập nhật ngày {date}",
       "industry_label": "Ngành",
       "place_label": "Nơi làm việc",
       "wage_label": "Lương tham khảo",
       "wage": "{wage}/giờ",
-      "fee_label": "Chi phí chương trình",
-      "fee_covers": {
-        "principal": "đương đơn chính",
-        "family": "cho cả gia đình"
-      },
-      "fee_ask": "Chi phí chương trình: liên hệ để nhận báo giá.",
-      "dependent_label": "Hỗ trợ đương đơn phụ",
-      "dependent_fee": "{fee}/người",
-      "dependent_none": "Không phụ phí",
       "english_label": "Tiếng Anh",
       "english": {
         "none": "Không yêu cầu",
@@ -305,7 +295,7 @@
             },
             {
               "title": "Tìm hiểu công việc",
-              "desc": "Xem ngành, bang, lương và chi phí.",
+              "desc": "Xem ngành, bang và mức lương.",
               "time": "Tùy bạn"
             },
             {
@@ -359,7 +349,7 @@
             },
             {
               "title": "Theo dõi kết quả",
-              "desc": "Có dịch vụ xét nhanh, trả thêm phí.",
+              "desc": "Có dịch vụ xét nhanh nếu cần.",
               "time": "Khoảng {i140} tháng"
             }
           ]
@@ -419,56 +409,8 @@
       "link_dol": "Thời gian Bộ Lao động xử lý",
       "link_visa": "Lịch Visa Bulletin"
     },
-    "cost": {
-      "title": "Chi phí tham gia chương trình EB-3",
-      "sub": "Mức chi phí chương trình ghi trên từng công việc ở trên. Bảng này cho biết mỗi khoản dùng vào việc gì và trả cho ai.",
-      "columns": {
-        "fee": "Khoản phí",
-        "included": "Đã gồm",
-        "excluded": "Chưa gồm",
-        "payee": "Trả cho",
-        "when": "Khi nào trả"
-      },
-      "items": [
-        {
-          "title": "Khởi động hồ sơ",
-          "desc": "Bắt đầu hồ sơ và chuẩn bị giấy tờ ban đầu.",
-          "included": "Các việc mở hồ sơ ghi trong hợp đồng",
-          "excluded": "Các khoản thuộc giai đoạn sau",
-          "payee": "Đơn vị ghi trong hợp đồng",
-          "when": "Khi bắt đầu, theo hợp đồng"
-        },
-        {
-          "title": "Phí luật sư",
-          "desc": "Phần pháp lý của hồ sơ di trú.",
-          "included": "Phần việc pháp lý ghi trong hợp đồng",
-          "excluded": "Phí luật sư cho PERM, do chủ lao động trả; lệ phí chính phủ",
-          "payee": "Luật sư di trú được cấp phép tại Mỹ",
-          "when": "Theo mốc ghi trong hợp đồng"
-        },
-        {
-          "title": "Phí dịch vụ Manna One Solution",
-          "desc": "Phần hỗ trợ và điều phối hồ sơ.",
-          "included": "Điều phối hồ sơ, hỗ trợ tiếng Việt, dịch thuật, theo dõi tiến độ",
-          "excluded": "Tư vấn pháp lý, lệ phí chính phủ",
-          "payee": "Manna One Solution",
-          "when": "Theo mốc ghi trong hợp đồng"
-        },
-        {
-          "title": "Phí chính phủ và phát sinh",
-          "desc": "Lệ phí nộp đơn, visa và khám sức khỏe, tính theo từng người.",
-          "included": "Lệ phí I-140, DS-260 hoặc I-485, khám sức khỏe",
-          "excluded": "Phí xét nhanh nếu chọn, vé máy bay, chi phí ổn định chỗ ở",
-          "payee": "Cơ quan chính phủ Mỹ, phòng khám",
-          "when": "Khi nộp đơn hoặc đi khám"
-        }
-      ],
-      "employer": "Chủ lao động phải trả chi phí xin chứng nhận lao động (PERM), gồm phí luật sư cho PERM và chi phí tuyển dụng, theo quy định của Mỹ.",
-      "note": "Chi phí và lịch thanh toán được xác định theo từng chương trình và hợp đồng cụ thể. Vui lòng xem hợp đồng trước khi thanh toán.",
-      "cta": "Nhắn Messenger để hỏi chi phí"
-    },
     "sticky_cta": "Kiểm tra điều kiện",
-    "credits": "Ảnh trên trang là ảnh minh họa, không phải nơi làm việc của chủ lao động. Nguồn: Bộ Nông nghiệp Mỹ và rawpixel (phạm vi công cộng); khách sạn: Usien,",
+    "credits": "Ảnh trên trang là ảnh minh họa, không phải nơi làm việc của chủ lao động. Nguồn ảnh tư liệu: Bộ Nông nghiệp Mỹ và rawpixel (phạm vi công cộng); khách sạn: Usien,",
     "trademark": "Tên và nhãn hiệu của các công ty thuộc về chủ sở hữu tương ứng.",
     "disclaimer": "Manna One Solution hỗ trợ khách hàng tìm hiểu chương trình và kết nối với đơn vị cung cấp dịch vụ phù hợp. Kết quả việc làm và hồ sơ định cư phụ thuộc vào điều kiện của khách hàng, nhà tuyển dụng, cơ quan xét duyệt và quy định pháp luật hiện hành. Không có cam kết chắc chắn về việc cấp visa hoặc thẻ xanh. Manna One Solution không phải hãng luật và không cung cấp tư vấn pháp lý.",
     "form": {

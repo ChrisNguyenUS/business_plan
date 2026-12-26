@@ -157,12 +157,11 @@
   "portal_empty": "Nothing here yet",
   "portal_empty_desc": "Contact us to get started with your case.",
   "eb3": {
-    "meta_title": "EB-3 Green Card: Jobs, Costs and Process",
-    "meta_desc": "EB-3 Other Workers jobs in the U.S., reference wages and program costs, the 4 stages of a case and timing from current government data. Free eligibility check.",
+    "meta_title": "EB-3 Green Card: Jobs, Wages and Process",
+    "meta_desc": "EB-3 Other Workers jobs in the U.S., reference wages, the 4 stages of a case and timing from current government data. Free eligibility check.",
     "nav": {
       "jobs": "Jobs",
       "process": "Process",
-      "cost": "Costs",
       "cta": "Check eligibility"
     },
     "hero": {
@@ -180,7 +179,7 @@
     },
     "jobs": {
       "title": "EB-3 job opportunities",
-      "sub": "Jobs connected through the program partner. Wages and costs are for reference and are confirmed before you sign.",
+      "sub": "Jobs connected through the program partner. Wages are for reference and are confirmed before you sign.",
       "all": "All jobs",
       "all_states": "All states",
       "state_label": "State",
@@ -209,21 +208,12 @@
         "closed": "Ask about similar jobs"
       },
       "detail": "Details",
-      "detail_note": "This is reference information, not a job offer. The position, wage and cost are confirmed in the contract.",
+      "detail_note": "This is reference information, not a job offer. The position and wage are confirmed in the contract.",
       "updated": "Updated {date}",
       "industry_label": "Industry",
       "place_label": "Location",
       "wage_label": "Reference wage",
       "wage": "{wage}/hour",
-      "fee_label": "Program cost",
-      "fee_covers": {
-        "principal": "main applicant",
-        "family": "whole family"
-      },
-      "fee_ask": "Program cost: contact us for a quote.",
-      "dependent_label": "Each family member",
-      "dependent_fee": "{fee}/person",
-      "dependent_none": "No extra fee",
       "english_label": "English",
       "english": {
         "none": "Not required",
@@ -305,7 +295,7 @@
             },
             {
               "title": "Look at the jobs",
-              "desc": "Compare industry, state, wage and cost.",
+              "desc": "Compare industry, state and wage.",
               "time": "Up to you"
             },
             {
@@ -359,7 +349,7 @@
             },
             {
               "title": "Wait for the decision",
-              "desc": "Faster processing is available for an extra fee.",
+              "desc": "Faster processing is available if needed.",
               "time": "About {i140} months"
             }
           ]
@@ -419,56 +409,8 @@
       "link_dol": "DOL processing times",
       "link_visa": "Visa Bulletin dates"
     },
-    "cost": {
-      "title": "What the EB-3 program costs",
-      "sub": "Each job above shows its program cost. This table explains what each fee is for and who receives it.",
-      "columns": {
-        "fee": "Fee",
-        "included": "Included",
-        "excluded": "Not included",
-        "payee": "Paid to",
-        "when": "When"
-      },
-      "items": [
-        {
-          "title": "Opening the file",
-          "desc": "Starting the case and the first documents.",
-          "included": "The opening work listed in your contract",
-          "excluded": "Fees of later stages",
-          "payee": "The party named in your contract",
-          "when": "At the start, per your contract"
-        },
-        {
-          "title": "Attorney fees",
-          "desc": "The legal part of the immigration case.",
-          "included": "The legal work listed in your contract",
-          "excluded": "Attorney fees for PERM, which the employer pays; government fees",
-          "payee": "A licensed U.S. immigration attorney",
-          "when": "At the milestones in your contract"
-        },
-        {
-          "title": "Manna One Solution service fee",
-          "desc": "Case support and coordination.",
-          "included": "Coordination, Vietnamese-language support, translation, progress tracking",
-          "excluded": "Legal advice, government fees",
-          "payee": "Manna One Solution",
-          "when": "At the milestones in your contract"
-        },
-        {
-          "title": "Government fees and extras",
-          "desc": "Filing, visa and medical fees, charged per person.",
-          "included": "I-140, DS-260 or I-485 fees, medical exam",
-          "excluded": "Optional faster processing, flights, settling-in costs",
-          "payee": "U.S. government agencies, the clinic",
-          "when": "When filing or at the exam"
-        }
-      ],
-      "employer": "Under U.S. rules, the employer must pay for labor certification (PERM), including PERM attorney fees and recruiting.",
-      "note": "Costs and payment schedules depend on the program and the contract. Please read the contract before paying.",
-      "cta": "Message us about costs"
-    },
     "sticky_cta": "Check eligibility",
-    "credits": "Photos on this page are illustrative, not the employers' workplaces. Sources: U.S. Department of Agriculture and rawpixel (public domain); hotel: Usien,",
+    "credits": "Photos on this page are illustrative, not the employers' workplaces. Stock photo sources: U.S. Department of Agriculture and rawpixel (public domain); hotel: Usien,",
     "trademark": "Company names and trademarks belong to their owners.",
     "disclaimer": "Manna One Solution helps clients learn about the program and connects them with a suitable service provider. Employment and immigration results depend on the client's eligibility, the employer, the reviewing agencies and current law. No visa or green card is guaranteed. Manna One Solution is not a law firm and does not provide legal advice.",
     "form": {

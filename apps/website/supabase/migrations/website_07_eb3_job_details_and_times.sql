@@ -1,4 +1,4 @@
--- website_07: program fees, wage range, several states and a short description on
+-- website_07: wage range, several states and a short description on
 -- eb3_jobs; "not confirmed" values so the page never claims what nobody checked;
 -- stage times the admin can edit. Additive: RLS and grants of eb3_jobs stay.
 
@@ -6,10 +6,6 @@ alter table public.eb3_jobs
   add column more_states text[] not null default '{}'
     check (array_length(more_states, 1) is null or (array_length(more_states, 1) <= 10 and array_to_string(more_states, ',', '?') ~ '^[A-Z]{2}(,[A-Z]{2})*$')),
   add column wage_max numeric(6,2) check (wage_max is null or (wage_max > 0 and wage_max < 200)),
-  add column program_fee int check (program_fee is null or program_fee between 1 and 200000),
-  add column fee_covers text not null default 'principal' check (fee_covers in ('principal', 'family')),
-  -- null = not stated, 0 = no extra fee for dependents
-  add column dependent_fee int check (dependent_fee is null or dependent_fee between 0 and 100000),
   add column summary_vi text check (summary_vi is null or char_length(summary_vi) <= 600),
   add column summary_en text check (summary_en is null or char_length(summary_en) <= 600),
   add constraint eb3_jobs_wage_range check (wage_max is null or (wage_hourly is not null and wage_max >= wage_hourly));

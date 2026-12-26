@@ -56,7 +56,6 @@ export default function Navbar({ dictionary, locale, postSlugs }: NavbarProps) {
     { label: dictionary.nav_home, href: `/${locale}` },
     { label: eb3.jobs, href: `${eb3Path}#eb3-jobs` },
     { label: eb3.process, href: `${eb3Path}#eb3-process` },
-    { label: eb3.cost, href: `${eb3Path}#eb3-cost` },
     { label: dictionary.nav_about, href: `/${locale}/about` },
     { label: dictionary.nav_contact, href: `/${locale}/contact` },
   ] : [

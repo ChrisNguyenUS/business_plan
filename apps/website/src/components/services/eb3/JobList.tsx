@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { BedDouble, Clock, Factory, HeartHandshake, MapPin, Package, Sprout, UtensilsCrossed, Wallet, Briefcase, type LucideIcon } from "lucide-react";
+import { BedDouble, Clock, Factory, HeartHandshake, MapPin, Package, Sprout, UtensilsCrossed, Briefcase, type LucideIcon } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { dateLabel } from "@/lib/dol-times/format";
 import type { Locale } from "@/lib/i18n/config";
@@ -24,34 +24,11 @@ const BADGE: Record<Exclude<Eb3JobStatus, "listed">, string> = {
   closed: "bg-charcoal text-white",
 };
 
-function Fees({ job, copy }: { job: Eb3JobView; copy: Copy }) {
-  if (!job.fee) return <p className="rounded-xl bg-eb3-pale p-4 text-[15px]">{copy.fee_ask}</p>;
-  return (
-    <dl className="grid grid-cols-2 gap-4 rounded-xl bg-eb3-pale p-4">
-      <div>
-        <dt className="text-sm">{copy.fee_label}</dt>
-        <dd>
-          <span className="block text-2xl font-bold tracking-[-0.02em] text-eb3-deep">{job.fee}</span>
-          <span className="text-sm">{copy.fee_covers[job.feeCovers]}</span>
-        </dd>
-      </div>
-      {job.dependentFee && (
-        <div>
-          <dt className="text-sm">{copy.dependent_label}</dt>
-          <dd className="text-lg font-bold leading-8 text-eb3-deep">
-            {job.dependentFee === "none" ? copy.dependent_none : fill(copy.dependent_fee, { fee: job.dependentFee })}
-          </dd>
-        </div>
-      )}
-    </dl>
-  );
-}
-
 function JobCard({ job, copy, onOpen, onAsk }: { job: Eb3JobView; copy: Copy; onOpen: () => void; onAsk: () => void }) {
   const closed = job.status === "closed";
   return (
     <li className="flex flex-col overflow-hidden rounded-2xl border border-[#d5e3e0] bg-white">
-      <div className="relative aspect-[16/9] bg-eb3-mid">
+      <div className="relative aspect-[3/2] bg-eb3-mid">
         {job.photo && (
           <Image
             src={job.photo}
@@ -77,7 +54,7 @@ function JobCard({ job, copy, onOpen, onAsk }: { job: Eb3JobView; copy: Copy; on
           </div>
           {job.logo && <Image src={job.logo} alt="" width={96} height={48} className="h-11 w-auto max-w-24 object-contain" />}
         </div>
-        <ul className="mb-4 mt-3 grid gap-1.5 text-[15px]">
+        <ul className="mt-3 grid gap-1.5 text-[15px]">
           <li className="flex gap-2"><MapPin aria-hidden="true" className="mt-0.5 size-[18px] shrink-0 text-primary" />{job.place}</li>
           {job.wage && (
             <li className="flex gap-2">
@@ -86,15 +63,14 @@ function JobCard({ job, copy, onOpen, onAsk }: { job: Eb3JobView; copy: Copy; on
             </li>
           )}
         </ul>
-        <Fees job={job} copy={copy} />
         {job.points.length > 0 && (
           <ul className="mt-4 grid list-disc gap-1 pl-5 text-[15px] marker:text-primary">
             {job.points.slice(0, 2).map((p) => <li key={p}>{p}</li>)}
           </ul>
         )}
         <div className="mt-auto grid grid-cols-[auto_minmax(0,1fr)] gap-2 pt-5">
-          <button type="button" onClick={onOpen} aria-label={`${copy.detail}: ${job.employer}`} className={`${BTN_LINE} px-4! text-[15px]!`}>{copy.detail}</button>
-          <button type="button" onClick={onAsk} aria-label={`${copy.action[job.status]}: ${job.employer}`} className={`${BTN_TEAL} px-3! text-[15px]!`}>{copy.action[job.status]}</button>
+          <button type="button" onClick={onOpen} aria-label={`${copy.detail}: ${job.employer}`} className={`${BTN_LINE} px-3! text-[15px]!`}>{copy.detail}</button>
+          <button type="button" onClick={onAsk} aria-label={`${copy.action[job.status]}: ${job.employer}`} className={`${BTN_TEAL} px-2! text-[15px]!`}>{copy.action[job.status]}</button>
         </div>
       </div>
     </li>
@@ -124,7 +100,6 @@ function JobDetail({ job, copy, locale, onAsk }: { job: Eb3JobView; copy: Copy; 
           </div>
         ))}
       </dl>
-      <Fees job={job} copy={copy} />
       {job.points.length > 0 && (
         <ul className="grid list-disc gap-1 pl-5 marker:text-primary">{job.points.map((p) => <li key={p}>{p}</li>)}</ul>
       )}

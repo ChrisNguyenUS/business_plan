@@ -19,17 +19,16 @@ const INDUSTRY = {
 };
 const ENGLISH = { unknown: 'Chưa rõ (không hiện)', none: 'Không yêu cầu', basic: 'Cơ bản', conversational: 'Giao tiếp được' };
 const HOUSING = { unknown: 'Chưa rõ (không hiện)', none: 'Tự túc', help: 'Hỗ trợ tìm nhà', provided: 'Có chỗ ở' };
-const FEE_COVERS = { principal: 'Đương đơn chính', family: 'Cả gia đình' };
 
 const MAX_BYTES = 2 * 1024 * 1024;
 const EXT: Record<string, string> = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
 
-type NumberKey = 'wage_hourly' | 'wage_max' | 'program_fee' | 'dependent_fee' | 'openings' | 'sort_order';
+type NumberKey = 'wage_hourly' | 'wage_max' | 'openings' | 'sort_order';
 type Draft = Omit<Eb3JobInput, NumberKey> & Record<NumberKey, string>;
 
 const EMPTY: Draft = {
   title_vi: '', title_en: '', employer_name: '', city: '', state: '', more_states: [], industry: 'food', wage_hourly: '', wage_max: '',
-  program_fee: '', fee_covers: 'principal', dependent_fee: '', summary_vi: '', summary_en: '',
+  summary_vi: '', summary_en: '',
   english: 'unknown', housing: 'unknown', openings: '', status: 'listed', image_url: null, logo_url: null, sort_order: '0', published: false,
 };
 
@@ -37,8 +36,8 @@ const str = (n: number | null) => n?.toString() ?? '';
 const toDraft = ({ id, updated_at, ...r }: Eb3JobRow): Draft => {
   void id; void updated_at;
   return {
-    ...r, wage_hourly: str(r.wage_hourly), wage_max: str(r.wage_max), program_fee: str(r.program_fee),
-    dependent_fee: str(r.dependent_fee), openings: str(r.openings), sort_order: str(r.sort_order),
+    ...r, wage_hourly: str(r.wage_hourly), wage_max: str(r.wage_max),
+    openings: str(r.openings), sort_order: str(r.sort_order),
   };
 };
 
@@ -100,7 +99,7 @@ export default function JobsPanel({ rows }: { rows: Eb3JobRow[] }) {
         <Input value={d[key] ?? ''} placeholder={placeholder} onChange={(e) => set(key, e.target.value)} className="rounded-lg bg-white font-normal" />
       </label>
     );
-    const select = <K extends 'industry' | 'english' | 'housing' | 'status' | 'fee_covers'>(key: K, label: string, options: Record<Draft[K], string>) => (
+    const select = <K extends 'industry' | 'english' | 'housing' | 'status'>(key: K, label: string, options: Record<Draft[K], string>) => (
       <label className={FIELD}>
         <span>{label}</span>
         <select value={d[key]} onChange={(e) => set(key, e.target.value as Draft[K])} className={SELECT}>
@@ -165,9 +164,6 @@ export default function JobsPanel({ rows }: { rows: Eb3JobRow[] }) {
           </label>
           {input('wage_hourly', 'Lương mỗi giờ, USD (để trống nếu chưa có)', '15.50')}
           {input('wage_max', 'Lương cao nhất, nếu là khoảng (USD)', '19')}
-          {input('program_fee', 'Chi phí chương trình, USD', '19500')}
-          {select('fee_covers', 'Chi phí này tính cho', FEE_COVERS)}
-          {input('dependent_fee', 'Phí mỗi người đi cùng, USD (0 = không phụ phí, trống = không hiện)', '1500')}
           {area('summary_vi', 'Mô tả ngắn, mỗi dòng một ý (tiếng Việt)')}
           {area('summary_en', 'Mô tả ngắn, mỗi dòng một ý (tiếng Anh)')}
           {input('openings', 'Số người cần tuyển (để trống nếu chưa rõ)')}
@@ -210,7 +206,7 @@ export default function JobsPanel({ rows }: { rows: Eb3JobRow[] }) {
               <li key={r.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
                 <div className="min-w-48 flex-1">
                   <p className="text-sm font-semibold text-charcoal">{v.title}</p>
-                  <p className="text-sm text-muted-foreground">{v.employer}, {v.place}{v.wage ? `, ${v.wage}/giờ` : ''}{v.fee ? `, phí ${v.fee}` : ''}</p>
+                  <p className="text-sm text-muted-foreground">{v.employer}, {v.place}{v.wage ? `, ${v.wage}/giờ` : ''}</p>
                 </div>
                 <span className={`text-sm ${r.published ? 'text-primary' : 'text-amber-700'}`}>{r.published ? 'Đang hiện' : 'Chưa hiện'}</span>
                 <select
