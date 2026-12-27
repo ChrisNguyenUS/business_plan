@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/layout/SiteLink";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { Menu, X, ChevronDown, ChevronRight, Search, LogIn, LogOut, Shield, LayoutDashboard } from "lucide-react";
 import type { Dictionary } from "@/lib/i18n/get-dictionary";
 import type { Locale } from "@/lib/i18n/config";
+import { EB3_PATH, sitePathname } from "@/lib/seo/eb3-host";
 import { getAlternateLocaleHref } from "@/lib/i18n/navigation";
 import type { PostSlugAlternates } from "@/lib/blog/post-locale";
 import { useAuth } from "@/components/providers/AuthProvider";
@@ -19,7 +20,8 @@ interface NavbarProps {
 }
 
 export default function Navbar({ dictionary, locale, postSlugs }: NavbarProps) {
-  const pathname = usePathname();
+  // On eb3.mannaos.com the browser says "/vi" for the page prerendered at its long path.
+  const pathname = sitePathname(usePathname(), typeof window === "undefined" ? null : window.location.host);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [servicesOpen, setServicesOpen] = useState(false);
   const [toolsOpen, setToolsOpen] = useState(false);
@@ -48,14 +50,13 @@ export default function Navbar({ dictionary, locale, postSlugs }: NavbarProps) {
   const isAdmin = profile?.role === "admin";
 
   // The EB-3 landing page has its own menu: its sections, and one action.
-  const eb3Path = `/${locale}/services/immigration/eb3`;
-  const eb3 = pathname === eb3Path ? dictionary.eb3.nav : null;
-  const cta = eb3 ? { label: eb3.cta, href: `${eb3Path}#eb3-check` } : { label: dictionary.nav_book, href: `/${locale}/contact` };
+  const eb3 = pathname === `/${locale}${EB3_PATH}` ? dictionary.eb3.nav : null;
+  const cta = eb3 ? { label: eb3.cta, href: "#eb3-check" } : { label: dictionary.nav_book, href: `/${locale}/contact` };
 
   const navLinks: { label: string; href: string; hasDropdown?: boolean; tools?: boolean }[] = eb3 ? [
     { label: dictionary.nav_home, href: `/${locale}` },
-    { label: eb3.jobs, href: `${eb3Path}#eb3-jobs` },
-    { label: eb3.process, href: `${eb3Path}#eb3-process` },
+    { label: eb3.jobs, href: "#eb3-jobs" },
+    { label: eb3.process, href: "#eb3-process" },
     { label: dictionary.nav_about, href: `/${locale}/about` },
     { label: dictionary.nav_contact, href: `/${locale}/contact` },
   ] : [

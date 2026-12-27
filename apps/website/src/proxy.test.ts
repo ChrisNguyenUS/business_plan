@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { NextRequest } from 'next/server';
-import { unstable_doesMiddlewareMatch } from 'next/experimental/testing/server';
+import { getRewrittenUrl, isRewrite, unstable_doesMiddlewareMatch } from 'next/experimental/testing/server';
 import { N400_LANG_COOKIE } from '@/lib/n400/i18n/config';
 import { config, proxy } from './proxy';
 
@@ -117,5 +117,41 @@ describe('proxy auth gates', () => {
     release();
     const res = await pending;
     expect(res.headers.get('location')).toBeNull();
+  });
+});
+
+describe('proxy on the EB-3 subdomain', () => {
+  const eb3 = (path: string) =>
+    proxy(new NextRequest(new URL(path, 'https://eb3.mannaos.com'), { headers: { host: 'eb3.mannaos.com' } }));
+
+  it.each(['vi', 'en'])('shows the EB-3 page at /%s and keeps the address', async (l) => {
+    const res = await eb3(`/${l}?utm_source=tiktok`);
+    expect(isRewrite(res)).toBe(true);
+    const target = new URL(getRewrittenUrl(res)!);
+    expect(target.pathname).toBe(`/${l}/services/immigration/eb3`);
+    expect(target.search).toBe('?utm_source=tiktok');
+  });
+
+  it('opens the Vietnamese page when no language is given', async () => {
+    const res = await eb3('/?fbclid=1');
+    expect(res.headers.get('location')).toBe('https://eb3.mannaos.com/vi?fbclid=1');
+  });
+
+  it('shortens the long EB-3 address', async () => {
+    const res = await eb3('/en/services/immigration/eb3');
+    expect(res.headers.get('location')).toBe('https://eb3.mannaos.com/en');
+  });
+
+  it.each(['/vi/about', '/vi/admin', '/n400ready', '/vi/login?next=x'])('sends %s to the main site', async (path) => {
+    const res = await eb3(path);
+    expect(res.status).toBe(307);
+    expect(res.headers.get('location')).toBe(`https://www.mannaos.com${path}`);
+  });
+
+  it('leaves the API and the long address on the main site alone', async () => {
+    expect((await eb3('/api/contact')).headers.get('location')).toBeNull();
+    const res = await proxy(request('/vi/services/immigration/eb3'));
+    expect(res.headers.get('location')).toBeNull();
+    expect(isRewrite(res)).toBe(false);
   });
 });

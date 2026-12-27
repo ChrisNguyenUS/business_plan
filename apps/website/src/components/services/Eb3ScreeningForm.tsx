@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import Link from "next/link";
+import Link from "@/components/layout/SiteLink";
 import { CheckCircle } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { generateEventId, trackFbq, trackGa } from "@/lib/analytics/events";

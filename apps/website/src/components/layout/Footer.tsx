@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/layout/SiteLink";
 import { Phone, Mail, MapPin } from "lucide-react";
 import type { Dictionary } from "@/lib/i18n/get-dictionary";
 import type { Locale } from "@/lib/i18n/config";

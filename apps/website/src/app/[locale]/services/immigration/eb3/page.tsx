@@ -4,6 +4,7 @@ import type { Locale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { localeAlternates } from "@/lib/seo/alternates";
 import { ORGANIZATION_ID } from "@/lib/seo/json-ld";
+import { EB3_PATH } from "@/lib/seo/eb3-host";
 import { SITE_URL } from "@/lib/seo/site";
 import { getEb3Jobs, getEb3Timing } from "@/lib/services/eb3-jobs-public";
 import { stageMonths } from "@/lib/services/eb3-timing";
@@ -17,7 +18,6 @@ import StickyCta from "@/components/services/eb3/StickyCta";
 import Timeline from "@/components/services/eb3/Timeline";
 import { BTN_GHOST, BTN_LINE, BTN_SUN, H2, LEAD, SECTION, WRAP, fill } from "@/components/services/eb3/ui";
 
-const PATH = "/services/immigration/eb3";
 const DOL_DATA_URL = "https://www.dol.gov/agencies/eta/foreign-labor/performance";
 const CC_BY_SA_URL = "https://creativecommons.org/licenses/by-sa/3.0/";
 
@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return {
     title: eb3.meta_title,
     description: eb3.meta_desc,
-    alternates: localeAlternates(locale as Locale, PATH),
+    alternates: localeAlternates(locale as Locale, EB3_PATH),
   };
 }
 
@@ -62,7 +62,7 @@ export default async function Eb3Page({ params }: { params: Promise<{ locale: st
         { "@type": "Country", name: "Vietnam" },
         { "@type": "Country", name: "United States" },
       ],
-      url: `${SITE_URL}/${locale}${PATH}`,
+      url: `${SITE_URL}/${locale}${EB3_PATH}`,
     },
     {
       "@context": "https://schema.org",

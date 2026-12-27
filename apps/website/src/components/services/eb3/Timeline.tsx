@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/layout/SiteLink";
 import type { Locale } from "@/lib/i18n/config";
 import { dateLabel, monthLabel } from "@/lib/dol-times/format";
 import { timelineBars, type Eb3Timing } from "@/lib/services/eb3-timing";

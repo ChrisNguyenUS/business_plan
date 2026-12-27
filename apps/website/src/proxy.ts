@@ -9,6 +9,8 @@ import {
   hasAttributionSignal,
   mergeAttributionCookie,
 } from '@/lib/n400/growth/attribution';
+import { EB3_PATH, isEb3Host } from '@/lib/seo/eb3-host';
+import { SITE_URL } from '@/lib/seo/site';
 import { anonN400Destination, loginLangSwitch } from '@/lib/n400/public/anon-redirect';
 
 const SKIP_PREFIXES = ['/_next', '/api', '/images', '/n400-audio'];
@@ -51,6 +53,24 @@ function captureAttribution(request: NextRequest, response: NextResponse): NextR
   return response;
 }
 
+// eb3.mannaos.com/vi (and /en) shows the EB-3 page without changing the address;
+// any other page belongs to the main site. Temporary redirects on purpose:
+// browsers remember permanent ones, and the subdomain may get more pages.
+function eb3HostResponse(request: NextRequest, host: string): NextResponse {
+  const { pathname, search } = request.nextUrl;
+  // nextUrl can carry the server's own name instead of the one the visitor typed.
+  const toPage = (path: string) => NextResponse.redirect(`${request.nextUrl.protocol}//${host}${path}${search}`);
+
+  if (pathname === '/') return toPage('/vi');
+  const locale = locales.find((l) => pathname === `/${l}` || pathname === `/${l}${EB3_PATH}`);
+  if (!locale) return NextResponse.redirect(`${SITE_URL}${pathname}${search}`);
+  if (pathname !== `/${locale}`) return toPage(`/${locale}`);
+
+  const url = request.nextUrl.clone();
+  url.pathname = `/${locale}${EB3_PATH}`;
+  return captureAttribution(request, NextResponse.rewrite(url));
+}
+
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
@@ -60,6 +80,9 @@ export async function proxy(request: NextRequest) {
   ) {
     return NextResponse.next();
   }
+
+  const host = request.headers.get('host');
+  if (host && isEb3Host(host)) return eb3HostResponse(request, host);
 
   // ── N400 URL canonicalization ──
   // Legacy /{en|vi}/n400app/* bookmarks → /n400ready/* (permanent).
