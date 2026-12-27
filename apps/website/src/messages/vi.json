@@ -279,112 +279,79 @@
     },
     "process": {
       "title": "Quy trình EB-3 từ hồ sơ đến thẻ xanh",
-      "sub": "Bốn giai đoạn chính. Thời gian là ước tính, thay đổi theo từng hồ sơ và chưa gồm thời gian chờ Visa Bulletin.",
-      "steps_label": "Xem các bước",
+      "sub": "Từ lúc ký hợp đồng đến khi nhận visa định cư. Thời gian là ước tính, thay đổi theo từng hồ sơ.",
       "unknown": "Tùy thời điểm",
-      "stages": [
+      "groups": [
         {
-          "title": "Mở hồ sơ",
-          "desc": "Đánh giá thông tin, tìm hiểu công việc và chuẩn bị hồ sơ.",
-          "time": "Khoảng {prep} tháng",
+          "agency": "Công ty bảo trợ EB-3",
           "steps": [
             {
-              "title": "Đánh giá ban đầu",
-              "desc": "Gửi thông tin để Manna One Solution xem trước.",
-              "time": "Phản hồi trong 48 giờ"
-            },
-            {
-              "title": "Tìm hiểu công việc",
-              "desc": "Xem ngành, bang và mức lương.",
-              "time": "Tùy bạn"
-            },
-            {
-              "title": "Chuẩn bị hồ sơ",
-              "desc": "Ký hợp đồng, gom giấy tờ cá nhân.",
-              "time": "Tùy giấy tờ của bạn"
+              "title": "Chọn công việc và ký hợp đồng",
+              "wait": "{prep} tháng"
             }
           ]
         },
         {
-          "title": "Chứng nhận PERM",
-          "desc": "Xin mức lương chuẩn, tuyển dụng, nộp ETA-9089, Bộ Lao động Mỹ xét duyệt.",
-          "time": "Khoảng {labor} tháng",
+          "agency": "Bộ Lao động (DOL)",
           "steps": [
             {
-              "title": "Xin mức lương chuẩn (PWD)",
-              "desc": "Bộ Lao động định mức lương tối thiểu cho công việc.",
-              "time": "Khoảng {pwd} tháng"
+              "title": "Nộp hồ sơ xin LC (PERM)",
+              "wait": "Ngay lập tức"
             },
             {
-              "title": "Tuyển dụng tại Mỹ",
-              "desc": "Chủ lao động phải tìm người lao động Mỹ trước.",
-              "time": "Ít nhất 2 tháng"
+              "title": "Nhận Case number và Ngày ưu tiên",
+              "wait": "{perm} tháng"
             },
             {
-              "title": "Nộp ETA-9089",
-              "desc": "Ngày nộp là ngày ưu tiên của bạn.",
-              "time": "Có ngay khi nộp"
-            },
-            {
-              "title": "PERM được xét duyệt",
-              "desc": "Được duyệt thì phải nộp I-140 trong 180 ngày.",
-              "time": "Khoảng {perm} tháng"
+              "title": "Nhận kết quả LC",
+              "wait": "{filing} tháng"
             }
           ]
         },
         {
-          "title": "Đơn I-140",
-          "desc": "Chủ lao động nộp đơn bảo lãnh bạn lên Sở Di trú Mỹ (USCIS).",
-          "time": "Khoảng {i140} tháng",
+          "agency": "Sở Di trú Mỹ (USCIS)",
           "steps": [
             {
-              "title": "Chuẩn bị I-140",
-              "desc": "Gom giấy tờ của bạn và chủ lao động.",
-              "time": "Sau khi có PERM"
+              "title": "Nộp hồ sơ I-140",
+              "wait": "{receipt} tháng"
             },
             {
-              "title": "Nộp hồ sơ",
-              "desc": "USCIS gửi biên nhận.",
-              "time": "Trong hạn 180 ngày"
+              "title": "Nhận biên nhận có Case number I-140",
+              "wait": "{i140} tháng"
             },
             {
-              "title": "Theo dõi kết quả",
-              "desc": "Có dịch vụ xét nhanh nếu cần.",
-              "time": "Khoảng {i140} tháng"
+              "title": "Nhận kết quả I-140",
+              "wait": "Đợi lịch visa"
             }
           ]
         },
         {
-          "title": "NVC và phỏng vấn",
-          "desc": "Khi đến lượt visa: nộp DS-260, hoàn thiện hồ sơ, khám sức khỏe, phỏng vấn.",
-          "time": "Khoảng {nvc} tháng",
+          "agency": "Trung tâm Thị thực (NVC)",
           "steps": [
             {
-              "title": "DS-260 và giấy tờ dân sự",
-              "desc": "Nộp cho bạn và người đi cùng qua Trung tâm Thị thực (NVC).",
-              "time": "Khi gần đến lượt"
-            },
+              "title": "Điền DS-260 và đóng phí visa",
+              "wait": "Đợi lịch visa"
+            }
+          ]
+        },
+        {
+          "agency": "Lãnh sự quán Hoa Kỳ",
+          "steps": [
             {
-              "title": "Khám sức khỏe, phỏng vấn",
-              "desc": "Tại lãnh sự quán Mỹ.",
-              "time": "Theo lịch lãnh sự"
-            },
-            {
-              "title": "Nếu bạn đang ở Mỹ",
-              "desc": "Có thể nộp I-485 thay cho phỏng vấn ở lãnh sự, nếu đủ điều kiện. Luật sư cần xem trước.",
-              "time": "Khi đến lượt"
+              "title": "Phỏng vấn và nhận visa định cư Mỹ EB-3"
             }
           ]
         }
       ],
+      "in_us": "Nếu bạn đang ở Mỹ: có thể nộp I-485 thay cho phỏng vấn ở lãnh sự, nếu đủ điều kiện. Luật sư cần xem trước.",
       "asof": "Số liệu:",
       "asof_dol": "Bộ Lao động Mỹ ngày {date}",
       "asof_visa": "Visa Bulletin {month}",
-      "asof_stages": "mở hồ sơ, I-140 và NVC là ước tính, kiểm tra ngày {date}",
+      "asof_stages": "các mốc còn lại là ước tính, kiểm tra ngày {date}",
       "terms": [
         {
           "term": "Ngày ưu tiên (Priority Date)",
-          "text": "Ngày nộp PERM. Đây là số thứ tự của bạn trong hàng chờ."
+          "text": "Ngày nộp hồ sơ LC (PERM). Đây là số thứ tự của bạn trong hàng chờ."
         },
         {
           "term": "Visa Bulletin",
@@ -396,10 +363,10 @@
         }
       ],
       "time_title": "Tính cả hàng chờ, khoảng {years} năm trở lên",
-      "time_text": "PERM và I-140 chạy cùng lúc với hàng chờ visa, vì bạn được xếp hàng từ ngày nộp PERM. Hình này giả định hàng chờ dài như hiện nay.",
+      "time_text": "LC (PERM) và I-140 chạy cùng lúc với hàng chờ visa, vì bạn được xếp hàng từ ngày nộp LC. Hình này giả định hàng chờ dài như hiện nay.",
       "bars": {
-        "prep": "Xin lương, đăng tuyển",
-        "perm": "PERM",
+        "prep": "Chuẩn bị hồ sơ",
+        "perm": "LC (PERM)",
         "i140": "I-140",
         "queue": "Hàng chờ visa"
       },

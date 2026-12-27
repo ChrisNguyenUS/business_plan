@@ -1,47 +1,50 @@
-import { ArrowRight, ChevronDown, FileCheck2, FileText, FolderOpen, UsersRound, type LucideIcon } from "lucide-react";
-import type { Eb3Copy } from "./ui";
+import { ArrowDown } from "lucide-react";
 
-export interface ProcessStage {
-  title: string;
-  desc: string;
-  time: string;
-  steps: { title: string; desc: string; time: string }[];
+export interface ProcessGroup {
+  /** Who handles these steps */
+  agency: string;
+  /** `wait`: time until the next step; the last one has none */
+  steps: { title: string; wait?: string }[];
 }
 
-const ICONS: LucideIcon[] = [FolderOpen, FileText, FileCheck2, UsersRound];
+// One tint per agency: the block on the left and its steps on the right match.
+const TINTS = ["bg-[#ffe9ad]", "bg-[#f9d9b6]", "bg-[#c5e2db]", "bg-[#dccff5]", "bg-[#f5b9ae]"];
 
-/** Four stages: a column on phones, a row on desktop. Times arrive filled in by the server. */
-export default function Process({ stages, copy }: { stages: ProcessStage[]; copy: Pick<Eb3Copy["process"], "steps_label"> }) {
+function Wait({ text }: { text: string }) {
   return (
-    <ol className="mt-8 grid gap-3 lg:grid-cols-4 lg:items-start lg:gap-6">
-      {stages.map((stage, i) => {
-        const Icon = ICONS[i];
+    <p className="flex items-center justify-center gap-2 py-2 text-[15px] font-medium">
+      <ArrowDown aria-hidden="true" className="size-5 shrink-0 text-primary" />
+      {text}
+    </p>
+  );
+}
+
+/** The whole path as one column: the agency on the left, its steps on the right, the wait between steps. */
+export default function Process({ groups }: { groups: ProcessGroup[] }) {
+  return (
+    <ol>
+      {groups.map((g, i) => {
+        const last = g.steps[g.steps.length - 1];
         return (
-          <li key={stage.title} className="relative rounded-2xl border border-[#d5e3e0] bg-white p-5">
-            <div className="flex items-center gap-3 lg:min-h-12">
-              <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary font-bold text-white">{i + 1}</span>
-              <Icon aria-hidden="true" className="size-6 shrink-0 text-primary" />
-              <h3 className="text-lg font-bold leading-tight tracking-[-0.01em]">{stage.title}</h3>
-            </div>
-            <p className="mt-3 text-[15px] lg:min-h-[4.5rem]">{stage.desc}</p>
-            <p className="mt-3 inline-block rounded-full bg-eb3-sun px-3.5 py-1 text-[15px] font-semibold">{stage.time}</p>
-            <details className="group mt-3 border-t border-[#d5e3e0]">
-              <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between pt-2 text-[15px] font-semibold text-primary [&::-webkit-details-marker]:hidden">
-                {copy.steps_label}
-                <ChevronDown aria-hidden="true" className="size-5 transition-transform duration-200 group-open:rotate-180" />
-              </summary>
-              <ul className="grid gap-3 pt-1 text-[15px]">
-                {stage.steps.map((s) => (
-                  <li key={s.title}>
-                    <p className="font-semibold">{s.title}</p>
-                    <p>{s.desc}</p>
-                    <p className="font-medium text-primary">{s.time}</p>
-                  </li>
-                ))}
-              </ul>
-            </details>
-            {i < stages.length - 1 && (
-              <ArrowRight aria-hidden="true" className="absolute -bottom-[18px] left-7 z-10 size-6 rotate-90 rounded-full bg-white p-0.5 text-primary lg:-right-6 lg:bottom-auto lg:left-auto lg:top-6.5 lg:rotate-0" />
+          <li key={g.agency} className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-x-3 sm:gap-x-6">
+            <h3 className={`flex items-center justify-center rounded-xl px-2.5 py-4 text-center text-[15px] font-bold leading-snug sm:text-[17px] ${TINTS[i]}`}>
+              {g.agency}
+            </h3>
+            <ol className="flex flex-col">
+              {g.steps.map((s) => (
+                <li key={s.title} className="only:flex only:grow">
+                  <p className={`flex min-h-14 w-full items-center justify-center text-balance rounded-xl px-3 py-3 text-center text-[15px] font-semibold leading-snug sm:text-base ${TINTS[i]}`}>
+                    {s.title}
+                  </p>
+                  {s !== last && s.wait && <Wait text={s.wait} />}
+                </li>
+              ))}
+            </ol>
+            {last.wait && (
+              <>
+                <ArrowDown aria-hidden="true" className="size-5 self-center justify-self-center text-primary" />
+                <Wait text={last.wait} />
+              </>
             )}
           </li>
         );

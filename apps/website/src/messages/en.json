@@ -279,112 +279,79 @@
     },
     "process": {
       "title": "The EB-3 process, from file to green card",
-      "sub": "Four main stages. Times are estimates, vary by case and do not include the Visa Bulletin wait.",
-      "steps_label": "See the steps",
+      "sub": "From signing the contract to receiving the immigrant visa. Times are estimates and vary by case.",
       "unknown": "Varies",
-      "stages": [
+      "groups": [
         {
-          "title": "Open the file",
-          "desc": "Review your details, look at the jobs and prepare the file.",
-          "time": "About {prep} months",
+          "agency": "EB-3 sponsoring company",
           "steps": [
             {
-              "title": "First review",
-              "desc": "Send your details for a first look.",
-              "time": "Reply within 48 hours"
-            },
-            {
-              "title": "Look at the jobs",
-              "desc": "Compare industry, state and wage.",
-              "time": "Up to you"
-            },
-            {
-              "title": "Prepare the file",
-              "desc": "Sign the contract and gather personal documents.",
-              "time": "Depends on your documents"
+              "title": "Choose a job and sign the contract",
+              "wait": "{prep} months"
             }
           ]
         },
         {
-          "title": "Labor certification (PERM)",
-          "desc": "Wage determination, recruiting, Form ETA-9089 and the Department of Labor's review.",
-          "time": "About {labor} months",
+          "agency": "Department of Labor (DOL)",
           "steps": [
             {
-              "title": "Prevailing wage (PWD)",
-              "desc": "The Department of Labor sets the minimum wage for the job.",
-              "time": "About {pwd} months"
+              "title": "File the labor certification (PERM)",
+              "wait": "Right away"
             },
             {
-              "title": "Recruiting in the U.S.",
-              "desc": "The employer must first look for U.S. workers.",
-              "time": "At least 2 months"
+              "title": "Receive the case number and priority date",
+              "wait": "{perm} months"
             },
             {
-              "title": "File ETA-9089",
-              "desc": "The filing day is your priority date.",
-              "time": "Set when filed"
-            },
-            {
-              "title": "PERM review",
-              "desc": "Once approved, I-140 must be filed within 180 days.",
-              "time": "About {perm} months"
+              "title": "Receive the labor certification decision",
+              "wait": "{filing} months"
             }
           ]
         },
         {
-          "title": "Form I-140",
-          "desc": "The employer files the petition for you with USCIS.",
-          "time": "About {i140} months",
+          "agency": "USCIS",
           "steps": [
             {
-              "title": "Prepare I-140",
-              "desc": "Gather your documents and the employer's.",
-              "time": "After PERM"
+              "title": "File Form I-140",
+              "wait": "{receipt} month"
             },
             {
-              "title": "File it",
-              "desc": "USCIS sends a receipt.",
-              "time": "Within the 180 days"
+              "title": "Get the receipt with the I-140 case number",
+              "wait": "{i140} months"
             },
             {
-              "title": "Wait for the decision",
-              "desc": "Faster processing is available if needed.",
-              "time": "About {i140} months"
+              "title": "Receive the I-140 decision",
+              "wait": "Wait for the visa date"
             }
           ]
         },
         {
-          "title": "NVC and interview",
-          "desc": "Once your date is current: DS-260, documents, medical exam and interview.",
-          "time": "About {nvc} months",
+          "agency": "National Visa Center (NVC)",
           "steps": [
             {
-              "title": "DS-260 and civil documents",
-              "desc": "Submitted for you and your family through the National Visa Center (NVC).",
-              "time": "When your date is close"
-            },
+              "title": "Complete DS-260 and pay the visa fee",
+              "wait": "Wait for the visa date"
+            }
+          ]
+        },
+        {
+          "agency": "U.S. consulate",
+          "steps": [
             {
-              "title": "Medical exam and interview",
-              "desc": "At the U.S. consulate.",
-              "time": "On the consulate's schedule"
-            },
-            {
-              "title": "If you are in the U.S.",
-              "desc": "You may be able to file I-485 instead of a consular interview, if eligible. An attorney should review first.",
-              "time": "When your date is current"
+              "title": "Interview and receive the EB-3 immigrant visa"
             }
           ]
         }
       ],
+      "in_us": "If you are in the U.S.: you may be able to file I-485 instead of a consular interview, if eligible. An attorney should review first.",
       "asof": "Data:",
       "asof_dol": "Department of Labor, {date}",
       "asof_visa": "Visa Bulletin, {month}",
-      "asof_stages": "file opening, I-140 and NVC are estimates checked {date}",
+      "asof_stages": "the other times are estimates checked {date}",
       "terms": [
         {
           "term": "Priority date",
-          "text": "The day PERM is filed. It is your place in line."
+          "text": "The day the labor certification (PERM) is filed. It is your place in line."
         },
         {
           "term": "Visa Bulletin",
@@ -398,7 +365,7 @@
       "time_title": "With the visa line, about {years} years or more",
       "time_text": "PERM and the I-140 run at the same time as the visa line, because your place starts the day PERM is filed. This chart assumes the line stays as long as it is today.",
       "bars": {
-        "prep": "Wage and recruiting",
+        "prep": "Preparing the file",
         "perm": "PERM",
         "i140": "I-140",
         "queue": "Visa line"

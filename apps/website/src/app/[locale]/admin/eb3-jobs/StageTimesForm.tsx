@@ -7,9 +7,8 @@ import type { Eb3StageTimes } from '@/lib/services/eb3-timing';
 import { saveStageTimes } from './actions';
 
 const STAGES = [
-  { label: 'Mở hồ sơ', min: 'prep_min', max: 'prep_max' },
-  { label: 'I-140', min: 'i140_min', max: 'i140_max' },
-  { label: 'NVC và phỏng vấn', min: 'nvc_min', max: 'nvc_max' },
+  { label: 'Ký hợp đồng đến lúc nộp LC', min: 'prep_min', max: 'prep_max' },
+  { label: 'Có biên nhận I-140 đến lúc có kết quả', min: 'i140_min', max: 'i140_max' },
 ] as const;
 
 export default function StageTimesForm({ times }: { times: Eb3StageTimes }) {
@@ -36,7 +35,7 @@ export default function StageTimesForm({ times }: { times: Eb3StageTimes }) {
       }}
     >
       <h2 className="text-lg font-semibold text-charcoal">Thời gian từng giai đoạn (tháng)</h2>
-      <p className="mb-4 mt-1 text-sm text-muted-foreground">PWD, PERM và hàng chờ visa tự lấy từ trang DOL và Visa Bulletin, không nhập ở đây.</p>
+      <p className="mb-4 mt-1 text-sm text-muted-foreground">LC (PERM) và hàng chờ visa tự lấy từ trang DOL và Visa Bulletin, không nhập ở đây.</p>
       <div className="grid gap-3">
         {STAGES.map((s) => (
           <div key={s.label} className="grid grid-cols-[minmax(0,1fr)_80px_auto_80px] items-center gap-3 text-sm sm:max-w-md">

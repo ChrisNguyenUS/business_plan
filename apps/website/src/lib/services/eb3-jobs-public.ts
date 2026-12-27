@@ -7,7 +7,7 @@ import { getBulletinView } from "@/lib/visa-bulletin/public";
 import { EB3_JOB_COLUMNS, sortJobs, toJobView, type Eb3JobRow, type Eb3JobView } from "./eb3-jobs";
 import { eb3Timing, type Eb3StageTimes, type Eb3Timing } from "./eb3-timing";
 
-export const STAGE_COLUMNS = "prep_min,prep_max,i140_min,i140_max,nvc_min,nvc_max,as_of";
+export const STAGE_COLUMNS = "prep_min,prep_max,i140_min,i140_max,as_of";
 
 function anonDb() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;

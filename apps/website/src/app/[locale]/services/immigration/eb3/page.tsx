@@ -13,7 +13,7 @@ import Eb3ScreeningForm from "@/components/services/Eb3ScreeningForm";
 import Family from "@/components/services/eb3/Family";
 import JobList from "@/components/services/eb3/JobList";
 import { JobPickProvider } from "@/components/services/eb3/JobPick";
-import Process from "@/components/services/eb3/Process";
+import Process, { type ProcessGroup } from "@/components/services/eb3/Process";
 import StickyCta from "@/components/services/eb3/StickyCta";
 import Timeline from "@/components/services/eb3/Timeline";
 import { BTN_GHOST, BTN_LINE, BTN_SUN, H2, LEAD, SECTION, WRAP, fill } from "@/components/services/eb3/ui";
@@ -44,10 +44,9 @@ export default async function Eb3Page({ params }: { params: Promise<{ locale: st
     const text = fill(template, months);
     return text.includes("{") ? process.unknown : text;
   };
-  const stages = process.stages.map((s) => ({
-    ...s,
-    time: time(s.time),
-    steps: s.steps.map((step) => ({ ...step, time: time(step.time) })),
+  const groups = (process.groups as ProcessGroup[]).map((g) => ({
+    ...g,
+    steps: g.steps.map((s) => ({ ...s, wait: s.wait && time(s.wait) })),
   }));
 
   const jsonLd = [
@@ -175,8 +174,13 @@ export default async function Eb3Page({ params }: { params: Promise<{ locale: st
           <div className={WRAP}>
             <h2 className={H2}>{process.title}</h2>
             <p className={LEAD}>{process.sub}</p>
-            <Process stages={stages} copy={process} />
-            <Timeline timing={timing} copy={process} locale={locale} />
+            <div className="mt-9 grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:items-start lg:gap-12">
+              <div>
+                <Process groups={groups} />
+                <p className="mt-6 text-[15px]">{process.in_us}</p>
+              </div>
+              <Timeline timing={timing} copy={process} locale={locale} />
+            </div>
           </div>
         </section>
 
