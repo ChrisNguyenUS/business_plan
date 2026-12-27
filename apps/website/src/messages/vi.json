@@ -283,7 +283,7 @@
       "unknown": "Tùy thời điểm",
       "groups": [
         {
-          "agency": "Công ty bảo trợ EB-3",
+          "agency": "Công ty bảo trợ EB-3",
           "steps": [
             {
               "title": "Chọn công việc và ký hợp đồng",
@@ -292,7 +292,7 @@
           ]
         },
         {
-          "agency": "Bộ Lao động (DOL)",
+          "agency": "Bộ Lao động Mỹ (DOL)",
           "steps": [
             {
               "title": "Nộp hồ sơ xin LC (PERM)",
@@ -309,7 +309,7 @@
           ]
         },
         {
-          "agency": "Sở Di trú Mỹ (USCIS)",
+          "agency": "Sở Di trú và Nhập tịch Hoa Kỳ (USCIS)",
           "steps": [
             {
               "title": "Nộp hồ sơ I-140",
@@ -321,21 +321,23 @@
             },
             {
               "title": "Nhận kết quả I-140",
-              "wait": "Đợi lịch visa"
+              "wait": "Đợi lịch visa",
+              "in_line": true
             }
           ]
         },
         {
-          "agency": "Trung tâm Thị thực (NVC)",
+          "agency": "Trung tâm Thị thực (NVC)",
           "steps": [
             {
               "title": "Điền DS-260 và đóng phí visa",
-              "wait": "Đợi lịch visa"
+              "wait": "Đợi lịch visa",
+              "in_line": true
             }
           ]
         },
         {
-          "agency": "Lãnh sự quán Hoa Kỳ",
+          "agency": "Lãnh sự quán Hoa Kỳ",
           "steps": [
             {
               "title": "Phỏng vấn và nhận visa định cư Mỹ EB-3"
@@ -351,18 +353,18 @@
       "terms": [
         {
           "term": "Ngày ưu tiên (Priority Date)",
-          "text": "Ngày nộp hồ sơ LC (PERM). Đây là số thứ tự của bạn trong hàng chờ."
+          "text": "Với diện này, thường là ngày nộp hồ sơ LC (PERM). Đây là số thứ tự của bạn trong hàng chờ."
         },
         {
           "term": "Visa Bulletin",
-          "text": "Lịch Bộ Ngoại giao Mỹ công bố hằng tháng, cho biết đang đến lượt ngày ưu tiên nào."
+          "text": "Lịch Bộ Ngoại giao Mỹ công bố hằng tháng, cho biết đang đến lượt ngày ưu tiên nào, theo diện hồ sơ và quốc gia tính visa (thường là nơi sinh)."
         },
         {
           "term": "Thời gian chờ",
-          "text": "Khoảng cách từ ngày ưu tiên của bạn đến khi lịch chạy tới ngày đó."
+          "text": "Khoảng cách từ ngày ưu tiên của bạn đến khi lịch chạy tới ngày đó. Đến lượt không có nghĩa là được phỏng vấn hoặc cấp visa ngay."
         }
       ],
-      "time_title": "Tính cả hàng chờ, khoảng {years} năm trở lên",
+      "time_title": "Tính cả hàng chờ, khoảng |{years} năm| trở lên",
       "time_text": "LC (PERM) và I-140 chạy cùng lúc với hàng chờ visa, vì bạn được xếp hàng từ ngày nộp LC. Hình này giả định hàng chờ dài như hiện nay.",
       "bars": {
         "prep": "Chuẩn bị hồ sơ",
@@ -374,7 +376,12 @@
       "axis_year": "{n} năm",
       "queue_text": "Visa Bulletin {month} đang đến lượt hồ sơ có ngày ưu tiên trước {cutoff}. Ngày này có thể tiến, chậm hoặc lùi, nên không ai bảo đảm được thời gian.",
       "link_dol": "Thời gian Bộ Lao động xử lý",
-      "link_visa": "Lịch Visa Bulletin"
+      "link_visa": "Lịch Visa Bulletin",
+      "note_label": "Lưu ý:",
+      "note_time": "Thời gian xử lý là ước tính, không phải cam kết.",
+      "legend_work": "Thời gian xử lý",
+      "legend_queue": "Thời gian chờ visa",
+      "chart_note": "Minh họa, số ước tính"
     },
     "sticky_cta": "Kiểm tra điều kiện",
     "credits": "Ảnh trên trang là ảnh minh họa, không phải nơi làm việc của chủ lao động. Nguồn ảnh tư liệu: Bộ Nông nghiệp Mỹ và rawpixel (phạm vi công cộng); khách sạn: Usien,",

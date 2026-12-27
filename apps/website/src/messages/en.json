@@ -292,7 +292,7 @@
           ]
         },
         {
-          "agency": "Department of Labor (DOL)",
+          "agency": "U.S. Department of Labor (DOL)",
           "steps": [
             {
               "title": "File the labor certification (PERM)",
@@ -309,7 +309,7 @@
           ]
         },
         {
-          "agency": "USCIS",
+          "agency": "U.S. Citizenship and Immigration Services (USCIS)",
           "steps": [
             {
               "title": "File Form I-140",
@@ -321,7 +321,8 @@
             },
             {
               "title": "Receive the I-140 decision",
-              "wait": "Wait for the visa date"
+              "wait": "Wait for the visa date",
+              "in_line": true
             }
           ]
         },
@@ -330,7 +331,8 @@
           "steps": [
             {
               "title": "Complete DS-260 and pay the visa fee",
-              "wait": "Wait for the visa date"
+              "wait": "Wait for the visa date",
+              "in_line": true
             }
           ]
         },
@@ -351,21 +353,21 @@
       "terms": [
         {
           "term": "Priority date",
-          "text": "The day the labor certification (PERM) is filed. It is your place in line."
+          "text": "For this category, usually the day the labor certification (PERM) is filed. It is your place in line."
         },
         {
           "term": "Visa Bulletin",
-          "text": "The State Department's monthly chart of which priority dates are being served."
+          "text": "The State Department's monthly chart of which priority dates are being served, by visa category and country of chargeability (usually where you were born)."
         },
         {
           "term": "The wait",
-          "text": "The time until the chart reaches your priority date."
+          "text": "The time until the chart reaches your priority date. Reaching it does not mean an immediate interview or visa."
         }
       ],
-      "time_title": "With the visa line, about {years} years or more",
+      "time_title": "With the visa line, about |{years} years| or more",
       "time_text": "PERM and the I-140 run at the same time as the visa line, because your place starts the day PERM is filed. This chart assumes the line stays as long as it is today.",
       "bars": {
-        "prep": "Preparing the file",
+        "prep": "Preparation",
         "perm": "PERM",
         "i140": "I-140",
         "queue": "Visa line"
@@ -374,7 +376,12 @@
       "axis_year": "{n} yr",
       "queue_text": "The {month} Visa Bulletin is serving priority dates before {cutoff}. That date can move forward, stall or go back, so nobody can guarantee the timing.",
       "link_dol": "DOL processing times",
-      "link_visa": "Visa Bulletin dates"
+      "link_visa": "Visa Bulletin dates",
+      "note_label": "Note:",
+      "note_time": "Processing times are estimates, not a guarantee.",
+      "legend_work": "Processing time",
+      "legend_queue": "Visa wait",
+      "chart_note": "Illustration, estimated times"
     },
     "sticky_cta": "Check eligibility",
     "credits": "Photos on this page are illustrative, not the employers' workplaces. Stock photo sources: U.S. Department of Agriculture and rawpixel (public domain); hotel: Usien,",

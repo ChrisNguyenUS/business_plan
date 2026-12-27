@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { ArrowRight, ClipboardList, FileText, Link2, ListChecks, Route, UsersRound } from "lucide-react";
+import { ArrowRight, ClipboardList, FileText, Info, Link2, ListChecks, Route, UsersRound } from "lucide-react";
 import type { Locale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { localeAlternates } from "@/lib/seo/alternates";
@@ -174,12 +174,13 @@ export default async function Eb3Page({ params }: { params: Promise<{ locale: st
           <div className={WRAP}>
             <h2 className={H2}>{process.title}</h2>
             <p className={LEAD}>{process.sub}</p>
-            <div className="mt-9 grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:items-start lg:gap-12">
-              <div>
-                <Process groups={groups} />
-                <p className="mt-6 text-[15px]">{process.in_us}</p>
-              </div>
+            <div className="mt-9 grid gap-10 lg:grid-cols-2 lg:items-start lg:gap-8 xl:grid-cols-[minmax(0,11fr)_minmax(0,12fr)] xl:items-stretch xl:gap-10">
+              <Process groups={groups} />
               <Timeline timing={timing} copy={process} locale={locale} />
+            </div>
+            <div className="mt-8 flex gap-3 rounded-xl bg-white p-4 text-[15px] leading-relaxed sm:px-5 lg:items-center">
+              <Info aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-primary lg:mt-0" />
+              <p><strong>{process.note_label}</strong> {process.in_us} {process.note_time}</p>
             </div>
           </div>
         </section>
