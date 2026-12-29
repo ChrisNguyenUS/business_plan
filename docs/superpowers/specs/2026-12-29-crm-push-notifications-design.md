@@ -2,7 +2,7 @@
 
 Ngày: 2026-12-29 · App: `apps/crm` · DB + Edge Function: `apps/internal_app/supabase` · Migration: **058, 059**
 Dựa trên: `2026-12-14-eb3-sales-crm-design.md`, `2026-12-16-crm-activity-followups-design.md`, `docs/crm/chatbotx-sync-design.md`.
-Trạng thái: **owner duyệt 2026-12-29**, với một thay đổi: khách chưa ai nhận chỉ báo admin. Chưa có code.
+Trạng thái: **owner duyệt 2026-12-29**, với một thay đổi: khách chưa ai nhận chỉ báo admin. Code nằm trên nhánh `claude/crm-push`, chưa đưa lên thật.
 
 ## 1. Mục tiêu
 
@@ -90,6 +90,7 @@ Tin khách trễ tối đa ~6 phút: 5 phút của đồng bộ + 1 phút của 
 | `id` uuid PK, `user_id` → profiles ON DELETE CASCADE | index `user_id` |
 | `endpoint` text UNIQUE ≤ 1000 | chỉ nhận `https` tới máy chủ push đã biết (mục 8) |
 | `p256dh` ≤ 200, `auth` ≤ 100 | khóa mã hóa của thiết bị |
+| `session_id` uuid NOT NULL | phiên đăng nhập đã bật thông báo (`auth.jwt() ->> 'session_id'`), cập nhật mỗi lần mở CRM |
 | `created_at`, `last_seen_at` | cập nhật mỗi lần mở CRM |
 
 **`crm_push_queue`** — hàng đợi và nhật ký
@@ -171,6 +172,8 @@ Chuông có chấm nhỏ khi máy này chưa bật. Không tự bật hộp tho�
 - Endpoint do trình duyệt gửi lên, còn Edge Function thì gọi tới nó, nên phải chặn địa chỉ lạ. Cho phép: `fcm.googleapis.com`,
   `*.push.apple.com`, `updates.push.services.mozilla.com`, `*.notify.windows.com`. Kiểm ở cả DB lẫn function; function không theo redirect.
 - Nội dung được mã hóa từ Edge Function tới máy (RFC 8291); Apple/Google không đọc được tên khách.
+- Thiết bị chỉ được tính khi phiên đăng nhập của nó còn trong `auth.sessions`. Đăng xuất ở máy khác, admin đổi mật khẩu hay mất điện thoại
+  thì máy đó ngừng nhận tên khách, dù nút Đăng xuất trên máy chưa hề chạy. Đăng nhập lại trên máy đó là nhận tiếp.
 - Khóa VAPID riêng chỉ nằm trong secret Supabase. Khóa công khai nằm ở Vercel.
 - Không ai đọc được bảng thiết bị hay hàng đợi của người khác, kể cả admin qua app.
 

@@ -19,6 +19,9 @@ All code below was drafted and run before this plan was written: Deno tests 15/1
 The code blocks of Tasks 2 and 3 below are the first draft; the repository is right where they differ:
 
 - Task 2: claim skips a row whose `send_after` is over 60 minutes old; a sent chat notification counts for every message up to that moment.
+- Task 2: a device counts only while the sign-in that saved it still exists in `auth.sessions` (`session_id` column).
+- Task 4: `client.ts` was reworked in review (sign-out never waits for the server; a running resync cannot undo "Tắt").
+- Task 5: the runbook section was rewritten.
 - Task 3: `sw.js` asks open windows which page they show instead of trusting `WindowClient.url`, and opens a full same-origin address.
 
 ## Global Constraints
@@ -2257,7 +2260,9 @@ Expected: the first returns no rows. In the second `anon` is false everywhere, a
 
 - [ ] **Step 5: Deploy `crm-push-send`** (`--no-verify-jwt`, owner's OK). A `POST` without the header must return 401.
 
-- [ ] **Step 6: Merge and push** (owner's OK). Vercel builds with the public key, and the bell appears.
+- [ ] **Step 5b: Prove the library on the hosted runtime, before the merge.** Do Task 1 steps 9–10 now (they were deferred): three calls must answer `410` or `404`, then the owner deletes the probe. A 5xx or a timeout stops the go-live.
+
+- [ ] **Step 6: Merge and push** (owner's OK). Vercel builds with the public key, and the bell appears **for every sale**: tell them to wait, and do steps 6–8 in one sitting.
 
 - [ ] **Step 7: First real push, before the schedule exists.** Owner installs the CRM on their phone, taps **Bật thông báo**, then **Gửi thử**. Owner runs `SELECT public.crm_push_tick();` once in the SQL editor. The phone shows "Thông báo đã hoạt động". This tick can also queue real events for that phone; that is expected.
 
@@ -2270,7 +2275,7 @@ select status, return_message, start_time from cron.job_run_details
 
 Expected: `succeeded`.
 
-- [ ] **Step 9: Phone pass, iPhone and Android, screen locked**
+- [ ] **Step 9: Phone pass, iPhone and Android, screen locked.** Between 08:00 and 20:50 in the tester's time zone: chat is held at night.
 
 | Do | Expect |
 |---|---|
@@ -2282,6 +2287,9 @@ Expected: `succeeded`.
 | Follow-up 3 minutes from now | Rings at that time |
 | Appointment 31 minutes from now | Rings about 1 minute later |
 | Đăng xuất, then trigger again | Nothing arrives |
+| Sign in again, then Đăng xuất **on a laptop** and trigger again | Nothing arrives on the phone; signing in on the phone brings it back |
+| Admin sets that person a new password, then trigger again | Nothing arrives until they sign in again |
+| iPhone: type half a note on customer A, tap a notification for customer B | See which page opens and whether the note survives |
 
 - [ ] **Step 10: Owner uses it alone for 1–2 days.** Look at counts, not content:
 
