@@ -273,3 +273,33 @@ Deno.test('access: tables closed to every app role; functions only for whom they
   assertEquals([await ok('ab'.repeat(32)), await ok('wrong'), await ok('')], [true, false, false])
   await as(db, 'service_role', null, `SELECT * FROM public.crm_push_claim()`)
 })
+
+Deno.test('a row ready for more than 60 minutes is skipped; a chat held overnight is still sent', async () => {
+  const db = await setup()
+  await prospect(db, `owner_id = '${SALE}'`)
+  await db.exec(`INSERT INTO public.crm_follow_ups (prospect_id, due_at, assigned_to) VALUES ('${P1}', now(), '${SALE}')`)
+  assertEquals(await collect(db), 1)
+  await db.exec(`UPDATE public.crm_push_queue SET send_after = now() - interval '61 minutes'`)
+  assertEquals((await claim(db)).length, 0)
+  assertEquals(await statuses(db), ['skipped'])
+
+  const db2 = await setup()
+  await prospect(db2, `owner_id = '${SALE}', ${WAITING}`)
+  await collect(db2)
+  await db2.exec(`UPDATE public.crm_push_queue SET created_at = now() - interval '9 hours', send_after = now() - interval '1 minute'`)
+  assertEquals((await claim(db2)).map((r) => r.kind), ['chat'])
+})
+
+Deno.test('chat: a message already covered by a sent notification is not told again', async () => {
+  const db = await setup()
+  await prospect(db, `owner_id = '${SALE}', ${WAITING}`)
+  assertEquals(await collect(db), 1)
+  await db.exec(`UPDATE public.crm_prospects SET last_inbound_at = now() - interval '1 minute'`) // B, while A is held
+  assertEquals(await collect(db), 0)
+  const [row] = await claim(db)
+  await db.query(`SELECT public.crm_push_finish(ARRAY[$1::uuid], 'sent')`, [row.id])
+  await db.exec(`UPDATE public.crm_push_queue SET sent_at = now() - interval '16 minutes'`)
+  assertEquals(await collect(db), 0)
+  await db.exec(`UPDATE public.crm_prospects SET last_inbound_at = now()`) // C, really new
+  assertEquals(await collect(db), 1)
+})

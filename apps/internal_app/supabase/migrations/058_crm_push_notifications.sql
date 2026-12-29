@@ -139,11 +139,14 @@ BEGIN
          CASE WHEN d.kind = 'chat' THEN public.crm_push_after_quiet(now(), u.timezone) ELSE now() END
     FROM due d
     JOIN people u ON (d.who = u.id OR (d.who IS NULL AND u.role = 'admin'))
+   -- A sent chat notification whose event_at reaches this message already covered it (claim
+   -- sets event_at to the newest one). Not sent_at: the sync is up to 5 minutes behind.
    WHERE d.kind <> 'chat'
       OR NOT EXISTS (
            SELECT 1 FROM public.crm_push_queue q
             WHERE q.user_id = u.id AND q.prospect_id = d.prospect_id AND q.kind = 'chat'
-              AND (q.status IN ('pending', 'sending') OR (q.status = 'sent' AND q.sent_at > now() - interval '15 minutes')))
+              AND (q.status IN ('pending', 'sending')
+                   OR (q.status = 'sent' AND (q.sent_at > now() - interval '15 minutes' OR q.event_at >= d.event_at))))
   ON CONFLICT (user_id, dedupe_key) DO NOTHING;
   GET DIAGNOSTICS v_added = ROW_COUNT;
   RETURN v_added;
@@ -151,6 +154,8 @@ END;
 $$;
 
 -- ── claim: take ready rows, re-check each one, hand back what is still true ─
+-- A row ready for more than 60 minutes is skipped, so an outage does not send old news.
+-- Measured from send_after: quiet hours and retries move it forward.
 CREATE FUNCTION public.crm_push_claim(p_limit integer DEFAULT 200)
 RETURNS TABLE (id uuid, user_id uuid, kind text, prospect_id uuid, full_name text, event_at timestamptz, timezone text, devices jsonb)
 LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = public AS $$
@@ -179,10 +184,16 @@ BEGIN
     RETURN;
   END IF;
 
+  -- One chat notification covers every message up to now: record the newest one it covers.
+  UPDATE public.crm_push_queue q SET event_at = pr.last_inbound_at
+    FROM public.crm_prospects pr
+   WHERE q.id = ANY (v_ids) AND q.kind = 'chat' AND pr.id = q.prospect_id AND pr.last_inbound_at IS NOT NULL;
+
   UPDATE public.crm_push_queue q SET status = 'skipped'
    WHERE q.id = ANY (v_ids)
      AND NOT (
-       EXISTS (SELECT 1 FROM public.profiles p JOIN auth.users au ON au.id = p.id
+       q.send_after > now() - interval '60 minutes'
+       AND EXISTS (SELECT 1 FROM public.profiles p JOIN auth.users au ON au.id = p.id
                 WHERE p.id = q.user_id AND p.role IN ('admin', 'sales')
                   AND (au.banned_until IS NULL OR au.banned_until <= now()))
        AND EXISTS (SELECT 1 FROM public.crm_push_subscriptions s WHERE s.user_id = q.user_id)
