@@ -1,0 +1,4 @@
+# Auth is the x-push-secret header checked against the vault (migration 058), not a Supabase JWT.
+# Deploy with: supabase functions deploy crm-push-send --no-verify-jwt
+[functions.crm-push-send]
+verify_jwt = false
