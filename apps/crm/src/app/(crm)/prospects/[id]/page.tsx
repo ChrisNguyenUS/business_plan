@@ -39,7 +39,7 @@ export default async function ProspectPage({ params, searchParams }: { params: P
       <ProspectHeader prospect={prospect} team={team} isAdmin={isAdmin} openLog={open === 'log'}>
         {converted && <p className="text-sm text-neutral-500">{vi.detail.convertedNote}</p>}
         <DetailTabs
-          initial={open === 'followup' ? 'pipeline' : 'info'}
+          initial={open === 'followup' ? 'pipeline' : open === 'chat' ? 'messages' : 'info'}
           info={<>
             <CustomerContactCard prospect={prospect} readOnly={converted} />
             <LeadSourceCard prospect={prospect} team={team} isAdmin={isAdmin} readOnly={converted} />

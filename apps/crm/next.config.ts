@@ -40,7 +40,11 @@ const nextConfig: NextConfig = {
   turbopack: { root: path.join(process.cwd(), '../../') },
   poweredByHeader: false,
   async headers() {
-    return [{ source: '/:path*', headers: securityHeaders }]
+    return [
+      { source: '/:path*', headers: securityHeaders },
+      // Phones must see a new service worker at once.
+      { source: '/sw.js', headers: [{ key: 'Cache-Control', value: 'no-cache' }] },
+    ]
   },
 }
 

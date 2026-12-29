@@ -19,6 +19,9 @@ describe('security headers from next.config', () => {
     expect(h.get('strict-transport-security')).toMatch(/max-age=\d+/)
     expect(h.get('x-robots-tag')).toBe('noindex, nofollow')
   })
+  it('never lets a phone keep an old service worker', async () => {
+    expect((await headersFor('/sw.js')).get('cache-control')).toBe('no-cache')
+  })
   it('enforces a full CSP: own origin and Supabase only, no framing', async () => {
     const csp = (await headersFor('/prospects')).get('content-security-policy') ?? ''
     expect(csp).toContain("default-src 'self'")
