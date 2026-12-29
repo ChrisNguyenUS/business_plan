@@ -77,13 +77,13 @@ Mỗi điện thoại bật riêng. Đăng xuất là máy đó ngừng nhận. 
 - Khóa tài khoản một sale thì nhớ chuyển khách của họ cho người khác, không thì khi các khách đó nhắn sẽ không ai được báo.
 
 ### Mất điện thoại
-Admin đặt mật khẩu mới cho người đó: app nội bộ → **Tài khoản nhân sự** → **Đặt mật khẩu mới**. Việc này đăng xuất họ ở mọi nơi, nên máy bị mất ngừng nhận. Trang này không đổi được mật khẩu của tài khoản Quản trị.
+Admin đặt mật khẩu mới cho người đó: app nội bộ → **Tài khoản nhân sự** → **Đặt mật khẩu mới**. Việc này đăng xuất họ ở mọi nơi, nên máy bị mất ngừng nhận. Trang này không đổi được mật khẩu của tài khoản Quản trị: người đó tự đăng xuất CRM trên một thiết bị khác, máy bị mất cũng bị đăng xuất theo.
 
 Cần ngừng ngay mà chưa đổi được mật khẩu, chạy trong SQL editor (thay dấu `…` bằng họ tên của người đó):
 
-    DELETE FROM public.crm_push_subscriptions WHERE user_id = (SELECT id FROM public.profiles WHERE full_name = '…');
+    DELETE FROM public.crm_push_subscriptions WHERE user_id = (SELECT id FROM public.profiles WHERE full_name = '…' AND role IN ('admin', 'sales')) RETURNING id;
 
-Câu này xóa mọi điện thoại của người đó, và **không đăng xuất** máy bị mất: ai mở CRM trên máy đó thì thông báo bật lại. Vì vậy vẫn phải đổi mật khẩu. Thông báo đã chuyển cho Apple hoặc Google rồi thì vẫn có thể tới trong tối đa một giờ.
+Không trả về dòng nào nghĩa là gõ sai tên hoặc máy đã ngừng sẵn. Câu này xóa mọi điện thoại của người đó, và **không đăng xuất** máy bị mất: ai mở CRM trên máy đó thì thông báo bật lại. Vì vậy vẫn phải đổi mật khẩu (hoặc đăng xuất từ thiết bị khác). Thông báo đã chuyển cho Apple hoặc Google rồi thì vẫn có thể tới trong tối đa một giờ.
 
 ### Không ai nhận được gì
 1. Xem lịch chạy, trong SQL editor:
@@ -124,7 +124,7 @@ Câu này xóa mọi điện thoại của người đó, và **không đăng xu
   - Mở CRM trên điện thoại đó, bấm chuông xem có đang bật không.
   - Vào Cài đặt của điện thoại, kiểm tra thông báo được cho phép.
   - Kiểm tra chế độ Tập trung / Không làm phiền.
-- `skipped`: tới lúc gửi thì việc đã xong, đã chuyển người khác hoặc đổi giờ, điện thoại đã tắt thông báo, hoặc hệ thống gửi hỏng quá 60 phút.
+- `skipped`: tới lúc gửi thì việc đã xong, đã chuyển người khác hoặc đổi giờ, điện thoại đã tắt thông báo hoặc bị đăng xuất, hoặc hệ thống gửi hỏng quá 60 phút.
 - `failed`: xem cột `last_error`.
   - `http 404`, `http 410`: điện thoại không còn bật thông báo (đã tắt, hoặc gỡ app). Bấm chuông → **Tắt** (nếu đang bật) → **Bật thông báo**. iPhone mất biểu tượng thì làm lại từ bước 1.
   - `http 403`, `encrypt`: lỗi khóa, báo người kỹ thuật.
