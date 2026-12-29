@@ -398,6 +398,18 @@ export const vi = {
     applicant: 'Thông tin người nộp chính',
     info: 'Thông tin này sẽ được tạo trong hồ sơ client và EB-3 case.',
   },
+  push: {
+    bell: 'Thông báo', bellOff: 'Thông báo (chưa bật trên máy này)', title: 'Thông báo trên máy này',
+    offText: 'Báo về máy này khi khách nhắn tin, tới giờ follow-up và 30 phút trước giờ hẹn gặp. Màn hình khóa chỉ hiện tên khách.',
+    onText: 'Đang bật. Tin khách nhắn từ 21:00 đến 08:00 được giữ tới 08:00.',
+    enable: 'Bật thông báo', disable: 'Tắt', test: 'Gửi thử', working: 'Đang bật…',
+    enabled: 'Đã bật thông báo trên máy này.', disabled: 'Đã tắt thông báo trên máy này.', testQueued: 'Đã gửi. Thông báo tới trong khoảng 1 phút.',
+    denied: 'Bạn chưa cho phép thông báo.', failed: 'Chưa làm được, thử lại.', noDevice: 'Máy này chưa bật thông báo.',
+    installIntro: 'iPhone chỉ nhận thông báo khi CRM nằm trên Màn hình chính:',
+    installSteps: ['Mở crm.mannaos.com bằng Safari, bấm nút Chia sẻ', 'Chọn "Thêm vào MH chính"', 'Mở Manna CRM từ biểu tượng mới, đăng nhập rồi bấm chuông lần nữa'],
+    blocked: 'Thông báo đang bị chặn. Mở Cài đặt của máy → Thông báo → Manna CRM (hoặc trình duyệt) → Cho phép, rồi mở lại CRM.',
+    unsupported: 'Trình duyệt này không hỗ trợ thông báo. Trên Android hãy dùng Chrome.',
+  },
   errors: {
     generic: 'Có lỗi, thử lại.',
     forbidden: 'Bạn không có quyền làm việc này.',

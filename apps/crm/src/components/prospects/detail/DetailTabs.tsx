@@ -1,8 +1,9 @@
 // apps/crm/src/components/prospects/detail/DetailTabs.tsx
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { vi } from '@/i18n/vi'
+import { SHOW_CHAT_EVENT } from '@/lib/push/tap'
 
 type Tab = 'info' | 'pipeline' | 'activity' | 'messages'
 const TABS: Tab[] = ['info', 'pipeline', 'activity', 'messages']
@@ -14,6 +15,12 @@ const TABS: Tab[] = ['info', 'pipeline', 'activity', 'messages']
  */
 export function DetailTabs({ info, pipeline, activity, messages, initial = 'info' }: { info: React.ReactNode; pipeline: React.ReactNode; activity: React.ReactNode; messages: React.ReactNode; initial?: Tab }) {
   const [tab, setTab] = useState<Tab>(initial)
+  // A chat notification tapped while this customer is already open (PushProvider).
+  useEffect(() => {
+    const show = () => setTab('messages')
+    window.addEventListener(SHOW_CHAT_EVENT, show)
+    return () => window.removeEventListener(SHOW_CHAT_EVENT, show)
+  }, [])
   const shown = (t: Tab) => (tab === t ? 'flex' : 'hidden md:flex')
   return (
     <>

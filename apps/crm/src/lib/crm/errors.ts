@@ -14,6 +14,7 @@ const BY_MESSAGE: [string, string][] = [
   ['prospect_lost', vi.errors.prospectLost],
   ['crm_not_found', vi.errors.notFound],
   ['not_found', vi.errors.notFound],
+  ['crm_push_no_device', vi.push.noDevice],
   ['not_allowed', vi.errors.forbidden],
   ['bad_input', vi.errors.invalid],
 ]

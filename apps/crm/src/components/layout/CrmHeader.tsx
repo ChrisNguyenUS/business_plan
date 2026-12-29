@@ -2,6 +2,8 @@ import Image from 'next/image'
 import { vi } from '@/i18n/vi'
 import { CrmNav } from '@/components/layout/CrmNav'
 import { AssistantButton } from '@/components/ai/AssistantButton'
+import { SignOutForm } from '@/components/layout/SignOutForm'
+import { PushBell } from '@/components/push/PushBell'
 import { TimeZoneSelect } from '@/components/time/TimeZoneSelect'
 
 type Props = { userName: string; role: 'admin' | 'sales' | null; assistant?: boolean }
@@ -26,14 +28,6 @@ function Logo() {
   )
 }
 
-function SignOut({ className }: { className?: string }) {
-  return (
-    <form action="/api/auth/signout" method="POST">
-      <button type="submit" className={className}>{vi.nav.signOut}</button>
-    </form>
-  )
-}
-
 export function CrmHeader({ userName, role, assistant = false }: Props) {
   const roleLabel = role === 'admin' ? vi.nav.roleAdmin : role === 'sales' ? vi.nav.roleSales : ''
   const avatar = (
@@ -49,6 +43,7 @@ export function CrmHeader({ userName, role, assistant = false }: Props) {
           <Logo />
           <CrmNav variant="sidebar" />
           {assistant && <AssistantButton variant="sidebar" />}
+          <PushBell variant="sidebar" />
         </div>
         <div className="flex flex-col gap-3 border-t pt-4">
         <TimeZoneSelect />
@@ -58,7 +53,7 @@ export function CrmHeader({ userName, role, assistant = false }: Props) {
             <p className="truncate text-sm font-medium text-neutral-900">{userName}</p>
             <p className="text-xs text-neutral-500">{roleLabel}</p>
           </div>
-          <SignOut className="min-h-10 px-1 text-xs text-neutral-500 hover:text-neutral-900" />
+          <SignOutForm className="min-h-10 px-1 text-xs text-neutral-500 hover:text-neutral-900" />
         </div>
         </div>
       </aside>
@@ -68,9 +63,10 @@ export function CrmHeader({ userName, role, assistant = false }: Props) {
         <Logo />
         <div className="flex items-center gap-2">
           {assistant && <AssistantButton variant="header" />}
+          <PushBell variant="header" />
           <TimeZoneSelect compact />
           {avatar}
-          <SignOut className="min-h-11 px-1 text-xs text-neutral-500" />
+          <SignOutForm className="min-h-11 px-1 text-xs text-neutral-500" />
         </div>
       </header>
       <CrmNav variant="tabs" />
