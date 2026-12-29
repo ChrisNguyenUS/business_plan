@@ -142,7 +142,9 @@ Tắt khẩn cấp: `SELECT cron.unschedule('crm-push')`.
 **Để điện thoại coi CRM là app**
 - `src/app/manifest.ts`: tên "Manna CRM", `display: standalone`, `start_url: /today`, `id: /`, màu `#247A71`; icon mới 192 và 512 (bản hiện có lớn nhất là 256).
 - `public/sw.js`: chỉ xử lý `push` và `notificationclick`. **Không lưu cache gì**, nên không có dữ liệu khách nằm lại trên máy.
-  Khi bấm, chỉ mở đường dẫn cùng tên miền. Đang mở đúng khách đó thì chuyển tới cửa sổ đó và tải dữ liệu mới;
+  Khi bấm, chỉ mở đường dẫn cùng tên miền. Nó hỏi từng cửa sổ CRM đang mở "có đang xem khách này không" (địa chỉ mà service worker
+  tự thấy là địa chỉ lúc tải trang, đã cũ nếu người dùng chuyển trang bên trong app). Cửa sổ nào trả lời có thì chuyển tới đó, tải dữ liệu mới
+  và mở tab Tin nhắn nếu là tin khách;
   không thì mở cửa sổ mới, không đổi trang của cửa sổ đang mở để khỏi mất ghi chú đang gõ dở.
 - `src/proxy.ts`: loại `/sw.js` và `/manifest.webmanifest` khỏi matcher. Hiện cả hai sẽ bị chuyển về `/login` khi chưa đăng nhập, làm hỏng việc cài app.
 - `next.config.ts`: `/sw.js` trả `Cache-Control: no-cache`. CSP không phải đổi (`worker-src` và `manifest-src` đã cho `'self'`).

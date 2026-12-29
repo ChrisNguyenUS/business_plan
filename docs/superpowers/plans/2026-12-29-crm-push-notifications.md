@@ -14,12 +14,19 @@
 
 All code below was drafted and run before this plan was written: Deno tests 15/15 (SQL) and 8/8 (function), CRM `tsc` and `eslint` clean, CRM jest passing with the new tests. A local run also reached Google's push server with a made-up device and got the expected `410`. Not yet proven: the hosted Edge Runtime (Task 1), `next build` (Task 4), real phones (Task 6).
 
+## Corrections after review
+
+The code blocks of Tasks 2 and 3 below are the first draft; the repository is right where they differ:
+
+- Task 2: claim skips a row whose `send_after` is over 60 minutes old; a sent chat notification counts for every message up to that moment.
+- Task 3: `sw.js` asks open windows which page they show instead of trusting `WindowClient.url`, and opens a full same-origin address.
+
 ## Global Constraints
 
 - Monorepo isolation: app code only in `apps/crm`; database and Edge Functions only in `apps/internal_app/supabase`. Do not touch `apps/website`, `crm_ingest_chat` or `crm-chatbotx-sync`.
 - Migrations are **058** and **059**. The owner runs them in the Supabase SQL editor; never apply them with a tool. No word `DROP` in them.
 - Every `SECURITY DEFINER` function: `SET search_path = public` and `REVOKE EXECUTE … FROM PUBLIC, anon`. New tables: `REVOKE ALL … FROM PUBLIC, anon, authenticated`.
-- A customer with no owner and no assignee is told to **admins only**.
+- A customer with no owner: chat and appointments are told to **admins only**; a follow-up goes to its assignee, or to admins when it has none.
 - Notification text: customer name only. Never message text, phone number, notes or `next_action`.
 - Logs: counts and error codes only. Never a name, endpoint, key or secret. Never print, ask for, or commit the VAPID private key.
 - Quiet hours 21:00–08:00 in `profiles.timezone`, chat only. One chat notification per customer per person per 15 minutes. Nothing older than 60 minutes. More than 3 at once become one.
@@ -1149,7 +1156,7 @@ git commit -m "feat(crm): add the push notification queue and rules (058)"
 
 **Interfaces:**
 - Consumes: push payload `{title, body, url, tag}` (Task 1).
-- Produces: `/sw.js`, which posts the string `'crm-refresh'` to an already open page after a tap (Task 4 listens); `?do=chat` opens the Tin nhắn tab.
+- Produces: `/sw.js`, which after a tap posts `{ type: 'crm-open', path }` with a reply port to every open window and expects `true` or `false` back (Task 4 answers); `?do=chat` opens the Tin nhắn tab.
 
 - [ ] **Step 1: Write the failing tests**
 
@@ -1428,12 +1435,12 @@ git commit -m "feat(crm): make the CRM installable and able to receive push"
 ### Task 4: Bell, dialog and sign-out
 
 **Files:**
-- Create: `apps/crm/src/lib/push/state.ts`, `apps/crm/src/lib/push/client.ts`, `apps/crm/src/actions/push.ts`, `apps/crm/src/components/push/{PushProvider,PushBell,PushDialog}.tsx`, `apps/crm/src/components/layout/SignOutForm.tsx`
-- Modify: `apps/crm/src/components/layout/CrmHeader.tsx`, `apps/crm/src/app/(crm)/layout.tsx`, `apps/crm/src/lib/crm/errors.ts`, `apps/crm/src/i18n/vi.ts`
-- Test: `apps/crm/__tests__/lib/push/state.test.ts`, `apps/crm/__tests__/lib/push/client.test.ts`
+- Create: `apps/crm/src/lib/push/state.ts`, `apps/crm/src/lib/push/tap.ts`, `apps/crm/src/lib/push/client.ts`, `apps/crm/src/actions/push.ts`, `apps/crm/src/components/push/{PushProvider,PushBell,PushDialog}.tsx`, `apps/crm/src/components/layout/SignOutForm.tsx`
+- Modify: `apps/crm/src/components/prospects/detail/DetailTabs.tsx`, `apps/crm/src/components/layout/CrmHeader.tsx`, `apps/crm/src/app/(crm)/layout.tsx`, `apps/crm/src/lib/crm/errors.ts`, `apps/crm/src/i18n/vi.ts`
+- Test: `apps/crm/__tests__/lib/push/state.test.ts`, `apps/crm/__tests__/lib/push/tap.test.ts`, `apps/crm/__tests__/lib/push/client.test.ts`
 
 **Interfaces:**
-- Consumes: `/sw.js` and `'crm-refresh'` (Task 3); RPCs `crm_push_save`, `crm_push_remove`, `crm_push_test` and `crm_push_no_device` (Task 2); existing `Result<T>`, `dbErrorMessage`, `actionErrorMessage`, `toast`, `Dialog`, `Button`.
+- Consumes: `/sw.js` and its `{ type: 'crm-open', path }` question, answered `true`/`false` on `event.ports[0]` within 500 ms (Task 3); RPCs `crm_push_save`, `crm_push_remove`, `crm_push_test` and `crm_push_no_device` (Task 2); existing `Result<T>`, `dbErrorMessage`, `actionErrorMessage`, `toast`, `Dialog`, `Button`.
 - Produces: `enablePush(publicKey)`, `disablePush()`, `resyncPush(publicKey)`, `disablePushForSignOut()`, `readPushState()`; env `NEXT_PUBLIC_VAPID_PUBLIC_KEY`. Missing env = no bell at all, so this can ship early.
 
 - [ ] **Step 1: Write the failing tests**
@@ -1464,6 +1471,30 @@ describe('isIos', () => {
     expect(isIos('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)', 5)).toBe(true)
     expect(isIos('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)', 0)).toBe(false)
     expect(isIos('Mozilla/5.0 (Linux; Android 15; Pixel 9)', 5)).toBe(false)
+  })
+})
+```
+
+`apps/crm/__tests__/lib/push/tap.test.ts`:
+
+```ts
+import { tappedHere } from '@/lib/push/tap'
+
+const ask = (path: unknown) => ({ type: 'crm-open', path })
+
+describe('tappedHere', () => {
+  it('says yes only on the page that is on screen now', () => {
+    expect(tappedHere(ask('/prospects/1'), '/prospects/1')).toEqual({ chat: false })
+    expect(tappedHere(ask('/prospects/1'), '/prospects/2')).toBeNull()
+    expect(tappedHere(ask('/prospects/1'), '/prospects/1/edit')).toBeNull()
+  })
+  it('knows when the tap was about a message', () => {
+    expect(tappedHere(ask('/prospects/1?do=chat'), '/prospects/1')).toEqual({ chat: true })
+  })
+  it('ignores anything else sent to the page', () => {
+    for (const data of [null, undefined, 'crm-refresh', {}, { type: 'other', path: '/today' }, ask(undefined), ask(7)]) {
+      expect(tappedHere(data, '/today')).toBeNull()
+    }
   })
 })
 ```
@@ -1627,6 +1658,24 @@ export function isIos(userAgent: string, maxTouchPoints: number): boolean {
 }
 ```
 
+And `src/lib/push/tap.ts`:
+
+```ts
+// apps/crm/src/lib/push/tap.ts
+// sw.js asks every open window whether it shows the page of a tapped notification.
+
+/** Sent on `window` when the tap was about a message: DetailTabs opens its Tin nhắn tab. */
+export const SHOW_CHAT_EVENT = 'crm-show-chat'
+
+/** null = not the page on screen now, or not a question from sw.js. */
+export function tappedHere(data: unknown, pathname: string): { chat: boolean } | null {
+  const { type, path } = (data ?? {}) as { type?: unknown; path?: unknown }
+  if (type !== 'crm-open' || typeof path !== 'string') return null
+  const [page, query = ''] = path.split('?')
+  return page === pathname ? { chat: new URLSearchParams(query).get('do') === 'chat' } : null
+}
+```
+
 - [ ] **Step 5: Write `src/actions/push.ts`**
 
 ```ts
@@ -1778,6 +1827,7 @@ import { useRouter } from 'next/navigation'
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import { readPushState, resyncPush } from '@/lib/push/client'
 import type { PushState } from '@/lib/push/state'
+import { SHOW_CHAT_EVENT, tappedHere } from '@/lib/push/tap'
 import { PushDialog } from './PushDialog'
 
 type Ctx = { state: PushState | null; open: () => void }
@@ -1808,10 +1858,16 @@ export function PushProvider({ publicKey, children }: { publicKey: string | unde
     return () => { live = false }
   }, [publicKey, refresh])
 
-  // A tapped notification whose page is already open: sw.js asks for fresh data.
+  // A tapped notification: sw.js asks whether this window shows that page. Yes = fresh data, nothing typed is lost.
   useEffect(() => {
     if (!publicKey || !('serviceWorker' in navigator)) return
-    const onMessage = (e: MessageEvent) => { if (e.data === 'crm-refresh') router.refresh() }
+    const onMessage = (e: MessageEvent) => {
+      const hit = tappedHere(e.data, window.location.pathname)
+      e.ports[0]?.postMessage(hit !== null)
+      if (!hit) return
+      if (hit.chat) window.dispatchEvent(new Event(SHOW_CHAT_EVENT))
+      router.refresh()
+    }
     navigator.serviceWorker.addEventListener('message', onMessage)
     return () => navigator.serviceWorker.removeEventListener('message', onMessage)
   }, [publicKey, router])
@@ -1973,6 +2029,17 @@ export function SignOutForm({ className }: { className?: string }) {
 ```
 
 - [ ] **Step 9: Wire them in**
+
+`src/components/prospects/detail/DetailTabs.tsx`: import `useEffect` and `SHOW_CHAT_EVENT`, and add right after the `useState` line:
+
+```tsx
+  // A chat notification tapped while this customer is already open (PushProvider).
+  useEffect(() => {
+    const show = () => setTab('messages')
+    window.addEventListener(SHOW_CHAT_EVENT, show)
+    return () => window.removeEventListener(SHOW_CHAT_EVENT, show)
+  }, [])
+```
 
 ```diff
 --- a/src/app/(crm)/layout.tsx
