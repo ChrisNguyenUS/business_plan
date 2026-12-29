@@ -11,6 +11,8 @@
 --   crm_push_claim / _finish / _forget / _authorized   service_role only (the Edge Function)
 --
 -- A customer nobody owns goes to admins only (owner 2026-12-29).
+-- A device counts only while the sign-in that saved it lives (crm_push_devices): signing out on
+-- any device, or a new password from an admin, ends every sign-in, and a lost phone goes quiet.
 -- Both tables: no grant and no policy for authenticated, so no app user can read an endpoint.
 -- The owner runs this in the SQL editor. No schedule here: 059 adds it once a test push works.
 
@@ -27,6 +29,7 @@ CREATE TABLE public.crm_push_subscriptions (
                   AND endpoint ~ '^https://(fcm\.googleapis\.com|([a-z0-9-]+\.)*push\.apple\.com|updates\.push\.services\.mozilla\.com|([a-z0-9-]+\.)+notify\.windows\.com)/[^[:space:]]+$'),
   p256dh        text NOT NULL CHECK (p256dh ~ '^[A-Za-z0-9_-]{80,200}=*$'),
   auth          text NOT NULL CHECK (auth ~ '^[A-Za-z0-9_-]{16,100}=*$'),
+  session_id    uuid NOT NULL, -- auth.sessions id of the sign-in that saved it
   created_at    timestamptz NOT NULL DEFAULT now(),
   last_seen_at  timestamptz NOT NULL DEFAULT now()
 );
@@ -100,6 +103,16 @@ LANGUAGE sql STABLE SET search_path = public AS $$
   END;
 $$;
 
+-- A person's devices that may be sent to: the saving sign-in still exists and is theirs.
+-- Rows of ended sign-ins stay; the next save from that phone takes the row over.
+CREATE FUNCTION public.crm_push_devices(p_user uuid)
+RETURNS SETOF public.crm_push_subscriptions
+LANGUAGE sql STABLE SET search_path = public AS $$
+  SELECT s.* FROM public.crm_push_subscriptions s
+    JOIN auth.sessions a ON a.id = s.session_id AND a.user_id = s.user_id
+   WHERE s.user_id = p_user AND (a.not_after IS NULL OR a.not_after > now());
+$$;
+
 -- ── collect ──────────────────────────────────────────────────────────────
 -- Reads the current state, so a missed minute is caught by the next one. The 60-minute
 -- limits keep a history import, a long outage or the first run from sending old news.
@@ -132,7 +145,7 @@ BEGIN
     SELECT p.id, p.role, p.timezone
       FROM public.profiles p
      WHERE p.role IN ('admin', 'sales')
-       AND EXISTS (SELECT 1 FROM public.crm_push_subscriptions s WHERE s.user_id = p.id)
+       AND EXISTS (SELECT 1 FROM public.crm_push_devices(p.id))
   )
   INSERT INTO public.crm_push_queue (user_id, prospect_id, kind, dedupe_key, event_at, send_after)
   SELECT u.id, d.prospect_id, d.kind, d.dedupe_key, d.event_at,
@@ -196,7 +209,7 @@ BEGIN
        AND EXISTS (SELECT 1 FROM public.profiles p JOIN auth.users au ON au.id = p.id
                 WHERE p.id = q.user_id AND p.role IN ('admin', 'sales')
                   AND (au.banned_until IS NULL OR au.banned_until <= now()))
-       AND EXISTS (SELECT 1 FROM public.crm_push_subscriptions s WHERE s.user_id = q.user_id)
+       AND EXISTS (SELECT 1 FROM public.crm_push_devices(q.user_id))
        AND (q.kind = 'test' OR EXISTS (
          SELECT 1
            FROM public.crm_prospects pr
@@ -217,7 +230,7 @@ BEGIN
   RETURN QUERY
     SELECT q.id, q.user_id, q.kind, q.prospect_id, pr.full_name, q.event_at, p.timezone,
            (SELECT jsonb_agg(jsonb_build_object('endpoint', s.endpoint, 'p256dh', s.p256dh, 'auth', s.auth))
-              FROM public.crm_push_subscriptions s WHERE s.user_id = q.user_id)
+              FROM public.crm_push_devices(q.user_id) s)
       FROM public.crm_push_queue q
       JOIN public.profiles p ON p.id = q.user_id
       LEFT JOIN public.crm_prospects pr ON pr.id = q.prospect_id
@@ -254,14 +267,17 @@ $$;
 CREATE FUNCTION public.crm_push_save(p_endpoint text, p_p256dh text, p_auth text)
 RETURNS void
 LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = public AS $$
+DECLARE
+  v_session uuid := auth.jwt() ->> 'session_id';
 BEGIN
-  IF NOT public.is_crm_user() THEN
+  IF NOT public.is_crm_user() OR v_session IS NULL THEN
     RAISE EXCEPTION 'not_allowed' USING ERRCODE = 'insufficient_privilege';
   END IF;
-  INSERT INTO public.crm_push_subscriptions AS s (user_id, endpoint, p256dh, auth)
-  VALUES (auth.uid(), p_endpoint, p_p256dh, p_auth)
+  INSERT INTO public.crm_push_subscriptions AS s (user_id, endpoint, p256dh, auth, session_id)
+  VALUES (auth.uid(), p_endpoint, p_p256dh, p_auth, v_session)
   ON CONFLICT (endpoint) DO UPDATE
-    SET user_id = EXCLUDED.user_id, p256dh = EXCLUDED.p256dh, auth = EXCLUDED.auth, last_seen_at = clock_timestamp();
+    SET user_id = EXCLUDED.user_id, p256dh = EXCLUDED.p256dh, auth = EXCLUDED.auth,
+        session_id = EXCLUDED.session_id, last_seen_at = clock_timestamp();
   -- At most 10 devices each: the ones not opened for longest go first.
   DELETE FROM public.crm_push_subscriptions
    WHERE id IN (SELECT id FROM public.crm_push_subscriptions
@@ -284,7 +300,7 @@ BEGIN
   IF NOT public.is_crm_user() THEN
     RAISE EXCEPTION 'not_allowed' USING ERRCODE = 'insufficient_privilege';
   END IF;
-  IF NOT EXISTS (SELECT 1 FROM public.crm_push_subscriptions WHERE user_id = auth.uid()) THEN
+  IF NOT EXISTS (SELECT 1 FROM public.crm_push_devices(auth.uid())) THEN
     RAISE EXCEPTION 'crm_push_no_device' USING ERRCODE = 'no_data_found';
   END IF;
   -- The key holds the minute, so a double tap cannot queue two.
@@ -320,6 +336,7 @@ $$;
 REVOKE EXECUTE ON FUNCTION public.crm_push_authorized(text)             FROM PUBLIC, anon, authenticated;
 REVOKE EXECUTE ON FUNCTION public.crm_push_chat_waiting(text, timestamptz, timestamptz, timestamptz) FROM PUBLIC, anon, authenticated;
 REVOKE EXECUTE ON FUNCTION public.crm_push_after_quiet(timestamptz, text) FROM PUBLIC, anon, authenticated;
+REVOKE EXECUTE ON FUNCTION public.crm_push_devices(uuid)                FROM PUBLIC, anon, authenticated;
 REVOKE EXECUTE ON FUNCTION public.crm_push_collect()                    FROM PUBLIC, anon, authenticated;
 REVOKE EXECUTE ON FUNCTION public.crm_push_claim(integer)               FROM PUBLIC, anon, authenticated;
 REVOKE EXECUTE ON FUNCTION public.crm_push_finish(uuid[], text, text)   FROM PUBLIC, anon, authenticated;

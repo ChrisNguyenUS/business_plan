@@ -1,5 +1,6 @@
 // Behaviour of migration 058 on an in-memory Postgres (PGlite). Only what 058 touches is stubbed.
-// Run: deno test --allow-read --allow-env --allow-net apps/internal_app/supabase/tests/
+// Run from the repo root (the flags keep Deno from rewriting the root package.json):
+// DENO_NO_PACKAGE_JSON=1 deno test --no-config --no-lock --node-modules-dir=none --allow-read --allow-env --allow-net apps/internal_app/supabase/tests/
 import { PGlite } from 'npm:@electric-sql/pglite@0.3.14'
 import { assert, assertEquals, assertRejects } from 'jsr:@std/assert@1'
 
@@ -18,7 +19,9 @@ GRANT USAGE ON SCHEMA public, auth TO anon, authenticated, service_role;
 ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON TABLES TO anon, authenticated, service_role;
 ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT EXECUTE ON FUNCTIONS TO anon, authenticated, service_role;
 CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS $$ SELECT nullif(current_setting('test.uid', true), '')::uuid $$;
+CREATE FUNCTION auth.jwt() RETURNS jsonb LANGUAGE sql STABLE AS $$ SELECT coalesce(nullif(current_setting('request.jwt.claims', true), ''), '{}')::jsonb $$;
 CREATE TABLE auth.users (id uuid PRIMARY KEY, banned_until timestamptz);
+CREATE TABLE auth.sessions (id uuid PRIMARY KEY, user_id uuid, not_after timestamptz);
 CREATE TABLE vault.secrets (name text, secret text);
 CREATE VIEW vault.decrypted_secrets AS SELECT name, secret AS decrypted_secret FROM vault.secrets;
 CREATE FUNCTION vault.create_secret(s text, n text, d text) RETURNS void LANGUAGE sql AS $$ INSERT INTO vault.secrets VALUES (n, s) $$;
@@ -39,6 +42,8 @@ CREATE TABLE public.crm_follow_ups (
 const KEY = 'B'.repeat(87)
 const SECRET = 'A'.repeat(22)
 const ep = (n: string) => `https://web.push.apple.com/${n}`
+/** The sign-in (auth.sessions row) each person has after setup(). */
+const sid = (uid: string) => uid.replace(/^a/, 'c')
 
 /** Chicago's quiet hours are daytime in Vietnam and the other way round, so one of the two is always awake. */
 async function awakeZone(db: PGlite) {
@@ -54,19 +59,23 @@ async function setup(devices: string[] = [ADMIN, SALE, SALE2]) {
   for (const [id, role] of [[ADMIN, 'admin'], [SALE, 'sales'], [SALE2, 'sales'], [STAFF, 'staff']]) {
     await db.query(`INSERT INTO auth.users (id) VALUES ($1)`, [id])
     await db.query(`INSERT INTO public.profiles VALUES ($1, $2, $3)`, [id, role, tz])
+    await db.query(`INSERT INTO auth.sessions (id, user_id) VALUES ($1, $2)`, [sid(id), id])
   }
-  for (const u of devices) await db.query(`INSERT INTO public.crm_push_subscriptions (user_id, endpoint, p256dh, auth) VALUES ($1, $2, $3, $4)`, [u, ep(u), KEY, SECRET])
+  for (const u of devices) await addDevice(db, u, ep(u), sid(u))
   return db
 }
+const addDevice = (db: PGlite, user: string, endpoint: string, session: string) =>
+  db.query(`INSERT INTO public.crm_push_subscriptions (user_id, endpoint, p256dh, auth, session_id) VALUES ($1, $2, $3, $4, $5)`, [user, endpoint, KEY, SECRET, session])
 const prospect = (db: PGlite, extra: string, id = P1) =>
   db.exec(`INSERT INTO public.crm_prospects (id, full_name) VALUES ('${id}', 'Khách Thử'); UPDATE public.crm_prospects SET ${extra} WHERE id = '${id}'`)
 const collect = async (db: PGlite) => (await db.query<{ n: number }>(`SELECT public.crm_push_collect() AS n`)).rows[0].n
-type Claimed = { id: string; user_id: string; kind: string; full_name: string | null; devices: unknown[] }
+type Claimed = { id: string; user_id: string; kind: string; full_name: string | null; devices: { endpoint: string }[] }
 const claim = async (db: PGlite) => (await db.query<Claimed>(`SELECT * FROM public.crm_push_claim()`)).rows
 const statuses = async (db: PGlite) => (await db.query<{ status: string }>(`SELECT status FROM public.crm_push_queue ORDER BY created_at`)).rows.map((r) => r.status)
-async function as(db: PGlite, role: string, uid: string | null, sql: string) {
-  await db.exec(`SET test.uid = '${uid ?? ''}'; SET ROLE ${role}`)
-  try { return await db.query(sql) } finally { await db.exec(`RESET ROLE; SET test.uid = ''`) }
+async function as(db: PGlite, role: string, uid: string | null, sql: string, session: string | null = uid && sid(uid)) {
+  const claims = JSON.stringify(session ? { session_id: session } : {})
+  await db.exec(`SET test.uid = '${uid ?? ''}'; SET request.jwt.claims = '${claims}'; SET ROLE ${role}`)
+  try { return await db.query(sql) } finally { await db.exec(`RESET ROLE; SET test.uid = ''; SET request.jwt.claims = ''`) }
 }
 const WAITING = `last_inbound_at = now() - interval '2 minutes'`
 
@@ -262,7 +271,7 @@ Deno.test('access: tables closed to every app role; functions only for whom they
   for (const [role, uid] of [['anon', null], ['authenticated', ADMIN], ['authenticated', SALE], ['authenticated', STAFF]] as const) {
     for (const t of ['crm_push_subscriptions', 'crm_push_queue'])
       await assertRejects(() => as(db, role, uid, `SELECT * FROM public.${t}`), Error, 'permission denied')
-    for (const f of [`crm_push_collect()`, `crm_push_claim()`, `crm_push_tick()`, `crm_push_forget('x')`, `crm_push_authorized('x')`, `crm_push_finish('{}', 'sent')`])
+    for (const f of [`crm_push_collect()`, `crm_push_devices('${ADMIN}')`, `crm_push_claim()`, `crm_push_tick()`, `crm_push_forget('x')`, `crm_push_authorized('x')`, `crm_push_finish('{}', 'sent')`])
       await assertRejects(() => as(db, role, uid, `SELECT public.${f}`), Error, 'permission denied')
   }
   for (const f of [`crm_push_save('${ep('x')}', '${KEY}', '${SECRET}')`, `crm_push_remove('x')`, `crm_push_test()`])
@@ -302,4 +311,60 @@ Deno.test('chat: a message already covered by a sent notification is not told ag
   assertEquals(await collect(db), 0)
   await db.exec(`UPDATE public.crm_prospects SET last_inbound_at = now()`) // C, really new
   assertEquals(await collect(db), 1)
+})
+
+const PHONE2 = 'c0000000-0000-4000-8000-0000000000ff'
+const save = (db: PGlite, uid: string, endpoint: string, session: string | null = sid(uid)) =>
+  as(db, 'authenticated', uid, `SELECT public.crm_push_save('${endpoint}', '${KEY}', '${SECRET}')`, session)
+const endSession = (db: PGlite, id: string) => db.exec(`DELETE FROM auth.sessions WHERE id = '${id}'`)
+
+Deno.test('sign-in ended on one phone: only the other one is sent to', async () => {
+  const db = await setup()
+  await db.exec(`INSERT INTO auth.sessions (id, user_id) VALUES ('${PHONE2}', '${SALE}')`)
+  await save(db, SALE, ep('second'), PHONE2)
+  await prospect(db, `owner_id = '${SALE}', ${WAITING}`)
+  await collect(db)
+  await endSession(db, sid(SALE))
+  assertEquals((await claim(db)).map((r) => r.devices.map((d) => d.endpoint)), [[ep('second')]])
+})
+
+Deno.test('sign-in ended everywhere: the queued row is skipped, nothing more is queued, signing in again restores it', async () => {
+  const db = await setup()
+  await prospect(db, `owner_id = '${SALE}', ${WAITING}`)
+  assertEquals(await collect(db), 1)
+  await endSession(db, sid(SALE))
+  assertEquals((await claim(db)).length, 0)
+  assertEquals(await statuses(db), ['skipped'])
+  await db.exec(`UPDATE public.crm_prospects SET last_inbound_at = now()`)
+  assertEquals(await collect(db), 0)
+
+  await db.exec(`INSERT INTO auth.sessions (id, user_id) VALUES ('${PHONE2}', '${SALE}')`)
+  await save(db, SALE, ep(SALE), PHONE2)
+  assertEquals(await collect(db), 1)
+  assertEquals((await claim(db)).map((r) => r.devices.map((d) => d.endpoint)), [[ep(SALE)]])
+})
+
+Deno.test('a sign-in counts only before not_after and only for its own person', async () => {
+  for (const [change, n] of [
+    [`UPDATE auth.sessions SET not_after = now() - interval '1 second' WHERE id = '${sid(SALE)}'`, 0],
+    [`UPDATE auth.sessions SET not_after = now() + interval '1 hour' WHERE id = '${sid(SALE)}'`, 1],
+    [`UPDATE public.crm_push_subscriptions SET session_id = '${sid(SALE2)}' WHERE user_id = '${SALE}'`, 0],
+  ] as const) {
+    const db = await setup()
+    await prospect(db, `owner_id = '${SALE}', ${WAITING}`)
+    await db.exec(change)
+    assertEquals(await collect(db), n, change)
+  }
+})
+
+Deno.test('test push: a device whose sign-in ended is no device', async () => {
+  const db = await setup()
+  await endSession(db, sid(SALE))
+  await assertRejects(() => as(db, 'authenticated', SALE, `SELECT public.crm_push_test()`), Error, 'crm_push_no_device')
+})
+
+Deno.test('save: a token without a session_id is refused', async () => {
+  const db = await setup([])
+  await assertRejects(() => save(db, SALE, ep('phone'), null), Error, 'not_allowed')
+  assertEquals((await db.query(`SELECT 1 FROM public.crm_push_subscriptions`)).rows.length, 0)
 })

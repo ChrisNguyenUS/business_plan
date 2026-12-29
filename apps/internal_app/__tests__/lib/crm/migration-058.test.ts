@@ -16,7 +16,7 @@ describe('migration 058: push notifications', () => {
     expect(sql).not.toMatch(/ON TABLE[^;]*TO authenticated/)
   })
   it('revokes every function from PUBLIC and anon, and opens only three to signed-in users', () => {
-    expect(functions).toHaveLength(11)
+    expect(functions).toHaveLength(12)
     for (const f of functions) expect(sql).toMatch(new RegExp(`REVOKE EXECUTE ON FUNCTION public\\.${f}\\([^)]*\\)[ ]+FROM PUBLIC, anon`))
     const open = [...sql.matchAll(/GRANT EXECUTE ON FUNCTION public\.(\w+)\([^)]*\)\s+TO authenticated/g)].map((m) => m[1])
     expect(open.sort()).toEqual(['crm_push_remove', 'crm_push_save', 'crm_push_test'])
