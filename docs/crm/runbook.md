@@ -68,12 +68,22 @@ Quy tắc an toàn: AI không bao giờ tự đánh dấu **Đã ký**, chuyển
 
 **Sale bật trên Android:** mở crm.mannaos.com bằng Chrome, đăng nhập, rồi làm bước 3.
 
-Mỗi điện thoại bật riêng. Đăng xuất là máy đó ngừng nhận.
+Mỗi điện thoại bật riêng. Đăng xuất là máy đó ngừng nhận. Đăng xuất trên bất kỳ thiết bị nào (kể cả máy tính) là đăng xuất người đó ở mọi nơi, nên điện thoại của họ cũng ngừng nhận cho tới khi họ đăng nhập lại trên đó.
 
 **Báo gì**
 - Khách nhắn mà chưa ai trả lời (trễ tối đa ~6 phút; từ 21:00 đến 08:00 thì giữ tới 08:00), follow-up tới giờ, hẹn gặp còn 30 phút.
 - Khách chưa ai nhận: tin nhắn và hẹn gặp chỉ báo admin; follow-up báo người được giao.
 - Khách nhắn thêm thì không reo lại trong 15 phút. Hơn 3 việc cùng lúc thì gộp thành một: "Có N việc đang chờ".
+- Khóa tài khoản một sale thì nhớ chuyển khách của họ cho người khác, không thì khi các khách đó nhắn sẽ không ai được báo.
+
+### Mất điện thoại
+Admin đặt mật khẩu mới cho người đó: app nội bộ → **Tài khoản nhân sự** → **Đặt mật khẩu mới**. Việc này đăng xuất họ ở mọi nơi, nên máy bị mất ngừng nhận. Trang này không đổi được mật khẩu của tài khoản Quản trị.
+
+Cần ngừng ngay mà chưa đổi được mật khẩu, chạy trong SQL editor (thay dấu `…` bằng họ tên của người đó):
+
+    DELETE FROM public.crm_push_subscriptions WHERE user_id = (SELECT id FROM public.profiles WHERE full_name = '…');
+
+Câu này xóa mọi điện thoại của người đó, và **không đăng xuất** máy bị mất: ai mở CRM trên máy đó thì thông báo bật lại. Vì vậy vẫn phải đổi mật khẩu. Thông báo đã chuyển cho Apple hoặc Google rồi thì vẫn có thể tới trong tối đa một giờ.
 
 ### Không ai nhận được gì
 1. Xem lịch chạy, trong SQL editor:
@@ -84,7 +94,11 @@ Mỗi điện thoại bật riêng. Đăng xuất là máy đó ngừng nhận.
 
        SELECT cron.schedule('crm-push', '* * * * *', 'SELECT public.crm_push_tick()');
 
-2. Chạy câu xem hàng đợi ở mục dưới. Nhiều dòng `pending` quá vài phút là hệ thống gửi đang tắt hoặc hỏng (trừ tin khách nhắn ban đêm, giữ tới 08:00). Xem Supabase → Edge Functions → `crm-push-send` → Logs.
+   Có dòng nhưng `active` = `false` là lịch đang tạm dừng. Câu bật lại ở trên không mở được lịch tạm dừng, dùng câu này:
+
+       SELECT cron.alter_job(jobid, active := true) FROM cron.job WHERE jobname = 'crm-push';
+
+2. Chạy câu xem hàng đợi ở mục dưới. Nhiều dòng `pending` quá vài phút là hệ thống gửi đang tắt hoặc hỏng (trừ tin khách nhắn ban đêm, giữ tới 08:00). Xem Supabase → Edge Functions → `crm-push-send` → Logs, và cả tab Invocations bên cạnh. Nhiều dòng `failed` với `http 403` ở tất cả mọi người là lỗi khóa.
 
 ### Một người không nhận được
 
@@ -92,11 +106,13 @@ Mỗi điện thoại bật riêng. Đăng xuất là máy đó ngừng nhận.
            q.created_at AT TIME ZONE p.timezone AS "Tạo lúc (giờ của sale)",
            q.sent_at    AT TIME ZONE p.timezone AS "Gửi lúc (giờ của sale)"
       FROM public.crm_push_queue q JOIN public.profiles p ON p.id = q.user_id
-     -- WHERE p.full_name ILIKE '%tên%'   (muốn lọc một người: bỏ hai dấu -- đầu dòng)
+     -- Muốn lọc một người: xóa hai dấu -- ở đầu dòng dưới, thay chữ tên bằng tên người đó.
+     -- WHERE p.full_name ILIKE '%tên%'
      ORDER BY q.created_at DESC LIMIT 20;
 
 **Không có dòng nào** cho việc đó, thường là bình thường:
 - Điện thoại của người đó chưa bật thông báo.
+- Điện thoại đó đã bị đăng xuất (người đó đăng xuất ở một thiết bị bất kỳ, hoặc admin đặt mật khẩu mới). Đăng nhập lại trên điện thoại, rồi bấm chuông xem thông báo đã bật chưa.
 - Khách do người khác phụ trách.
 - Đã có người trả lời khách.
 - Khách ở bước **Đã ký** hoặc **Không tiếp tục** (khách Không tiếp tục mà nhắn lại thì vẫn báo).
