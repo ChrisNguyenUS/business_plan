@@ -30,12 +30,15 @@ báo gửi tin thất bại; trung tâm thông báo trong app; chọn từng lo�
 
 **Ai nhận**
 - Tin khách, lịch hẹn: `owner_id`. Follow-up: `assigned_to`, không có thì `owner_id`.
-- Khách **chưa ai nhận** (cả ba loại, khi không có `owner_id` lẫn `assigned_to`): **chỉ admin** đã bật thông báo (owner 2026-12-29). Sale không bị báo;
+- Khách **chưa ai nhận** (`owner_id` trống): tin khách và lịch hẹn **chỉ báo admin** đã bật thông báo (owner 2026-12-29). Follow-up thì báo người được giao
+  (`assigned_to`, thường là chính sale đã đặt lịch), không có ai được giao mới báo admin. Sale không bị báo tin của khách chưa nhận;
   họ vẫn thấy khách đó ở Hôm nay. Khách có người nhận rồi thì thông báo chưa gửi cho admin bị bỏ.
 - Chỉ người có role `admin`/`sales`, tài khoản không bị khóa, và đã bật trên ít nhất một thiết bị.
 
 **Chống làm phiền**
 - Một khách nhắn nhiều tin liền nhau: mỗi sale nhận tối đa **1 thông báo / khách / 15 phút**. Còn tin mới sau đó mà vẫn chưa ai trả lời thì báo lại.
+  Thông báo gửi đi tính là đã báo mọi tin tới lúc đó, nên tin tới trong lúc chờ gửi không gây báo lần hai.
+- Thông báo tới giờ gửi mà quá 60 phút vẫn chưa gửi được (máy gửi hỏng) thì bỏ, không gửi tin cũ.
 - Cùng một khách, thông báo mới **thay** thông báo cũ trên màn hình (cùng `tag`).
 - Nhiều hơn 3 thông báo sẵn sàng cùng lúc cho một sale: gộp thành một, ví dụ "Có 7 việc đang chờ", mở `/today`. Dòng `test` không bị gộp.
 - **Giờ yên lặng 21:00–08:00** theo `profiles.timezone` của từng sale, chỉ áp cho tin khách: giữ tới 08:00, lúc đó kiểm tra lại, khách nào đã được trả lời thì bỏ.
