@@ -7,11 +7,14 @@ import { isIos, pushState, type PushState } from './state'
 
 /** Remembers that this person turned it on here, so a subscription the phone lost can be made again. */
 const WANTED = 'crm-push'
+const SERVER_WAIT_MS = 2500
 const SIGN_OUT_WAIT_MS = 2500
 
 const supported = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window
 const wanted = () => { try { return localStorage.getItem(WANTED) === 'on' } catch { return false } }
 const setWanted = (on: boolean) => { try { if (on) localStorage.setItem(WANTED, 'on'); else localStorage.removeItem(WANTED) } catch { /* private mode */ } }
+
+const within = (work: Promise<unknown>, ms: number) => Promise.race([work, new Promise((done) => setTimeout(done, ms))])
 
 async function current(): Promise<PushSubscription | null> {
   const reg = await navigator.serviceWorker.getRegistration('/')
@@ -59,34 +62,48 @@ async function subscribe(publicKey: string): Promise<Result<null>> {
 /** Call straight from a tap: browsers only show the permission question then. */
 export async function enablePush(publicKey: string): Promise<Result<null>> {
   if ((await Notification.requestPermission()) !== 'granted') return { ok: false, error: vi.push.denied }
-  const r = await subscribe(publicKey)
+  // Never show "on" for a device the server does not know.
+  const forget = async () => { await (await current())?.unsubscribe() }
+  const r = await subscribe(publicKey).catch(async (err) => {
+    await forget().catch(() => undefined) // the first error is the one to report
+    throw err
+  })
   if (r.ok) setWanted(true)
-  else await (await current())?.unsubscribe() // never show "on" for a device the server does not know
+  else await forget()
   return r
 }
 
+/** Rejects only when the phone itself is still subscribed. */
 export async function disablePush(): Promise<void> {
   setWanted(false)
   if (!supported()) return
   const sub = await current()
   if (!sub) return
-  try {
-    await removePushDevice(sub.endpoint)
-  } finally {
-    await sub.unsubscribe() // even if the server missed it: a dead endpoint is forgotten at the next send
-  }
+  // Both at once: the phone must not wait for the server. A missed removal is fine, a dead
+  // endpoint is forgotten at the next send.
+  const server = within(removePushDevice(sub.endpoint), SERVER_WAIT_MS).catch(() => undefined)
+  await Promise.all([server, sub.unsubscribe()])
 }
 
-/** On every open: phones can lose a subscription without saying so. Never asks for permission. */
-export async function resyncPush(publicKey: string): Promise<void> {
-  if (!supported() || Notification.permission !== 'granted' || !wanted()) return
-  await subscribe(publicKey)
+/**
+ * On every open: phones can lose a subscription without saying so. A subscription still on this
+ * device follows whoever is signed in now. Never asks for permission, never throws.
+ * false = the server could not be told about this device; the next open tries again.
+ */
+export async function resyncPush(publicKey: string): Promise<boolean> {
+  try {
+    if (!supported() || Notification.permission !== 'granted') return true
+    if (!wanted() && !(await current())) return true
+    return (await subscribe(publicKey)).ok
+  } catch {
+    return false
+  }
 }
 
 /** Signing out must work even when this fails or hangs. */
 export async function disablePushForSignOut(): Promise<void> {
   try {
-    await Promise.race([disablePush(), new Promise((done) => setTimeout(done, SIGN_OUT_WAIT_MS))])
+    await within(disablePush(), SIGN_OUT_WAIT_MS)
   } catch {
     /* sign out anyway */
   }

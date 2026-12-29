@@ -399,6 +399,7 @@ export const vi = {
     info: 'Thông tin này sẽ được tạo trong hồ sơ client và EB-3 case.',
   },
   push: {
+    checking: 'Đang kiểm tra…',
     bell: 'Thông báo', bellOff: 'Thông báo (chưa bật trên máy này)', title: 'Thông báo trên máy này',
     offText: 'Báo về máy này khi khách nhắn tin, tới giờ follow-up và 30 phút trước giờ hẹn gặp. Màn hình khóa chỉ hiện tên khách.',
     onText: 'Đang bật. Tin khách nhắn từ 21:00 đến 08:00 được giữ tới 08:00.',

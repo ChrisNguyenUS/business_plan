@@ -45,6 +45,7 @@ export function PushDialog({ open, onOpenChange, state, publicKey, refresh }: Pr
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent title={vi.push.title}>
         <div className="flex flex-col gap-4 text-neutral-700">
+          {state === null && <p>{vi.push.checking}</p>}
           {state === 'install' && (
             <>
               <p>{vi.push.installIntro}</p>

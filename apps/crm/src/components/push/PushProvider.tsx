@@ -1,7 +1,7 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { readPushState, resyncPush } from '@/lib/push/client'
 import type { PushState } from '@/lib/push/state'
 import { SHOW_CHAT_EVENT, tappedHere } from '@/lib/push/tap'
@@ -12,28 +12,34 @@ const PushContext = createContext<Ctx | null>(null)
 /** null when notifications are not set up on this deployment. */
 export const usePush = () => useContext(PushContext)
 
+const read = (): Promise<PushState> => readPushState().catch(() => 'unsupported')
+
 /** One state for both bells (sidebar and phone header). `publicKey` missing = feature off. */
 export function PushProvider({ publicKey, children }: { publicKey: string | undefined; children: React.ReactNode }) {
   const [state, setState] = useState<PushState | null>(null)
   const [shown, setShown] = useState(false)
   const router = useRouter()
+  /** The dialog has read the state again since opening: the resync's answer is old news. */
+  const acted = useRef(false)
 
   const refresh = useCallback(async () => {
-    try {
-      setState(await readPushState())
-    } catch {
-      setState('unsupported')
-    }
+    acted.current = true
+    setState(await read())
   }, [])
 
   useEffect(() => {
     if (!publicKey) return
     let live = true
-    resyncPush(publicKey)
-      .catch(() => undefined) // offline or refused: the next open tries again
-      .then(() => { if (live) void refresh() })
+    const show = (s: PushState) => { if (live && !acted.current) setState(s) }
+    // What the phone says first, so the bell and dialog never wait for the server.
+    void (async () => {
+      show(await read())
+      const known = await resyncPush(publicKey)
+      const now = await read()
+      show(!known && now === 'on' ? 'off' : now)
+    })()
     return () => { live = false }
-  }, [publicKey, refresh])
+  }, [publicKey])
 
   // A tapped notification: sw.js asks whether this window shows that page. Yes = fresh data, nothing typed is lost.
   useEffect(() => {

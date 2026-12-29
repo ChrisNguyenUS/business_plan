@@ -1,4 +1,4 @@
-import { disablePushForSignOut, enablePush, resyncPush } from '@/lib/push/client'
+import { disablePush, disablePushForSignOut, enablePush, resyncPush } from '@/lib/push/client'
 import { removePushDevice, savePushDevice } from '@/actions/push'
 
 jest.mock('@/actions/push', () => ({ savePushDevice: jest.fn(), removePushDevice: jest.fn() }))
@@ -71,13 +71,67 @@ it('sign out: removes the device, and is not stopped by an error or a server tha
   await resyncPush(KEY)
   expect(subscribe).toHaveBeenCalledTimes(1) // stays off for the next person on this phone
 
-  sub = makeSub()
+  const second = (sub = makeSub())
   remove.mockRejectedValue(new Error('net'))
   await expect(disablePushForSignOut()).resolves.toBeUndefined()
+  expect(second.unsubscribe).toHaveBeenCalled()
 
-  sub = makeSub()
+  const third = (sub = makeSub())
   remove.mockReturnValue(new Promise(() => undefined))
-  const started = Date.now()
-  await disablePushForSignOut()
-  expect(Date.now() - started).toBeLessThan(4000)
+  jest.useFakeTimers()
+  let out = false
+  void disablePushForSignOut().then(() => { out = true })
+  await jest.advanceTimersByTimeAsync(2500)
+  expect(third.unsubscribe).toHaveBeenCalled() // the phone never waits for the server
+  expect(out).toBe(true)
+})
+
+it('turn off: a server that never answers cannot hang it', async () => {
+  const mine = (sub = makeSub())
+  remove.mockReturnValue(new Promise(() => undefined))
+  jest.useFakeTimers()
+  let done = false
+  void disablePush().then(() => { done = true })
+  await jest.advanceTimersByTimeAsync(0)
+  expect(mine.unsubscribe).toHaveBeenCalled()
+  await jest.advanceTimersByTimeAsync(2500)
+  expect(done).toBe(true)
+})
+
+it('turn off: says so when the phone itself is still on', async () => {
+  sub = makeSub()
+  sub.unsubscribe.mockRejectedValue(new Error('still on'))
+  await expect(disablePush()).rejects.toThrow('still on')
+  await expect(disablePushForSignOut()).resolves.toBeUndefined()
+})
+
+it('enable: a server call that throws leaves no subscription behind', async () => {
+  save.mockRejectedValue(new Error('net'))
+  await expect(enablePush(KEY)).rejects.toThrow('net')
+  expect(subscribe).toHaveBeenCalled()
+  expect(sub).toBeNull()
+})
+
+it('resync: a subscription without the flag follows whoever is signed in, without asking', async () => {
+  sub = makeSub()
+  expect(await resyncPush(KEY)).toBe(true)
+  expect(save).toHaveBeenCalledTimes(1)
+  expect(window.Notification.requestPermission).not.toHaveBeenCalled()
+  permission = 'default'
+  await resyncPush(KEY)
+  expect(save).toHaveBeenCalledTimes(1)
+})
+
+it('resync: reports a refused or failed save, and keeps the device to try again', async () => {
+  await enablePush(KEY)
+  const mine = sub!
+  save.mockResolvedValue({ ok: false, error: 'x' })
+  expect(await resyncPush(KEY)).toBe(false)
+  save.mockRejectedValue(new Error('net'))
+  expect(await resyncPush(KEY)).toBe(false)
+  expect(mine.unsubscribe).not.toHaveBeenCalled()
+  sub = null
+  save.mockResolvedValue({ ok: true, value: null })
+  expect(await resyncPush(KEY)).toBe(true)
+  expect(subscribe).toHaveBeenCalledTimes(2)
 })
