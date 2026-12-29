@@ -6,7 +6,7 @@ import { useAssistant } from './AssistantProvider'
 
 const STYLES = {
   sidebar: 'flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-sm font-medium text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900',
-  header: 'flex size-11 items-center justify-center rounded-full text-brand-700 hover:bg-brand-50',
+  header: 'flex size-11 shrink-0 items-center justify-center rounded-full text-brand-700 hover:bg-brand-50',
 } as const
 
 export function AssistantButton({ variant }: { variant: keyof typeof STYLES }) {

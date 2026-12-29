@@ -56,6 +56,9 @@ export function PushDialog({ open, onOpenChange, state, publicKey, refresh }: Pr
           )}
           {state === 'unsupported' && <p>{vi.push.unsupported}</p>}
           {state === 'blocked' && <p>{vi.push.blocked}</p>}
+          {(state === 'install' || state === 'unsupported' || state === 'blocked') && (
+            <Button type="button" variant="outline" className="min-h-11" onClick={() => onOpenChange(false)}>{vi.inline.close}</Button>
+          )}
           {state === 'off' && (
             <>
               <p>{vi.push.offText}</p>

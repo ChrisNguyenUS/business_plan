@@ -16,11 +16,12 @@ function initials(name: string) {
   return (first + last).toUpperCase()
 }
 
-function Logo() {
+/** `compact` (phone header): only the mark below `sm`, the name stays for screen readers. */
+function Logo({ compact = false }: { compact?: boolean }) {
   return (
     <div className="flex items-center gap-2">
       <Image src="/logo-mark.png" alt="" width={36} height={36} priority className="size-9 shrink-0" />
-      <div className="leading-tight">
+      <div className={compact ? 'sr-only leading-tight sm:not-sr-only' : 'leading-tight'}>
         <p className="font-semibold text-neutral-900">{vi.appName}</p>
         <p className="text-xs text-neutral-500">{vi.nav.tagline}</p>
       </div>
@@ -60,7 +61,7 @@ export function CrmHeader({ userName, role, assistant = false }: Props) {
 
       {/* Mobile top header + bottom tabs */}
       <header className="sticky top-0 z-20 flex items-center justify-between border-b bg-white px-4 py-2 md:hidden">
-        <Logo />
+        <Logo compact />
         <div className="flex items-center gap-2">
           {assistant && <AssistantButton variant="header" />}
           <PushBell variant="header" />

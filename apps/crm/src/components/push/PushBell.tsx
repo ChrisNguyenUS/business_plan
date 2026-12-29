@@ -6,7 +6,7 @@ import { usePush } from './PushProvider'
 
 const STYLES = {
   sidebar: 'relative flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-sm font-medium text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900',
-  header: 'relative flex size-11 items-center justify-center rounded-full text-brand-700 hover:bg-brand-50',
+  header: 'relative flex size-11 shrink-0 items-center justify-center rounded-full text-brand-700 hover:bg-brand-50',
 } as const
 
 export function PushBell({ variant }: { variant: keyof typeof STYLES }) {
