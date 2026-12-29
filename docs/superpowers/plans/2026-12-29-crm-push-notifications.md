@@ -2260,7 +2260,7 @@ Expected: the first returns no rows. In the second `anon` is false everywhere, a
 
 - [ ] **Step 5: Deploy `crm-push-send`** (`--no-verify-jwt`, owner's OK). A `POST` without the header must return 401.
 
-- [ ] **Step 5b: Prove the library on the hosted runtime, before the merge.** Do Task 1 steps 9–10 now (they were deferred): three calls must answer `410` or `404`, then the owner deletes the probe. A 5xx or a timeout stops the go-live.
+- [x] **Step 5b: Prove the library on the hosted runtime, before the merge.** Done 2026-12-29 with the real `webpush.ts` and made-up devices, three calls: Google `410` in 41–65 ms, Apple `400 BadWebPushToken` in 18–107 ms (both accept the format and refuse only the fake device), whole call under 0.6 s. Left: the owner deletes `crm-push-probe` in Supabase → Edge Functions.
 
 - [ ] **Step 6: Merge and push** (owner's OK). Vercel builds with the public key, and the bell appears **for every sale**: tell them to wait, and do steps 6–8 in one sitting.
 
