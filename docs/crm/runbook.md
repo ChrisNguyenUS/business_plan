@@ -70,18 +70,61 @@ Quy tắc an toàn: AI không bao giờ tự đánh dấu **Đã ký**, chuyển
 
 Mỗi điện thoại bật riêng. Đăng xuất là máy đó ngừng nhận.
 
-**Báo gì:** khách nhắn mà chưa ai trả lời (trễ tối đa ~6 phút; từ 21:00 đến 08:00 thì giữ tới 08:00), follow-up tới giờ, hẹn gặp còn 30 phút. Khách chưa ai nhận: tin nhắn và hẹn gặp chỉ báo admin; follow-up báo người được giao.
+**Báo gì**
+- Khách nhắn mà chưa ai trả lời (trễ tối đa ~6 phút; từ 21:00 đến 08:00 thì giữ tới 08:00), follow-up tới giờ, hẹn gặp còn 30 phút.
+- Khách chưa ai nhận: tin nhắn và hẹn gặp chỉ báo admin; follow-up báo người được giao.
+- Khách nhắn thêm thì không reo lại trong 15 phút. Hơn 3 việc cùng lúc thì gộp thành một: "Có N việc đang chờ".
 
-**Không nhận được?** Chạy trong SQL editor:
+### Không ai nhận được gì
+1. Xem lịch chạy, trong SQL editor:
 
-    SELECT p.full_name, q.kind, q.status, q.attempts, q.last_error, q.created_at, q.sent_at
+       SELECT jobname, active FROM cron.job WHERE jobname = 'crm-push';
+
+   Không có dòng nào là lịch đang tắt. Bật lại:
+
+       SELECT cron.schedule('crm-push', '* * * * *', 'SELECT public.crm_push_tick()');
+
+2. Chạy câu xem hàng đợi ở mục dưới. Nhiều dòng `pending` quá vài phút là hệ thống gửi đang tắt hoặc hỏng (trừ tin khách nhắn ban đêm, giữ tới 08:00). Xem Supabase → Edge Functions → `crm-push-send` → Logs.
+
+### Một người không nhận được
+
+    SELECT p.full_name, q.kind, q.status, q.attempts, q.last_error,
+           q.created_at AT TIME ZONE p.timezone AS "Tạo lúc (giờ của sale)",
+           q.sent_at    AT TIME ZONE p.timezone AS "Gửi lúc (giờ của sale)"
       FROM public.crm_push_queue q JOIN public.profiles p ON p.id = q.user_id
+     -- WHERE p.full_name ILIKE '%tên%'   (muốn lọc một người: bỏ hai dấu -- đầu dòng)
      ORDER BY q.created_at DESC LIMIT 20;
 
-- Không có dòng nào: máy chưa bật, hoặc khách do người khác phụ trách.
-- `skipped`: tới lúc gửi thì việc đó đã xong, hoặc máy gửi hỏng quá 60 phút nên bỏ tin cũ. `failed`: xem `last_error`; `http 410` là máy đã gỡ app, bật lại là được.
-- `sent` mà không thấy: kiểm tra chế độ Tập trung / Không làm phiền của điện thoại.
+**Không có dòng nào** cho việc đó, thường là bình thường:
+- Điện thoại của người đó chưa bật thông báo.
+- Khách do người khác phụ trách.
+- Đã có người trả lời khách.
+- Khách ở bước **Đã ký** hoặc **Không tiếp tục** (khách Không tiếp tục mà nhắn lại thì vẫn báo).
+- Lúc hệ thống thấy thì việc đã cũ hơn 60 phút.
 
-**Tắt khẩn cấp cho mọi người:** `SELECT cron.unschedule('crm-push');` — chạy lại file 059 để bật lại.
+**Có dòng**, xem cột `status`:
+- `pending`, `sending`: đang chờ gửi. Kẹt quá vài phút thì xem mục "Không ai nhận được gì".
+- `sent`: ít nhất một điện thoại của người đó đã được gửi tới. Không thấy gì thì:
+  - Mở CRM trên điện thoại đó, bấm chuông xem có đang bật không.
+  - Vào Cài đặt của điện thoại, kiểm tra thông báo được cho phép.
+  - Kiểm tra chế độ Tập trung / Không làm phiền.
+- `skipped`: tới lúc gửi thì việc đã xong, đã chuyển người khác hoặc đổi giờ, điện thoại đã tắt thông báo, hoặc hệ thống gửi hỏng quá 60 phút.
+- `failed`: xem cột `last_error`.
+  - `http 404`, `http 410`: điện thoại không còn bật thông báo (đã tắt, hoặc gỡ app). Bấm chuông → **Tắt** (nếu đang bật) → **Bật thông báo**. iPhone mất biểu tượng thì làm lại từ bước 1.
+  - `http 403`, `encrypt`: lỗi khóa, báo người kỹ thuật.
+  - Chữ khác: báo người kỹ thuật.
 
-**Đừng đổi khóa VAPID** nếu không bị lộ: đổi thì thông báo ngừng tới khi từng sale mở lại CRM.
+### Tắt khẩn cấp cho mọi người
+
+    SELECT cron.unschedule('crm-push');
+
+Bật lại:
+
+    SELECT cron.schedule('crm-push', '* * * * *', 'SELECT public.crm_push_tick()');
+
+### Khóa VAPID: đừng đổi nếu không bị lộ
+Khóa nằm ở ba chỗ, đổi thì đổi cả ba, không thì giữ nguyên cả ba:
+- Supabase → secrets của Edge Functions: `VAPID_PUBLIC_KEY` và `VAPID_PRIVATE_KEY`.
+- Vercel → project `crm`: `NEXT_PUBLIC_VAPID_PUBLIC_KEY` (cùng giá trị với `VAPID_PUBLIC_KEY`), rồi **Redeploy**.
+
+Vercel thiếu khóa thì CRM không hiện chuông. Đổi khóa thì thông báo ngừng tới khi từng sale mở lại CRM. Không ghi giá trị khóa vào tài liệu hay tin nhắn.
