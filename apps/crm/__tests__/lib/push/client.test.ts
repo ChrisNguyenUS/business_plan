@@ -202,3 +202,15 @@ it('enable: signing out while it is still running wins', async () => {
   expect(save).not.toHaveBeenCalled()
   expect(localStorage.getItem('crm-push')).toBeNull()
 })
+
+it('enable: signing out while the permission question is open wins', async () => {
+  let answer!: (p: NotificationPermission) => void
+  jest.mocked(window.Notification.requestPermission).mockReturnValueOnce(new Promise((done) => { answer = done }))
+  const running = enablePush(KEY)
+  await disablePushForSignOut()
+  answer('granted')
+  expect(await running).toEqual({ ok: true, value: null })
+  expect(sub).toBeNull()
+  expect(save).not.toHaveBeenCalled()
+  expect(localStorage.getItem('crm-push')).toBeNull()
+})

@@ -70,8 +70,8 @@ async function subscribe(publicKey: string): Promise<Result<null>> {
 
 /** Call straight from a tap: browsers only show the permission question then. */
 export async function enablePush(publicKey: string): Promise<Result<null>> {
+  off = false // before the question: a sign-out while it is open must win
   if ((await Notification.requestPermission()) !== 'granted') return { ok: false, error: vi.push.denied }
-  off = false
   // Never show "on" for a device the server does not know.
   const forget = async () => { await (await current())?.unsubscribe() }
   const r = await subscribe(publicKey).catch(async (err) => {
