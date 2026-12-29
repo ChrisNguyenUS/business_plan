@@ -58,3 +58,30 @@ Trợ lý AI trong CRM (nút ✨ và phím ⌘J) để sale gõ tự nhiên, AI 
 4. Thử trên điện thoại: mở crm.mannaos.com, bấm ✨, gõ một câu, kiểm thẻ rồi bấm Lưu.
 
 Quy tắc an toàn: AI không bao giờ tự đánh dấu **Đã ký**, chuyển thành client, giao/nhận khách hay xoá. Chỉ có 3 loại thẻ (tạo khách, sửa khách, ghi lần nói chuyện) và **không có gì được lưu cho tới khi sale bấm Lưu** trên thẻ.
+
+## Thông báo trên điện thoại
+
+**Sale bật trên iPhone (iOS 16.4 trở lên)**
+1. Mở crm.mannaos.com bằng Safari → nút Chia sẻ → **Thêm vào MH chính**.
+2. Mở Manna CRM từ biểu tượng mới, đăng nhập.
+3. Bấm chuông → **Bật thông báo** → Cho phép → **Gửi thử**. Thông báo tới trong khoảng 1 phút.
+
+**Sale bật trên Android:** mở crm.mannaos.com bằng Chrome, đăng nhập, rồi làm bước 3.
+
+Mỗi điện thoại bật riêng. Đăng xuất là máy đó ngừng nhận.
+
+**Báo gì:** khách nhắn mà chưa ai trả lời (trễ tối đa ~6 phút; từ 21:00 đến 08:00 thì giữ tới 08:00), follow-up tới giờ, hẹn gặp còn 30 phút. Khách chưa ai nhận: tin nhắn và hẹn gặp chỉ báo admin; follow-up báo người được giao.
+
+**Không nhận được?** Chạy trong SQL editor:
+
+    SELECT p.full_name, q.kind, q.status, q.attempts, q.last_error, q.created_at, q.sent_at
+      FROM public.crm_push_queue q JOIN public.profiles p ON p.id = q.user_id
+     ORDER BY q.created_at DESC LIMIT 20;
+
+- Không có dòng nào: máy chưa bật, hoặc khách do người khác phụ trách.
+- `skipped`: tới lúc gửi thì việc đó đã xong, hoặc máy gửi hỏng quá 60 phút nên bỏ tin cũ. `failed`: xem `last_error`; `http 410` là máy đã gỡ app, bật lại là được.
+- `sent` mà không thấy: kiểm tra chế độ Tập trung / Không làm phiền của điện thoại.
+
+**Tắt khẩn cấp cho mọi người:** `SELECT cron.unschedule('crm-push');` — chạy lại file 059 để bật lại.
+
+**Đừng đổi khóa VAPID** nếu không bị lộ: đổi thì thông báo ngừng tới khi từng sale mở lại CRM.
