@@ -1,13 +1,24 @@
-import { disablePush, disablePushForSignOut, enablePush, resyncPush } from '@/lib/push/client'
-import { removePushDevice, savePushDevice } from '@/actions/push'
+import type * as Client from '@/lib/push/client'
 
-jest.mock('@/actions/push', () => ({ savePushDevice: jest.fn(), removePushDevice: jest.fn() }))
-const save = savePushDevice as jest.Mock
-const remove = removePushDevice as jest.Mock
+const mockSave = jest.fn()
+const mockRemove = jest.fn()
+jest.mock('@/actions/push', () => ({
+  savePushDevice: (...args: unknown[]) => mockSave(...args),
+  removePushDevice: (...args: unknown[]) => mockRemove(...args),
+}))
+const save = mockSave
+const remove = mockRemove
+
+// The module remembers a "turn off" until the page reloads, so every test gets a fresh page.
+let disablePush: typeof Client.disablePush
+let disablePushForSignOut: typeof Client.disablePushForSignOut
+let enablePush: typeof Client.enablePush
+let resyncPush: typeof Client.resyncPush
 
 const KEY = 'AQID' // bytes 1 2 3
 let sub: { endpoint: string; options: { applicationServerKey: ArrayBuffer }; unsubscribe: jest.Mock; toJSON: () => unknown } | null
 let subscribe: jest.Mock
+let register: jest.Mock
 let permission: NotificationPermission
 
 const makeSub = (bytes = [1, 2, 3]) => ({
@@ -18,6 +29,9 @@ const makeSub = (bytes = [1, 2, 3]) => ({
 })
 
 beforeEach(() => {
+  jest.isolateModules(() => {
+    ;({ disablePush, disablePushForSignOut, enablePush, resyncPush } = jest.requireActual<typeof Client>('@/lib/push/client'))
+  })
   jest.useRealTimers()
   localStorage.clear()
   sub = null
@@ -26,7 +40,8 @@ beforeEach(() => {
   remove.mockReset().mockResolvedValue({ ok: true, value: null })
   subscribe = jest.fn(async () => (sub = makeSub()))
   const reg = { pushManager: { getSubscription: async () => sub, subscribe } }
-  Object.defineProperty(navigator, 'serviceWorker', { configurable: true, value: { register: jest.fn(async () => reg), ready: Promise.resolve(reg), getRegistration: async () => reg } })
+  register = jest.fn(async () => reg)
+  Object.defineProperty(navigator, 'serviceWorker', { configurable: true, value: { register, ready: Promise.resolve(reg), getRegistration: async () => reg } })
   Object.assign(window, {
     PushManager: class {},
     Notification: { get permission() { return permission }, requestPermission: jest.fn(async () => permission) },
@@ -134,4 +149,56 @@ it('resync: reports a refused or failed save, and keeps the device to try again'
   save.mockResolvedValue({ ok: true, value: null })
   expect(await resyncPush(KEY)).toBe(true)
   expect(subscribe).toHaveBeenCalledTimes(2)
+})
+
+/** Holds the next call of a browser step until released. */
+function hold(step: 'register' | 'subscribe') {
+  let release!: () => void
+  const gate = new Promise<void>((done) => { release = done })
+  const mock = step === 'register' ? register : subscribe
+  const real = mock.getMockImplementation()!
+  mock.mockImplementationOnce(async () => { await gate; return real() })
+  return release
+}
+const settle = () => new Promise((done) => setTimeout(done, 0))
+
+describe.each(['register', 'subscribe'] as const)('a running resync with a slow %s', (step) => {
+  it.each(['turning off', 'signing out'])('cannot undo %s', async (how) => {
+    localStorage.setItem('crm-push', 'on') // turned on before, and the phone lost the subscription
+    const release = hold(step)
+    const running = resyncPush(KEY)
+    await settle()
+    await (how === 'turning off' ? disablePush() : disablePushForSignOut())
+    release()
+    expect(await running).toBe(true) // stopped is not a failure
+    expect(sub).toBeNull()
+    expect(save).not.toHaveBeenCalled()
+    expect(localStorage.getItem('crm-push')).toBeNull()
+  })
+
+  it('leaves the phone on after "Tắt" then "Bật"', async () => {
+    localStorage.setItem('crm-push', 'on')
+    const release = hold(step)
+    const running = resyncPush(KEY)
+    await settle()
+    await disablePush()
+    expect((await enablePush(KEY)).ok).toBe(true)
+    release()
+    expect(await running).toBe(true)
+    expect(sub).not.toBeNull()
+    expect(save).toHaveBeenCalled()
+    expect(localStorage.getItem('crm-push')).toBe('on')
+  })
+})
+
+it('enable: signing out while it is still running wins', async () => {
+  const release = hold('subscribe')
+  const running = enablePush(KEY)
+  await settle()
+  await disablePushForSignOut()
+  release()
+  await running
+  expect(sub).toBeNull()
+  expect(save).not.toHaveBeenCalled()
+  expect(localStorage.getItem('crm-push')).toBeNull()
 })

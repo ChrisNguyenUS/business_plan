@@ -10,6 +10,10 @@ const WANTED = 'crm-push'
 const SERVER_WAIT_MS = 2500
 const SIGN_OUT_WAIT_MS = 2500
 
+/** "Turn off" was asked on this page: a subscribe still running must not undo it. */
+let off = false
+const STOPPED: Result<null> = { ok: true, value: null }
+
 const supported = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window
 const wanted = () => { try { return localStorage.getItem(WANTED) === 'on' } catch { return false } }
 const setWanted = (on: boolean) => { try { if (on) localStorage.setItem(WANTED, 'on'); else localStorage.removeItem(WANTED) } catch { /* private mode */ } }
@@ -54,7 +58,12 @@ async function subscribe(publicKey: string): Promise<Result<null>> {
     await sub.unsubscribe()
     sub = null
   }
+  if (!sub && off) return STOPPED
   sub ??= await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key })
+  if (off) {
+    await sub.unsubscribe()
+    return STOPPED
+  }
   const json = sub.toJSON()
   return savePushDevice({ endpoint: sub.endpoint, p256dh: json.keys?.p256dh ?? '', auth: json.keys?.auth ?? '' })
 }
@@ -62,19 +71,21 @@ async function subscribe(publicKey: string): Promise<Result<null>> {
 /** Call straight from a tap: browsers only show the permission question then. */
 export async function enablePush(publicKey: string): Promise<Result<null>> {
   if ((await Notification.requestPermission()) !== 'granted') return { ok: false, error: vi.push.denied }
+  off = false
   // Never show "on" for a device the server does not know.
   const forget = async () => { await (await current())?.unsubscribe() }
   const r = await subscribe(publicKey).catch(async (err) => {
     await forget().catch(() => undefined) // the first error is the one to report
     throw err
   })
-  if (r.ok) setWanted(true)
-  else await forget()
+  if (!r.ok) await forget()
+  else if (!off) setWanted(true)
   return r
 }
 
 /** Rejects only when the phone itself is still subscribed. */
 export async function disablePush(): Promise<void> {
+  off = true // before the first await
   setWanted(false)
   if (!supported()) return
   const sub = await current()

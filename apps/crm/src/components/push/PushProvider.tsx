@@ -19,27 +19,25 @@ export function PushProvider({ publicKey, children }: { publicKey: string | unde
   const [state, setState] = useState<PushState | null>(null)
   const [shown, setShown] = useState(false)
   const router = useRouter()
-  /** The dialog has read the state again since opening: the resync's answer is old news. */
-  const acted = useRef(false)
+  /** Whether the server has this device: null until the resync answers or "Bật" succeeds. */
+  const saved = useRef<boolean | null>(null)
 
   const refresh = useCallback(async () => {
-    acted.current = true
-    setState(await read())
+    const now = await read()
+    setState(saved.current === false && now === 'on' ? 'off' : now)
   }, [])
+  const onEnabled = useCallback(() => { saved.current = true }, [])
 
   useEffect(() => {
     if (!publicKey) return
-    let live = true
-    const show = (s: PushState) => { if (live && !acted.current) setState(s) }
     // What the phone says first, so the bell and dialog never wait for the server.
     void (async () => {
-      show(await read())
+      await refresh()
       const known = await resyncPush(publicKey)
-      const now = await read()
-      show(!known && now === 'on' ? 'off' : now)
+      saved.current ??= known // a "Bật" that succeeded meanwhile is newer
+      await refresh()
     })()
-    return () => { live = false }
-  }, [publicKey])
+  }, [publicKey, refresh])
 
   // A tapped notification: sw.js asks whether this window shows that page. Yes = fresh data, nothing typed is lost.
   useEffect(() => {
@@ -60,7 +58,7 @@ export function PushProvider({ publicKey, children }: { publicKey: string | unde
   return (
     <PushContext.Provider value={value}>
       {children}
-      <PushDialog open={shown} onOpenChange={setShown} state={state} publicKey={publicKey} refresh={refresh} />
+      <PushDialog open={shown} onOpenChange={setShown} state={state} publicKey={publicKey} refresh={refresh} onEnabled={onEnabled} />
     </PushContext.Provider>
   )
 }

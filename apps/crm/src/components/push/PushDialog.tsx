@@ -10,9 +10,9 @@ import { disablePush, enablePush } from '@/lib/push/client'
 import type { PushState } from '@/lib/push/state'
 import { vi } from '@/i18n/vi'
 
-type Props = { open: boolean; onOpenChange: (open: boolean) => void; state: PushState | null; publicKey: string; refresh: () => Promise<void> }
+type Props = { open: boolean; onOpenChange: (open: boolean) => void; state: PushState | null; publicKey: string; refresh: () => Promise<void>; onEnabled: () => void }
 
-export function PushDialog({ open, onOpenChange, state, publicKey, refresh }: Props) {
+export function PushDialog({ open, onOpenChange, state, publicKey, refresh, onEnabled }: Props) {
   const [busy, setBusy] = useState(false)
 
   async function run(work: () => Promise<string>) {
@@ -29,6 +29,7 @@ export function PushDialog({ open, onOpenChange, state, publicKey, refresh }: Pr
   const enable = () => run(async () => {
     const r = await enablePush(publicKey)
     if (!r.ok) throw new Refused(r.error)
+    onEnabled()
     return vi.push.enabled
   })
   const test = () => run(async () => {
