@@ -184,6 +184,15 @@
     -moz-osx-font-smoothing: grayscale;
   }
 
+  /* iOS draws date and time fields itself: wider than their box and shorter than min-height. */
+  @supports (-webkit-touch-callout: none) {
+    input:is([type="date"], [type="time"], [type="datetime-local"]) {
+      -webkit-appearance: none;
+      appearance: none;
+      min-width: 0;
+    }
+  }
+
   /* scrollbar */
   ::-webkit-scrollbar {
     width: 6px;
