@@ -793,8 +793,8 @@
     }
   ],
   "single_status": {
-    "meta_title": "Dịch vụ làm công hàm độc thân ở Mỹ để về Việt Nam kết hôn",
-    "meta_desc": "Manna giúp người ở Mỹ chuẩn bị công hàm độc thân để về Việt Nam kết hôn: danh sách giấy tờ, Affidavit, Apostille. Làm online bằng tiếng Việt.",
+    "meta_title": "Làm công hàm độc thân ở Mỹ để về Việt Nam kết hôn",
+    "meta_desc": "Manna giúp người ở Mỹ chuẩn bị công hàm độc thân để về Việt Nam kết hôn: danh sách giấy tờ, Affidavit, Apostille. Làm online bằng tiếng Việt hoặc tiếng Anh.",
     "h1": "Làm công hàm độc thân ở Mỹ để về Việt Nam kết hôn",
     "intro": "“Công hàm độc thân” là cách người Việt ở Mỹ gọi bộ giấy tờ chứng minh bạn hiện không có vợ hoặc chồng. Đây là một bộ giấy, không phải một lá thư. Bạn cần bộ này khi về Việt Nam đăng ký kết hôn, nếu bạn là công dân Mỹ (kể cả Việt kiều) hoặc người có thẻ xanh.",
     "callout_title": "Từ 11/9/2026: chỉ cần Apostille, không còn hợp pháp hóa lãnh sự",
@@ -805,37 +805,39 @@
         "title": "Việt kiều quốc tịch Mỹ",
         "items": [
           "Giấy No Marriage Record của County Clerk hoặc Vital Records, có Apostille (bắt buộc)",
-          "Affidavit of Single Status đã công chứng, có Apostille, nếu xã yêu cầu",
+          "Affidavit of Single Status đã công chứng, có Apostille (thường kèm, hỏi UBND xã trước)",
           "Bản sao hộ chiếu Mỹ",
           "Giấy khám sức khỏe tâm thần"
-        ]
+        ],
+        "note": "Affidavit ký tại Đại sứ quán Mỹ ở Việt Nam không xin được Apostille, nên Việt kiều nên làm giấy tại Mỹ."
       },
       {
         "title": "Người có thẻ xanh",
         "items": [
-          "Giấy No Marriage Record của County Clerk hoặc Vital Records, có Apostille",
-          "Affidavit of Single Status đã công chứng, có Apostille, nếu xã yêu cầu",
+          "Giấy No Marriage Record của County Clerk hoặc Vital Records, có Apostille (thường cần)",
+          "Affidavit of Single Status đã công chứng, có Apostille (thường kèm, hỏi UBND xã trước)",
           "Bản sao hộ chiếu và thẻ xanh",
           "Giấy khám sức khỏe tâm thần"
         ]
       },
       {
-        "title": "Người từng ly hôn",
+        "title": "Người từng ly hôn hoặc góa",
         "items": [
           "Bản án ly hôn (divorce decree) có chứng thực, kèm Apostille",
-          "Công dân Việt Nam ly hôn ở Mỹ có thể phải làm ghi chú ly hôn trước"
+          "Công dân Việt Nam đã ly hôn ở nước ngoài phải làm ghi chú ly hôn tại Việt Nam trước khi đăng ký kết hôn mới",
+          "Góa: giấy chứng tử của vợ hoặc chồng trước có chứng thực, kèm Apostille"
         ]
       }
     ],
     "docs_note": "Giấy tiếng Anh cần dịch sang tiếng Việt và công chứng bản dịch tại Việt Nam. UBND xã có thể yêu cầu thêm chi tiết riêng, nên hãy hỏi xã nơi nộp hồ sơ trước khi làm.",
     "helps_title": "Manna giúp gì",
-    "helps_intro": "Chúng tôi làm bằng tiếng Việt, online cho khách trên toàn nước Mỹ.",
+    "helps_intro": "Chúng tôi làm bằng tiếng Việt hoặc tiếng Anh, online cho khách trên toàn nước Mỹ.",
     "helps": [
       "Lên danh sách giấy tờ cho trường hợp của bạn",
       "Điền Affidavit of Single Status và các mẫu đơn khác",
       "Hướng dẫn bạn xin giấy từ County Clerk hoặc Vital Records và xin Apostille của tiểu bang",
       "Kiểm tra cả bộ giấy trước khi bạn gửi về Việt Nam",
-      "Đặt lịch hẹn"
+      "Nhắc bạn các mốc thời gian và lịch hẹn cần đặt"
     ],
     "not_title": "Manna không làm",
     "not_items": [
@@ -855,7 +857,7 @@
       },
       {
         "title": "Xin Apostille",
-        "desc": "Nộp giấy tại Secretary of State của tiểu bang đã cấp hoặc công chứng giấy."
+        "desc": "Nộp giấy cho Secretary of State của tiểu bang nơi giấy được cấp hoặc được công chứng để xin Apostille."
       },
       {
         "title": "Dịch và công chứng",
@@ -883,11 +885,11 @@
       },
       {
         "q": "Tôi đã ly hôn thì cần gì?",
-        "a": "Cần bản án ly hôn có chứng thực, kèm Apostille và bản dịch tiếng Việt công chứng. Nếu bạn là công dân Việt Nam và ly hôn ở Mỹ, xã có thể yêu cầu ghi chú ly hôn trước."
+        "a": "Cần bản án ly hôn có chứng thực, kèm Apostille và bản dịch tiếng Việt công chứng. Công dân Việt Nam đã ly hôn ở nước ngoài phải làm ghi chú ly hôn tại Việt Nam trước khi đăng ký kết hôn mới."
       },
       {
         "q": "Còn cần Đại sứ quán Việt Nam không?",
-        "a": "Với giấy tờ công của Mỹ đã có Apostille thì không. Từ 11/9/2026 bạn không cần hợp pháp hóa lãnh sự cho các giấy này."
+        "a": "Với giấy tờ công của Mỹ đã có Apostille thì không. Từ 11/9/2026 bạn không cần hợp pháp hóa lãnh sự cho các giấy này. Riêng công dân Việt Nam (ví dụ người có thẻ xanh còn quốc tịch Việt Nam) có thể được yêu cầu Giấy xác nhận tình trạng hôn nhân do Đại sứ quán hoặc Lãnh sự quán Việt Nam cấp; hãy hỏi UBND xã trước."
       }
     ],
     "links_title": "Đọc thêm",

@@ -793,7 +793,7 @@
     }
   ],
   "single_status": {
-    "meta_title": "Single status paperwork for marriage in Vietnam",
+    "meta_title": "Single Status Certificate for Marriage in Vietnam",
     "meta_desc": "Manna helps people in the U.S. prepare single status papers for marriage in Vietnam: document list, affidavit and apostille. Online, in Vietnamese or English.",
     "h1": "Single status paperwork to marry in Vietnam",
     "intro": "Vietnamese speakers call it “công hàm độc thân”: the papers showing that you are not currently married. It is a set of documents, not one letter. You need it to register a marriage in Vietnam if you are a U.S. citizen (including Vietnamese-Americans) or a green card holder.",
@@ -805,25 +805,27 @@
         "title": "Vietnamese-American U.S. citizens",
         "items": [
           "No Marriage Record from the County Clerk or Vital Records, with apostille (required)",
-          "Notarized Affidavit of Single Status with apostille, if the commune asks",
+          "Notarized Affidavit of Single Status with apostille (often included, ask the commune first)",
           "Copy of your U.S. passport",
           "Mental health certificate"
-        ]
+        ],
+        "note": "An affidavit signed at the U.S. Embassy in Vietnam cannot get an apostille, so Vietnamese-Americans should prepare the papers in the U.S."
       },
       {
         "title": "Green card holders",
         "items": [
-          "No Marriage Record from the County Clerk or Vital Records, with apostille",
-          "Notarized Affidavit of Single Status with apostille, if the commune asks",
+          "No Marriage Record from the County Clerk or Vital Records, with apostille (usually needed)",
+          "Notarized Affidavit of Single Status with apostille (often included, ask the commune first)",
           "Copies of your passport and green card",
           "Mental health certificate"
         ]
       },
       {
-        "title": "If you were divorced",
+        "title": "If you were divorced or widowed",
         "items": [
           "Certified divorce decree with apostille",
-          "Vietnamese citizens divorced in the U.S. may have to record the divorce in Vietnam first"
+          "Vietnamese citizens who divorced abroad must record the divorce in Vietnam before registering a new marriage",
+          "Widowed: certified death certificate of your former spouse, with apostille"
         ]
       }
     ],
@@ -835,7 +837,7 @@
       "Fill in the Affidavit of Single Status and other forms",
       "Show you how to request the County Clerk or Vital Records record and the state apostille",
       "Check the whole set before you send it to Vietnam",
-      "Book appointments"
+      "Remind you of deadlines and the appointments you need to book"
     ],
     "not_title": "What Manna does not do",
     "not_items": [
@@ -855,7 +857,7 @@
       },
       {
         "title": "Get the apostille",
-        "desc": "Submit to the Secretary of State of the state that issued or notarized the paper."
+        "desc": "Submit the paper to the Secretary of State of the state where it was issued or notarized to get the apostille."
       },
       {
         "title": "Translate and notarize",
@@ -883,11 +885,11 @@
       },
       {
         "q": "I am divorced. What do I need?",
-        "a": "A certified divorce decree with an apostille, plus a notarized Vietnamese translation. If you are a Vietnamese citizen who divorced in the U.S., the commune may ask you to record the divorce first."
+        "a": "A certified divorce decree with an apostille, plus a notarized Vietnamese translation. Vietnamese citizens who divorced abroad must record the divorce in Vietnam before registering a new marriage."
       },
       {
         "q": "Do I still need the Vietnamese Embassy?",
-        "a": "Not for U.S. public documents that carry an apostille. Since September 11, 2026 they no longer need consular legalization."
+        "a": "Not for U.S. public documents that carry an apostille. Since September 11, 2026 they no longer need consular legalization. Vietnamese citizens (for example green card holders who still hold Vietnamese nationality) may be asked for a marital status certificate issued by the Vietnamese Embassy or a Consulate, so ask the commune first."
       }
     ],
     "links_title": "Read more",

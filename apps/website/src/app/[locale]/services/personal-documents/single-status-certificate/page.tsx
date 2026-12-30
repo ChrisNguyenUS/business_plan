@@ -7,6 +7,8 @@ import { localeAlternates } from "@/lib/seo/alternates";
 import { serializeJsonLd } from "@/lib/seo/json-ld";
 import { SINGLE_STATUS_PATH as PATH, singleStatusJsonLd } from "@/lib/seo/single-status-json-ld";
 
+const OG_IMAGE = "/images/blog/cong-ham-doc-than.webp";
+
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   const { single_status: copy } = await getDictionary(locale as Locale);
@@ -14,6 +16,16 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     title: copy.meta_title,
     description: copy.meta_desc,
     alternates: localeAlternates(locale as Locale, PATH),
+    // A page-level openGraph replaces the layout's, so repeat type and siteName.
+    openGraph: {
+      type: "website",
+      siteName: "Manna One Solution",
+      url: `/${locale}${PATH}`,
+      title: copy.meta_title,
+      description: copy.meta_desc,
+      images: [OG_IMAGE],
+    },
+    twitter: { card: "summary_large_image", images: [OG_IMAGE] },
   };
 }
 
@@ -52,6 +64,7 @@ export default async function SingleStatusPage({ params }: { params: Promise<{ l
                     </li>
                   ))}
                 </ul>
+                {group.note && <p className="mt-3 text-sm text-muted-foreground leading-relaxed">{group.note}</p>}
               </div>
             ))}
           </div>

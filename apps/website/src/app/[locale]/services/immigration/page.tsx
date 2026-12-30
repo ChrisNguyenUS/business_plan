@@ -6,6 +6,7 @@ import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { localeAlternates } from "@/lib/seo/alternates";
 import { IMMIGRATION_PATH as PATH, immigrationJsonLd } from "@/lib/seo/immigration-json-ld";
 import { serializeJsonLd } from "@/lib/seo/json-ld";
+import { SINGLE_STATUS_PATH } from "@/lib/seo/single-status-json-ld";
 import { tagPath } from "@/lib/blog/tags";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
@@ -108,7 +109,7 @@ export default async function ImmigrationPage({ params }: { params: Promise<{ lo
 
         {/* Single status certificate */}
         <Link
-          href={`/${locale}/services/personal-documents/single-status-certificate`}
+          href={`/${locale}${SINGLE_STATUS_PATH}`}
           className="group mb-12 flex items-center justify-between gap-4 rounded-2xl border border-border bg-white p-6 transition-colors hover:border-primary"
         >
           <div>
