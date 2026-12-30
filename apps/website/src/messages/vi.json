@@ -616,6 +616,119 @@
   "footer_terms": "Điều khoản sử dụng",
   "immigration_cta_title": "Cần hỗ trợ chuẩn bị hồ sơ?",
   "immigration_cta_desc": "Đặt lịch hẹn miễn phí để trao đổi về giấy tờ của bạn.",
+  "immigration_meta_title": "Dịch vụ làm hồ sơ di trú bằng tiếng Việt",
+  "immigration_meta_desc": "Manna làm hồ sơ USCIS bằng tiếng Việt, online toàn nước Mỹ: N-400, thẻ xanh, bảo lãnh người thân, giấy phép làm việc. Chúng tôi không phải luật sư.",
+  "immigration_h1": "Làm hồ sơ di trú bằng tiếng Việt, online toàn nước Mỹ",
+  "immigration_intro": "Manna giúp bạn chuẩn bị và điền đơn USCIS, kiểm tra danh sách giấy tờ cần nộp, rồi in hồ sơ để gửi bưu điện hoặc hỗ trợ bạn nộp online. Chúng tôi không tư vấn pháp lý và không đại diện cho bạn trước USCIS.",
+  "immigration_forms_title": "Các đơn chúng tôi chuẩn bị",
+  "immigration_form_link": "Đọc bài về Form {form}",
+  "immigration_fees_note": "Lệ phí USCIS đóng riêng cho chính phủ và có thể thay đổi.",
+  "immigration_fees_link": "Xem các bài về lệ phí USCIS",
+  "immigration_steps_title": "Cách làm việc",
+  "immigration_steps": [
+    {
+      "title": "Trao đổi miễn phí",
+      "desc": "Bạn cho biết mình cần nộp đơn gì. Chúng tôi nói rõ phần nào Manna làm được."
+    },
+    {
+      "title": "Gửi giấy tờ",
+      "desc": "Bạn gửi giấy tờ theo danh sách của hồ sơ."
+    },
+    {
+      "title": "Manna soạn, bạn kiểm tra",
+      "desc": "Chúng tôi điền đơn theo thông tin bạn cung cấp. Bạn đọc lại và sửa chỗ chưa đúng."
+    },
+    {
+      "title": "Ký và nộp",
+      "desc": "Bạn ký đơn và tự nộp, hoặc Manna gửi bưu điện theo yêu cầu của bạn."
+    }
+  ],
+  "immigration_single_title": "Công hàm độc thân để về Việt Nam kết hôn",
+  "immigration_single_desc": "Giấy tờ cho người ở Mỹ chuẩn bị đăng ký kết hôn tại Việt Nam.",
+  "immigration_faq": [
+    {
+      "q": "Manna có phải là văn phòng luật không?",
+      "a": "Không. Manna One Solution không phải hãng luật và không tư vấn pháp lý. Chúng tôi chuẩn bị đơn theo thông tin và lựa chọn của bạn."
+    },
+    {
+      "q": "Manna nhận hồ sơ ở bang nào?",
+      "a": "Chúng tôi làm online cho khách trên toàn nước Mỹ. Một số bang yêu cầu người làm giấy tờ di trú không phải luật sư phải đăng ký với bang, nên chúng tôi xác nhận bang bạn đang sống trước khi nhận hồ sơ."
+    },
+    {
+      "q": "Hồ sơ nộp online hay gửi bưu điện?",
+      "a": "Tùy loại đơn. Một số đơn nộp được online, số còn lại phải gửi bưu điện. Chúng tôi cho bạn biết đơn của bạn thuộc loại nào."
+    },
+    {
+      "q": "Ai quyết định hồ sơ được chấp thuận?",
+      "a": "USCIS. Manna không quyết định và không thể hứa trước kết quả."
+    },
+    {
+      "q": "Nếu USCIS gửi thư yêu cầu bổ sung (RFE) thì sao?",
+      "a": "Chúng tôi có thể giúp bạn sắp xếp giấy tờ để trả lời. Với câu hỏi pháp lý, bạn nên gặp luật sư di trú có giấy phép hoặc người đại diện được Bộ Tư pháp Mỹ công nhận (DOJ-accredited representative)."
+    },
+    {
+      "q": "Chuẩn bị hồ sơ mất bao lâu?",
+      "a": "Tùy loại đơn và việc bạn có đủ giấy tờ hay chưa. Chúng tôi không hứa trước một thời hạn chung."
+    }
+  ],
+  "immigration_forms": [
+    {
+      "form": "N-400",
+      "title": "Xin nhập quốc tịch Mỹ",
+      "desc": "Đơn xin trở thành công dân Mỹ. Người có thẻ xanh đủ điều kiện tự đứng đơn.",
+      "blog_vi": "don-n-400-la-gi",
+      "blog_en": "what-is-form-n-400"
+    },
+    {
+      "form": "I-130",
+      "title": "Bảo lãnh người thân",
+      "desc": "Đơn mở hồ sơ bảo lãnh gia đình. Công dân Mỹ hoặc người có thẻ xanh nộp cho người thân.",
+      "blog_vi": "form-i-130-la-gi",
+      "blog_en": "what-is-form-i-130"
+    },
+    {
+      "form": "I-485",
+      "title": "Xin thẻ xanh khi đang ở Mỹ",
+      "desc": "Đơn chuyển sang thường trú nhân. Người đang ở Mỹ nộp khi đủ điều kiện và có visa.",
+      "blog_vi": "form-i-485-la-gi",
+      "blog_en": "what-is-form-i-485"
+    },
+    {
+      "form": "I-90",
+      "title": "Gia hạn hoặc làm lại thẻ xanh",
+      "desc": "Dùng khi thẻ xanh sắp hết hạn, bị mất hoặc hỏng. Thường trú nhân tự nộp.",
+      "blog_vi": "gia-han-the-xanh",
+      "blog_en": "renew-green-card-i-90"
+    },
+    {
+      "form": "I-751",
+      "title": "Xóa điều kiện thẻ xanh 2 năm",
+      "desc": "Đơn đổi thẻ xanh 2 năm diện kết hôn sang thẻ 10 năm. Thường hai vợ chồng cùng nộp.",
+      "blog_vi": "the-xanh-2-nam-len-10-nam",
+      "blog_en": "remove-conditions-green-card-i-751"
+    },
+    {
+      "form": "I-765",
+      "title": "Giấy phép làm việc (EAD)",
+      "desc": "Đơn xin thẻ đi làm. Dành cho người thuộc diện được phép xin, ví dụ đang chờ I-485.",
+      "blog_vi": "form-i-765-giay-phep-lam-viec",
+      "blog_en": "form-i-765-work-permit-ead"
+    },
+    {
+      "form": "I-131",
+      "title": "Giấy đi lại, tái nhập cảnh",
+      "desc": "Xin giấy phép tái nhập cảnh hoặc advance parole. Nộp trước khi rời Mỹ.",
+      "blog_vi": "mau-i-131-moi-giay-phep-tai-nhap-2026",
+      "blog_en": "new-form-i-131-reentry-permit-2026"
+    },
+    {
+      "form": "I-864",
+      "title": "Bảo lãnh tài chính",
+      "desc": "Cam kết tài chính cho người được bảo lãnh. Người bảo lãnh ký, có thể thêm người đồng bảo lãnh.",
+      "blog_vi": "form-i-864-bao-lanh-tai-chinh",
+      "blog_en": "form-i-864-affidavit-of-support-joint-sponsor"
+    }
+  ],
   "tax_badge": "Được IRS cấp EFIN",
   "insurance_badge": "Đại lý bảo hiểm có giấy phép",
   "tax_faqs": [

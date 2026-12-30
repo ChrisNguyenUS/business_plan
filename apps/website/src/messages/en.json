@@ -616,6 +616,119 @@
   "footer_terms": "Terms of Service",
   "immigration_cta_title": "Need help preparing your forms?",
   "immigration_cta_desc": "Book a free appointment to talk through your paperwork.",
+  "immigration_meta_title": "Immigration form preparation in Vietnamese",
+  "immigration_meta_desc": "Manna prepares USCIS forms in Vietnamese or English, online across the U.S.: N-400, green card, family petitions, work permits. We are not attorneys.",
+  "immigration_h1": "Immigration form preparation in Vietnamese, online nationwide",
+  "immigration_intro": "Manna helps you prepare and fill in USCIS forms, check the list of documents to include, then print the package for mailing or help you file online. We do not give legal advice and do not represent you before USCIS.",
+  "immigration_forms_title": "Forms we prepare",
+  "immigration_form_link": "Read about Form {form}",
+  "immigration_fees_note": "USCIS filing fees are paid to the government separately and can change.",
+  "immigration_fees_link": "See our articles on USCIS fees",
+  "immigration_steps_title": "How it works",
+  "immigration_steps": [
+    {
+      "title": "Free consultation",
+      "desc": "You tell us which form you need. We tell you what Manna can do."
+    },
+    {
+      "title": "Send your documents",
+      "desc": "You send the documents on the list for your case."
+    },
+    {
+      "title": "We prepare, you review",
+      "desc": "We fill in the forms with the information you give us. You read them and correct anything wrong."
+    },
+    {
+      "title": "Sign and file",
+      "desc": "You sign and file, or Manna mails the package on your instruction."
+    }
+  ],
+  "immigration_single_title": "Single status paperwork for marrying in Vietnam",
+  "immigration_single_desc": "Paperwork for people in the U.S. who plan to register a marriage in Vietnam.",
+  "immigration_faq": [
+    {
+      "q": "Is Manna a law firm?",
+      "a": "No. Manna One Solution is not a law firm and does not give legal advice. We prepare forms using your information and your choices."
+    },
+    {
+      "q": "Which states do you serve?",
+      "a": "We work online with clients across the U.S. Some states require non-attorney immigration document preparers to register with the state, so we confirm your state before taking your case."
+    },
+    {
+      "q": "Is the form filed online or by mail?",
+      "a": "It depends on the form. Some can be filed online and others must be mailed. We tell you which applies to yours."
+    },
+    {
+      "q": "Who decides my case?",
+      "a": "USCIS. Manna does not decide it and cannot promise a result."
+    },
+    {
+      "q": "What if USCIS sends a Request for Evidence (RFE)?",
+      "a": "We can help you organize the documents for your response. For legal questions, see a licensed immigration attorney or a DOJ-accredited representative."
+    },
+    {
+      "q": "How long does preparation take?",
+      "a": "It depends on the form and on whether you have all your documents. We do not promise a fixed timeline."
+    }
+  ],
+  "immigration_forms": [
+    {
+      "form": "N-400",
+      "title": "U.S. citizenship application",
+      "desc": "The application to become a U.S. citizen. Eligible green card holders file for themselves.",
+      "blog_vi": "don-n-400-la-gi",
+      "blog_en": "what-is-form-n-400"
+    },
+    {
+      "form": "I-130",
+      "title": "Petition for a relative",
+      "desc": "Opens a family-based case. A U.S. citizen or green card holder files it for a relative.",
+      "blog_vi": "form-i-130-la-gi",
+      "blog_en": "what-is-form-i-130"
+    },
+    {
+      "form": "I-485",
+      "title": "Green card from inside the U.S.",
+      "desc": "Applies for permanent residence. Filed by a person in the U.S. who is eligible and has a visa available.",
+      "blog_vi": "form-i-485-la-gi",
+      "blog_en": "what-is-form-i-485"
+    },
+    {
+      "form": "I-90",
+      "title": "Renew or replace a green card",
+      "desc": "For a green card that is expiring, lost or damaged. The permanent resident files it.",
+      "blog_vi": "gia-han-the-xanh",
+      "blog_en": "renew-green-card-i-90"
+    },
+    {
+      "form": "I-751",
+      "title": "Remove conditions on a 2-year card",
+      "desc": "Turns a 2-year marriage-based card into a 10-year card. Couples usually file together.",
+      "blog_vi": "the-xanh-2-nam-len-10-nam",
+      "blog_en": "remove-conditions-green-card-i-751"
+    },
+    {
+      "form": "I-765",
+      "title": "Work permit (EAD)",
+      "desc": "Applies for a work permit card. For people in an eligible category, such as a pending I-485.",
+      "blog_vi": "form-i-765-giay-phep-lam-viec",
+      "blog_en": "form-i-765-work-permit-ead"
+    },
+    {
+      "form": "I-131",
+      "title": "Travel and reentry documents",
+      "desc": "For a reentry permit or advance parole. File before you leave the U.S.",
+      "blog_vi": "mau-i-131-moi-giay-phep-tai-nhap-2026",
+      "blog_en": "new-form-i-131-reentry-permit-2026"
+    },
+    {
+      "form": "I-864",
+      "title": "Affidavit of support",
+      "desc": "A financial promise for the relative being sponsored. The sponsor signs, sometimes with a joint sponsor.",
+      "blog_vi": "form-i-864-bao-lanh-tai-chinh",
+      "blog_en": "form-i-864-affidavit-of-support-joint-sponsor"
+    }
+  ],
   "tax_badge": "EFIN Licensed",
   "insurance_badge": "Licensed Insurance Agent",
   "tax_faqs": [
