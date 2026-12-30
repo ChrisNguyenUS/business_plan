@@ -19,8 +19,10 @@ export function buildLlmsTxt(): string {
 
 ## Services
 
-- [Immigration document preparation](${en("/services/immigration")}): USCIS forms such as the N-400 citizenship application and green card forms, prepared online in Vietnamese or English.
+- [Immigration document preparation](${en("/services/immigration")}): USCIS forms such as the N-400 citizenship application and green card forms, prepared online with help in Vietnamese or English.
 - [EB-3 Other Workers green card](${en("/services/immigration/eb3")}): free eligibility check for the EB-3 unskilled-worker path, for applicants in Vietnam or already in the U.S.; legal filings are handled by licensed U.S. immigration attorneys.
+- [Single status paperwork for marriage in Vietnam](${en("/services/personal-documents/single-status-certificate")}): help listing and preparing the U.S. papers (No Marriage Record, affidavit, state apostille) that a commune in Vietnam asks for before registering a marriage.
+- [Personal documents](${en("/services/personal-documents")}): help with everyday U.S. paperwork such as Social Security, driver license and school forms.
 - [Tax & business](${en("/services/tax")}): tax preparation, extension filing, LLC setup and business registration.
 - [AI & automation](${en("/services/ai")}): workflow automation and AI tools for small businesses.
 - [Insurance & finance](${en("/services/insurance")}): health insurance, life insurance, annuities and retirement planning for Texas residents.
@@ -36,6 +38,8 @@ export function buildLlmsTxt(): string {
 - [Trang chủ](${vi("")})
 - [Dịch vụ di trú](${vi("/services/immigration")})
 - [Định cư Mỹ diện EB-3](${vi("/services/immigration/eb3")})
+- [Làm công hàm độc thân để về Việt Nam kết hôn](${vi("/services/personal-documents/single-status-certificate")})
+- [Giấy tờ & thủ tục cá nhân](${vi("/services/personal-documents")})
 - [Thuế & doanh nghiệp](${vi("/services/tax")})
 - [Bài viết: quốc tịch, di trú, thuế](${vi("/blog")})
 - [N400 Ready: luyện thi quốc tịch Mỹ miễn phí](${vi("/n400ready")})
