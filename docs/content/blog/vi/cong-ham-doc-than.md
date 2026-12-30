@@ -19,7 +19,7 @@ checked_on: 2026-10-21
 > - **Một bên nộp hồ sơ là đủ**, không cần giấy ủy quyền. Có thể nộp online. Thời hạn giải quyết **5 ngày làm việc** (tối đa 10 ngày nếu phải xác minh).
 > - **Cả hai người phải có mặt** khi nhận Giấy chứng nhận kết hôn.
 
-Cần người giúp lên danh sách giấy tờ, điền mẫu và đặt lịch bằng tiếng Việt? [Dịch vụ Giấy tờ & thủ tục cá nhân](/vi/services/personal-documents) của Manna One Solution làm online cho khách khắp nước Mỹ.
+Cần người giúp lên danh sách giấy tờ, điền mẫu và đặt lịch bằng tiếng Việt? [Dịch vụ làm công hàm độc thân](/vi/services/personal-documents/single-status-certificate) của Manna One Solution làm online cho khách khắp nước Mỹ.
 
 ## Công hàm độc thân là gì?
 
@@ -130,7 +130,7 @@ Theo cẩm nang của Sở Tư pháp Hưng Yên (áp dụng Nghị định 123/2
 - **Tuổi kết hôn.** Nam từ **đủ 20 tuổi**, nữ từ **đủ 18 tuổi** (Luật Hôn nhân và Gia đình 2014).
 - **Hôn nhân giả.** Luật cấm kết hôn giả tạo. UBND xã có thể phỏng vấn để xác nhận hai người tự nguyện và giao tiếp được với nhau.
 
-Cần người giúp lên danh sách giấy tờ và điền mẫu bằng tiếng Việt? Xem [dịch vụ Giấy tờ & thủ tục cá nhân](/vi/services/personal-documents) của Manna One Solution.
+Cần người giúp lên danh sách giấy tờ và điền mẫu bằng tiếng Việt? Xem [dịch vụ làm công hàm độc thân](/vi/services/personal-documents/single-status-certificate) của Manna One Solution.
 
 ## Sau khi kết hôn: bảo lãnh vợ/chồng sang Mỹ
 
