@@ -12,9 +12,11 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const { locale } = await params;
   const dictionary = await getDictionary(locale as Locale);
   return {
-    title: locale === "vi"
-      ? "Manna One Solution — Một Nơi, Mọi Giải Pháp"
-      : "Manna One Solution — One Stop, All Solutions",
+    title: {
+      absolute: locale === "vi"
+        ? "Manna One Solution (Manna): hồ sơ di trú, thuế, bảo hiểm"
+        : "Manna One Solution (Manna): immigration forms, taxes, insurance",
+    },
     description: dictionary.hero_desc,
     alternates: localeAlternates(locale as Locale, ""),
   };

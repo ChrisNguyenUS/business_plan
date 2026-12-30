@@ -7,7 +7,7 @@ const organization = {
   "@type": ["Organization", "LocalBusiness"],
   "@id": ORGANIZATION_ID,
   name: "Manna One Solution",
-  alternateName: "MannaOS",
+  alternateName: ["Manna", "Manna One", "MannaOS"],
   url: SITE_URL,
   logo: `${SITE_URL}/images/logo.png`,
   telephone: "+13468524454",

@@ -23,6 +23,7 @@ describe("site-wide JSON-LD", () => {
     expect(node("Organization")).toMatchObject({
       "@id": ORG_ID,
       name: "Manna One Solution",
+      alternateName: ["Manna", "Manna One", "MannaOS"],
       url: "https://www.mannaos.com",
       areaServed: { "@type": "Country", name: "United States" },
     });
