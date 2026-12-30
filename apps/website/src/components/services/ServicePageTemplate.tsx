@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { CheckCircle, Calendar } from "lucide-react";
+import { ArrowRight, CheckCircle, Calendar } from "lucide-react";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import type { Dictionary } from "@/lib/i18n/get-dictionary";
 import type { Locale } from "@/lib/i18n/config";
@@ -17,12 +17,14 @@ interface ServicePageTemplateProps {
   badgeText?: string;
   /** Scope/compliance note shown under the description. */
   note?: string;
+  /** Link card to a service that has its own page. */
+  featured?: { href: string; title: string; desc: string; cta: string };
   dictionary: Dictionary;
   locale: Locale;
 }
 
 export default function ServicePageTemplate({
-  title, desc, services, pricing, pricingNote, faqs, ctaText, ctaLink, badgeText, note, dictionary, locale,
+  title, desc, services, pricing, pricingNote, faqs, ctaText, ctaLink, badgeText, note, featured, dictionary, locale,
 }: ServicePageTemplateProps) {
   return (
     <div className="py-16 lg:py-24">
@@ -43,6 +45,22 @@ export default function ServicePageTemplate({
             </div>
           )}
         </div>
+
+        {featured && (
+          <Link
+            href={featured.href}
+            className="group mb-12 flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-2xl border border-primary bg-teal-light/60 p-6 transition-colors hover:bg-teal-light"
+          >
+            <div>
+              <h2 className="text-xl font-bold text-charcoal mb-1">{featured.title}</h2>
+              <p className="text-sm text-muted-foreground">{featured.desc}</p>
+            </div>
+            <span className="inline-flex items-center gap-1 text-primary font-semibold text-sm shrink-0">
+              {featured.cta}
+              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+            </span>
+          </Link>
+        )}
 
         {/* Services List */}
         {services && services.length > 0 && (

@@ -7,6 +7,7 @@ import { tagPagePaths } from "@/lib/blog/tag-seo";
 import { BLOG_TAGS } from "@/lib/blog/tags";
 import type { BlogListRow } from "@/lib/blog/types";
 import { SITE_URL } from "@/lib/seo/site";
+import { SINGLE_STATUS_PATH } from "@/lib/seo/single-status-json-ld";
 import { ALL_STATE_SLUGS } from "@/lib/n400/public/state-slugs";
 import { listPublishedMonths } from "@/lib/visa-bulletin/public";
 import { sitemapArchiveMonths } from "@/lib/visa-bulletin/seo";
@@ -115,6 +116,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...urls("/services/immigration", 0.9, "monthly"),
     ...urls("/services/immigration/eb3", 0.8, "monthly"),
     ...urls("/services/personal-documents", 0.9, "monthly"),
+    ...urls(SINGLE_STATUS_PATH, 0.8, "monthly"),
     ...urls("/services/tax", 0.9, "monthly"),
     ...urls("/services/business", 0.9, "monthly"),
     ...urls("/services/ai", 0.9, "monthly"),

@@ -49,6 +49,19 @@ describe("sitemap.xml", () => {
     });
   });
 
+  it("lists the single status paperwork page in both languages", async () => {
+    const path = "/services/personal-documents/single-status-certificate";
+    const entries = await sitemap();
+    for (const locale of ["en", "vi"]) {
+      const entry = entries.find((e) => e.url === `https://www.mannaos.com/${locale}${path}`);
+      expect(entry?.alternates?.languages).toEqual({
+        en: `https://www.mannaos.com/en${path}`,
+        vi: `https://www.mannaos.com/vi${path}`,
+        "x-default": `https://www.mannaos.com/en${path}`,
+      });
+    }
+  });
+
   it("does not stamp the build time as every page's last modification", async () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date("2026-01-01T00:00:00Z"));

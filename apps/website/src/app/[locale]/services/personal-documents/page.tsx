@@ -2,6 +2,7 @@ import type { Locale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { localeAlternates } from "@/lib/seo/alternates";
 import ServicePageTemplate from "@/components/services/ServicePageTemplate";
+import { SINGLE_STATUS_PATH } from "@/lib/seo/single-status-json-ld";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -25,6 +26,12 @@ export default async function PersonalDocumentsPage({ params }: { params: Promis
       note={d.personal_note}
       services={d.personal_offerings}
       faqs={d.personal_faqs}
+      featured={{
+        href: `/${locale}${SINGLE_STATUS_PATH}`,
+        title: d.single_status.card_title,
+        desc: d.single_status.card_desc,
+        cta: d.single_status.card_cta,
+      }}
       ctaText={d.services_cta}
       dictionary={d}
       locale={locale as Locale}

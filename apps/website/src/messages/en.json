@@ -791,5 +791,115 @@
       "q": "What is a monthly retainer?",
       "a": "A monthly retainer gives you ongoing access to our AI and automation team. We maintain your systems, add new features, and provide priority support."
     }
-  ]
+  ],
+  "single_status": {
+    "meta_title": "Single status paperwork for marriage in Vietnam",
+    "meta_desc": "Manna helps people in the U.S. prepare single status papers for marriage in Vietnam: document list, affidavit and apostille. Online, in Vietnamese or English.",
+    "h1": "Single status paperwork to marry in Vietnam",
+    "intro": "Vietnamese speakers call it “công hàm độc thân”: the papers showing that you are not currently married. It is a set of documents, not one letter. You need it to register a marriage in Vietnam if you are a U.S. citizen (including Vietnamese-Americans) or a green card holder.",
+    "callout_title": "Since September 11, 2026: an apostille is enough, no consular legalization",
+    "callout_text": "U.S. public documents need only a state apostille, with no trip through the Vietnamese Embassy or a Consulate.",
+    "docs_title": "Documents usually needed",
+    "doc_groups": [
+      {
+        "title": "Vietnamese-American U.S. citizens",
+        "items": [
+          "No Marriage Record from the County Clerk or Vital Records, with apostille (required)",
+          "Notarized Affidavit of Single Status with apostille, if the commune asks",
+          "Copy of your U.S. passport",
+          "Mental health certificate"
+        ]
+      },
+      {
+        "title": "Green card holders",
+        "items": [
+          "No Marriage Record from the County Clerk or Vital Records, with apostille",
+          "Notarized Affidavit of Single Status with apostille, if the commune asks",
+          "Copies of your passport and green card",
+          "Mental health certificate"
+        ]
+      },
+      {
+        "title": "If you were divorced",
+        "items": [
+          "Certified divorce decree with apostille",
+          "Vietnamese citizens divorced in the U.S. may have to record the divorce in Vietnam first"
+        ]
+      }
+    ],
+    "docs_note": "English documents are translated into Vietnamese, with a notarized translation, in Vietnam. The commune People’s Committee (UBND xã) can ask for specifics, so check with the office where you will file before you start.",
+    "helps_title": "How Manna helps",
+    "helps_intro": "We work in Vietnamese or English, online with clients across the U.S.",
+    "helps": [
+      "List the papers your case needs",
+      "Fill in the Affidavit of Single Status and other forms",
+      "Show you how to request the County Clerk or Vital Records record and the state apostille",
+      "Check the whole set before you send it to Vietnam",
+      "Book appointments"
+    ],
+    "not_title": "What Manna does not do",
+    "not_items": [
+      "No legal advice; Manna is not a law firm",
+      "We do not issue the papers; the County Clerk, Secretary of State and the Vietnamese commune do",
+      "We do not guarantee the commune’s decision"
+    ],
+    "steps_title": "Steps",
+    "steps": [
+      {
+        "title": "Ask the commune and make the list",
+        "desc": "Confirm which papers the filing office wants."
+      },
+      {
+        "title": "Get your U.S. papers",
+        "desc": "Request the No Marriage Record; sign the affidavit before a notary if needed."
+      },
+      {
+        "title": "Get the apostille",
+        "desc": "Submit to the Secretary of State of the state that issued or notarized the paper."
+      },
+      {
+        "title": "Translate and notarize",
+        "desc": "Send the papers to Vietnam, translate them into Vietnamese and notarize the translation."
+      },
+      {
+        "title": "File and collect",
+        "desc": "One partner can file at the commune People’s Committee, also online. Both must appear to receive the marriage certificate."
+      }
+    ],
+    "time_title": "Timing",
+    "time_text": "The commune takes 5 working days once your file is complete, up to 10 if it needs verification. County Clerk, Vital Records and Secretary of State times vary, so ask each office before you book a flight.",
+    "faq": [
+      {
+        "q": "How long is the paper valid?",
+        "a": "If it states no validity period, the single status paper and the mental health certificate are valid for 6 months from issue."
+      },
+      {
+        "q": "Do both of us need to be in Vietnam?",
+        "a": "One partner can file alone, and online filing is possible. Both of you must appear to receive the marriage certificate."
+      },
+      {
+        "q": "Can a green card holder use this?",
+        "a": "Yes. Green card holders request the No Marriage Record in the U.S., add the apostille and include the green card. A Vietnamese citizen may also be asked for a Vietnamese marital status certificate, so ask the commune first."
+      },
+      {
+        "q": "I am divorced. What do I need?",
+        "a": "A certified divorce decree with an apostille, plus a notarized Vietnamese translation. If you are a Vietnamese citizen who divorced in the U.S., the commune may ask you to record the divorce first."
+      },
+      {
+        "q": "Do I still need the Vietnamese Embassy?",
+        "a": "Not for U.S. public documents that carry an apostille. Since September 11, 2026 they no longer need consular legalization."
+      }
+    ],
+    "links_title": "Read more",
+    "guide_link": "Full guide: single status certificate",
+    "guide_slug": "single-status-certificate-marry-in-vietnam",
+    "spouse_link": "After the wedding: sponsoring your spouse",
+    "spouse_slug": "sponsor-spouse-green-card",
+    "cta_title": "Want help preparing the papers?",
+    "cta_desc": "Tell us which state you live in and whether you have been married before.",
+    "cta": "Contact Manna",
+    "card_title": "Single status paperwork for marrying in Vietnam",
+    "card_desc": "Document list, affidavit, apostille and the filing steps in Vietnam.",
+    "card_cta": "View service"
+  }
 }

@@ -791,5 +791,115 @@
       "q": "Gói dịch vụ hàng tháng (retainer) là gì?",
       "a": "Gói hàng tháng cho bạn dùng đội ngũ AI và tự động hóa của chúng tôi lâu dài: bảo trì hệ thống, thêm tính năng mới và được hỗ trợ ưu tiên."
     }
-  ]
+  ],
+  "single_status": {
+    "meta_title": "Dịch vụ làm công hàm độc thân ở Mỹ để về Việt Nam kết hôn",
+    "meta_desc": "Manna giúp người ở Mỹ chuẩn bị công hàm độc thân để về Việt Nam kết hôn: danh sách giấy tờ, Affidavit, Apostille. Làm online bằng tiếng Việt.",
+    "h1": "Làm công hàm độc thân ở Mỹ để về Việt Nam kết hôn",
+    "intro": "“Công hàm độc thân” là cách người Việt ở Mỹ gọi bộ giấy tờ chứng minh bạn hiện không có vợ hoặc chồng. Đây là một bộ giấy, không phải một lá thư. Bạn cần bộ này khi về Việt Nam đăng ký kết hôn, nếu bạn là công dân Mỹ (kể cả Việt kiều) hoặc người có thẻ xanh.",
+    "callout_title": "Từ 11/9/2026: chỉ cần Apostille, không còn hợp pháp hóa lãnh sự",
+    "callout_text": "Giấy tờ công của Mỹ chỉ cần Apostille của tiểu bang, không phải gửi Đại sứ quán hay Lãnh sự quán Việt Nam.",
+    "docs_title": "Giấy tờ thường cần",
+    "doc_groups": [
+      {
+        "title": "Việt kiều quốc tịch Mỹ",
+        "items": [
+          "Giấy No Marriage Record của County Clerk hoặc Vital Records, có Apostille (bắt buộc)",
+          "Affidavit of Single Status đã công chứng, có Apostille, nếu xã yêu cầu",
+          "Bản sao hộ chiếu Mỹ",
+          "Giấy khám sức khỏe tâm thần"
+        ]
+      },
+      {
+        "title": "Người có thẻ xanh",
+        "items": [
+          "Giấy No Marriage Record của County Clerk hoặc Vital Records, có Apostille",
+          "Affidavit of Single Status đã công chứng, có Apostille, nếu xã yêu cầu",
+          "Bản sao hộ chiếu và thẻ xanh",
+          "Giấy khám sức khỏe tâm thần"
+        ]
+      },
+      {
+        "title": "Người từng ly hôn",
+        "items": [
+          "Bản án ly hôn (divorce decree) có chứng thực, kèm Apostille",
+          "Công dân Việt Nam ly hôn ở Mỹ có thể phải làm ghi chú ly hôn trước"
+        ]
+      }
+    ],
+    "docs_note": "Giấy tiếng Anh cần dịch sang tiếng Việt và công chứng bản dịch tại Việt Nam. UBND xã có thể yêu cầu thêm chi tiết riêng, nên hãy hỏi xã nơi nộp hồ sơ trước khi làm.",
+    "helps_title": "Manna giúp gì",
+    "helps_intro": "Chúng tôi làm bằng tiếng Việt, online cho khách trên toàn nước Mỹ.",
+    "helps": [
+      "Lên danh sách giấy tờ cho trường hợp của bạn",
+      "Điền Affidavit of Single Status và các mẫu đơn khác",
+      "Hướng dẫn bạn xin giấy từ County Clerk hoặc Vital Records và xin Apostille của tiểu bang",
+      "Kiểm tra cả bộ giấy trước khi bạn gửi về Việt Nam",
+      "Đặt lịch hẹn"
+    ],
+    "not_title": "Manna không làm",
+    "not_items": [
+      "Không tư vấn pháp lý; Manna không phải hãng luật",
+      "Không cấp giấy tờ; County Clerk, Secretary of State và UBND xã ở Việt Nam là nơi cấp",
+      "Không bảo đảm quyết định của UBND xã"
+    ],
+    "steps_title": "Các bước",
+    "steps": [
+      {
+        "title": "Hỏi xã và lên danh sách",
+        "desc": "Xác nhận UBND xã nơi nộp cần giấy gì."
+      },
+      {
+        "title": "Xin giấy tại Mỹ",
+        "desc": "Xin giấy No Marriage Record; ký Affidavit trước công chứng viên nếu cần."
+      },
+      {
+        "title": "Xin Apostille",
+        "desc": "Nộp giấy tại Secretary of State của tiểu bang đã cấp hoặc công chứng giấy."
+      },
+      {
+        "title": "Dịch và công chứng",
+        "desc": "Gửi giấy về Việt Nam, dịch sang tiếng Việt và công chứng bản dịch."
+      },
+      {
+        "title": "Nộp hồ sơ và nhận giấy",
+        "desc": "Một bên nộp tại UBND xã là đủ, có thể nộp online. Cả hai phải có mặt khi nhận Giấy chứng nhận kết hôn."
+      }
+    ],
+    "time_title": "Thời gian",
+    "time_text": "UBND xã giải quyết trong 5 ngày làm việc khi hồ sơ đầy đủ, tối đa 10 ngày nếu phải xác minh. Thời gian ở County Clerk, Vital Records và Secretary of State tùy từng nơi, nên hãy hỏi trước khi đặt vé.",
+    "faq": [
+      {
+        "q": "Giấy độc thân có giá trị bao lâu?",
+        "a": "Nếu giấy không ghi thời hạn, giấy chứng minh độc thân và giấy khám sức khỏe tâm thần có giá trị 6 tháng kể từ ngày cấp."
+      },
+      {
+        "q": "Cả hai người có cần ở Việt Nam không?",
+        "a": "Một bên nộp hồ sơ là đủ và có thể nộp online. Khi nhận Giấy chứng nhận kết hôn, cả hai phải có mặt."
+      },
+      {
+        "q": "Người có thẻ xanh có làm được không?",
+        "a": "Được. Người có thẻ xanh xin giấy No Marriage Record tại Mỹ, có Apostille, và kèm thẻ xanh. Công dân Việt Nam có thể được xã hỏi thêm giấy xác nhận tình trạng hôn nhân của Việt Nam, nên hãy hỏi xã trước."
+      },
+      {
+        "q": "Tôi đã ly hôn thì cần gì?",
+        "a": "Cần bản án ly hôn có chứng thực, kèm Apostille và bản dịch tiếng Việt công chứng. Nếu bạn là công dân Việt Nam và ly hôn ở Mỹ, xã có thể yêu cầu ghi chú ly hôn trước."
+      },
+      {
+        "q": "Còn cần Đại sứ quán Việt Nam không?",
+        "a": "Với giấy tờ công của Mỹ đã có Apostille thì không. Từ 11/9/2026 bạn không cần hợp pháp hóa lãnh sự cho các giấy này."
+      }
+    ],
+    "links_title": "Đọc thêm",
+    "guide_link": "Hướng dẫn đầy đủ: công hàm độc thân",
+    "guide_slug": "cong-ham-doc-than",
+    "spouse_link": "Sau khi kết hôn: bảo lãnh vợ chồng sang Mỹ",
+    "spouse_slug": "bao-lanh-vo-chong-sang-my",
+    "cta_title": "Cần người giúp chuẩn bị giấy tờ?",
+    "cta_desc": "Cho chúng tôi biết bạn đang ở tiểu bang nào và đã từng kết hôn chưa.",
+    "cta": "Liên hệ Manna",
+    "card_title": "Công hàm độc thân để về Việt Nam kết hôn",
+    "card_desc": "Danh sách giấy tờ, Affidavit, Apostille và các bước nộp hồ sơ ở Việt Nam.",
+    "card_cta": "Xem dịch vụ"
+  }
 }
