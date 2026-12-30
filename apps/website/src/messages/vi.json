@@ -107,7 +107,7 @@
   "insurance_pricing_note": "Dựa trên hoa hồng — tư vấn miễn phí, không thu phí trước.",
   "insurance_cta": "Đặt lịch hẹn miễn phí",
   "immigration_title": "Dịch Vụ Di Trú",
-  "immigration_desc": "Hỗ trợ soạn và điền hồ sơ di trú bằng tiếng Việt — N-400, thẻ xanh, giấy phép đi lại. Chúng tôi giúp bạn chuẩn bị giấy tờ đầy đủ, đúng mẫu USCIS. Chúng tôi không phải luật sư và không tư vấn pháp lý.",
+  "immigration_desc": "Manna giúp bạn chuẩn bị và điền đơn USCIS, kiểm tra danh sách giấy tờ cần nộp, rồi in hồ sơ để gửi bưu điện hoặc hỗ trợ bạn nộp online. Chúng tôi không tư vấn pháp lý và không đại diện cho bạn trước USCIS.",
   "immigration_scope_note": "Chúng tôi chuẩn bị hồ sơ USCIS online cho khách trên toàn nước Mỹ. Manna One Solution không phải hãng luật và không tư vấn pháp lý. Một số bang yêu cầu người làm giấy tờ di trú không phải luật sư phải đăng ký với bang, nên chúng tôi sẽ xác nhận bang bạn đang sống trước khi nhận hồ sơ.",
   "immigration_s1": "Đơn Xin Quốc Tịch N-400",
   "immigration_s2": "Đơn Xin Thẻ Xanh",
@@ -617,9 +617,8 @@
   "immigration_cta_title": "Cần hỗ trợ chuẩn bị hồ sơ?",
   "immigration_cta_desc": "Đặt lịch hẹn miễn phí để trao đổi về giấy tờ của bạn.",
   "immigration_meta_title": "Dịch vụ làm hồ sơ di trú bằng tiếng Việt",
-  "immigration_meta_desc": "Manna làm hồ sơ USCIS bằng tiếng Việt, online toàn nước Mỹ: N-400, thẻ xanh, bảo lãnh người thân, giấy phép làm việc. Chúng tôi không phải luật sư.",
+  "immigration_meta_desc": "Manna hỗ trợ bằng tiếng Việt khi làm hồ sơ USCIS, online toàn nước Mỹ: N-400, thẻ xanh, bảo lãnh người thân, giấy phép làm việc. Chúng tôi không phải luật sư.",
   "immigration_h1": "Làm hồ sơ di trú bằng tiếng Việt, online toàn nước Mỹ",
-  "immigration_intro": "Manna giúp bạn chuẩn bị và điền đơn USCIS, kiểm tra danh sách giấy tờ cần nộp, rồi in hồ sơ để gửi bưu điện hoặc hỗ trợ bạn nộp online. Chúng tôi không tư vấn pháp lý và không đại diện cho bạn trước USCIS.",
   "immigration_forms_title": "Các đơn chúng tôi chuẩn bị",
   "immigration_form_link": "Đọc bài về Form {form}",
   "immigration_fees_note": "Lệ phí USCIS đóng riêng cho chính phủ và có thể thay đổi.",
@@ -689,7 +688,7 @@
     {
       "form": "I-485",
       "title": "Xin thẻ xanh khi đang ở Mỹ",
-      "desc": "Đơn chuyển sang thường trú nhân. Người đang ở Mỹ nộp khi đủ điều kiện và có visa.",
+      "desc": "Đơn chuyển sang thường trú nhân. Người đang ở Mỹ nộp khi đủ điều kiện và đã có số visa (ngày ưu tiên đã tới).",
       "blog_vi": "form-i-485-la-gi",
       "blog_en": "what-is-form-i-485"
     },

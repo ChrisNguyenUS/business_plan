@@ -107,7 +107,7 @@
   "insurance_pricing_note": "Commission-based — free consultation, no upfront cost to you.",
   "insurance_cta": "Book a Free Appointment",
   "immigration_title": "Immigration Services",
-  "immigration_desc": "Bilingual immigration form preparation — N-400, green card, travel documents. We help you get your paperwork complete and on the right USCIS forms. We are not attorneys and do not give legal advice.",
+  "immigration_desc": "Manna helps you prepare and fill in USCIS forms, check the list of documents to include, then print the package for mailing or help you file online. We do not give legal advice and do not represent you before USCIS.",
   "immigration_scope_note": "We prepare USCIS forms online for clients across the U.S. Manna One Solution is not a law firm and does not give legal advice. Some states require non-attorney immigration document preparers to register with the state, so we confirm your state before taking your case.",
   "immigration_s1": "N-400 Citizenship Application",
   "immigration_s2": "Green Card Applications",
@@ -617,9 +617,8 @@
   "immigration_cta_title": "Need help preparing your forms?",
   "immigration_cta_desc": "Book a free appointment to talk through your paperwork.",
   "immigration_meta_title": "Immigration form preparation in Vietnamese",
-  "immigration_meta_desc": "Manna prepares USCIS forms in Vietnamese or English, online across the U.S.: N-400, green card, family petitions, work permits. We are not attorneys.",
+  "immigration_meta_desc": "Manna prepares USCIS forms with help in Vietnamese, online across the U.S.: N-400, green card, family petitions, work permits. We are not attorneys.",
   "immigration_h1": "Immigration form preparation in Vietnamese, online nationwide",
-  "immigration_intro": "Manna helps you prepare and fill in USCIS forms, check the list of documents to include, then print the package for mailing or help you file online. We do not give legal advice and do not represent you before USCIS.",
   "immigration_forms_title": "Forms we prepare",
   "immigration_form_link": "Read about Form {form}",
   "immigration_fees_note": "USCIS filing fees are paid to the government separately and can change.",
@@ -689,7 +688,7 @@
     {
       "form": "I-485",
       "title": "Green card from inside the U.S.",
-      "desc": "Applies for permanent residence. Filed by a person in the U.S. who is eligible and has a visa available.",
+      "desc": "Applies for permanent residence. Filed by a person in the U.S. who is eligible and has a visa number available (the priority date is current).",
       "blog_vi": "form-i-485-la-gi",
       "blog_en": "what-is-form-i-485"
     },

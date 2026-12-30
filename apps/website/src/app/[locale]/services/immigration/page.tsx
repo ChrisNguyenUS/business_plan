@@ -4,11 +4,9 @@ import { Button } from "@/components/ui/button";
 import type { Locale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { localeAlternates } from "@/lib/seo/alternates";
-import { ORGANIZATION_ID, serializeJsonLd } from "@/lib/seo/json-ld";
-import { SITE_URL } from "@/lib/seo/site";
+import { IMMIGRATION_PATH as PATH, immigrationJsonLd } from "@/lib/seo/immigration-json-ld";
+import { serializeJsonLd } from "@/lib/seo/json-ld";
 import { tagPath } from "@/lib/blog/tags";
-
-const PATH = "/services/immigration";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -24,27 +22,7 @@ export default async function ImmigrationPage({ params }: { params: Promise<{ lo
   const { locale } = await params;
   const d = await getDictionary(locale as Locale);
   const immigrationOfferings = d.immigration_offerings ?? [];
-  const jsonLd = [
-    {
-      "@context": "https://schema.org",
-      "@type": "Service",
-      name: d.immigration_meta_title,
-      description: d.immigration_meta_desc,
-      serviceType: "Immigration form preparation",
-      provider: { "@type": "Organization", "@id": ORGANIZATION_ID, name: "Manna One Solution", url: SITE_URL },
-      areaServed: { "@type": "Country", name: "United States" },
-      url: `${SITE_URL}/${locale}${PATH}`,
-    },
-    {
-      "@context": "https://schema.org",
-      "@type": "FAQPage",
-      mainEntity: d.immigration_faq.map((f) => ({
-        "@type": "Question",
-        name: f.q,
-        acceptedAnswer: { "@type": "Answer", text: f.a },
-      })),
-    },
-  ];
+  const jsonLd = immigrationJsonLd(d, locale as Locale);
 
   return (
     <div className="py-16 lg:py-24">
@@ -56,7 +34,7 @@ export default async function ImmigrationPage({ params }: { params: Promise<{ lo
             {d.immigration_h1}
           </h1>
           <p className="text-muted-foreground text-lg leading-relaxed max-w-2xl">
-            {d.immigration_intro}
+            {d.immigration_desc}
           </p>
           <p className="mt-4 max-w-2xl rounded-xl border border-border bg-muted/40 px-4 py-3 text-sm text-muted-foreground leading-relaxed">
             {d.immigration_scope_note}
