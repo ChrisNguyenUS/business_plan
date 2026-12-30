@@ -2258,7 +2258,7 @@ select p.proname, has_function_privilege('anon', p.oid, 'execute') as anon,
 
 Expected: the first returns no rows. In the second `anon` is false everywhere, and `signed_in` is true only for `crm_push_remove`, `crm_push_save`, `crm_push_test`.
 
-- [ ] **Step 5: Deploy `crm-push-send`** (`--no-verify-jwt`, owner's OK). A `POST` without the header must return 401.
+- [x] **Step 5: Deploy `crm-push-send`** (`--no-verify-jwt`, owner's OK). A `POST` without the header must return 401. Done 2026-12-30: 401 with no, a wrong and an empty secret, 405 on GET.
 
 - [x] **Step 5b: Prove the library on the hosted runtime, before the merge.** Done 2026-12-29 with the real `webpush.ts` and made-up devices, three calls: Google `410` in 41–65 ms, Apple `400 BadWebPushToken` in 18–107 ms (both accept the format and refuse only the fake device), whole call under 0.6 s. Left: the owner deletes `crm-push-probe` in Supabase → Edge Functions.
 
