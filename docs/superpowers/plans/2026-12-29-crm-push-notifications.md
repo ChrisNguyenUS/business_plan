@@ -2262,11 +2262,11 @@ Expected: the first returns no rows. In the second `anon` is false everywhere, a
 
 - [x] **Step 5b: Prove the library on the hosted runtime, before the merge.** Done 2026-12-29 with the real `webpush.ts` and made-up devices, three calls: Google `410` in 41–65 ms, Apple `400 BadWebPushToken` in 18–107 ms (both accept the format and refuse only the fake device), whole call under 0.6 s. Left: the owner deletes `crm-push-probe` in Supabase → Edge Functions.
 
-- [ ] **Step 6: Merge and push** (owner's OK). Vercel builds with the public key, and the bell appears **for every sale**: tell them to wait, and do steps 6–8 in one sitting.
+- [x] **Step 6: Merge and push** (owner's OK). Vercel builds with the public key, and the bell appears **for every sale**: tell them to wait, and do steps 6–8 in one sitting.
 
-- [ ] **Step 7: First real push, before the schedule exists.** Owner installs the CRM on their phone, taps **Bật thông báo**, then **Gửi thử**. Owner runs `SELECT public.crm_push_tick();` once in the SQL editor. The phone shows "Thông báo đã hoạt động". This tick can also queue real events for that phone; that is expected.
+- [x] **Step 7: First real push, before the schedule exists.** (2026-12-30: reached the owner's iPhone on the first attempt.) Owner installs the CRM on their phone, taps **Bật thông báo**, then **Gửi thử**. Owner runs `SELECT public.crm_push_tick();` once in the SQL editor. The phone shows "Thông báo đã hoạt động". This tick can also queue real events for that phone; that is expected.
 
-- [ ] **Step 8: Owner runs 059.** Two minutes later, read-only:
+- [x] **Step 8: Owner runs 059.** (2026-12-30: `succeeded` every minute, 20–40 ms.) Two minutes later, read-only:
 
 ```sql
 select status, return_message, start_time from cron.job_run_details
