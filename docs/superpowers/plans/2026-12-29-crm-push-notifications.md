@@ -2229,9 +2229,9 @@ git commit -m "feat(crm): schedule push notifications (059) and explain them"
 
 ### Task 6: Go live (controller + owner; each step waits for the one before)
 
-- [ ] **Step 1: Whole-branch review**, then fix what it finds.
+- [x] **Step 1: Whole-branch review**, then fix what it finds.
 
-- [ ] **Step 2: Owner makes the VAPID keys** in their own terminal, never through an agent:
+- [x] **Step 2: Owner makes the VAPID keys** in their own terminal, never through an agent:
 
 ```bash
 npx web-push generate-vapid-keys
@@ -2239,13 +2239,13 @@ npx web-push generate-vapid-keys
 
 Supabase → Edge Functions → Secrets: `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`. Vercel → project `crm` → Environment Variables: `NEXT_PUBLIC_VAPID_PUBLIC_KEY` = the public key. Nobody pastes the private key into a chat or a file.
 
-- [ ] **Step 3: Owner runs 058** in the SQL editor:
+- [x] **Step 3: Owner runs 058** in the SQL editor:
 
 ```bash
 LC_ALL=en_US.UTF-8 pbcopy < apps/internal_app/supabase/migrations/058_crm_push_notifications.sql
 ```
 
-- [ ] **Step 4: Check the structure on prod** (read-only `execute_sql`):
+- [x] **Step 4: Check the structure on prod** (read-only `execute_sql`; matched on 2026-12-30):
 
 ```sql
 select grantee, table_name, privilege_type from information_schema.role_table_grants
