@@ -165,7 +165,10 @@ export function FollowUpBlock({ prospectId, task, team, closed, startEditing = f
               </label>
             )}
             {choice === 'custom' && (
-              <input type="datetime-local" aria-label={`${vi.log.customAt} (${vi.timezone[tz]})`} value={customLocal} onChange={(e) => setCustomLocal(e.target.value)} className={field} />
+              <label className="flex flex-col gap-1 text-sm text-neutral-700">
+                <span>{vi.log.customAt} <span className="text-xs text-neutral-500">({vi.timezone[tz]})</span></span>
+                <input type="datetime-local" value={customLocal} onChange={(e) => setCustomLocal(e.target.value)} className={field} />
+              </label>
             )}
             <input value={nextAction} onChange={(e) => setNextAction(e.target.value)} maxLength={200} placeholder={`${vi.log.nextAction} — ${vi.log.nextActionHint}`} aria-label={vi.log.nextAction} className={field} />
             {error && <p className="text-sm text-red-600">{error}</p>}
