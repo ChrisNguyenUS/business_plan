@@ -37,8 +37,8 @@ describe("single status page copy", () => {
       }
     });
 
-    it(`${locale} has 5 FAQ entries`, () => {
-      expect(copy.faq).toHaveLength(5);
+    it(`${locale} has 8 FAQ entries`, () => {
+      expect(copy.faq).toHaveLength(8);
     });
 
     it(`${locale} links to blog posts that exist`, () => {

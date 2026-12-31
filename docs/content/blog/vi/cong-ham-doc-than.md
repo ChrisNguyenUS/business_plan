@@ -1,15 +1,15 @@
 ---
 slug_vi: cong-ham-doc-than
-title_vi: Công hàm độc thân 2026: giấy tờ để về Việt Nam kết hôn
+title_vi: Công hàm độc thân ở Mỹ 2026: thủ tục mới, chỉ cần Apostille
 excerpt_vi: Công hàm độc thân cho công dân Mỹ và người có thẻ xanh về Việt Nam kết hôn. Từ 11/9/2026 chỉ cần Apostille, không phải gửi Đại sứ quán Việt Nam hợp pháp hóa.
 category: immigration
-checked_on: 2026-10-21
+checked_on: 2026-12-30
 ---
 
-> **Thay đổi quan trọng từ 11/9/2026**
-> Nhiều hướng dẫn trên mạng vẫn bảo gửi hồ sơ tới Đại sứ quán hoặc Lãnh sự quán Việt Nam tại Mỹ để hợp pháp hóa. Từ **11/9/2026**, Việt Nam áp dụng Công ước Apostille. Giấy tờ công của Mỹ chỉ cần **Apostille** của tiểu bang, và cơ quan Việt Nam **không được** đòi hợp pháp hóa thêm (Điều 25 Nghị định 293/2026/NĐ-CP). Hồ sơ cũng nộp tại **UBND xã/phường**, không còn phòng tư pháp quận/huyện.
+**Công hàm độc thân** là cách người Việt ở Mỹ gọi bộ giấy tờ chứng minh mình hiện không có vợ hoặc chồng, tiếng Anh thường gọi là **Affidavit of Single Status** hoặc **Certificate of No Marriage Record**, dùng để về Việt Nam đăng ký kết hôn. Luật Việt Nam gọi đó là "giấy tờ chứng minh tình trạng hôn nhân". Bạn cần bộ giấy này nếu bạn là **công dân Mỹ** (gốc Việt hay không) hoặc **người có thẻ xanh** và muốn kết hôn tại Việt Nam.
 
-**Công hàm độc thân** là cách người Việt ở Mỹ gọi bộ giấy tờ chứng minh mình hiện không có vợ hoặc chồng, để về Việt Nam đăng ký kết hôn với người trong nước. Luật Việt Nam gọi đó là "giấy tờ chứng minh tình trạng hôn nhân". Bạn cần bộ giấy này nếu bạn là **công dân Mỹ** (gốc Việt hay không) hoặc **người có thẻ xanh** và muốn kết hôn tại Việt Nam.
+> **Thay đổi quan trọng từ 11/9/2026**
+> Nhiều hướng dẫn cũ vẫn bảo gửi hồ sơ tới Đại sứ quán hoặc Lãnh sự quán Việt Nam tại Mỹ để hợp pháp hóa. Bước đó đã chấm dứt từ **11/9/2026**, khi Việt Nam áp dụng Công ước Apostille. Giấy tờ công của Mỹ chỉ cần **Apostille** của tiểu bang, và cơ quan Việt Nam **không được** đòi hợp pháp hóa thêm (Điều 25 Nghị định 293/2026/NĐ-CP). Hồ sơ cũng nộp tại **UBND xã/phường**, không còn phòng tư pháp quận/huyện.
 
 > **Tóm tắt nhanh**
 > - Nước Mỹ không cấp một tờ "công hàm độc thân" duy nhất. Bạn dùng **giấy của County Clerk/Vital Records** xác nhận không có hồ sơ kết hôn, và/hoặc **bản tuyên thệ độc thân (Affidavit of Single Status)** công chứng ở Mỹ, rồi xin **Apostille**.
@@ -27,13 +27,79 @@ Theo khoản 1 Điều 38 Luật Hộ tịch 2014, **người nước ngoài và
 
 Điều 30 Nghị định 123/2015/NĐ-CP cho phép điều này: nếu nước ngoài không cấp xác nhận tình trạng hôn nhân, người đó nộp giấy do cơ quan có thẩm quyền của nước mình xác nhận họ đủ điều kiện kết hôn theo luật nước đó.
 
-## Bạn thuộc nhóm nào?
+## Công hàm độc thân tiếng Anh là gì?
+
+Không có một tên tiếng Anh duy nhất, vì đây là một bộ giấy. Hai tên hay gặp:
+
+- **Affidavit of Single Status** (Tuyên thệ độc thân): bản bạn tự khai, có tuyên thệ và ký trước công chứng viên.
+- **Certificate of No Marriage Record** (còn gọi *No Record Found* hoặc *Single Status Letter*): giấy của County Clerk/Vital Records xác nhận không tìm thấy hồ sơ kết hôn.
+
+Khi hỏi cơ quan ở Mỹ, hãy dùng đúng tên tiếng Anh. Họ thường không hiểu chữ "công hàm".
+
+## Làm công hàm độc thân ở Mỹ cần gì?
+
+Danh sách thường gặp, tùy hoàn cảnh và xã nơi nộp:
+
+1. Giấy No Marriage Record của County Clerk/Vital Records, có Apostille.
+2. Affidavit of Single Status đã công chứng, có Apostille (nếu xã yêu cầu).
+3. Bản sao hộ chiếu Mỹ, hoặc hộ chiếu và thẻ xanh.
+4. Giấy khám sức khỏe tâm thần.
+5. Bản án ly hôn hoặc giấy chứng tử, có Apostille (nếu từng kết hôn).
+
+Cách làm khác nhau theo nhóm của bạn:
 
 | Bạn là | Làm giấy độc thân ở đâu | Lưu ý |
 |---|---|---|
 | **Công dân Mỹ gốc Việt** | **Tại Mỹ**: giấy No Marriage Record của County Clerk/Vital Records + Apostille | **Bắt buộc** có giấy No Marriage Record. Bản tuyên thệ ký ở Đại sứ quán Mỹ tại Việt Nam không thay được giấy này |
 | **Người có thẻ xanh** | **Tại Mỹ**: County Clerk/Vital Records + Apostille | Đại sứ quán Mỹ hướng dẫn thủ tục cho công dân Mỹ. Bạn cần giấy tờ cho phép cư trú do Mỹ cấp (thẻ xanh) |
 | **Công dân Mỹ không gốc Việt** | Tại Mỹ, hoặc ký bản tuyên thệ tại Đại sứ quán/Tổng Lãnh sự quán Mỹ ở Việt Nam | Mọi giấy tiếng Anh phải dịch sang tiếng Việt và công chứng bản dịch |
+
+## Làm công hàm độc thân ở đâu?
+
+| Việc cần làm | Nơi làm |
+|---|---|
+| Xin giấy No Marriage Record | County Clerk hoặc Vital Records, tại Mỹ |
+| Ký Affidavit of Single Status | Trước Notary Public ở Mỹ. Công dân Mỹ không gốc Việt đang ở Việt Nam có thể ký tại Đại sứ quán hoặc Tổng Lãnh sự quán Mỹ |
+| Xin Apostille | Secretary of State của tiểu bang đã cấp hoặc công chứng giấy |
+| Dịch và công chứng bản dịch | Văn phòng công chứng ở Việt Nam |
+| Nộp hồ sơ kết hôn | UBND cấp xã nơi người Việt cư trú |
+
+Công dân Việt Nam ở Mỹ (ví dụ người có thẻ xanh) có thể được xã hỏi thêm **Giấy xác nhận tình trạng hôn nhân** do Đại sứ quán hoặc Lãnh sự quán Việt Nam cấp ([thông tin cho người Việt ở nước ngoài](https://vietnamembassy-usa.org/page/information-overseas-vietnamese)). Hỏi UBND xã trước. Manna One Solution không cấp giấy, nhưng giúp bạn chuẩn bị online: xem [dịch vụ làm công hàm độc thân](/vi/services/personal-documents/single-status-certificate).
+
+## Làm công hàm độc thân ở Mỹ bao nhiêu tiền?
+
+Không có một giá chung. Bạn trả riêng cho từng cơ quan. Lệ phí nhà nước dưới đây kiểm tra ngày 30/12/2026, trừ dòng Đại sứ quán Mỹ (kiểm tra ngày 21/10/2026):
+
+| Khoản | Lệ phí | Nguồn |
+|---|---|---|
+| Giấy No Marriage Record | Tùy quận. Ví dụ: Fort Bend (Texas) $21 cho tra cứu và xác nhận; Orange County (California) $19 | [Fort Bend](https://www.fortbendcountytx.gov/sites/default/files/document-central/document-central/county-clerk-documents/vitals/Vital-Statistics-Fee-April-2025.pdf), [Orange County](https://www.ocrecorder.com/sites/ocrecorder/files/2026-09/2026.09.01%20Fee%20Schedule.pdf) |
+| Apostille Texas | $15 mỗi giấy | [Texas SOS](https://www.sos.texas.gov/notary-and-apostille/request-an-apostille) |
+| Apostille California | $20 mỗi giấy; nộp trực tiếp cộng $6 cho mỗi chữ ký viên chức khác nhau | [California SOS](https://www.sos.ca.gov/notary/request-apostille) |
+| Affidavit ký tại Đại sứ quán Mỹ ở Việt Nam | $50 mỗi con dấu | [Đại sứ quán Mỹ](https://vn.usembassy.gov/services/notarials/) |
+| Công chứng ở Mỹ, dịch và công chứng ở Việt Nam | Do nơi cung cấp dịch vụ thu | Hỏi trước khi làm |
+| Đăng ký kết hôn ở Việt Nam | Theo từng tỉnh | UBND xã nơi nộp |
+
+Các khoản trên chưa gồm phí gửi thư và phí dịch vụ nếu bạn nhờ người chuẩn bị giúp.
+
+## Làm công hàm độc thân ở Mỹ mất bao lâu?
+
+Cộng thời gian của từng chặng:
+
+- **County Clerk/Vital Records:** mỗi nơi một khác, hãy hỏi trước.
+- **Apostille Texas:** nộp trực tiếp ở Austin được trả trong ngày (tối đa 10 giấy); nộp qua drop box đến 72 giờ. Trang của Texas SOS không ghi thời gian cho hồ sơ gửi thư.
+- **Apostille California:** trực tiếp ở Sacramento hoặc Los Angeles được làm trong ngày. Hồ sơ gửi thư: ngày 30/12/2026, văn phòng đang xử lý hồ sơ nhận ngày 16/12/2026 ([thời gian xử lý](https://www.sos.ca.gov/notary/processing-times/)).
+- **Gửi giấy về Việt Nam và dịch công chứng:** tùy dịch vụ bạn chọn.
+- **UBND xã:** 5 ngày làm việc, tối đa 10 ngày nếu phải xác minh.
+
+## Mẫu xác nhận độc thân mới nhất năm 2026 ở đâu?
+
+Ở Mỹ không có một mẫu chung của chính phủ cho bản tuyên thệ độc thân. Chọn mẫu theo trường hợp của bạn (kiểm tra ngày 30/12/2026):
+
+- **Công dân Mỹ, kể cả Việt kiều, ký tại Mỹ:** Đại sứ quán Việt Nam đăng mẫu song ngữ [Affidavit of Single Status / Tuyên thệ độc thân](https://vietnamembassy-usa.org/sites/default/files/files/affidavit.pdf). Ký trước Notary Public, rồi xin Apostille. Trang hướng dẫn cũ của Đại sứ quán còn ghi bước hợp pháp hóa; bước đó không còn áp dụng.
+- **Công dân Mỹ không gốc Việt, ký tại Việt Nam:** dùng mẫu "Affidavit of Single Status for marriage in Vietnam" của Đại sứ quán Mỹ (Cách 2 bên dưới).
+- **Công dân Việt Nam xin xác nhận tại cơ quan đại diện Việt Nam:** dùng Tờ khai cấp xác nhận tình trạng hôn nhân trên trang [biểu mẫu lãnh sự](https://vietnamembassy-usa.org/vi/basic-page/bieu-mau-khai-cac-thu-tuc-lanh-su).
+
+Hỏi UBND xã xem họ nhận mẫu nào trước khi ký.
 
 ## Hướng dẫn cũ và quy định hiện hành khác nhau thế nào?
 
@@ -113,7 +179,7 @@ Theo cẩm nang của Sở Tư pháp Hưng Yên (áp dụng Nghị định 123/2
 
 **Không nộp thừa:** Cẩm nang của Sở Tư pháp ghi người tiếp nhận "không được yêu cầu người đăng ký hộ tịch nộp thêm giấy tờ mà pháp luật hộ tịch không quy định phải nộp". Lý lịch cá nhân hay giấy "không cản trở hôn nhân" không có trong danh sách trên.
 
-## Nộp ở đâu, mất bao lâu, ai phải có mặt?
+## Nộp hồ sơ kết hôn ở Việt Nam: thời hạn và ai phải có mặt
 
 - **Nơi nộp:** **UBND cấp xã nơi người Việt cư trú** (Điều 4 Nghị định 120/2025/NĐ-CP). Trang của Đại sứ quán Mỹ vẫn ghi "District People's Committee"; thông tin đó đã cũ sau ngày 1/7/2025.
 - **Cách nộp:** Trực tiếp tại Trung tâm Phục vụ hành chính công, qua bưu chính, hoặc online tại [Cổng Dịch vụ công quốc gia](https://dichvucong.gov.vn). **Bên nam hoặc bên nữ có thể nộp mà không cần văn bản ủy quyền của bên kia.** Nếu nộp online, khi đến nhận kết quả bạn nộp bản giấy chứng minh độc thân và giấy khám sức khỏe.
@@ -140,9 +206,21 @@ Giữ bản gốc Giấy chứng nhận kết hôn, ảnh cưới, tin nhắn v�
 
 ## Câu hỏi thường gặp
 
-### Công hàm độc thân làm ở Mỹ mất bao lâu?
+### Công hàm độc thân trong tiếng Anh là gì?
 
-Phụ thuộc vào tốc độ của County Clerk và Secretary of State ở tiểu bang bạn. Bỏ bước gửi Đại sứ quán Việt Nam giúp rút ngắn đáng kể so với trước. Hãy hỏi thời gian xử lý của từng nơi trước khi đặt vé về Việt Nam.
+Thường là Affidavit of Single Status (bản tuyên thệ độc thân) hoặc Certificate of No Marriage Record (giấy không có hồ sơ kết hôn).
+
+### Làm công hàm độc thân ở Mỹ bao nhiêu tiền?
+
+Lệ phí nhà nước gồm giấy của County Clerk (ví dụ $19 đến $21 ở hai quận nêu trên) và Apostille (Texas $15, California $20 mỗi giấy). Công chứng, dịch và gửi thư tính riêng.
+
+### Làm công hàm độc thân ở Mỹ mất bao lâu?
+
+Phụ thuộc vào County Clerk và Secretary of State ở tiểu bang bạn. Không còn phải gửi Đại sứ quán Việt Nam như trước. Hãy hỏi thời gian xử lý của từng nơi trước khi đặt vé về Việt Nam.
+
+### Làm công hàm độc thân ở đâu?
+
+Xin giấy và Apostille tại tiểu bang ở Mỹ, rồi nộp hồ sơ kết hôn tại UBND cấp xã ở Việt Nam.
 
 ### Từ 11/9/2026 tôi còn phải gửi hồ sơ tới Đại sứ quán Việt Nam ở Washington hay Lãnh sự quán ở San Francisco, Houston không?
 

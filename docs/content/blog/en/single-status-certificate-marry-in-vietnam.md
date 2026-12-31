@@ -1,16 +1,16 @@
 ---
 slug_vi: cong-ham-doc-than
 slug_en: single-status-certificate-marry-in-vietnam
-title_en: Single Status Certificate to Marry in Vietnam (2026)
+title_en: Single Status Certificate for Vietnam Marriage (2026)
 excerpt_en: Marrying in Vietnam as a U.S. citizen or green card holder: how to prove single status. Since Sept. 11, 2026 U.S. documents need only an apostille.
 category: immigration
-checked_on: 2026-10-21
+checked_on: 2026-12-30
 ---
 
-> **What changed on September 11, 2026**
-> Many guides still tell you to send your papers to the Vietnamese Embassy or a Vietnamese Consulate in the U.S. for legalization. Since **September 11, 2026**, Vietnam applies the Apostille Convention. U.S. public documents need only a state **apostille**, and Vietnamese offices may **not** ask for legalization on top of it (Article 25, Decree 293/2026/ND-CP). Marriage applications also go to the **commune-level People's Committee**, not the old district justice office.
+A **single status certificate** for a Vietnam marriage is the proof that you are not currently married. In the U.S. it is usually an **Affidavit of Single Status**, a **Certificate of No Marriage Record**, or both. You need it to get a **Vietnam marriage certificate** if you are a **U.S. citizen** (of Vietnamese origin or not) or a **green card holder**. Vietnamese-Americans call this paperwork **"công hàm độc thân"**; Vietnamese law calls it "proof of marital status".
 
-To register a marriage in Vietnam with a Vietnamese citizen, the partner from abroad must prove that they are not currently married. Vietnamese-Americans call this paperwork **"công hàm độc thân"**; Vietnamese law calls it "proof of marital status". You need it if you are a **U.S. citizen** (of Vietnamese origin or not) or a **green card holder** and plan to marry in Vietnam.
+> **What changed on September 11, 2026**
+> Many older guides still tell you to send your papers to the Vietnamese Embassy or a Vietnamese Consulate in the U.S. for legalization. That step ended on **September 11, 2026**, when Vietnam began applying the Apostille Convention. U.S. public documents need only a state **apostille**, and Vietnamese offices may **not** ask for legalization on top of it (Article 25, Decree 293/2026/ND-CP). Marriage applications also go to the **commune-level People's Committee**, not the old district justice office.
 
 > **Key takeaways**
 > - The U.S. has no single national "certificate of single status". You use a **no-marriage-record letter from a County Clerk or state Vital Records office**, and/or an **Affidavit of Single Status** notarized in the U.S., then get an **apostille**.
@@ -26,13 +26,68 @@ Under Article 38(1) of Vietnam's 2014 Law on Civil Status, **foreigners and Viet
 
 Article 30 of Decree 123/2015/ND-CP allows for this: if a country does not issue marital status certificates, the applicant submits a document from that country's competent authority confirming they meet the conditions to marry under its law.
 
-## Which group are you in?
+## What do you need for a single status certificate for Vietnam?
+
+The usual list, depending on your history and the office in Vietnam:
+
+1. A Certificate of No Marriage Record from the County Clerk or Vital Records, with an apostille.
+2. A notarized Affidavit of Single Status, with an apostille (if the office asks for it).
+3. A copy of your U.S. passport, or your passport and green card.
+4. A mental health certificate.
+5. A divorce decree or death certificate, with an apostille (if you were married before).
+
+The route depends on your group:
 
 | You are | Where to get the single-status proof | Notes |
 |---|---|---|
 | **U.S. citizen of Vietnamese origin** | **In the U.S.**: No Marriage Record letter from a County Clerk/Vital Records office + apostille | The No Marriage Record letter is **required**. An affidavit signed at the U.S. Embassy in Vietnam does not replace it |
 | **Green card holder** | **In the U.S.**: County Clerk/Vital Records + apostille | The U.S. Embassy's marriage guidance is written for U.S. citizens. You also need your U.S. residence document (green card) |
 | **U.S. citizen not of Vietnamese origin** | In the U.S., or sign the affidavit at the U.S. Embassy/Consulate in Vietnam | Every English document must be translated into Vietnamese, with a notarized or certified translation |
+
+## Where do you get it?
+
+| Task | Where |
+|---|---|
+| Certificate of No Marriage Record | County Clerk or Vital Records in the U.S. |
+| Sign the Affidavit of Single Status | Before a U.S. notary public. U.S. citizens not of Vietnamese origin who are in Vietnam can sign at the U.S. Embassy or Consulate |
+| Apostille | Secretary of State of the state that issued or notarized the paper |
+| Translation and notarization | A notary office in Vietnam |
+| Marriage application | Commune-level People's Committee where the Vietnamese partner lives |
+
+Vietnamese citizens living in the U.S. (for example green card holders) may also be asked for a marital status certificate issued by the Vietnamese Embassy or a Consulate ([embassy information](https://vietnamembassy-usa.org/page/information-overseas-vietnamese)). Ask the commune office first.
+
+## How much does it cost?
+
+There is no single price. You pay each office separately. Government fees below were checked on December 30, 2026, except the U.S. Embassy line (checked October 21, 2026).
+
+| Item | Fee | Source |
+|---|---|---|
+| Certificate of No Marriage Record | Varies by county. Examples: Fort Bend (Texas) $21 for search and verification; Orange County (California) $19 | [Fort Bend](https://www.fortbendcountytx.gov/sites/default/files/document-central/document-central/county-clerk-documents/vitals/Vital-Statistics-Fee-April-2025.pdf), [Orange County](https://www.ocrecorder.com/sites/ocrecorder/files/2026-09/2026.09.01%20Fee%20Schedule.pdf) |
+| Texas apostille | $15 per document | [Texas SOS](https://www.sos.texas.gov/notary-and-apostille/request-an-apostille) |
+| California apostille | $20 per document; in person, plus $6 for each different official's signature | [California SOS](https://www.sos.ca.gov/notary/request-apostille) |
+| Affidavit signed at the U.S. Embassy in Vietnam | $50 per seal | [U.S. Embassy](https://vn.usembassy.gov/services/notarials/) |
+| U.S. notary; translation and notarization in Vietnam | Set by the provider | Ask first |
+| Marriage registration in Vietnam | Set by each province | Commune office |
+
+Postage and any service fee for help preparing the papers are extra.
+
+## How long does it take?
+
+- **County Clerk/Vital Records:** varies by office, so ask.
+- **Texas apostille:** same day in person in Austin (10-document limit); up to 72 hours by drop box. The Texas SOS page gives no mail processing time.
+- **California apostille:** same day in person in Sacramento or Los Angeles. By mail: on December 30, 2026 the office was processing requests received December 16, 2026 ([processing times](https://www.sos.ca.gov/notary/processing-times/)).
+- **Sending papers to Vietnam and translating them:** depends on the services you choose.
+- **Commune office:** 5 working days, up to 10 if verification is needed.
+
+## Is there an official affidavit of single status form for Vietnam?
+
+The U.S. has no single government template for the affidavit. Pick the form for your case (checked December 30, 2026):
+
+- **U.S. citizens signing in the U.S.:** the Vietnamese Embassy publishes a bilingual [Affidavit of Single Status form](https://vietnamembassy-usa.org/sites/default/files/files/affidavit.pdf). Sign before a notary, then get the apostille. The Embassy's older marriage page still mentions legalization, which no longer applies.
+- **U.S. citizens not of Vietnamese origin signing in Vietnam:** use the U.S. Embassy's "Affidavit of Single Status for marriage in Vietnam" (Option 2 below).
+- **Vietnamese citizens asking a Vietnamese mission for a certificate:** use its application form on the [consular forms page](https://vietnamembassy-usa.org/vi/basic-page/bieu-mau-khai-cac-thu-tuc-lanh-su) (in Vietnamese).
+
+Ask the commune office which paper it accepts before you sign.
 
 ## Old guidance vs. current rules
 
@@ -112,7 +167,7 @@ Per the Hung Yen Department of Justice handbook (applying Decree 123/2015/ND-CP 
 
 **Don't over-file:** the handbook says the receiving officer "may not require" documents that civil status law does not list. A biographic information sheet or "statement of non-impediment" is not on the list above.
 
-## Where to file, how long it takes, and who must appear
+## Filing the marriage application: deadlines and who must appear
 
 - **Where:** the **commune-level People's Committee where the Vietnamese partner lives** (Article 4, Decree 120/2025/ND-CP). The U.S. Embassy page still says "District People's Committee"; that changed on July 1, 2025.
 - **How:** in person at the Public Administrative Service Center, by post, or online at the [National Public Service Portal](https://dichvucong.gov.vn). **Either partner can file without a power of attorney from the other.** If you file online, you hand in the single-status proof and medical certificate when you collect the result.
@@ -138,6 +193,14 @@ A marriage legally registered in Vietnam is generally valid in the U.S., and you
 Keep the original marriage certificate, wedding photos, messages and travel records. You will need them as evidence of a genuine marriage.
 
 ## Frequently asked questions
+
+### Is an affidavit of single status the same as a certificate of no marriage record?
+
+No. The affidavit is your own sworn statement. The certificate is a County Clerk or Vital Records search showing no marriage record. Some offices in Vietnam want both.
+
+### How much does a single status certificate for Vietnam cost?
+
+Government fees include the county letter (for example $19 to $21 in the two counties above) and the apostille (Texas $15, California $20 per document). Notary, translation and postage are separate.
 
 ### How long does the single-status paperwork take in the U.S.?
 
