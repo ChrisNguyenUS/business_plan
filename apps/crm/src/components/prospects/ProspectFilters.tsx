@@ -214,8 +214,10 @@ export function ProspectFilters({ team, q, onQ, onFiltersChange, onClear, anyAct
             <FilterSelect big id="s-source" label={vi.list.sourceFilter} icon={Megaphone} value={draft.source} onChange={(v) => setDraft({ ...draft, source: v })}>{sourceOptions}</FilterSelect>
             {isAdmin && <FilterSelect big id="s-service" label={vi.list.serviceFilter} icon={Briefcase} value={draft.service} onChange={(v) => setDraft({ ...draft, service: v })}>{serviceOptions}</FilterSelect>}
             <FilterSelect big id="s-owner" label={vi.list.owner} icon={UserRound} value={draft.owner} onChange={(v) => setDraft({ ...draft, owner: v })}>{ownerOptions}</FilterSelect>
-            <FilterSelect big id="s-phone" label={vi.list.phoneFilter} icon={Phone} value={draft.phone} onChange={(v) => setDraft({ ...draft, phone: v })}>{phoneOptions}</FilterSelect>
-            <FilterSelect big id="s-call" label={vi.list.callFilter} icon={PhoneCall} value={draft.call} onChange={(v) => setDraft({ ...draft, call: v })}>{callOptions}</FilterSelect>
+            <div className="grid grid-cols-2 gap-3">
+              <FilterSelect big id="s-phone" label={vi.list.phoneFilter} icon={Phone} value={draft.phone} onChange={(v) => setDraft({ ...draft, phone: v })}>{phoneOptions}</FilterSelect>
+              <FilterSelect big id="s-call" label={vi.list.callFilter} icon={PhoneCall} value={draft.call} onChange={(v) => setDraft({ ...draft, call: v })}>{callOptions}</FilterSelect>
+            </div>
             <div className="flex flex-col gap-2">
               <span className="flex items-center gap-1.5 text-sm font-medium text-neutral-800">
                 {vi.list.tempFilter}

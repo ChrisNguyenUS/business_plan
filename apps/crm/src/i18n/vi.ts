@@ -199,7 +199,7 @@ export const vi = {
     phoneFilter: 'Số điện thoại', phone: { yes: 'Có số', no: 'Chưa có số' },
     callFilter: 'Kết quả gọi điện', call: { reached: 'Đã gọi được', missed: 'Gọi chưa được', never: 'Chưa gọi' },
   },
-  calls: { summary: (total: number, reached: number) => (total === 0 ? 'Chưa gọi' : `Gọi ${total} lần · nghe máy ${reached}`) },
+  calls: { summary: (total: number, reached: number) => (total === 0 ? 'Chưa gọi' : `Gọi ${total} · nghe máy ${reached}`) },
   form: {
     newTitle: 'Thêm khách', editTitle: 'Sửa thông tin', save: 'Lưu', cancel: 'Hủy', saving: 'Đang lưu…',
     fullName: 'Họ và tên', phone: 'Số điện thoại', email: 'Email', facebookName: 'Tên Facebook', facebookUrl: 'Link Facebook',
