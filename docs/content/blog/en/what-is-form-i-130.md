@@ -62,7 +62,7 @@ Fees follow the [G-1055 Fee Schedule](https://www.uscis.gov/g-1055), 11/30/26 ed
 ## What happens after you file?
 
 1. **Receipt notice**: USCIS sends a receipt with a case number. The date USCIS receives the petition is the **priority date**, which matters in F1, F2A, F2B, F3 and F4.
-2. **USCIS reviews the petition.** For immediate relatives, the median was about **13 months** in fiscal year 2026 (figures compiled from USCIS data). Check current numbers on [USCIS Processing Times](https://egov.uscis.gov/processing-times/). USCIS may send a Request for Evidence (RFE).
+2. **USCIS reviews the petition.** Processing time varies by category and USCIS office. Check current numbers on [USCIS Processing Times](https://egov.uscis.gov/processing-times/). USCIS may send a Request for Evidence (RFE).
 3. **Approval.** If your relative is in Vietnam, the case goes to **NVC** and then the U.S. Consulate General in Ho Chi Minh City. If your relative is lawfully in the U.S. and eligible, they may file **Form I-485** (immediate relatives often file it together with Form I-130).
 4. **Preference categories** wait until the priority date is current under the [Visa Bulletin](https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin.html). In December 2026, F4 is processing cases filed before October 22, 2012.
 
@@ -85,7 +85,7 @@ Fees follow the [G-1055 Fee Schedule](https://www.uscis.gov/g-1055), 11/30/26 ed
 - [USCIS: G-1055 Fee Schedule](https://www.uscis.gov/g-1055) (11/30/26 edition; checked December 1, 2026)
 - [USCIS: Processing Times](https://egov.uscis.gov/processing-times/)
 - [U.S. Department of State: Visa Bulletin for December 2026](https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin.html) (checked December 1, 2026)
-- [Boundless: USCIS Processing Times](https://www.boundless.com/immigration-resources/uscis-processing-times) (fiscal year 2026 Form I-130 median compiled from USCIS data; checked December 1, 2026)
+- [USCIS: Check Case Processing Times](https://egov.uscis.gov/processing-times/) (Form I-130 times by office)
 
 ## Frequently asked questions
 
@@ -99,7 +99,7 @@ $625 online or $675 on paper under the USCIS fee schedule, 11/30/26 edition. Eac
 
 ### How long does Form I-130 take?
 
-For immediate relatives of U.S. citizens, a median of about 13 months in fiscal year 2026. Preference categories also wait for the priority date under the Visa Bulletin.
+It depends on the category and the USCIS office; check the current figure on USCIS Processing Times. Immediate relatives of U.S. citizens do not wait for a visa number. Preference categories also wait for the priority date under the Visa Bulletin.
 
 ### What is Form I-130A?
 

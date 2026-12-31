@@ -62,7 +62,7 @@ Lệ phí theo [bảng phí G-1055](https://www.uscis.gov/g-1055) bản 30/11/20
 ## Sau khi nộp I-130 thì sao?
 
 1. **Biên nhận (receipt notice)**: USCIS gửi giấy báo nhận, có mã hồ sơ. Ngày USCIS nhận đơn là **ngày ưu tiên** (priority date), quan trọng với các diện F1, F2A, F2B, F3, F4.
-2. **USCIS xét đơn.** Với thân nhân trực hệ, thời gian xét trung vị khoảng **13 tháng** trong năm tài chính 2026 (số liệu tổng hợp từ dữ liệu USCIS). Xem số mới nhất trên [Processing Times](https://egov.uscis.gov/processing-times/). USCIS có thể gửi yêu cầu bổ sung giấy tờ (RFE).
+2. **USCIS xét đơn.** Thời gian xét thay đổi theo diện và văn phòng USCIS. Xem số mới nhất trên [Processing Times](https://egov.uscis.gov/processing-times/). USCIS có thể gửi yêu cầu bổ sung giấy tờ (RFE).
 3. **Duyệt đơn.** Nếu người thân ở Việt Nam, hồ sơ sang **NVC** rồi Tổng Lãnh sự quán TP.HCM. Nếu người thân đang ở Mỹ hợp pháp và đủ điều kiện, họ có thể nộp **Form I-485** (thân nhân trực hệ thường nộp cùng lúc với I-130).
 4. **Diện ưu tiên** chờ ngày ưu tiên tới lượt theo [Visa Bulletin](https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin.html). Tháng 12/2026, F4 đang xét hồ sơ nộp trước 22/10/2012.
 
@@ -85,7 +85,7 @@ Lệ phí theo [bảng phí G-1055](https://www.uscis.gov/g-1055) bản 30/11/20
 - [USCIS: G-1055 Fee Schedule](https://www.uscis.gov/g-1055) (bản 30/11/2026; kiểm tra ngày 1/12/2026)
 - [USCIS: Processing Times](https://egov.uscis.gov/processing-times/)
 - [U.S. Department of State: Visa Bulletin tháng 12/2026](https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin.html) (kiểm tra ngày 1/12/2026)
-- [Boundless: USCIS Processing Times](https://www.boundless.com/immigration-resources/uscis-processing-times) (trung vị I-130 năm tài chính 2026 tổng hợp từ dữ liệu USCIS; kiểm tra ngày 1/12/2026)
+- [USCIS: Check Case Processing Times](https://egov.uscis.gov/processing-times/) (thời gian xét I-130 theo từng văn phòng)
 
 ## Câu hỏi thường gặp
 
@@ -99,7 +99,7 @@ $625 nếu nộp online, $675 nếu nộp giấy, theo bảng phí USCIS bản 3
 
 ### Form I-130 xét bao lâu?
 
-Với thân nhân trực hệ của công dân Mỹ, trung vị khoảng 13 tháng trong năm tài chính 2026. Các diện ưu tiên còn phải chờ ngày ưu tiên tới lượt theo Visa Bulletin.
+Tùy diện và văn phòng USCIS; xem số mới nhất trên trang Processing Times của USCIS. Thân nhân trực hệ của công dân Mỹ không phải chờ số visa. Các diện ưu tiên còn phải chờ ngày ưu tiên tới lượt theo Visa Bulletin.
 
 ### Form I-130A là gì?
 

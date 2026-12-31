@@ -36,7 +36,7 @@ The **Final Action Date** is a cutoff for the priority date (the day USCIS recei
 
 Measured against the December 2026 Visa Bulletin, the gap between today and the cutoff shows how long cases being processed have waited:
 
-- **IR2** (unmarried child under 21 of a citizen): no visa-number wait. USCIS took a median of about **13 months** to decide immediate-relative I-130s in fiscal year 2026, plus NVC and the interview.
+- **IR2** (unmarried child under 21 of a citizen): no visa-number wait. I-130 processing time varies by USCIS office; check the current figure on [USCIS Processing Times](https://egov.uscis.gov/processing-times/). NVC and the interview come after that.
 - **F2A** (child under 21 of a permanent resident): the cutoff is close to the present, so the time is mostly USCIS and NVC processing.
 - **F1**: cases being processed have waited nearly **6 years**.
 - **F2B**: more than **6 years**.
@@ -100,7 +100,7 @@ See also: [What Is Form I-130?](/en/blog/what-is-form-i-130), [Sponsor a Spouse]
 - [USCIS: I-864P](https://www.uscis.gov/i-864p) (effective March 1, 2026; checked December 1, 2026)
 - [U.S. Department of State: Visa Bulletin for December 2026](https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin.html) (checked December 1, 2026)
 - [U.S. Department of State: Fees for Visa Services](https://travel.state.gov/content/travel/en/us-visas/visa-information-resources/fees/fees-visa-services.html)
-- [Boundless: USCIS Processing Times](https://www.boundless.com/immigration-resources/uscis-processing-times) (fiscal year 2026 Form I-130 median compiled from USCIS data; checked December 1, 2026)
+- [USCIS: Check Case Processing Times](https://egov.uscis.gov/processing-times/) (Form I-130 times by office)
 - [Ogletree: State Department Pauses Immigrant Visa Interviews](https://ogletree.com/insights-resources/blog-posts/state-department-pauses-immigrant-visa-interviews-for-new-public-charge-guidance-training/) (checked December 1, 2026)
 
 ## Frequently asked questions
@@ -111,7 +111,7 @@ Yes, if the child is unmarried: under 21 in F2A, 21 or older in F2B. Permanent r
 
 ### How long does it take a U.S. citizen to sponsor a child under 21?
 
-An unmarried child under 21 has no visa-number wait. Most of the time is USCIS processing of Form I-130 (a median of about 13 months in fiscal year 2026), plus NVC and the interview in Ho Chi Minh City.
+An unmarried child under 21 has no visa-number wait. Most of the time is USCIS processing of Form I-130 (check the current figure on USCIS Processing Times), plus NVC and the interview in Ho Chi Minh City.
 
 ### How long does it take to sponsor a married son or daughter?
 

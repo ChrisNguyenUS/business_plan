@@ -36,7 +36,7 @@ Theo [USCIS](https://www.uscis.gov/green-card/green-card-eligibility/green-card-
 
 Tính đến Visa Bulletin tháng 12/2026, khoảng cách giữa hôm nay và mốc Final Action Date cho thấy hồ sơ đang được xét đã chờ bao lâu:
 
-- **IR2** (con dưới 21 của công dân): không chờ số visa. USCIS xét I-130 cho thân nhân trực hệ trung vị khoảng **13 tháng** trong năm tài chính 2026, cộng thời gian NVC và phỏng vấn.
+- **IR2** (con dưới 21 của công dân): không chờ số visa. Thời gian USCIS xét I-130 thay đổi theo từng văn phòng; xem số mới nhất trên trang [Processing Times của USCIS](https://egov.uscis.gov/processing-times/). Sau đó còn thời gian NVC và phỏng vấn.
 - **F2A** (con dưới 21 của thường trú nhân): mốc gần như theo kịp hiện tại, nên thời gian chủ yếu là USCIS và NVC xử lý.
 - **F1**: hồ sơ đang được xét đã chờ gần **6 năm**.
 - **F2B**: hơn **6 năm**.
@@ -100,7 +100,7 @@ Xem thêm: [Form I-130 là gì?](/vi/blog/form-i-130-la-gi), [Bảo lãnh vợ c
 - [USCIS: I-864P](https://www.uscis.gov/i-864p) (áp dụng từ 1/3/2026; kiểm tra ngày 1/12/2026)
 - [U.S. Department of State: Visa Bulletin tháng 12/2026](https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin.html) (kiểm tra ngày 1/12/2026)
 - [U.S. Department of State: Fees for Visa Services](https://travel.state.gov/content/travel/en/us-visas/visa-information-resources/fees/fees-visa-services.html)
-- [Boundless: USCIS Processing Times](https://www.boundless.com/immigration-resources/uscis-processing-times) (trung vị I-130 năm tài chính 2026 tổng hợp từ dữ liệu USCIS; kiểm tra ngày 1/12/2026)
+- [USCIS: Check Case Processing Times](https://egov.uscis.gov/processing-times/) (thời gian xét I-130 theo từng văn phòng)
 - [Ogletree: State Department Pauses Immigrant Visa Interviews](https://ogletree.com/insights-resources/blog-posts/state-department-pauses-immigrant-visa-interviews-for-new-public-charge-guidance-training/) (kiểm tra ngày 1/12/2026)
 
 ## Câu hỏi thường gặp
@@ -111,7 +111,7 @@ Xem thêm: [Form I-130 là gì?](/vi/blog/form-i-130-la-gi), [Bảo lãnh vợ c
 
 ### Công dân Mỹ bảo lãnh con dưới 21 tuổi mất bao lâu?
 
-Con độc thân dưới 21 tuổi không chờ số visa. Thời gian chủ yếu là USCIS xét I-130 (trung vị khoảng 13 tháng năm tài chính 2026), cộng NVC và lịch phỏng vấn ở TP.HCM.
+Con độc thân dưới 21 tuổi không chờ số visa. Thời gian chủ yếu là USCIS xét I-130 (xem số mới nhất trên trang Processing Times của USCIS), cộng NVC và lịch phỏng vấn ở TP.HCM.
 
 ### Bảo lãnh con đã có gia đình mất bao lâu?
 
