@@ -1,13 +1,14 @@
 // apps/crm/src/components/prospects/detail/CustomerContactCard.tsx
 'use client'
 
-import { useState } from 'react'
+import { useContext, useState } from 'react'
 import { Copy, ExternalLink, Link2, Mail, Phone, UserRound } from 'lucide-react'
 import Link from 'next/link'
 import { checkDuplicates } from '@/actions/prospects'
 import { telHref } from '@/lib/crm/phone'
 import type { Prospect } from '@/lib/crm/types'
 import { TextInput } from '../FormControls'
+import { LogOpenContext } from '../log-open'
 import { copyText, EditRow, FormError, InfoRow, InlineEditActions, QuickAction, SectionCard, useSectionEdit } from './InlineEdit'
 import { vi } from '@/i18n/vi'
 
@@ -27,6 +28,7 @@ function shortUrl(u: string) {
 export function CustomerContactCard({ prospect: p, readOnly }: { prospect: Prospect; readOnly: boolean }) {
   const s = useSectionEdit(p.id, 'contact', () => fromProspect(p), toForm)
   const [dupes, setDupes] = useState<{ id: string; full_name: string }[]>([])
+  const openLog = useContext(LogOpenContext)
   const d = s.draft
   const fe = s.fieldErrors
 
@@ -98,7 +100,7 @@ export function CustomerContactCard({ prospect: p, readOnly }: { prospect: Prosp
           label={vi.form.phone}
           value={p.phone}
           actions={p.phone && <>
-            <QuickAction label={vi.inline.call} icon={Phone} href={telHref(p.phone)} />
+            <QuickAction label={vi.inline.call} icon={Phone} href={telHref(p.phone)} onClick={openLog} />
             <QuickAction label={vi.inline.copy} icon={Copy} onClick={() => copyText(p.phone!)} />
           </>}
         />
