@@ -3,7 +3,7 @@ import { MessagesSquare } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
 import { chatInboxData } from '@/lib/crm/db'
 import { currentMe, currentTeam } from '@/lib/auth/session'
-import { agoParts, buildInbox, highlight, parseInboxParams, type InboxParams } from '@/lib/crm/chat-inbox'
+import { agoParts, buildInbox, highlight, normalizeQuery, parseInboxParams, type InboxParams } from '@/lib/crm/chat-inbox'
 import { chatUrl, senderLabel } from '@/lib/crm/chat'
 import { memberLabel, nameOf, teamNames } from '@/lib/crm/team'
 import { ChatInboxFilters, ChatInboxList, type InboxViewRow } from '@/components/chat/ChatInbox'
@@ -26,11 +26,12 @@ function pageHref(p: InboxParams, page: number): string {
 export default async function ChatPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const sp = await searchParams
   const client = await createClient()
-  const [me, team] = await Promise.all([currentMe(), currentTeam()])
+  // The conversations depend only on the search text, so they load alongside the user and the team.
+  const q = normalizeQuery(typeof sp.q === 'string' ? sp.q : '')
+  const [me, team, data] = await Promise.all([currentMe(), currentTeam(), chatInboxData(client, q)])
   const isAdmin = me?.role === 'admin'
   const params = parseInboxParams(sp, { isAdmin, meId: me?.id ?? null, teamIds: team.map((m) => m.id) })
   const now = new Date()
-  const data = await chatInboxData(client, params.q)
   const inbox = buildInbox(data.links, params, now, data.hits)
   const names = teamNames(team)
   const workspace = process.env.CHATBOTX_WORKSPACE_ID ?? process.env.NEXT_PUBLIC_CHATBOTX_WORKSPACE_ID

@@ -1,4 +1,5 @@
 {
   "buildCommand": "pnpm turbo build --filter=crm",
-  "outputDirectory": ".next"
+  "outputDirectory": ".next",
+  "regions": ["pdx1"]
 }
