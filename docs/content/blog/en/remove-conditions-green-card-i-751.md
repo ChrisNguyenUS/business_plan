@@ -1,13 +1,21 @@
 ---
 slug_vi: the-xanh-2-nam-len-10-nam
 slug_en: remove-conditions-green-card-i-751
-title_en: Form I-751: Remove Conditions on a 2-Year Green Card
-excerpt_en: 2-year to 10-year green card with Form I-751: file in the 90 days before it expires; $700 online or $750 paper; the receipt extends the card 48 months.
+title_en: I-751 Removal of Conditions: Fee, Timing, Evidence
+excerpt_en: Remove conditions on a green card: file Form I-751 in the 90 days before it expires. I-751 fee $700 online or $750 paper; the receipt extends status 48 months.
 category: immigration
-checked_on: 2026-10-19
+checked_on: 2026-12-30
 ---
 
-A 2-year green card is a **conditional permanent resident card**, usually issued to people who got their green card through marriage when the marriage was less than 2 years old on the day the card was granted. To get a 10-year card, you file **Form I-751 (Petition to Remove Conditions on Residence)** in the **90 days before the card expires**. The fee under the G-1055 Fee Schedule (edition October 16, 2026) is **$700 online** and **$750 on paper**. A 2-year card **cannot be renewed**: if you don't file Form I-751, you lose your permanent resident status.
+A 2-year green card is a **conditional permanent resident card**, usually issued to people who got their green card through marriage when the marriage was less than 2 years old on the day the card was granted. To get a 10-year card, you file **Form I-751 (Petition to Remove Conditions on Residence)** in the **90 days before the card expires**. The fee under the G-1055 Fee Schedule (edition 11/30/26) is **$700 online** and **$750 on paper**. A 2-year card **cannot be renewed**: if you don't file Form I-751, you lose your permanent resident status.
+
+> **Key takeaways**
+>
+> - **Who:** conditional residents, usually through marriage, filing jointly with a spouse or with a waiver.
+> - **When:** file jointly in the 90 days immediately before the card expires. The [USCIS filing date calculator](https://www.uscis.gov/forms/when-to-file-your-petition-to-remove-conditions) gives your earliest day.
+> - **I-751 cost:** $700 online, $750 on paper.
+> - **While you wait:** the receipt notice extends your status for 48 months.
+> - **Evidence:** shared home, shared finances, children, joint tax returns, affidavits.
 
 ## What is a 2-year green card?
 
@@ -17,7 +25,7 @@ USCIS is clear: you **cannot renew** a conditional green card with Form I-90. If
 
 If you are preparing to sponsor your spouse, see also [Sponsoring Your Spouse for a Green Card](/en/blog/sponsor-spouse-green-card).
 
-## When do I file Form I-751?
+## When do I file to remove conditions on my green card?
 
 According to the [USCIS I-751 page](https://www.uscis.gov/i-751) (updated June 16, 2026):
 
@@ -31,9 +39,9 @@ According to the [USCIS I-751 page](https://www.uscis.gov/i-751) (updated June 1
 
 An example to show how the window works (not a calculation for your case): if your card expires on June 1, the joint filing window opens about 90 days earlier, in early March.
 
-## How much is the Form I-751 fee?
+## How much does Form I-751 cost?
 
-According to the [G-1055 Fee Schedule](https://www.uscis.gov/g-1055) (edition October 16, 2026, checked October 19, 2026):
+According to the [G-1055 Fee Schedule](https://www.uscis.gov/g-1055) (edition 11/30/26, checked December 30, 2026):
 
 | How you file | Form I-751 fee |
 |---|---|
@@ -43,7 +51,7 @@ According to the [G-1055 Fee Schedule](https://www.uscis.gov/g-1055) (edition Oc
 
 Fees can change, so check again on the day you file.
 
-## What evidence shows the marriage is real?
+## What evidence do you send with Form I-751?
 
 According to USCIS [Removing Conditions on Permanent Residence Based on Marriage](https://www.uscis.gov/green-card/after-we-grant-your-green-card/conditional-permanent-residence/removing-conditions-on-permanent-residence-based-on-marriage), you submit evidence that the marriage is genuine (bona fide), not entered only to get a green card. Common examples from the Form I-751 instructions:
 
@@ -53,7 +61,11 @@ According to USCIS [Removing Conditions on Permanent Residence Based on Marriage
 - Joint tax returns.
 - Sworn affidavits from people who know you both, with their contact information.
 
-Send documents from across the full 2 years of your marriage.
+Send documents from across the full 2 years of your marriage. See [proof of a bona fide marriage for I-130 and I-751](/en/blog/proof-of-bona-fide-marriage-i-130-i-751).
+
+## How long does I-751 take?
+
+USCIS does not promise a fixed time, and it differs by office. Choose Form I-751 on [USCIS Processing Times](https://egov.uscis.gov/processing-times/) for the current figure. A properly filed petition gets a receipt that extends your status and work authorization for **48 months**. If your case is still pending after that, call the USCIS Contact Center at 800-375-5283 for proof of status.
 
 ## What happens after I file Form I-751?
 
@@ -80,12 +92,12 @@ You can file Form I-751 yourself. If you would like someone to prepare the paper
 
 ## Sources
 
-- [USCIS: I-751, Petition to Remove Conditions on Residence](https://www.uscis.gov/i-751) (updated June 16, 2026; checked October 19, 2026)
+- [USCIS: I-751, Petition to Remove Conditions on Residence](https://www.uscis.gov/i-751) (updated June 16, 2026; checked December 30, 2026)
 - [USCIS: Conditional Permanent Residence](https://www.uscis.gov/green-card/after-we-grant-your-green-card/conditional-permanent-residence) (checked October 19, 2026)
-- [USCIS: Removing Conditions on Permanent Residence Based on Marriage](https://www.uscis.gov/green-card/after-we-grant-your-green-card/conditional-permanent-residence/removing-conditions-on-permanent-residence-based-on-marriage) (checked October 19, 2026)
-- [USCIS: When to File Your Petition to Remove Conditions](https://www.uscis.gov/forms/when-to-file-your-petition-to-remove-conditions) (checked October 19, 2026)
+- [USCIS: Removing Conditions on Permanent Residence Based on Marriage](https://www.uscis.gov/green-card/after-we-grant-your-green-card/conditional-permanent-residence/removing-conditions-on-permanent-residence-based-on-marriage) (checked December 30, 2026)
+- [USCIS: When to File Your Petition to Remove Conditions](https://www.uscis.gov/forms/when-to-file-your-petition-to-remove-conditions) (checked December 30, 2026)
 - [USCIS: 48-month green card extension for pending Form I-751](https://www.uscis.gov/archive/uscis-extends-green-card-validity-for-conditional-permanent-residents-with-a-pending-form-i-751-or) (checked October 19, 2026)
-- [USCIS: G-1055 Fee Schedule (edition 10/16/26)](https://www.uscis.gov/g-1055) (checked October 19, 2026)
+- [USCIS: G-1055 Fee Schedule (edition 11/30/26)](https://www.uscis.gov/g-1055) (checked December 30, 2026)
 
 ## Frequently asked questions
 
@@ -103,7 +115,15 @@ File jointly with your spouse in the 90 days immediately before your card expire
 
 ### How much is the Form I-751 fee?
 
-Under the G-1055 Fee Schedule (edition October 16, 2026): $700 online, $750 on paper. Fees can change, so check again before you file.
+Under the G-1055 Fee Schedule (edition 11/30/26): $700 online, $750 on paper. Fees can change, so check again before you file.
+
+### How long does it take to process Form I-751?
+
+There is no fixed time. Check USCIS Processing Times for Form I-751. The receipt notice extends your status for 48 months while you wait.
+
+### Is there an I-751 filing calculator?
+
+Yes. USCIS has a filing date calculator: enter the "Card Expires" date and it shows the first day you can file jointly.
 
 ### What happens if I don't file Form I-751?
 

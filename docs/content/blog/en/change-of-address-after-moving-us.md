@@ -27,6 +27,8 @@ According to the USCIS page [How to change your address](https://www.uscis.gov/a
 
 Financial sponsors (I-864) must also file **Form I-865** within 30 days of a move.
 
+For the online steps, pending cases and what N-400 applicants should watch, see [USCIS change of address with Form AR-11](/en/blog/change-address-uscis-ar-11).
+
 ### New USCIS policy (effective January 8, 2027)
 
 On December 9, 2026, USCIS issued [Policy Alert PA-2026-19](https://www.uscis.gov/sites/default/files/document/policy-manual-updates/20261209-ChangeOfAddress.pdf), effective **January 8, 2027**. The main points:

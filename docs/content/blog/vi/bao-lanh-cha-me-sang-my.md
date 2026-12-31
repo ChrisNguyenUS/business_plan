@@ -1,16 +1,16 @@
 ---
 slug_vi: bao-lanh-cha-me-sang-my
 title_vi: Con bảo lãnh cha mẹ sang Mỹ: diện gì, chi phí, mất bao lâu
-excerpt_vi: Chỉ công dân Mỹ từ 21 tuổi được bảo lãnh cha mẹ, theo diện thân nhân trực hệ nên không chờ số visa. Lệ phí từ $1,070 mỗi người, thời gian chờ và thu nhập I-864.
+excerpt_vi: Thẻ xanh không bảo lãnh được cha mẹ, chỉ công dân Mỹ từ 21 tuổi. Không chờ số visa, lệ phí từ $1,305 mỗi người, các bước và thời gian chờ.
 category: immigration
-checked_on: 2026-12-01
+checked_on: 2026-12-30
 ---
 
-Chỉ **công dân Mỹ từ 21 tuổi trở lên** mới được bảo lãnh cha mẹ sang Mỹ định cư. Theo USCIS, cha mẹ của công dân Mỹ là **thân nhân trực hệ (immediate relative)**: "Visas are always available for immediate relatives of U.S. citizens", tức **không phải chờ số visa** như các diện ưu tiên. **Thường trú nhân (thẻ xanh) không bảo lãnh được cha mẹ**: danh sách người mà thường trú nhân được bảo lãnh của USCIS chỉ gồm vợ/chồng và con chưa kết hôn.
+**Thẻ xanh không bảo lãnh được cha mẹ. Chỉ công dân Mỹ từ 21 tuổi trở lên mới được.** Theo USCIS, cha mẹ của công dân Mỹ là **thân nhân trực hệ (immediate relative)**: "Visas are always available for immediate relatives of U.S. citizens", tức **không phải chờ số visa** như các diện ưu tiên. Danh sách người mà thường trú nhân được bảo lãnh của USCIS chỉ gồm vợ/chồng và con chưa kết hôn.
 
-Mỗi cha hoặc mẹ cần **một đơn I-130 riêng**. Lệ phí I-130 là $625 nếu nộp online hoặc $675 nếu nộp giấy (bảng phí G-1055). Tính cả phí NVC, mỗi người tốn **từ $1,070** lệ phí nhà nước, cả cha và mẹ **từ $2,140**.
+Cách làm: nộp **một đơn I-130 riêng** cho cha và một đơn cho mẹ, làm hồ sơ NVC, rồi cha mẹ khám sức khỏe và phỏng vấn. Lệ phí I-130 là $625 nếu nộp online hoặc $675 nếu nộp giấy (bảng phí G-1055). Tính cả phí NVC và USCIS Immigrant Fee, mỗi người tốn **từ $1,305** lệ phí nhà nước, cả cha và mẹ **từ $2,610**.
 
-> **Lưu ý về lịch phỏng vấn (cập nhật 1/12/2026):** từ cuối tháng 8/2026, Bộ Ngoại giao Mỹ tạm dừng phần lớn lịch phỏng vấn visa định cư trên thế giới để huấn luyện viên chức lãnh sự về quy định "public charge" (khả năng trở thành gánh nặng cho trợ cấp nhà nước). Đến tháng 11/2026, một số nơi đã mở lại nhưng chưa có ngày chung cho mọi nơi. Bạn vẫn nộp I-130 và hồ sơ NVC bình thường. Hãy theo dõi email của NVC và trang của Tổng Lãnh sự quán Mỹ tại TP.HCM để biết lịch phỏng vấn.
+> **Lưu ý về lịch phỏng vấn:** theo bài của hãng luật Ogletree ngày 31/8/2026, Bộ Ngoại giao Mỹ đã tạm dừng lịch phỏng vấn visa định cư trên toàn thế giới để huấn luyện viên chức lãnh sự về quy định "public charge" (khả năng trở thành gánh nặng cho trợ cấp nhà nước). Bài viết đó chưa có ngày nối lại. Lịch có thể đã thay đổi kể từ đó, nên hãy kiểm tra email của NVC và trang của Tổng Lãnh sự quán Mỹ tại TP.HCM. Trong lúc chờ, bạn vẫn nộp I-130 và hồ sơ NVC bình thường.
 
 ## Ai được bảo lãnh cha mẹ?
 
@@ -46,7 +46,7 @@ Vì cha mẹ là thân nhân trực hệ, **không có thời gian chờ số vi
 - Thời gian USCIS xét I-130, xem trên [Processing Times của USCIS](https://egov.uscis.gov/processing-times/).
 - Thời gian xử lý ở NVC và lịch phỏng vấn ở Lãnh sự quán Mỹ tại TP.HCM.
 
-Số liệu tổng hợp từ dữ liệu USCIS cho thấy đơn I-130 của thân nhân trực hệ có thời gian xét trung vị khoảng **13 tháng** trong năm tài chính 2026 (tính đến 31/5/2026). Cộng thêm NVC và chờ phỏng vấn, hồ sơ cha mẹ thường mất **từ 1 năm rưỡi trở lên** tính từ ngày nộp I-130. Đây là ước tính, không phải cam kết: việc tạm dừng phỏng vấn từ tháng 8/2026 có thể làm giai đoạn cuối lâu hơn.
+Thời gian xét I-130 khác nhau theo văn phòng USCIS và thay đổi hằng tháng, nên hãy chọn Form I-130 trên trang thời gian xử lý của USCIS để xem con số mới nhất. Mỗi hồ sơ một khác, không ai cam kết được ngày cụ thể. Việc tạm dừng phỏng vấn từ cuối tháng 8/2026 có thể làm giai đoạn cuối lâu hơn.
 
 ## Con rể, con dâu có bảo lãnh cha mẹ vợ/chồng được không?
 
@@ -54,7 +54,7 @@ Không. USCIS chỉ cho công dân Mỹ bảo lãnh **cha mẹ của chính mìn
 
 ## Tổng lệ phí nhà nước (mỗi cha hoặc mẹ, làm visa ở Việt Nam)
 
-Theo [bảng phí G-1055 của USCIS](https://www.uscis.gov/g-1055) (bản 16/10/2026) và [bảng phí của Bộ Ngoại giao](https://travel.state.gov/content/travel/en/us-visas/visa-information-resources/fees/fees-visa-services.html) (kiểm tra ngày 19/10/2026):
+Theo [bảng phí G-1055 của USCIS](https://www.uscis.gov/g-1055) (bản 30/11/2026) và [22 CFR 22.1](https://www.law.cornell.edu/cfr/text/22/22.1) (kiểm tra ngày 30/12/2026):
 
 | Khoản | Số tiền |
 |---|---|
@@ -62,10 +62,11 @@ Theo [bảng phí G-1055 của USCIS](https://www.uscis.gov/g-1055) (bản 16/10
 | Phí hồ sơ visa định cư (Bộ Ngoại giao) | $325 |
 | Phí xét Affidavit of Support | $120 |
 | Form I-864 (USCIS) | $0 |
+| USCIS Immigrant Fee (sau khi có visa) | $235 |
 
-Mỗi người tổng cộng $1,070 nếu nộp I-130 online, $1,120 nếu nộp giấy. Bảo lãnh cả cha và mẹ thì nhân đôi.
+Mỗi người tổng cộng $1,305 nếu nộp I-130 online, $1,355 nếu nộp giấy. Bảo lãnh cả cha và mẹ thì nhân đôi.
 
-Chưa gồm phí khám sức khỏe ở phòng khám do Lãnh sự quán chỉ định tại TP.HCM, [USCIS Immigrant Fee](https://www.uscis.gov/forms/filing-fees/uscis-immigrant-fee) (đóng online sau khi nhận visa, trước khi bay sang Mỹ), dịch thuật và giấy tờ ở Việt Nam. Lệ phí có thể thay đổi, hãy kiểm tra lại trước khi nộp.
+Chưa gồm phí khám sức khỏe ở phòng khám do Lãnh sự quán chỉ định tại TP.HCM, dịch thuật và giấy tờ ở Việt Nam. Lệ phí có thể thay đổi, hãy kiểm tra lại trước khi nộp.
 
 ## Người bảo lãnh cần đủ thu nhập không?
 
@@ -90,7 +91,7 @@ Nếu chưa đủ, bạn có thể dùng tài sản để bù hoặc nhờ một
 
 ## Cần người giúp chuẩn bị hồ sơ bảo lãnh cha mẹ?
 
-[Dịch vụ chuẩn bị hồ sơ di trú của Manna One Solution](/vi/services/immigration) giúp chuẩn bị Form I-130, I-864 và hồ sơ NVC online cho khách trên toàn nước Mỹ, bằng tiếng Việt. Manna One Solution không phải hãng luật và không tư vấn pháp lý; một số bang yêu cầu người làm giấy tờ di trú không phải luật sư phải đăng ký với bang, nên chúng tôi xác nhận bang bạn đang sống trước khi nhận hồ sơ. Trường hợp cha mẹ từng bị từ chối visa, từng ở quá hạn ở Mỹ, hoặc giấy khai sinh có sai sót nên hỏi luật sư di trú có giấy phép.
+[Dịch vụ làm hồ sơ di trú của Manna One Solution](/vi/services/immigration) giúp chuẩn bị Form I-130, I-864 và hồ sơ NVC online cho khách trên toàn nước Mỹ, bằng tiếng Việt. Manna One Solution không phải hãng luật và không tư vấn pháp lý; một số bang yêu cầu người làm giấy tờ di trú không phải luật sư phải đăng ký với bang, nên chúng tôi xác nhận bang bạn đang sống trước khi nhận hồ sơ. Trường hợp cha mẹ từng bị từ chối visa, từng ở quá hạn ở Mỹ, hoặc giấy khai sinh có sai sót nên hỏi luật sư di trú có giấy phép.
 
 Xem thêm: [Form I-130 là gì?](/vi/blog/form-i-130-la-gi), [Cha mẹ bảo lãnh con](/vi/blog/bao-lanh-con-sang-my), [Bảo lãnh anh chị em](/vi/blog/bao-lanh-anh-chi-em-sang-my).
 
@@ -101,12 +102,12 @@ Xem thêm: [Form I-130 là gì?](/vi/blog/form-i-130-la-gi), [Cha mẹ bảo lã
 - [USCIS: I-130, Petition for Alien Relative](https://www.uscis.gov/i-130) (kiểm tra ngày 19/10/2026)
 - [USCIS: I-864, Affidavit of Support](https://www.uscis.gov/i-864) (kiểm tra ngày 19/10/2026)
 - [USCIS: I-864P, HHS Poverty Guidelines for Affidavit of Support](https://www.uscis.gov/i-864p) (áp dụng từ 1/3/2026; kiểm tra ngày 1/12/2026)
-- [USCIS: G-1055 Fee Schedule](https://www.uscis.gov/g-1055) (bản 30/11/2026 chỉ điều chỉnh phí EB-5; kiểm tra ngày 1/12/2026)
+- [USCIS: G-1055 Fee Schedule](https://www.uscis.gov/g-1055) (bản 30/11/2026; kiểm tra ngày 30/12/2026)
+- [22 CFR 22.1, Schedule of fees (Cornell LII)](https://www.law.cornell.edu/cfr/text/22/22.1) (kiểm tra ngày 30/12/2026)
 - [USCIS: USCIS Immigrant Fee](https://www.uscis.gov/forms/filing-fees/uscis-immigrant-fee) (kiểm tra ngày 1/12/2026)
 - [U.S. Department of State: Fees for Visa Services](https://travel.state.gov/content/travel/en/us-visas/visa-information-resources/fees/fees-visa-services.html) (kiểm tra ngày 19/10/2026)
 - [USCIS: Processing Times](https://egov.uscis.gov/processing-times/) (kiểm tra ngày 1/12/2026)
-- [Boundless: USCIS Processing Times](https://www.boundless.com/immigration-resources/uscis-processing-times) (trung vị I-130 năm tài chính 2026 tổng hợp từ dữ liệu USCIS; kiểm tra ngày 1/12/2026)
-- [Ogletree: State Department Pauses Immigrant Visa Interviews](https://ogletree.com/insights-resources/blog-posts/state-department-pauses-immigrant-visa-interviews-for-new-public-charge-guidance-training/) (kiểm tra ngày 1/12/2026)
+- [Ogletree: State Department Pauses Immigrant Visa Interviews](https://ogletree.com/insights-resources/blog-posts/state-department-pauses-immigrant-visa-interviews-for-new-public-charge-guidance-training/) (bài ngày 31/8/2026; kiểm tra ngày 30/12/2026)
 
 ## Câu hỏi thường gặp
 
@@ -114,13 +115,17 @@ Xem thêm: [Form I-130 là gì?](/vi/blog/form-i-130-la-gi), [Cha mẹ bảo lã
 
 Không. Theo USCIS, thường trú nhân chỉ bảo lãnh được vợ/chồng và con chưa kết hôn. Muốn bảo lãnh cha mẹ, bạn phải là công dân Mỹ từ 21 tuổi.
 
+### Muốn bảo lãnh cha mẹ thì làm thế nào?
+
+Trước hết bạn phải là công dân Mỹ từ 21 tuổi. Sau đó nộp I-130 riêng cho từng người, đóng phí NVC, nộp DS-260, giấy tờ và I-864, rồi cha mẹ khám sức khỏe và phỏng vấn.
+
 ### Con bảo lãnh cha mẹ sang Mỹ là diện gì?
 
 Là diện thân nhân trực hệ (immediate relative) của công dân Mỹ. Diện này không phải chờ số visa theo Visa Bulletin.
 
 ### Bảo lãnh cha mẹ sang Mỹ mất bao lâu?
 
-Thường từ 1 năm rưỡi trở lên. Cha mẹ không phải chờ số visa, nhưng USCIS xét I-130 khoảng 13 tháng (trung vị năm tài chính 2026), cộng thời gian ở NVC và chờ phỏng vấn ở TP.HCM.
+Cha mẹ không phải chờ số visa. Tổng thời gian là thời gian USCIS xét I-130 (xem trang thời gian xử lý của USCIS tại egov.uscis.gov/processing-times), cộng thời gian ở NVC và chờ phỏng vấn ở TP.HCM.
 
 ### Bảo lãnh cả cha và mẹ có cần hai đơn không?
 
@@ -128,7 +133,7 @@ Có. Mỗi người cần một đơn I-130 riêng và một bộ phí riêng.
 
 ### Chi phí nhà nước bảo lãnh cha mẹ là bao nhiêu?
 
-Từ $1,070 mỗi người: I-130 $625 online (hoặc $675 giấy), phí hồ sơ visa $325 và phí xét I-864 $120. Cả cha và mẹ từ $2,140, chưa gồm phí khám sức khỏe và USCIS Immigrant Fee.
+Từ $1,305 mỗi người: I-130 $625 online (hoặc $675 giấy), phí hồ sơ visa $325, phí xét I-864 $120 và USCIS Immigrant Fee $235. Cả cha và mẹ từ $2,610, chưa gồm phí khám sức khỏe.
 
 ### Con rể có bảo lãnh cha mẹ vợ được không?
 

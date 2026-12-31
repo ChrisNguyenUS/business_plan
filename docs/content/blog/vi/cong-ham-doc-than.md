@@ -75,7 +75,7 @@ Không có một giá chung. Bạn trả riêng cho từng cơ quan. Lệ phí n
 | Giấy No Marriage Record | Tùy quận. Ví dụ: Fort Bend (Texas) $21 cho tra cứu và xác nhận; Orange County (California) $19 | [Fort Bend](https://www.fortbendcountytx.gov/sites/default/files/document-central/document-central/county-clerk-documents/vitals/Vital-Statistics-Fee-April-2025.pdf), [Orange County](https://www.ocrecorder.com/sites/ocrecorder/files/2026-09/2026.09.01%20Fee%20Schedule.pdf) |
 | Apostille Texas | $15 mỗi giấy | [Texas SOS](https://www.sos.texas.gov/notary-and-apostille/request-an-apostille) |
 | Apostille California | $20 mỗi giấy; nộp trực tiếp cộng $6 cho mỗi chữ ký viên chức khác nhau | [California SOS](https://www.sos.ca.gov/notary/request-apostille) |
-| Affidavit ký tại Đại sứ quán Mỹ ở Việt Nam | $50 mỗi con dấu | [Đại sứ quán Mỹ](https://vn.usembassy.gov/services/notarials/) |
+| Affidavit ký tại Đại sứ quán Mỹ ở Việt Nam | $50 mỗi con dấu | Theo trang [Đại sứ quán Mỹ](https://vn.usembassy.gov/services/notarials/) (kiểm tra 21/10/2026) |
 | Công chứng ở Mỹ, dịch và công chứng ở Việt Nam | Do nơi cung cấp dịch vụ thu | Hỏi trước khi làm |
 | Đăng ký kết hôn ở Việt Nam | Theo từng tỉnh | UBND xã nơi nộp |
 
@@ -86,7 +86,7 @@ Các khoản trên chưa gồm phí gửi thư và phí dịch vụ nếu bạn 
 Cộng thời gian của từng chặng:
 
 - **County Clerk/Vital Records:** mỗi nơi một khác, hãy hỏi trước.
-- **Apostille Texas:** nộp trực tiếp ở Austin được trả trong ngày (tối đa 10 giấy); nộp qua drop box đến 72 giờ. Trang của Texas SOS không ghi thời gian cho hồ sơ gửi thư.
+- **Apostille Texas:** nộp trực tiếp ở Austin được trả trong ngày (tối đa 10 giấy mỗi ngày; Thứ Hai và Thứ Sáu không cần hẹn, Thứ Ba đến Thứ Năm phải đặt hẹn); trên 10 giấy thì nộp qua drop box, đến 72 giờ. Trang của Texas SOS không ghi thời gian cho hồ sơ gửi thư.
 - **Apostille California:** trực tiếp ở Sacramento hoặc Los Angeles được làm trong ngày. Hồ sơ gửi thư: ngày 30/12/2026, văn phòng đang xử lý hồ sơ nhận ngày 16/12/2026 ([thời gian xử lý](https://www.sos.ca.gov/notary/processing-times/)).
 - **Gửi giấy về Việt Nam và dịch công chứng:** tùy dịch vụ bạn chọn.
 - **UBND xã:** 5 ngày làm việc, tối đa 10 ngày nếu phải xác minh.

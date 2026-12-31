@@ -1,21 +1,40 @@
 ---
 slug_vi: lua-dao-eb3
 slug_en: eb3-scam-warning-signs
-title_vi: Lừa đảo EB-3: 8 dấu hiệu cần kiểm tra trước khi đóng tiền
-excerpt_vi: Bảo đảm có thẻ xanh, đòi đóng tiền PERM, trả tiền qua Western Union hay cho cá nhân: các dấu hiệu lừa đảo EB-3 theo USCIS và FTC, và cách kiểm tra.
+title_vi: EB-3 lừa đảo: 8 dấu hiệu cần kiểm tra trước khi đóng tiền
+excerpt_vi: Đóng tiền PERM, bảo đảm thẻ xanh, trả cho cá nhân: dấu hiệu lừa đảo EB-3 theo USCIS và FTC, bảng kiểm tra trước khi đóng tiền và nơi báo cáo.
 category: immigration
-checked_on: 2026-10-19
+checked_on: 2026-12-30
 ---
 
 Một lời mời EB-3 có dấu hiệu lừa đảo khi: **bảo đảm** có thẻ xanh hoặc bảo đảm thời gian; **đòi bạn đóng tiền PERM** hoặc trừ lương để trả chi phí tuyển dụng; bắt **trả tiền để nhận lời mời làm việc**; đòi trả qua **Western Union, MoneyGram, thẻ quà tặng, tiền mã hóa** hoặc chuyển cho **cá nhân**; hoặc người tư vấn **không phải luật sư** mà vẫn đưa lời khuyên pháp lý về di trú. USCIS và Ủy ban Thương mại Liên bang (FTC) đều cảnh báo những kiểu này.
 
-Thông tin theo trang [Common Scams của USCIS](https://www.uscis.gov/scams-fraud-and-misconduct/avoid-scams/common-scams) và [hướng dẫn tránh lừa đảo di trú của FTC](https://consumer.ftc.gov/articles/how-avoid-immigration-scams-and-get-real-help), kiểm tra ngày 19/10/2026.
+Thông tin theo trang [Common Scams của USCIS](https://www.uscis.gov/scams-fraud-and-misconduct/avoid-scams/common-scams) và [hướng dẫn tránh lừa đảo di trú của FTC](https://consumer.ftc.gov/articles/how-avoid-immigration-scams-and-get-real-help), kiểm tra ngày 30/12/2026.
 
 > **Tóm tắt nhanh**
 >
 > - Không ai bảo đảm được thẻ xanh EB-3 hay thời gian.
 > - Bị đòi trả chi phí PERM hoặc trả tiền để nhận lời mời làm việc là dấu hiệu lừa đảo.
 > - USCIS không nhận Western Union, MoneyGram, PayPal hay thẻ quà tặng.
+
+## EB-3 lừa đảo nhận biết thế nào?
+
+Kiểm tra bảng dưới đây trước khi đóng tiền. Chỉ cần một dòng rơi vào cột "Dừng lại" là đủ để hỏi lại.
+
+| Câu hỏi | Bình thường | Dừng lại |
+|---|---|---|
+| Có bảo đảm thẻ xanh hay thời gian không? | Không bảo đảm | "Chắc chắn đậu", "đi trong X năm" |
+| Ai trả PERM? | Chủ lao động | Bạn bị đòi tiền hoặc bị trừ lương |
+| Chủ lao động là ai? | Nói rõ tên, kiểm tra được | Giấu tên, "công ty đối tác" |
+| Trả tiền cho ai? | Tài khoản công ty, có biên nhận | Cá nhân, thẻ quà tặng, tiền mã hóa |
+| Có hợp đồng không? | Bằng văn bản, ghi rõ khoản phí | Hứa miệng |
+| Ai tư vấn pháp lý? | Luật sư có giấy phép hoặc đại diện được công nhận | Môi giới, notary |
+
+## Cơ quan Mỹ cảnh báo gì về lời mời làm việc và visa?
+
+- **USCIS:** cẩn thận với lời mời làm việc ở Mỹ gửi từ nước ngoài hoặc qua email, nhất là khi phải trả tiền; xác minh công ty có thật. USCIS cũng cảnh báo đừng trả tiền cho người nói có quan hệ đặc biệt để xét nhanh.
+- **Đại sứ quán Mỹ tại Việt Nam:** cách xin visa và lệ phí chính thức có trong mục [câu hỏi thường gặp về visa](https://vn.usembassy.gov/frequently-asked-questions-nonimmigrant-visas/) của Đại sứ quán. Ai đòi thu thêm tiền "để chắc có visa" ngoài các khoản đó là dấu hiệu cần dừng lại.
+- **20 CFR 656.12(b):** chủ lao động không được lấy tiền của người lao động cho PERM.
 
 ## 8 dấu hiệu cần dừng lại kiểm tra
 
@@ -62,16 +81,20 @@ Trang và email của cơ quan Mỹ kết thúc bằng **.gov**. Trang mạng x�
 ## Đã bị lừa thì báo ở đâu?
 
 - FTC: [ReportFraud.ftc.gov](https://reportfraud.ftc.gov).
+- Gian lận liên quan chương trình của Bộ Lao động (như PERM): [đường dây của Văn phòng Tổng Thanh tra DOL](https://www.oig.dol.gov/hotline.htm).
+- Nghi có gian lận hoặc bị đòi hối lộ liên quan hồ sơ visa ở Việt Nam: liên hệ qua trang chính thức của [Đại sứ quán và Tổng Lãnh sự quán Mỹ tại Việt Nam](https://vn.usembassy.gov/).
 - USCIS: trang Report Immigration Scams. USCIS cho biết việc báo lừa đảo **không ảnh hưởng xấu** tới hồ sơ của bạn.
 - FTC có [tài liệu tiếng Việt về cách tránh lừa đảo di trú](https://consumer.ftc.gov/system/files/consumer_ftc_gov/pdf/AvoidImmigrationScamsGetHelp_Vietnamese-508.pdf).
 
 ## Cách Manna One Solution làm việc
 
-Trên [trang EB-3](/vi/services/immigration/eb3), chúng tôi không bảo đảm thời gian hay kết quả, chia chi phí theo từng nhóm rõ ràng, và làm việc cùng luật sư di trú có giấy phép cho phần pháp lý. Manna One Solution không phải công ty luật và không tư vấn pháp lý. Đọc thêm: [EB-3 lao động phổ thông là gì](/vi/blog/eb3-lao-dong-pho-thong-la-gi), [EB-3 chờ bao lâu](/vi/blog/eb3-cho-bao-lau).
+Trên trang [định cư Mỹ diện EB-3](/vi/services/immigration/eb3), chúng tôi không bảo đảm thời gian hay kết quả, chia chi phí theo từng nhóm rõ ràng, và làm việc cùng luật sư di trú có giấy phép cho phần pháp lý. Manna One Solution không phải công ty luật và không tư vấn pháp lý. Đọc thêm: [EB-3 lao động phổ thông là gì](/vi/blog/eb3-lao-dong-pho-thong-la-gi), [EB-3 chờ bao lâu](/vi/blog/eb3-cho-bao-lau).
 
 ## Nguồn
 
-- [USCIS: Common Scams](https://www.uscis.gov/scams-fraud-and-misconduct/avoid-scams/common-scams) (kiểm tra ngày 19/10/2026)
+- [USCIS: Common Scams](https://www.uscis.gov/scams-fraud-and-misconduct/avoid-scams/common-scams) (kiểm tra ngày 30/12/2026)
+- [U.S. Embassy & Consulate in Vietnam: Visa FAQ](https://vn.usembassy.gov/frequently-asked-questions-nonimmigrant-visas/)
+- [U.S. Department of Labor, Office of Inspector General: Hotline](https://www.oig.dol.gov/hotline.htm) (kiểm tra ngày 30/12/2026)
 - [FTC: How To Avoid Immigration Scams and Get Real Help](https://consumer.ftc.gov/articles/how-avoid-immigration-scams-and-get-real-help) (kiểm tra ngày 19/10/2026)
 - [FTC: Cách tránh các trò lừa đảo về di trú (tiếng Việt, PDF)](https://consumer.ftc.gov/system/files/consumer_ftc_gov/pdf/AvoidImmigrationScamsGetHelp_Vietnamese-508.pdf) (kiểm tra ngày 19/10/2026)
 - [20 CFR 656.12, Improper commerce and payment (Cornell LII)](https://www.law.cornell.edu/cfr/text/20/656.12) (kiểm tra ngày 19/10/2026)
@@ -81,6 +104,10 @@ Trên [trang EB-3](/vi/services/immigration/eb3), chúng tôi không bảo đả
 ### Có ai bảo đảm được thẻ xanh EB-3 không?
 
 Không. Bộ Lao động, USCIS và Bộ Ngoại giao quyết định từng bước. Lời hứa bảo đảm kết quả hay thời gian là dấu hiệu đáng ngờ.
+
+### Định cư EB-3 có phải lừa đảo không?
+
+EB-3 là một diện thẻ xanh có thật theo luật Mỹ. Lừa đảo xảy ra khi người môi giới dùng tên diện này để thu tiền cho công việc không có thật, hoặc đòi bạn trả chi phí PERM.
 
 ### Bị đòi đóng tiền PERM thì sao?
 

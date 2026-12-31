@@ -26,6 +26,8 @@ Theo trang [Cách đổi địa chỉ](https://www.uscis.gov/addresschange) củ
 
 Người bảo lãnh tài chính (I-864) còn phải nộp **Form I-865** trong 30 ngày khi chuyển nhà.
 
+Các bước đổi địa chỉ online, cách cập nhật hồ sơ đang chờ và lưu ý cho người đang nộp N-400 có trong bài [đổi địa chỉ USCIS bằng Form AR-11](/vi/blog/doi-dia-chi-uscis-ar-11).
+
 ### Chính sách mới của USCIS (hiệu lực 8/1/2027)
 
 Ngày 9/12/2026, USCIS ra [Policy Alert PA-2026-19](https://www.uscis.gov/sites/default/files/document/policy-manual-updates/20261209-ChangeOfAddress.pdf), có hiệu lực từ **8/1/2027**. Những điểm chính:

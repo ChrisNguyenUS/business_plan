@@ -65,7 +65,7 @@ There is no single price. You pay each office separately. Government fees below 
 | Certificate of No Marriage Record | Varies by county. Examples: Fort Bend (Texas) $21 for search and verification; Orange County (California) $19 | [Fort Bend](https://www.fortbendcountytx.gov/sites/default/files/document-central/document-central/county-clerk-documents/vitals/Vital-Statistics-Fee-April-2025.pdf), [Orange County](https://www.ocrecorder.com/sites/ocrecorder/files/2026-09/2026.09.01%20Fee%20Schedule.pdf) |
 | Texas apostille | $15 per document | [Texas SOS](https://www.sos.texas.gov/notary-and-apostille/request-an-apostille) |
 | California apostille | $20 per document; in person, plus $6 for each different official's signature | [California SOS](https://www.sos.ca.gov/notary/request-apostille) |
-| Affidavit signed at the U.S. Embassy in Vietnam | $50 per seal | [U.S. Embassy](https://vn.usembassy.gov/services/notarials/) |
+| Affidavit signed at the U.S. Embassy in Vietnam | $50 per seal | Per the [U.S. Embassy](https://vn.usembassy.gov/services/notarials/) page (checked October 21, 2026) |
 | U.S. notary; translation and notarization in Vietnam | Set by the provider | Ask first |
 | Marriage registration in Vietnam | Set by each province | Commune office |
 
@@ -74,7 +74,7 @@ Postage and any service fee for help preparing the papers are extra.
 ## How long does it take?
 
 - **County Clerk/Vital Records:** varies by office, so ask.
-- **Texas apostille:** same day in person in Austin (10-document limit); up to 72 hours by drop box. The Texas SOS page gives no mail processing time.
+- **Texas apostille:** same day in person in Austin (up to 10 documents a day; walk-in Mondays and Fridays, appointment Tuesday to Thursday); more than 10 documents go in the drop box, up to 72 hours. The Texas SOS page gives no mail processing time.
 - **California apostille:** same day in person in Sacramento or Los Angeles. By mail: on December 30, 2026 the office was processing requests received December 16, 2026 ([processing times](https://www.sos.ca.gov/notary/processing-times/)).
 - **Sending papers to Vietnam and translating them:** depends on the services you choose.
 - **Commune office:** 5 working days, up to 10 if verification is needed.

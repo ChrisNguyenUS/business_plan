@@ -1,7 +1,7 @@
 ---
 slug_vi: perm-la-gi-cac-buoc-eb3
-title_vi: "PERM là gì? Các bước xin chứng nhận lao động cho EB-3 (2026)"
-excerpt_vi: PERM là bước đầu tiên của hồ sơ EB-3. Ba bước chủ thuê làm với Bộ Lao động Mỹ, thời gian chờ hiện tại, và ai phải trả chi phí PERM.
+title_vi: "PERM là gì? 3 bước xin chứng nhận lao động cho EB-3"
+excerpt_vi: PERM là chứng nhận lao động của Bộ Lao động Mỹ, bước đầu của hồ sơ EB-3. 3 bước chủ thuê làm, DOL xét trung bình 300 đến 360 ngày, và ai trả chi phí.
 category: immigration
 checked_on: 2026-12-25
 ---

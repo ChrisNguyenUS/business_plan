@@ -2,9 +2,9 @@
 slug_vi: lua-dao-eb3
 slug_en: eb3-scam-warning-signs
 title_en: EB-3 Scam Warning Signs: 8 Things to Check Before You Pay
-excerpt_en: Guaranteed green cards, paying for PERM, paying by wire or to an individual: EB-3 and job-based immigration scam signs from USCIS and the FTC, and how to check.
+excerpt_en: Paying for PERM, guaranteed green cards, paying an individual: EB-3 scam signs from USCIS and the FTC, a check-before-you-pay table and where to report.
 category: immigration
-checked_on: 2026-10-19
+checked_on: 2026-12-30
 ---
 
 An EB-3 offer shows scam warning signs when it:
@@ -17,13 +17,32 @@ An EB-3 offer shows scam warning signs when it:
 
 USCIS and the Federal Trade Commission (FTC) both warn about these patterns.
 
-Information from USCIS's [Common Scams page](https://www.uscis.gov/scams-fraud-and-misconduct/avoid-scams/common-scams) and the [FTC's guide to avoiding immigration scams](https://consumer.ftc.gov/articles/how-avoid-immigration-scams-and-get-real-help), checked October 19, 2026.
+Information from USCIS's [Common Scams page](https://www.uscis.gov/scams-fraud-and-misconduct/avoid-scams/common-scams) and the [FTC's guide to avoiding immigration scams](https://consumer.ftc.gov/articles/how-avoid-immigration-scams-and-get-real-help), checked December 30, 2026.
 
 > **Key takeaways**
 >
 > - No one can guarantee an EB-3 green card or a timeline.
 > - Being asked to pay PERM costs or to pay for a job offer is a red flag.
 > - USCIS never accepts Western Union, MoneyGram, PayPal or gift cards.
+
+## How can you check an EB-3 offer for a scam?
+
+Run through this table before you pay. One answer in the "Stop" column is enough to ask questions.
+
+| Question | Expected | Stop |
+|---|---|---|
+| Is a green card or timeline guaranteed? | No guarantee | "Sure approval", "in X years" |
+| Who pays PERM? | The employer | You are billed or wages are deducted |
+| Who is the employer? | Named and verifiable | Hidden, "our partner company" |
+| Who gets the money? | A company account, with receipts | An individual, gift cards, cryptocurrency |
+| Is there a contract? | In writing, itemized | Spoken promises |
+| Who gives legal advice? | A licensed attorney or accredited representative | A broker or notary |
+
+## What do U.S. agencies warn about job offers and visas?
+
+- **USCIS:** be cautious of U.S. job offers from overseas or by email, especially if you must pay for them, and confirm the company is real. Don't pay anyone who claims special connections for faster processing.
+- **U.S. Embassy in Vietnam:** the official visa steps and fees are in the Embassy's [visa FAQ](https://vn.usembassy.gov/frequently-asked-questions-nonimmigrant-visas/). Anyone charging extra "to make sure you get the visa" beyond those fees is a reason to stop.
+- **20 CFR 656.12(b):** the employer may not take money from the worker for PERM.
 
 ## 8 signs to stop and check
 
@@ -70,16 +89,20 @@ U.S. government websites and emails end in **.gov**. Social media pages or email
 ## Where to report a scam
 
 - FTC: [ReportFraud.ftc.gov](https://reportfraud.ftc.gov).
+- Fraud involving a Department of Labor program such as PERM: the [DOL Office of Inspector General hotline](https://www.oig.dol.gov/hotline.htm).
+- Suspected fraud or bribe requests tied to a visa case in Vietnam: contact the [U.S. Embassy and Consulate in Vietnam](https://vn.usembassy.gov/) through its official site.
 - USCIS: its Report Immigration Scams page. USCIS says reporting a scam **will not hurt** your application.
 - The FTC has a [Vietnamese-language guide to avoiding immigration scams](https://consumer.ftc.gov/system/files/consumer_ftc_gov/pdf/AvoidImmigrationScamsGetHelp_Vietnamese-508.pdf).
 
 ## How Manna One Solution works
 
-On our [EB-3 page](/en/services/immigration/eb3), we don't guarantee timing or results, we break costs into clear groups, and licensed immigration attorneys handle the legal work. Manna One Solution is not a law firm and does not give legal advice. Read more: [What Is EB-3 for Unskilled (Other) Workers?](/en/blog/eb3-unskilled-other-workers), [How Long Is the EB-3 Other Workers Wait?](/en/blog/eb3-other-workers-wait-time).
+On our [EB-3 immigration service page](/en/services/immigration/eb3), we don't guarantee timing or results, we break costs into clear groups, and licensed immigration attorneys handle the legal work. Manna One Solution is not a law firm and does not give legal advice. Read more: [What Is EB-3 for Unskilled (Other) Workers?](/en/blog/eb3-unskilled-other-workers), [How Long Is the EB-3 Other Workers Wait?](/en/blog/eb3-other-workers-wait-time).
 
 ## Sources
 
-- [USCIS: Common Scams](https://www.uscis.gov/scams-fraud-and-misconduct/avoid-scams/common-scams) (checked October 19, 2026)
+- [USCIS: Common Scams](https://www.uscis.gov/scams-fraud-and-misconduct/avoid-scams/common-scams) (checked December 30, 2026)
+- [U.S. Embassy & Consulate in Vietnam: Visa FAQ](https://vn.usembassy.gov/frequently-asked-questions-nonimmigrant-visas/)
+- [U.S. Department of Labor, Office of Inspector General: Hotline](https://www.oig.dol.gov/hotline.htm) (checked December 30, 2026)
 - [FTC: How To Avoid Immigration Scams and Get Real Help](https://consumer.ftc.gov/articles/how-avoid-immigration-scams-and-get-real-help) (checked October 19, 2026)
 - [FTC: Avoid immigration scams (Vietnamese, PDF)](https://consumer.ftc.gov/system/files/consumer_ftc_gov/pdf/AvoidImmigrationScamsGetHelp_Vietnamese-508.pdf) (checked October 19, 2026)
 - [20 CFR 656.12, Improper commerce and payment (Cornell LII)](https://www.law.cornell.edu/cfr/text/20/656.12) (checked October 19, 2026)
@@ -89,6 +112,10 @@ On our [EB-3 page](/en/services/immigration/eb3), we don't guarantee timing or r
 ### Can anyone guarantee an EB-3 green card?
 
 No. The Department of Labor, USCIS and the State Department each decide a step. A guarantee of results or timing is a red flag.
+
+### Is EB-3 a scam?
+
+No. EB-3 is a real employment-based green card category. Scams use its name to collect money for jobs that don't exist, or to make workers pay PERM costs.
 
 ### What if I'm asked to pay for PERM?
 

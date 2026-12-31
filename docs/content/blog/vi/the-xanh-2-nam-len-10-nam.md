@@ -1,12 +1,20 @@
 ---
 slug_vi: the-xanh-2-nam-len-10-nam
-title_vi: Thẻ xanh 2 năm lên 10 năm: xóa điều kiện bằng Form I-751
-excerpt_vi: Thẻ xanh 2 năm lên 10 năm bằng Form I-751: nộp trong 90 ngày trước khi thẻ hết hạn, lệ phí $700 online / $750 giấy, biên nhận gia hạn thẻ 48 tháng.
+title_vi: Thẻ xanh 2 năm lên 10 năm: I-751 nộp khi nào, lệ phí
+excerpt_vi: Nộp I-751 trong 90 ngày trước khi thẻ 2 năm hết hạn. Lệ phí $700 online hoặc $750 giấy, biên nhận gia hạn 48 tháng. Bằng chứng cần nộp và trường hợp miễn.
 category: immigration
-checked_on: 2026-10-19
+checked_on: 2026-12-30
 ---
 
-Thẻ xanh 2 năm là **thẻ thường trú có điều kiện (conditional permanent resident)**, thường cấp cho người có thẻ xanh qua hôn nhân khi cuộc hôn nhân chưa đủ 2 năm vào ngày được cấp thẻ. Để lên thẻ 10 năm, bạn nộp **Form I-751 (Petition to Remove Conditions on Residence)** trong **90 ngày trước khi thẻ hết hạn**. Lệ phí theo bảng phí G-1055 (bản 16/10/2026) là **$700 nếu nộp online** và **$750 nếu nộp giấy**. Thẻ 2 năm **không gia hạn được**: nếu không nộp I-751, bạn sẽ mất tư cách thường trú nhân.
+Thẻ xanh 2 năm là **thẻ thường trú có điều kiện (conditional permanent resident)**, thường cấp cho người có thẻ xanh qua hôn nhân khi cuộc hôn nhân chưa đủ 2 năm vào ngày được cấp thẻ. Để lên thẻ 10 năm, bạn nộp **Form I-751 (Petition to Remove Conditions on Residence)** trong **90 ngày trước khi thẻ hết hạn**. Lệ phí theo bảng phí G-1055 (bản 30/11/2026) là **$700 nếu nộp online** và **$750 nếu nộp giấy**. Thẻ 2 năm **không gia hạn được**: nếu không nộp I-751, bạn sẽ mất tư cách thường trú nhân.
+
+> **Tóm tắt nhanh**
+>
+> - **Ai nộp:** người có thẻ xanh có điều kiện 2 năm, thường là qua hôn nhân, cùng vợ/chồng hoặc xin miễn nộp chung.
+> - **Khi nào:** nộp chung trong 90 ngày ngay trước ngày thẻ hết hạn. [Công cụ tính ngày của USCIS](https://www.uscis.gov/forms/when-to-file-your-petition-to-remove-conditions) cho biết ngày sớm nhất.
+> - **Lệ phí:** $700 online, $750 giấy.
+> - **Trong lúc chờ:** giấy biên nhận gia hạn tình trạng thường trú 48 tháng.
+> - **Bằng chứng:** nhà ở chung, tài chính chung, con chung, tờ khai thuế chung, lời khai của người quen.
 
 ## Thẻ xanh 2 năm là gì?
 
@@ -32,7 +40,7 @@ Ví dụ để hiểu cách tính (không phải tính cho hồ sơ của bạn)
 
 ## Lệ phí I-751 là bao nhiêu?
 
-Theo [bảng phí G-1055](https://www.uscis.gov/g-1055) (bản 16/10/2026, kiểm tra ngày 19/10/2026):
+Theo [bảng phí G-1055](https://www.uscis.gov/g-1055) (bản 30/11/2026, kiểm tra ngày 30/12/2026):
 
 | Cách nộp | Lệ phí I-751 |
 |---|---|
@@ -52,7 +60,11 @@ Theo trang [Removing Conditions on Permanent Residence Based on Marriage](https:
 - Tờ khai thuế khai chung.
 - Lời khai có tuyên thệ (affidavit) của người biết hai bạn, kèm thông tin liên lạc.
 
-Hãy nộp giấy tờ trải đều suốt 2 năm hôn nhân.
+Hãy nộp giấy tờ trải đều suốt 2 năm hôn nhân. Xem thêm [Bằng chứng hôn nhân thật cho I-130 và I-751](/vi/blog/bang-chung-hon-nhan-that-i-130-i-751).
+
+## I-751 mất bao lâu?
+
+USCIS không cam kết một thời gian cố định; thời gian khác nhau theo văn phòng xử lý. Chọn Form I-751 trên trang [Processing Times](https://egov.uscis.gov/processing-times/) để xem con số hiện tại. Nếu đơn được nộp đúng, biên nhận gia hạn tình trạng và quyền làm việc **48 tháng**. Quá 48 tháng mà đơn còn chờ, hãy gọi USCIS Contact Center 800-375-5283 để xin giấy chứng minh tình trạng.
 
 ## Sau khi nộp I-751 thì sao?
 
@@ -75,16 +87,16 @@ Khi chuẩn bị thi quốc tịch, bạn có thể luyện miễn phí với [N
 
 ## Cần người giúp chuẩn bị Form I-751?
 
-Bạn có thể tự nộp I-751. Nếu muốn có người chuẩn bị giấy tờ giúp, [dịch vụ chuẩn bị hồ sơ di trú của Manna One Solution](/vi/services/immigration) làm online cho khách trên toàn nước Mỹ, bằng tiếng Việt. Manna One Solution không phải hãng luật và không tư vấn pháp lý; một số bang yêu cầu người làm giấy tờ di trú không phải luật sư phải đăng ký với bang, nên chúng tôi xác nhận bang bạn đang sống trước khi nhận hồ sơ. Trường hợp xin miễn nộp chung (ly hôn, bạo hành, người phối ngẫu mất) nên hỏi luật sư di trú có giấy phép.
+Bạn có thể tự nộp I-751. Nếu muốn có người chuẩn bị giấy tờ giúp, [dịch vụ làm hồ sơ di trú của Manna One Solution](/vi/services/immigration) làm online cho khách trên toàn nước Mỹ, bằng tiếng Việt. Manna One Solution không phải hãng luật và không tư vấn pháp lý; một số bang yêu cầu người làm giấy tờ di trú không phải luật sư phải đăng ký với bang, nên chúng tôi xác nhận bang bạn đang sống trước khi nhận hồ sơ. Trường hợp xin miễn nộp chung (ly hôn, bạo hành, người phối ngẫu mất) nên hỏi luật sư di trú có giấy phép.
 
 ## Nguồn
 
-- [USCIS: I-751, Petition to Remove Conditions on Residence](https://www.uscis.gov/i-751) (cập nhật 16/06/2026; kiểm tra ngày 19/10/2026)
+- [USCIS: I-751, Petition to Remove Conditions on Residence](https://www.uscis.gov/i-751) (cập nhật 16/06/2026; kiểm tra ngày 30/12/2026)
 - [USCIS: Conditional Permanent Residence](https://www.uscis.gov/green-card/after-we-grant-your-green-card/conditional-permanent-residence) (kiểm tra ngày 19/10/2026)
-- [USCIS: Removing Conditions on Permanent Residence Based on Marriage](https://www.uscis.gov/green-card/after-we-grant-your-green-card/conditional-permanent-residence/removing-conditions-on-permanent-residence-based-on-marriage) (kiểm tra ngày 19/10/2026)
-- [USCIS: When to File Your Petition to Remove Conditions](https://www.uscis.gov/forms/when-to-file-your-petition-to-remove-conditions) (kiểm tra ngày 19/10/2026)
+- [USCIS: Removing Conditions on Permanent Residence Based on Marriage](https://www.uscis.gov/green-card/after-we-grant-your-green-card/conditional-permanent-residence/removing-conditions-on-permanent-residence-based-on-marriage) (kiểm tra ngày 30/12/2026)
+- [USCIS: When to File Your Petition to Remove Conditions](https://www.uscis.gov/forms/when-to-file-your-petition-to-remove-conditions) (kiểm tra ngày 30/12/2026)
 - [USCIS: Gia hạn hiệu lực thẻ 48 tháng cho người có I-751 đang chờ](https://www.uscis.gov/archive/uscis-extends-green-card-validity-for-conditional-permanent-residents-with-a-pending-form-i-751-or) (kiểm tra ngày 19/10/2026)
-- [USCIS: G-1055 Fee Schedule (bản 16/10/2026)](https://www.uscis.gov/g-1055) (kiểm tra ngày 19/10/2026)
+- [USCIS: G-1055 Fee Schedule (bản 30/11/2026)](https://www.uscis.gov/g-1055) (kiểm tra ngày 30/12/2026)
 
 ## Câu hỏi thường gặp
 
@@ -102,7 +114,15 @@ Nộp chung với vợ/chồng trong 90 ngày ngay trước khi thẻ hết hạ
 
 ### Lệ phí I-751 bao nhiêu?
 
-Theo bảng phí G-1055 bản 16/10/2026: $700 online, $750 giấy. Lệ phí có thể thay đổi, hãy kiểm tra lại trước khi nộp.
+Theo bảng phí G-1055 bản 30/11/2026: $700 online, $750 giấy. Lệ phí có thể thay đổi, hãy kiểm tra lại trước khi nộp.
+
+### I-751 mất bao lâu?
+
+Không có thời gian cố định. Xem Processing Times của USCIS cho Form I-751. Trong lúc chờ, biên nhận gia hạn tình trạng 48 tháng.
+
+### Nộp I-751 sớm nhất là ngày nào?
+
+90 ngày trước ngày thẻ hết hạn, nếu nộp chung. Công cụ tính ngày nộp trên uscis.gov cho ra ngày cụ thể từ ngày hết hạn in trên thẻ.
 
 ### Không nộp I-751 thì sao?
 
