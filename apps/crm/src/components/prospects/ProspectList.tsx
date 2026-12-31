@@ -40,7 +40,7 @@ const SORTS: ListSort[] = ['urgency', 'oldest', 'newest', 'name', 'created']
 export function ProspectList({ rows, names, team, nowIso, initialFollow, defaultOwner, isAdmin }: { rows: ListProspect[]; names: Record<string, string>; team: TeamMember[]; nowIso: string; initialFollow: ListChip | null; defaultOwner: 'me' | null; isAdmin: boolean }) {
   const tz = useTimeZone()
   const sp = useSearchParams()
-  const urlFiltered = ['stage', 'source', 'service', 'owner', 'from'].some((k) => sp.get(k))
+  const urlFiltered = ['stage', 'source', 'service', 'owner', 'phone', 'call', 'from'].some((k) => sp.get(k))
   const [q, setQ] = useState('')
   const [follow, setFollow] = useState<ListChip | null>(initialFollow)
   const [temps, setTemps] = useState<Temperature[]>(() => parseTemps(sp.get('temp')))

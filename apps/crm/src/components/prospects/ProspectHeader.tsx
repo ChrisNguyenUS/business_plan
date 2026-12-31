@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { ChevronLeft, Phone } from 'lucide-react'
 import { telHref } from '@/lib/crm/phone'
 import type { Prospect, TeamMember } from '@/lib/crm/types'
@@ -9,6 +9,7 @@ import { CallButton } from './CallButton'
 import { StagePill } from './StagePill'
 import { OwnerControl } from './OwnerControl'
 import { LogInteractionSheet } from './LogInteractionSheet'
+import { LogOpenContext, type LogSheetHandle } from './log-open'
 import { ConvertDialog } from './ConvertDialog'
 import { DeleteProspectButton } from './DeleteProspectButton'
 import { UnsignButton } from './UnsignButton'
@@ -16,12 +17,15 @@ import { ConvertOpenContext } from './PipelineCard'
 import { isLostReturned } from '@/lib/crm/chat'
 import { vi } from '@/i18n/vi'
 
-/** Header plus the page body (children), so cards in the body can open the convert dialog. */
+/** Header plus the page body (children), so cards in the body can open the convert dialog and the log form. */
 export function ProspectHeader({ prospect: p, team, isAdmin, openLog = false, children }: { prospect: Prospect; team: TeamMember[]; isAdmin: boolean; openLog?: boolean; children?: React.ReactNode }) {
   const [convertOpen, setConvertOpen] = useState(false)
   const [reused, setReused] = useState(false)
+  const logSheet = useRef<LogSheetHandle>(null) // null once signed: no log form then
+  const openLogForm = () => logSheet.current?.open()
   return (
     <ConvertOpenContext.Provider value={() => setConvertOpen(true)}>
+    <LogOpenContext.Provider value={openLogForm}>
       <header className="flex flex-col gap-3">
         <Link href="/prospects" className="flex min-h-11 w-fit items-center text-sm text-neutral-500 hover:text-neutral-900">
           <ChevronLeft className="size-4" aria-hidden /> {vi.pipeline.back}
@@ -35,7 +39,7 @@ export function ProspectHeader({ prospect: p, team, isAdmin, openLog = false, ch
             </div>
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-neutral-600">
               {p.phone && (
-                <a href={telHref(p.phone)} className="flex items-center gap-1 hover:text-brand-700">
+                <a href={telHref(p.phone)} onClick={openLogForm} className="flex items-center gap-1 hover:text-brand-700">
                   <Phone className="size-3.5" aria-hidden /> {p.phone}
                 </a>
               )}
@@ -45,7 +49,7 @@ export function ProspectHeader({ prospect: p, team, isAdmin, openLog = false, ch
           </div>
           <div className="flex shrink-0 items-center gap-2">
             {p.phone && <span className="md:hidden"><CallButton phone={p.phone} name={p.full_name} /></span>}
-            {p.stage !== 'signed' && <LogInteractionSheet prospectId={p.id} stage={p.stage} onPickSigned={() => setConvertOpen(true)} startOpen={openLog} />}
+            {p.stage !== 'signed' && <LogInteractionSheet ref={logSheet} prospectId={p.id} stage={p.stage} onPickSigned={() => setConvertOpen(true)} startOpen={openLog} />}
           </div>
         </div>
         {p.converted_client_id !== null ? (
@@ -67,6 +71,7 @@ export function ProspectHeader({ prospect: p, team, isAdmin, openLog = false, ch
         {isAdmin && p.converted_client_id === null && <DeleteProspectButton prospectId={p.id} />}
       </header>
       {children}
+    </LogOpenContext.Provider>
     </ConvertOpenContext.Provider>
   )
 }

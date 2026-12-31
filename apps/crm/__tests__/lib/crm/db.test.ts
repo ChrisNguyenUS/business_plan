@@ -1,5 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { LIST_CAP, applyStageChange, claimRpc, completeFollowUpRpc, convertRpc, findDuplicates, getMe, lastQuestions, listOpenFollowUps, listProspects, logInteractionRpc, scheduleFollowUpRpc, setMyTimezoneRpc, updateInteraction, updateProspects } from '@/lib/crm/db'
+import { LIST_CAP, applyStageChange, claimRpc, completeFollowUpRpc, convertRpc, findDuplicates, getMe, lastQuestions, listOpenFollowUps, listProspects, listProspectsWithCalls, logInteractionRpc, scheduleFollowUpRpc, setMyTimezoneRpc, updateInteraction, updateProspects } from '@/lib/crm/db'
 
 type Call = { op: string; args: unknown[] }
 
@@ -107,6 +107,18 @@ describe('listProspects', () => {
   it('is not truncated under the cap', async () => {
     const { client } = fake({ data: [{ id: 'a' }] })
     expect(await listProspects(client)).toEqual({ rows: [{ id: 'a' }], truncated: false })
+  })
+})
+
+describe('listProspectsWithCalls', () => {
+  it('reads customers and their phone calls in one request and keeps only the counts', async () => {
+    const { client, calls } = fake({ data: [{ id: 'a', calls: [{ channel: 'call', outcome: 'reached' }, { channel: 'call', outcome: 'no_answer' }] }, { id: 'b', calls: [] }] })
+    expect(await listProspectsWithCalls(client)).toEqual({
+      rows: [{ id: 'a', calls: { total: 2, reached: 1 } }, { id: 'b', calls: { total: 0, reached: 0 } }],
+      truncated: false,
+    })
+    expect(calls.filter((c) => c.op === 'from')).toEqual([{ op: 'from', args: ['crm_prospects'] }])
+    expect(calls).toContainEqual({ op: 'eq', args: ['calls.channel', 'call'] })
   })
 })
 

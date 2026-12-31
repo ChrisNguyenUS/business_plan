@@ -72,7 +72,7 @@ export function ProspectTable({ rows, footer, sort, onSort, selection }: { rows:
               <input type="checkbox" aria-label={vi.bulk.selectOne(p.full_name)} checked={selection.ids.has(p.id)} onChange={() => selection.toggle(p.id)} className="block size-[18px] cursor-pointer accent-brand-600" />
             </td>
           )}
-          <td className={cell}><CustomerCell id={p.id} name={p.full_name} phone={p.phone} /></td>
+          <td className={cell}><CustomerCell id={p.id} name={p.full_name} phone={p.phone} calls={p.calls} /></td>
           <td className={cell}><StagePill stage={p.stage} /></td>
           <td className={`${cell} truncate text-neutral-700`}>{p.source ? vi.source[p.source] : <span className="text-neutral-400">—</span>}</td>
           <td className={cell}><LastContactCell last={last} closed={!isOpenStage(p.stage)} /></td>

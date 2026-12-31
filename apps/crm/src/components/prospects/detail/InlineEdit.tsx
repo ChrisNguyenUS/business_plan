@@ -56,7 +56,7 @@ const actionClass = 'flex size-8 items-center justify-center rounded-lg border b
 export function QuickAction({ label, icon: Icon, href, external, onClick }: { label: string; icon: LucideIcon; href?: string; external?: boolean; onClick?: () => void }) {
   if (href)
     return (
-      <a href={href} aria-label={label} title={label} className={actionClass} {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
+      <a href={href} onClick={onClick} aria-label={label} title={label} className={actionClass} {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
         <Icon className="size-4" aria-hidden />
       </a>
     )

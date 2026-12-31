@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { Suspense } from 'react'
 import { Plus } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
-import { listProspects } from '@/lib/crm/db'
+import { listProspectsWithCalls } from '@/lib/crm/db'
 import { currentMe, currentTeam } from '@/lib/auth/session'
 import { filterProspects, parseListFilters, toListProspect } from '@/lib/crm/list'
 import { teamNames } from '@/lib/crm/team'
@@ -11,7 +11,7 @@ import { vi } from '@/i18n/vi'
 
 export default async function ProspectsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const client = await createClient()
-  const [{ rows: all, truncated }, team, me] = await Promise.all([listProspects(client), currentTeam(), currentMe()])
+  const [{ rows: all, truncated }, team, me] = await Promise.all([listProspectsWithCalls(client), currentTeam(), currentMe()])
   // Sales staff land on their own customers; "Tất cả" in the owner filter (owner=all) shows everyone.
   const defaultOwner = me?.role === 'sales' ? 'me' : null
   const isAdmin = me?.role === 'admin'

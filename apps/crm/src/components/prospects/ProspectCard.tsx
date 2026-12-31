@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { Phone } from 'lucide-react'
+import { CallCount } from './CallCount'
 import { RowActions } from './RowActions'
 import { StagePill } from './StagePill'
 import { OwnerCell } from './OwnerCell'
@@ -34,6 +35,7 @@ export function ProspectCard({ prospect: p, view, ownerName, todo, last, selecti
                 <Phone className="size-3" aria-hidden /> {p.phone}
               </span>
             )}
+            <CallCount calls={p.calls} hasPhone={p.phone !== null} />
           </span>
           <StagePill stage={p.stage} />
         </span>

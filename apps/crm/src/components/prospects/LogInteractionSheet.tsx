@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useSyncExternalStore, useTransition } from 'react'
+import { useImperativeHandle, useState, useSyncExternalStore, useTransition, type Ref } from 'react'
 import { ChevronDown } from 'lucide-react'
 import { logInteraction } from '@/actions/interactions'
 import { Button } from '@/components/ui/button'
@@ -12,6 +12,7 @@ import { CHANNELS, OUTCOMES, TOPICS, type Outcome, type Stage } from '@/lib/crm/
 import { FOLLOW_UP_TIME, formatDayLong, formatTime, fromZoneInput, quickFollowUp, zoneInputValue } from '@/lib/crm/tz'
 import { outcomeDefaults, resolveLogStage, talked, type FollowUpChoice } from '@/lib/crm/log-stage'
 import { isTimeMissing } from '@/lib/crm/time-input'
+import type { LogSheetHandle } from './log-open'
 import { StageFields, hasBadAppointment } from './StageFields'
 import { vi } from '@/i18n/vi'
 import { actionErrorMessage } from '@/lib/crm/action-error'
@@ -47,8 +48,8 @@ function dueAt(choice: FollowUpChoice, customLocal: string, time: string, now: D
   return quickFollowUp(choice, now, tz, time)
 }
 
-/** `startOpen`: opened from a row's "Ghi lần nói chuyện" button (?do=log). */
-export function LogInteractionSheet({ prospectId, stage, onPickSigned, startOpen = false }: { prospectId: string; stage: Stage; onPickSigned: () => void; startOpen?: boolean }) {
+/** `startOpen`: opened from a row's call or "Ghi lần nói chuyện" button (?do=log). `ref`: lets the page's call buttons open it. */
+export function LogInteractionSheet({ prospectId, stage, onPickSigned, startOpen = false, ref }: { ref?: Ref<LogSheetHandle>; prospectId: string; stage: Stage; onPickSigned: () => void; startOpen?: boolean }) {
   const tz = useTimeZone()
   const [open, setOpenState] = useState(startOpen)
   const [pending, startTransition] = useTransition()
@@ -91,6 +92,8 @@ export function LogInteractionSheet({ prospectId, stage, onPickSigned, startOpen
     setFieldErrors({})
     setOpen(true)
   }
+
+  useImperativeHandle(ref, () => ({ open: openSheet }))
 
   function pickOutcome(o: Outcome) {
     setOutcome(o)

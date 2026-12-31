@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useState } from 'react'
 import { ArrowLeftRight, Check, CircleCheck, Info, X } from 'lucide-react'
+import type { CallStats } from '@/lib/crm/calls'
 import { formatDate, formatShort } from '@/lib/crm/tz'
 import { useTimeZone } from '@/components/time/TimeZoneContext'
 import { OPEN_STAGES } from '@/lib/crm/stages'
@@ -103,7 +104,7 @@ export function PipelineCard({ prospect: p, task, team, openSchedule = false, no
   )
 }
 
-export function QuickInfoCard({ total, last, task, chatAt = null }: { total: number; last: Interaction | null; task: FollowUpTask | null; chatAt?: string | null }) {
+export function QuickInfoCard({ total, calls, last, task, chatAt = null }: { total: number; calls: CallStats; last: Interaction | null; task: FollowUpTask | null; chatAt?: string | null }) {
   const tz = useTimeZone()
   const cell = (label: string, value: string, sub?: string) => (
     <div className="rounded-lg bg-neutral-50 p-3">
@@ -115,8 +116,9 @@ export function QuickInfoCard({ total, last, task, chatAt = null }: { total: num
   return (
     <section className="rounded-xl border border-neutral-200 bg-white p-4">
       <h2 className="mb-3 font-semibold">{vi.stats.title}</h2>
-      <dl className="grid grid-cols-3 gap-2">
+      <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         {cell(vi.stats.talks, String(total))}
+        {cell(vi.stats.calls, String(calls.total), calls.total ? vi.stats.callsReached(calls.reached) : undefined)}
         {/* A staff chat reply newer than the last logged talk wins (owner 2026-12-18: chat replies count as contact). */}
         {chatAt && (!last || Date.parse(chatAt) > Date.parse(last.occurred_at))
           ? cell(vi.stats.last, formatDate(chatAt, tz), vi.stats.chat)
