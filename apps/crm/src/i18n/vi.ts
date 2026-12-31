@@ -196,7 +196,10 @@ export const vi = {
     apply: (n: number) => (n ? `Áp dụng bộ lọc (${n})` : 'Áp dụng bộ lọc'),
     activeFilters: (n: number) => (n ? `${n} bộ lọc đang bật` : 'Chưa bật bộ lọc nào'),
     tempFilter: 'Mức độ liên hệ', quickFilters: 'Lọc nhanh',
+    phoneFilter: 'Số điện thoại', phone: { yes: 'Có số', no: 'Chưa có số' },
+    callFilter: 'Kết quả gọi điện', call: { reached: 'Đã gọi được', missed: 'Gọi chưa được', never: 'Chưa gọi' },
   },
+  calls: { summary: (total: number, reached: number) => (total === 0 ? 'Chưa gọi' : `Gọi ${total} lần · nghe máy ${reached}`) },
   form: {
     newTitle: 'Thêm khách', editTitle: 'Sửa thông tin', save: 'Lưu', cancel: 'Hủy', saving: 'Đang lưu…',
     fullName: 'Họ và tên', phone: 'Số điện thoại', email: 'Email', facebookName: 'Tên Facebook', facebookUrl: 'Link Facebook',
@@ -330,7 +333,7 @@ export const vi = {
     savedSchedule: 'Đã lưu lịch hẹn', savedDone: 'Đã xong — bước của khách giữ nguyên', savedCancel: 'Đã hủy lịch hẹn',
   },
   rowActions: { log: 'Ghi nhận nói chuyện', followUp: 'Đặt lịch liên hệ', open: 'Mở chi tiết khách', actions: 'Thao tác' },
-  stats: { title: 'Thông tin nhanh', talks: 'Số lần trao đổi', last: 'Lần trao đổi cuối', next: 'Liên hệ tiếp theo', none: 'Chưa có', chat: 'Nhắn tin' },
+  stats: { title: 'Thông tin nhanh', talks: 'Số lần trao đổi', calls: 'Số lần gọi', callsReached: (n: number) => `Nghe máy ${n} lần`, last: 'Lần trao đổi cuối', next: 'Liên hệ tiếp theo', none: 'Chưa có', chat: 'Nhắn tin' },
   notes: {
     title: 'Ghi chú khách hàng', empty: 'Chưa có ghi chú. Bấm Sửa để thêm.', edit: 'Sửa', save: 'Lưu ghi chú', cancel: 'Hủy',
     placeholder: 'Thông tin chung về khách: hoàn cảnh, mong muốn, điều cần nhớ…',

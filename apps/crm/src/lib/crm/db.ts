@@ -9,6 +9,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { dbErrorMessage } from './errors'
 import { withScheme } from './validate'
 import { ilikePattern, type InboxLink, type InboxProspect, type SearchHit } from './chat-inbox'
+import { callStats } from './calls'
 import { normalizePhone } from './phone'
 import type { ChatMessage, ConvertInput, ConvertResult, FollowUpTask, Interaction, InteractionInput, InteractionRevision, Me, NoteRevision, OwnerEvent, Prospect, ProspectEdit, ProspectInput, ProspectSectionPatch, Result, StageChange, StageEvent, TeamMember } from './types'
 import { isTimeZone, type TimeZone } from './stages'
@@ -60,6 +61,22 @@ export async function listProspects(client: SupabaseClient): Promise<{ rows: Pro
   if (error) throw error
   const rows = (data ?? []) as Prospect[]
   return { rows: rows.slice(0, LIST_CAP), truncated: rows.length > LIST_CAP }
+}
+
+/**
+ * listProspects plus each customer's phone call counts, for the customer list. The calls are embedded in
+ * the same request, so the page makes no extra trip to the database.
+ */
+export async function listProspectsWithCalls(client: SupabaseClient): Promise<{ rows: Prospect[]; truncated: boolean }> {
+  const { data, error } = await client
+    .from('crm_prospects')
+    .select(`${PROSPECT_COLUMNS}, calls:crm_interactions!crm_interactions_prospect_id_fkey(channel, outcome)`)
+    .eq('calls.channel', 'call')
+    .order('created_at', { ascending: false })
+    .limit(LIST_CAP + 1)
+  if (error) throw error
+  const rows = (data ?? []) as unknown as (Omit<Prospect, 'calls'> & { calls: Pick<Interaction, 'channel' | 'outcome'>[] })[]
+  return { rows: rows.slice(0, LIST_CAP).map((r) => ({ ...r, calls: callStats(r.calls) })), truncated: rows.length > LIST_CAP }
 }
 
 const INTERACTION_COLUMNS =

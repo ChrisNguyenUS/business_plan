@@ -1,5 +1,6 @@
 // apps/crm/src/lib/crm/list.ts
 import { isFollowFilter, type FollowCategory, type FollowFilter } from '@/lib/followup/view'
+import { callStatus, isCallStatus, type CallStatus } from './calls'
 import { normalizePhone } from './phone'
 import { isoToDay, zoneDay } from './tz'
 import { isOpenStage, isService, isSource, isStage, type Service, type Source, type Stage } from './stages'
@@ -18,6 +19,10 @@ export type ListFilters = {
   service?: Service | null
   /** Created between these calendar days (inclusive, viewer zone): links from "Tổng quan". */
   created: { from: string; to: string } | null
+  /** Has a phone number or not. */
+  phone?: 'yes' | 'no' | null
+  /** Result of the logged phone calls. */
+  call?: CallStatus | null
 }
 
 // Links from before the status chips (?color=red) still land on the matching chip.
@@ -39,7 +44,7 @@ const one = (v: string | string[] | undefined) => (typeof v === 'string' ? v : u
  */
 export const LIST_PROSPECT_KEYS = [
   'id', 'full_name', 'phone', 'email', 'facebook_name', 'facebook_url', 'source', 'service', 'stage', 'appointment_at', 'lost_reason',
-  'owner_id', 'next_follow_up_on', 'next_follow_up_at', 'last_contacted_at', 'last_attempt_at', 'last_inbound_at', 'stage_changed_at', 'created_at',
+  'owner_id', 'next_follow_up_on', 'next_follow_up_at', 'last_contacted_at', 'last_attempt_at', 'last_inbound_at', 'stage_changed_at', 'created_at', 'calls',
 ] as const satisfies readonly (keyof Prospect)[]
 
 export type ListProspect = Pick<Prospect, (typeof LIST_PROSPECT_KEYS)[number]>
@@ -57,6 +62,8 @@ export function toListProspect(p: Prospect): ListProspect {
 export function parseListFilters(sp: Record<string, string | string[] | undefined>, defaultOwner: 'me' | null = null): ListFilters {
   const raw = one(sp.owner)
   const owner = raw === undefined ? defaultOwner ?? undefined : raw === 'all' ? undefined : raw
+  const phone = one(sp.phone)
+  const call = one(sp.call)
   const follow = one(sp.follow) ?? LEGACY_COLOR[one(sp.color) ?? '']
   return {
     stage: isStage(one(sp.stage)) ? (one(sp.stage) as Stage) : null,
@@ -65,6 +72,8 @@ export function parseListFilters(sp: Record<string, string | string[] | undefine
     source: isSource(one(sp.source)) ? (one(sp.source) as Source) : null,
     service: isService(one(sp.service)) ? (one(sp.service) as Service) : null,
     created: createdRange(one(sp.from), one(sp.to)),
+    phone: phone === 'yes' || phone === 'no' ? phone : null,
+    call: isCallStatus(call) ? call : null,
   }
 }
 
@@ -80,7 +89,7 @@ function fold(s: string): string {
 }
 
 /**
- * Stage, source and owner. The follow-up chip is applied later, in the browser.
+ * Stage, source, owner, phone and call result. The follow-up chip is applied later, in the browser.
  * With no stage picked the list shows only open leads: signed and lost customers appear only when
  * their stage is picked in the filter.
  */
@@ -94,6 +103,8 @@ export function filterProspects(rows: Prospect[], f: ListFilters, meId: string |
     if (f.owner === 'me' && p.owner_id !== meId) return false
     if (f.owner === 'none' && p.owner_id !== null) return false
     if (f.owner && f.owner !== 'me' && f.owner !== 'none' && p.owner_id !== f.owner) return false
+    if (f.phone && (normalizePhone(p.phone) !== null) !== (f.phone === 'yes')) return false
+    if (f.call && callStatus(p.calls) !== f.call) return false
     if (from !== null && to !== null) {
       const day = zoneDay(new Date(p.created_at), tz)
       if (day < from || day > to) return false

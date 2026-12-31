@@ -13,6 +13,7 @@ import { chicagoDay } from '@/lib/followup/status'
 import { dayToIso } from '@/lib/crm/tz'
 import { ActivityFeed } from '@/components/prospects/ActivityFeed'
 import { talkStats } from '@/lib/crm/activity'
+import { callStats } from '@/lib/crm/calls'
 import { MessagesCard } from '@/components/chat/MessagesCard'
 import { teamNames } from '@/lib/crm/team'
 import { vi } from '@/i18n/vi'
@@ -48,7 +49,7 @@ export default async function ProspectPage({ params, searchParams }: { params: P
           </>}
           pipeline={<>
             <PipelineCard prospect={prospect} task={openTask} team={team} openSchedule={open === 'followup'} nowIso={nowIso} />
-            <QuickInfoCard total={stats.total} last={stats.last} task={openTask} chatAt={prospect.last_human_reply_at ?? null} />
+            <QuickInfoCard total={stats.total} calls={callStats(interactions)} last={stats.last} task={openTask} chatAt={prospect.last_human_reply_at ?? null} />
           </>}
           messages={<MessagesCard prospectId={prospect.id} readOnly={converted} messages={messages} customerName={prospect.full_name} names={teamNames(team)} tz={me?.timezone ?? DEFAULT_TIMEZONE} workspaceId={process.env.CHATBOTX_WORKSPACE_ID ?? process.env.NEXT_PUBLIC_CHATBOTX_WORKSPACE_ID} />}
           activity={

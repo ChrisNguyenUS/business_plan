@@ -8,9 +8,9 @@ const TZ = 'America/Chicago'
 describe('parseListFilters', () => {
   it('keeps only known keys and uuids, and never reads search text from the URL', () => {
     expect(parseListFilters({ stage: 'hot', owner: 'me', follow: 'overdue', source: 'tiktok', q: '7135550100' }))
-      .toEqual({ stage: 'hot', owner: 'me', follow: 'overdue', source: 'tiktok', service: null, created: null })
+      .toEqual({ stage: 'hot', owner: 'me', follow: 'overdue', source: 'tiktok', service: null, created: null, phone: null, call: null })
     expect(parseListFilters({ stage: 'x', owner: 'not-a-uuid', follow: 'blue', source: ['a', 'b'], service: 'nope' }))
-      .toEqual({ stage: null, owner: null, follow: null, source: null, service: null, created: null })
+      .toEqual({ stage: null, owner: null, follow: null, source: null, service: null, created: null, phone: null, call: null })
   })
   it('reads the service filter (055) only when it is a known service', () => {
     expect(parseListFilters({ service: 'bao_lanh' }).service).toBe('bao_lanh')
@@ -67,6 +67,33 @@ describe('filterProspects', () => {
     expect(filterProspects(mixed, none, ME)).toEqual(rows)
     expect(filterProspects(mixed, { ...none, stage: 'signed' }, ME)).toEqual([won])
     expect(filterProspects(mixed, { ...none, stage: 'lost' }, ME)).toEqual([gone])
+  })
+})
+
+describe('phone and call filters', () => {
+  const none = { stage: null, owner: null, follow: null, source: null, created: null }
+  const reached = prospect({ phone: '+84 901 234 567', calls: { total: 3, reached: 1 } })
+  const missed = prospect({ phone: '713-555-0100', calls: { total: 2, reached: 0 } })
+  const never = prospect({ phone: 'chưa có', calls: { total: 0, reached: 0 } })
+  const noPhone = prospect({ phone: null })
+  const rows = [reached, missed, never, noPhone]
+
+  it('reads only known values from the URL', () => {
+    expect(parseListFilters({ phone: 'yes', call: 'missed' })).toMatchObject({ phone: 'yes', call: 'missed' })
+    expect(parseListFilters({ phone: '7135550100', call: ['reached'] })).toMatchObject({ phone: null, call: null })
+  })
+  it('a phone without any digit is not a phone number', () => {
+    expect(filterProspects(rows, { ...none, phone: 'yes' }, ME)).toEqual([reached, missed])
+    expect(filterProspects(rows, { ...none, phone: 'no' }, ME)).toEqual([never, noPhone])
+  })
+  it('filters by call result and combines with the phone filter', () => {
+    expect(filterProspects(rows, { ...none, call: 'reached' }, ME)).toEqual([reached])
+    expect(filterProspects(rows, { ...none, call: 'missed' }, ME)).toEqual([missed])
+    expect(filterProspects(rows, { ...none, call: 'never' }, ME)).toEqual([never, noPhone])
+    expect(filterProspects(rows, { ...none, call: 'never', phone: 'yes' }, ME)).toEqual([])
+  })
+  it('call counts travel to the browser with the row', () => {
+    expect(toListProspect(reached).calls).toEqual({ total: 3, reached: 1 })
   })
 })
 

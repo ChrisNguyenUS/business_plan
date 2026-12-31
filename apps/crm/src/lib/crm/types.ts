@@ -1,4 +1,5 @@
 // apps/crm/src/lib/crm/types.ts
+import type { CallStats } from './calls'
 import type { Channel, FollowUpStatus, LostReason, Outcome, Residence, Service, Source, Stage, TimeZone, Topic } from './stages'
 
 export type Result<T> =
@@ -64,6 +65,8 @@ export type Prospect = ProspectInput & {
   converted_client_id: string | null
   converted_eb3_case_id: string | null
   created_at: string
+  /** Not a column: only listProspectsWithCalls fills it. */
+  calls?: CallStats
 }
 
 /** A follow-up set while logging: exact due time (ISO) + optional next step. */
