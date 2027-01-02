@@ -84,8 +84,8 @@ Nhóm bảo lãnh vợ chồng tăng mạnh so với tháng 11 và khớp dịch
 
 **Tuần này**
 1. Xin index nốt 18 trang còn lại, mỗi ngày 10 trang.
-2. Thêm hộp "Manna làm trọn gói công hàm độc thân / giấy tờ" cuối các bài nhóm giấy tờ (công hàm, giấy xác nhận không kết hôn, apostille, giấy ủy quyền, hộ chiếu), dẫn sang trang dịch vụ. Sửa code nhỏ trong post-cta.ts.
-3. Bài bảo lãnh vợ chồng: thêm 3 phần trả lời thẳng 3 câu người ta gõ (cần giấy tờ gì, tốn bao nhiêu phí chính phủ có nguồn, mất bao lâu có link USCIS).
+2. XONG 2/1/2027 (9fd2481f): cuối 4 bài công hàm độc thân có hộp dẫn sang trang dịch vụ công hàm; các bài giấy tờ khác dẫn sang trang Giấy tờ & Thủ tục cá nhân. Trước đó bài cong-ham-doc-than (mục Di trú) hiện nhầm hộp N400 Ready.
+3. Không cần làm: bài bảo lãnh vợ chồng đã có 3 phần trả lời đúng 3 câu này từ bản sửa 30/12 (e4c30ab8), đã xin index 30/12. Số liệu tháng 12 phần lớn là trước bản sửa. Xem lại vị trí ngày 1/2.
 
 **Trong tháng 1**
 4. Bài EN having-a-baby (1.832 hiển thị, vị trí 11,4): sửa tiêu đề và mô tả theo câu "documents to apply for a newborn", "birth certificate and ssn for newborn".
@@ -93,7 +93,7 @@ Nhóm bảo lãnh vợ chồng tăng mạnh so với tháng 11 và khớp dịch
 6. Nhóm chi phí EB-3 bản EN: đợi Google đọc bản vừa sửa (đã xin index 30/12), xem lại ngày 1/2.
 
 **Việc anh tự làm**
-7. Google Business Profile cho Manna (Houston): giúp tên "Manna One Solution" có mặt trong bản đồ và AI.
+7. Google Business Profile đã có và đã xác minh (3200 Wilcrest Dr #170, Houston). Việc còn lại: xin đánh giá (review) từ khách, hoàn thiện Profile Strength (ảnh bên trong văn phòng, dịch vụ), đăng bài Posts định kỳ, và sửa đoạn mô tả cho khớp tên "Manna One Solution" thay vì "MannaOS".
 8. Chia sẻ bài công hàm, bảo lãnh vợ chồng, EB-3 lừa đảo vào nhóm Facebook người Việt: thêm lượt truy cập và tên thương hiệu.
 9. Mỗi tháng hỏi ChatGPT, Perplexity, Copilot 10 câu chính (công hàm độc thân ở Mỹ, chi phí EB-3, bảo lãnh vợ chồng…) và ghi lại Manna có được trích không.
 
