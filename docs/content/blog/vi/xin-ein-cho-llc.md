@@ -1,8 +1,8 @@
 ---
 slug_vi: xin-ein-cho-llc
 slug_en: get-ein-for-llc
-title_vi: EIN là gì? Cách xin EIN cho LLC miễn phí trên IRS
-excerpt_vi: EIN là mã số thuế của công ty, xin miễn phí trên IRS.gov. Có SSN thì xin online và nhận ngay; ở nước ngoài thì xin qua điện thoại hoặc fax Form SS-4.
+title_vi: "EIN là gì? Mã số thuế công ty ở Mỹ, xin miễn phí cho LLC"
+excerpt_vi: "EIN là mã số thuế 9 chữ số IRS cấp cho công ty, cần để mở ngân hàng và khai thuế. Xin miễn phí trên IRS.gov, có SSN thì nhận số ngay, không cần trả phí."
 category: business
 checked_on: 2026-10-19
 ---
