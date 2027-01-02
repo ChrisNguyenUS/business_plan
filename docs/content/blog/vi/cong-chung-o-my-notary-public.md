@@ -1,7 +1,7 @@
 ---
 slug_vi: cong-chung-o-my-notary-public
-title_vi: "Công chứng ở Mỹ (notary public): khác Việt Nam thế nào, phí ở Texas"
-excerpt_vi: "Notary public ở Mỹ chỉ xác nhận ai đã ký, không xác nhận nội dung và không phải luật sư. Phí công chứng tối đa ở Texas, công chứng online, và nơi tìm notary."
+title_vi: "Notary public là gì? Công chứng ở Mỹ khác Việt Nam ra sao"
+excerpt_vi: "Notary public ở Mỹ chỉ xác nhận đúng người đã ký, không xác nhận nội dung, không phải luật sư. Phí tối đa ở Texas $10 chữ ký đầu, công chứng online."
 category: documents
 checked_on: 2026-12-10
 ---

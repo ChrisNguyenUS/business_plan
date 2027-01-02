@@ -1,7 +1,7 @@
 ---
 slug_vi: itin-la-gi-xin-w7
-title_vi: "ITIN là gì? Cách xin bằng Form W-7 cho vợ chồng và người phụ thuộc"
-excerpt_vi: "ITIN là mã số thuế IRS cấp cho người không có SSN. Ai cần, nộp W-7 kèm tờ khai thuế, hộ chiếu là giấy duy nhất đủ một mình, chờ 7 tuần, luật người phụ thuộc."
+title_vi: "ITIN là gì? Mã số thuế cho người không có SSN, xin bằng W-7"
+excerpt_vi: "ITIN là mã số thuế 9 chữ số IRS cấp cho người không được cấp SSN, chỉ dùng để khai thuế. Cách xin bằng Form W-7, giấy tờ cần nộp, chờ khoảng 7 tuần."
 category: documents
 checked_on: 2026-12-10
 ---

@@ -1,8 +1,8 @@
 ---
 slug_vi: thi-quoc-tich-my-cho-nguoi-tren-65-tuoi
 slug_en: citizenship-test-over-65
-title_vi: Thi quốc tịch Mỹ trên 65 tuổi: miễn tiếng Anh, học 20 câu
-excerpt_vi: Thi quốc tịch Mỹ cho người trên 65 tuổi: diện 65/20 miễn tiếng Anh, thi bằng tiếng Việt, học 20 câu, cần đúng 6/10. Kèm diện 50/20, 55/15 và N-648.
+title_vi: "Thi quốc tịch Mỹ trên 65 tuổi (N-400 diện 65/20): học 20 câu"
+excerpt_vi: "Diện 65/20 khi nộp N-400: từ 65 tuổi và có thẻ xanh 20 năm thì miễn tiếng Anh, thi bằng tiếng Việt, học 20 câu, cần đúng 6/10. Kèm diện 50/20, 55/15 và N-648."
 category: immigration
 ---
 

@@ -1,7 +1,7 @@
 ---
 slug_vi: lam-the-ssn-lan-dau-thay-the-ssn
 title_vi: Social Security Number (SSN) là gì? Cách làm thẻ lần đầu
-excerpt_vi: SSN là số an sinh xã hội 9 chữ số dùng để đi làm và khai thuế. Cách xin số lần đầu, thay thẻ bị mất (miễn phí), giấy tờ cần mang và cách tránh dịch vụ lừa đảo.
+excerpt_vi: "SSN là số an sinh xã hội 9 chữ số để đi làm, khai thuế, mở tài khoản ngân hàng. Xin số và thay thẻ đều miễn phí tại SSA, thẻ gửi sau 5 đến 10 ngày làm việc."
 category: documents
 checked_on: 2026-10-22
 ---
