@@ -15,6 +15,7 @@ import { PostBody } from "@/components/blog/PostBody";
 import Eb3MessengerButton from "@/components/services/Eb3MessengerButton";
 import { isAllowedCoverUrl } from "@/lib/blog/cover";
 import { postCta } from "@/lib/blog/post-cta";
+import { SINGLE_STATUS_PATH } from "@/lib/seo/single-status-json-ld";
 
 type Props = { params: Promise<{ locale: string; slug: string }> };
 
@@ -97,7 +98,32 @@ export default async function BlogPostPage({ params }: Props) {
           </section>
         )}
 
-        {cta && (
+        {(cta === "single-status" || cta === "documents") && (
+          <div className="mt-10 rounded-2xl border border-primary/20 bg-teal-light p-8 text-center">
+            <h2 className="text-xl font-bold text-charcoal mb-2">
+              {cta === "single-status" ? d.single_status.card_title : d.personal_title}
+            </h2>
+            <p className="text-muted-foreground text-sm mb-6">
+              {cta === "single-status" ? d.single_status.card_desc : d.personal_desc}
+            </p>
+            <div className="flex flex-col sm:flex-row gap-3 justify-center">
+              <Link
+                href={`/${locale}${cta === "single-status" ? SINGLE_STATUS_PATH : "/services/personal-documents"}`}
+                className="rounded-full bg-primary px-6 py-2.5 text-sm font-semibold text-white hover:bg-teal-dark"
+              >
+                {d.single_status.card_cta}
+              </Link>
+              <Link
+                href={`/${locale}/contact`}
+                className="rounded-full border border-primary/30 bg-white px-6 py-2.5 text-sm font-semibold text-primary hover:bg-primary/5"
+              >
+                {d.services_cta}
+              </Link>
+            </div>
+          </div>
+        )}
+
+        {(cta === "eb3" || cta === "n400") && (
           <>
             <p className="mt-10 rounded-xl border border-border bg-muted/40 px-4 py-3 text-sm text-muted-foreground leading-relaxed">
               {d.immigration_scope_note}
